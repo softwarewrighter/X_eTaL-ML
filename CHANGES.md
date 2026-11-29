@@ -13,6 +13,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-11-29
 
+- `chore` saga step xetal-bump-bcdd353 added and closed against the pin commit; `docs` the plan (Saga 7 row 8)
 - `vendor` X_eTaL pinned at bcdd3530 (from 49c00785, 58 commits; step xetal-bump-bcdd353, the user: move the pins in the dependent repositories, re-test for regressions): the new built-ins `w_ithout` and `e_nlist`, empty text filled with spaces under `t_ake` and `r_eshape`, the ledger fix. X_eTaL-libraries stays at c7e812e. The full gate on x86_64 Linux: every demo's command-line, web, wasm32 and browser baselines, every library and doc example, the site, the timeline give the same output as at 49c00785; the only failures are the last-digit float differences of baselines recorded on macOS (lora-explorer, moe-finetune, pipelines' diffusion, Activations, LoRA, MoE, `act:g_elu`'s example, the site's LoRA/sizes, two web tests), identical at both pins, not reblessed. The lockfiles take X_eTaL's new crates (xetal-progression, xetal-range). No baseline reblessed; old and new binaries timed in turn on bench/ agree within the noise (no bench baseline for this machine). `docs` README's pin row
 
 ## 2026-11-27
