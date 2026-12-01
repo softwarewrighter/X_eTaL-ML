@@ -1,0 +1,11 @@
+# One demo's description: read by scripts/demos.py for the tests, the
+# README's demo list and the live catalog (pages/index.html).
+slug = "icl-vs-finetune"
+title = "In-context learning against fine-tuning"
+summary = "A tiny mixture-of-experts learned 4 kinds of token; then one kind's rule changed. Three ways to learn the new rule from 200 tokens, in your browser: fine-tune the weights (0.945 on the new task, the old falls to 0.553), train an adapter kept apart and switch it per task (0.910, the old kept at 0.910), or keep the tokens in a memory and retrieve the 16 most similar into the prompt of an in-context model that never saw this task (0.940 and 0.940, no weight changed, at 19,000 times the multiply-adds a request)."
+concepts = ["retrieval by cosine similarity", "a prompt of retrieved examples", "transformer forward pass", "fine-tuning by a flag per number", "LoRA kept apart"]
+status = "live"
+order = 23
+needs = ["M16"]
+line = "top := (n_eg 16) t_ake g_rade (q '+ '* i_nner Mx) / ('+ r_/_1 Mx * Mx) ^ 0.5"
+why = "A memory learns by keeping: the request's most similar tokens are found by one line (the cosine to every token kept, graded), and they become the prompt of a model whose weights never change."

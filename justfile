@@ -91,6 +91,10 @@ micro-bert-data:
 icl-trained-data:
     scripts/icl-trained-data.sh
 
+# Train the icl-vs-finetune demo's in-context model (rules drawn afresh for every prompt; about 12 minutes) and write its weights into data/icl/
+icl-vs-finetune-data:
+    scripts/icl-vs-finetune-data.sh
+
 # Train the world-model demo's network (1,936 states of a bouncing ball, a fifth held out; 25 s) and write its weights into data/
 world-model-data:
     cargo run --release -q --manifest-path demos/world-model/train/Cargo.toml

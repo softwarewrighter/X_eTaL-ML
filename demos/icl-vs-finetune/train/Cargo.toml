@@ -1,0 +1,16 @@
+[package]
+name = "icl-vs-finetune-train"
+description = "Trains the icl-vs-finetune demo's in-context model on the moe-finetune world, its rules drawn afresh for every prompt, and writes its weights and checks into data/icl/"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = true
+
+[workspace]

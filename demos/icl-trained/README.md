@@ -140,7 +140,7 @@ What this shows, read plainly:
   by about 2 each: the paper's "one or two reader heads in the last
   layer".
   - **The other two models:** their readers are weaker and spread out.
-    Recurring only: 4:1 and 2:3. Gate: 2:1 and 4:2, about 0.4 each.
+    Recurring only: 4:1 and 2:3. Gate: 2:4 and 1:2, about 0.3 to 0.4 each.
 - **The gate forms only under the gate mix, as the paper found,** but
   weaker.
   - **Unique-label prompts:** the gate model leaves them unanswered
