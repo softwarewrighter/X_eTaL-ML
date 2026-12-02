@@ -1,0 +1,1 @@
+icl-timeline: the ML timeline gains induction heads (Sep 2022), the label-flip study (Mar 2023) and XSkill (Mar 2026), each with a checked sources row; GPT-3's text describes few-shot learning; icl-vs-finetune moved beside XSkill. 87 events plus 21 demos. Saga 7 done.
