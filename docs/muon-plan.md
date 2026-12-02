@@ -199,8 +199,13 @@ optimizer; tuned fairly.
    with its sources row, and the new demo beside them.
 
 Order against Saga 7: step 4 needs Saga 7's icl-trained; the rest does
-not. Saga 8 can run after Saga 7, or steps 1 to 3 first and the rest
-after, as the user chooses.
+not. Saga 7 is done (2026-12-01). The saga's steps as `docs/plan.md`
+numbers them since 2026-12-01: adamw, muon-lib, then three Net steps
+the user asked for (net-optimizers: `t_rain<` with adam, adamw or muon;
+net-gated: SwiGLU and the other gates as layers of a spec; glu-ffn,
+from the Backlog), then muon-vs-adamw (trained through Net's
+`t_rain<`), muon-attention, muon-mismatch, muon-timeline. The steps
+above keep their first numbering.
 
 ## Not covered
 

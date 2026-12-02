@@ -476,7 +476,7 @@ not cover. The user's own check needs none of this: the paper's
 prompt batteries (its repository) on a local model place it on the
 paper's size curve.
 
-## Saga 8 -- muon  [PROPOSED 2026-11-23, not begun]
+## Saga 8 -- muon, AdamW and gated layers  [PROPOSED 2026-11-23, widened 2026-12-01; not begun]
 
 The user, 2026-11-23: add Muon to the libraries and a live demo
 comparing it with AdamW (Kimi K2 trained with it to great advantage:
@@ -495,14 +495,28 @@ at this repository's sizes, so the demos measure, both optimizers
 tuned, over seeds, and say what they find; the update's singular
 values and the RMS rule show at any size.
 
+The user, 2026-12-01, asking whether the libraries have Adam, AdamW
+and Muon, and activations beyond ReLU such as SwiGLU: plan the missing
+ones. Optim has Adam (`a_dam`, `a_damWith`) but no AdamW or Muon.
+Activations has SwiGLU and the other gates (`act:s_wiglu`, GLU, ReGLU,
+GEGLU) and every common activation with its derivative, but Net's
+specs refuse a gated layer ("not a size or an activation: swiglu"),
+and Net's training macro (`t_rain<`) is Adam alone. So the saga gains
+Net steps: an optimizer named in the training spec, and gated layers
+in a spec, then the Backlog's glu-ffn (Saga 5 row 31) as the demo of
+SwiGLU in a transformer.
+
 | # | Step slug | Delivers |
 | - | --------- | -------- |
 | 1 | adamw | Optim's `a_damW`, decoupled weight decay: equal to `a_dam` at no decay; the decay not divided by Adam's denominator as L2 in the gradient is (a check showing the difference); doc examples; the bowl demo with decay |
 | 2 | muon-lib | Optim's `o_rtho` (Newton-Schulz: Frobenius normalization, the tall side transposed, five quintic steps with Jordan's coefficients) and `m_uon` (Nesterov momentum, orthogonalize, Jordan's or Moonshot's scale, decoupled decay), `s_vdEntropy`; X_eTaL-libraries' Matrix linked (its `s_vd`); checks: the singular values in Jordan's band after five steps, the convergent coefficients reaching Matrix's U V' to 1e-6, an orthogonal update's RMS sqrt(1/max(A, B)) exactly and 0.2 after scaling, a step by hand, the FLOP count |
-| 3 | muon-vs-adamw | a live demo: an MLP on cnn-backprop's digits (784-64-64-10) trained in X_eTaL in the page with AdamW, Muon (hidden matrices; output and biases on AdamW) and Muon on everything (the wrong split), each at its swept learning rate; loss curves over seeds, the update's singular values side by side, the weights' SVD entropy, steps to a target loss, milliseconds a step; reported as found |
-| 4 | muon-attention | Saga 7's tiny transformer (icl-trained) with AdamW, Muon and MuonClip (Kimi K2's QK-Clip: a head whose largest logit passes tau has its query and key weights scaled by sqrt(tau / max), tau low for a toy): each head's largest logit over training, the heads clipped, the loss; whether the logits grow at this size reported either way |
-| 5 | muon-mismatch | moe-finetune's base trained with AdamW and with Muon, each fine-tuned with each: Moonshot's two-by-two table (same optimizer best, switching no help) at toy size, the old and new tasks; the router's and experts' SVD entropy; optional, Muon on LoRA's factors |
-| 6 | muon-timeline | the ML timeline gains AdamW (2017), Muon (2024), Moonlight (2025), Kimi K2 and MuonClip (2025) and Wen et al. (2025), each with its sources row, and the new demo beside them |
+| 3 | net-optimizers | Net's `t_rain<` takes the optimizer as a word of its left side (`adam`, the default, as now; `adamw` with its decay; `muon`, each hidden layer's matrix on Muon, the last layer and every bias row on AdamW, as Muon is used); the state macro (`s_tate<`) gives each its running state; expansion baselines (`expand-*.rgt`) for each; checks: `adam` expands as today, every optimizer's step against Optim's function called by hand; train-xor trained with each |
+| 4 | net-gated | Net's specs take gated layers: `swiglu`, `geglu`, `reglu` and `glu` after a size make the layer two weight arrays (W and V, the hidden width as given) and Activations' gate; the forward macro, `g_radient<` (each gate's gradient from Activations' derivatives) and `t_rain<` follow; the refusal message lists them; checks: the macro's network against the hand-written one, every gradient against central differences, a SwiGLU network trained on a toy set; the library page's examples |
+| 5 | glu-ffn | (Saga 5 row 31, from the Backlog) micro-gpt's feed-forward layer as GELU beside SwiGLU (`(x W) * silu(x V) -> W2`, V at 2/3 the hidden width, the same parameter count), both trained offline by train/ from the same seed, their held-out loss and a generated name each on one page; the gate's cost a token |
+| 6 | muon-vs-adamw | a live demo: an MLP on cnn-backprop's digits (784-64-64-10) trained in X_eTaL in the page with AdamW, Muon (hidden matrices; output and biases on AdamW) and Muon on everything (the wrong split), each at its swept learning rate, by Net's `t_rain<` with each optimizer; loss curves over seeds, the update's singular values side by side, the weights' SVD entropy, steps to a target loss, milliseconds a step; the pros and cons drawn (the user, 2026-12-01: show them visually): loss against steps and against X_eTaL milliseconds side by side (Muon's Newton-Schulz cost), a learning-rate sweep's final loss for each, a 2-D ill-conditioned bowl with each optimizer's path, the wrong split's failure; reported as found |
+| 7 | muon-attention | Saga 7's tiny transformer (icl-trained) with AdamW, Muon and MuonClip (Kimi K2's QK-Clip: a head whose largest logit passes tau has its query and key weights scaled by sqrt(tau / max), tau low for a toy): each head's largest logit over training, the heads clipped, the loss; whether the logits grow at this size reported either way |
+| 8 | muon-mismatch | moe-finetune's base trained with AdamW and with Muon, each fine-tuned with each: Moonshot's two-by-two table (same optimizer best, switching no help) at toy size, the old and new tasks; the router's and experts' SVD entropy; optional, Muon on LoRA's factors |
+| 9 | muon-timeline | the ML timeline gains AdamW (2017), Muon (2024), Moonlight (2025), Kimi K2 and MuonClip (2025) and Wen et al. (2025), each with its sources row, and the new demos beside them (glu-ffn beside Shazeer's GLU variants, February 2020, already there) |
 
 Order: step 4 needs Saga 7's icl-trained; steps 1 to 3 and 5 do not,
 so they can come before Saga 7's later steps if the user wants Muon
@@ -517,7 +531,7 @@ a saga when its time comes:
 | ---- | ---- | ---- |
 | f32-tolerance | Saga 5, step 048 (parked) | X_eTaL-gpu's finding (2026-10-16): diffusion.xtl's 1e-6 check against data/expected.txt fails on a float32 device (a difference of 8.5e-6); loosen the expected-output checks to a tolerance 32-bit floats meet (1e-4) in diffusion.xtl, world-model.xtl and micro-gpt/batch.xtl's mean loss, the integer decisions exact; docs/gpu-asks.md's finite-tolerance rule |
 | activation-compare | Saga 5, row 30 | train-live's spiral net trained with each activation in the browser, the loss curves side by side |
-| glu-ffn | Saga 5, row 31 | Tiny GPT's feed-forward layer as GELU beside SwiGLU, the extra weights at 2/3 the hidden width |
+| glu-ffn | Saga 5, row 31 | taken into Saga 8 (row 5, 2026-12-01): Tiny GPT's feed-forward layer as GELU beside SwiGLU, the extra weights at 2/3 the hidden width |
 | landed-asks | Saga 7, step xetal-repin | the workarounds of the asks that landed at 49c00785 dropped: a grade per row by the rank form, `1 'g_rade r_ank M` (M4), for the row-maximum masks in moe-router, Learn's `k_nn` and Sample's `t_op`; `m_ix` of `m_ap` (M10) for cnn-digits' one `e_ach` per number; Net calling NN and Activations through a `.xtl` half of its own, named `m:` (M11), so its users import them under any alias. Each a library or demo change with its baselines reviewed |
 
 ## Cross-cutting
