@@ -22,10 +22,10 @@ what the memory retrieved and where the model looked; fine-tune and
 train the adapter in the page).
 
 On [the ML
-timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2026-11),
-at November 2026, beside the idea it shows: a changed rule learned by
-fine-tuning, by an adapter switched per task, or by a memory retrieved
-into an in-context model's prompt with no weight changed.
+timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2026-03),
+at March 2026, beside the idea it shows: XSkill's memory retrieved into
+a prompt, at toy size, against fine-tuning and an adapter switched per
+task.
 
 [![In-context learning against fine-tuning: the live page](screenshot.png)](https://softwarewrighter.github.io/X_eTaL-ML/icl-vs-finetune/)
 

@@ -84,7 +84,7 @@ repository's own screenshots only.
 | 2019 | 2 | Language models are unsupervised multitask learners | Radford et al. (6 authors), OpenAI report, February 2019 (the PDF's date) | <https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf> |
 | 2020 | 1 | Scaling laws for neural language models | Kaplan et al. (10 authors), arXiv v1 2020-01-23 | <https://arxiv.org/abs/2001.08361> |
 | 2020 | 2 | GLU variants improve Transformer | Shazeer, arXiv v1 2020-02-12 | <https://arxiv.org/abs/2002.05202> |
-| 2020 | 5 | Language models are few-shot learners | Brown et al., Language models are few-shot learners (GPT-3) | <https://arxiv.org/abs/2005.14165> |
+| 2020 | 5 | Language models are few-shot learners | Brown et al., Language models are few-shot learners (GPT-3), arXiv v1 2020-05-28; few-shot learning from examples in the prompt, no gradient updates | <https://arxiv.org/abs/2005.14165> |
 | 2020 | 6 | Denoising diffusion probabilistic models | Ho, Jain and Abbeel, Denoising diffusion probabilistic models | <https://arxiv.org/abs/2006.11239> |
 | 2020 | 10 | An image is worth 16x16 words | Dosovitskiy et al. (12 authors), An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale, arXiv v1 2020-10-22; ICLR 2021 | <https://arxiv.org/abs/2010.11929> |
 | 2021 | 1 | Switch Transformers | Fedus, Zoph and Shazeer, Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity, arXiv v1 2021-01-11; JMLR 23 (120), 2022 | <https://arxiv.org/abs/2101.03961> |
@@ -93,8 +93,10 @@ repository's own screenshots only.
 | 2021 | 7 | Highly accurate protein structure prediction with AlphaFold | Jumper et al. (34 authors), Nature 596, online 2021-07-15 | <https://doi.org/10.1038/s41586-021-03819-2> |
 | 2021 | 12 | High-resolution image synthesis with latent diffusion models | Rombach et al. (5 authors), arXiv v1 2021-12-20; CVPR 2022 | <https://arxiv.org/abs/2112.10752> |
 | 2022 | 3 | Training language models to follow instructions with human feedback | Ouyang et al. (20 authors), arXiv v1 2022-03-04; NeurIPS 2022 | <https://arxiv.org/abs/2203.02155> |
+| 2022 | 9 | In-context learning and induction heads | Olsson et al. (26 authors, Anthropic), In-context Learning and Induction Heads, arXiv v1 2022-09-24 | <https://arxiv.org/abs/2209.11895> |
 | 2022 | 11 | ChatGPT | ChatGPT released | <https://en.wikipedia.org/wiki/ChatGPT> |
 | 2023 | 2 | LLaMA: open and efficient foundation language models | Touvron et al. (14 authors), arXiv v1 2023-02-27 | <https://arxiv.org/abs/2302.13971> |
+| 2023 | 3 | Larger language models do in-context learning differently | Jerry Wei et al. (11 authors), Larger language models do in-context learning differently, arXiv v1 2023-03-07 | <https://arxiv.org/abs/2303.03846> |
 | 2023 | 5 | QLoRA | Dettmers, Pagnoni, Holtzman and Zettlemoyer, QLoRA: Efficient Finetuning of Quantized LLMs, arXiv v1 2023-05-23; NeurIPS 2023 | <https://arxiv.org/abs/2305.14314> |
 | 2023 | 5 | Direct preference optimization | Rafailov et al. (6 authors), Direct Preference Optimization: Your Language Model is Secretly a Reward Model, arXiv v1 2023-05-29; NeurIPS 2023 | <https://arxiv.org/abs/2305.18290> |
 | 2023 | 8 | LoRA-FA | Zhang et al. (5 authors), LoRA-FA: Memory-efficient Low-rank Adaptation for Large Language Models Fine-tuning, arXiv v1 2023-08-07 (retitled in v3, May 2026) | <https://arxiv.org/abs/2308.03303> |
@@ -109,6 +111,7 @@ repository's own screenshots only.
 | 2025 | 1 | DeepSeek-R1 | DeepSeek-AI, DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning, arXiv v1 2025-01-22; Nature 645 (2025), https://doi.org/10.1038/s41586-025-09422-z | <https://arxiv.org/abs/2501.12948> |
 | 2025 | 3 | The Turing Award for reinforcement learning | ACM's announcement of the 2024 A.M. Turing Award, March 5, 2025 | <https://www.acm.org/media-center/2025/march/turing-award-2024> |
 | 2025 | 7 | Gold at the Mathematical Olympiad | Google DeepMind's blog, July 21, 2025 | <https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/> |
+| 2026 | 3 | XSkill | Jiang, Su, Qu and Fung, XSkill: Continual Learning from Experience and Skills in Multimodal Agents, arXiv v1 2026-03-12; ICML 2026 | <https://arxiv.org/abs/2603.12056> |
 | 2026 | 9 | X_eTaL | X_eTaL's repository, created September 27, 2026 (GitHub, and its first commit) | <https://github.com/softwarewrighter/X_eTaL> |
 | 2026 | 10 | X_eTaL v0.1.0 | X_eTaL's tag v0.1.0, October 5, 2026 | <https://github.com/softwarewrighter/X_eTaL/tree/v0.1.0> |
 | 2026 | 10 | X_eTaL-ML | This repository, created October 3, 2026 (GitHub, and its first commit) | <https://github.com/softwarewrighter/X_eTaL-ML> |

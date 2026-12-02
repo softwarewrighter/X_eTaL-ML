@@ -11,6 +11,11 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-01
+
+- `chore` saga step icl-timeline closed
+- `feat` the ML timeline (step icl-timeline): induction heads (Olsson et al., September 2022), the label-flip study (Wei et al., March 2023) and XSkill (Jiang, Su, Qu and Fung, March 2026, ICML 2026), each with its sources row checked at its arXiv record; GPT-3's event says what few-shot learning is; icl-vs-finetune moves beside XSkill. `docs` the timeline's README (87 events), icl-vs-finetune's README (its place, March 2026), the plan (Saga 7 row 7)
+
 ## 2026-11-30
 
 - `build` icl-vs-finetune's web Cargo.lock gains X_eTaL bcdd3530's new crates (xetal-progression, xetal-range), as the pin moved while the step was rebased onto it
