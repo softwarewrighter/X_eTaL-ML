@@ -11,6 +11,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-02
+
+- 12:54 `docs` README: a link to the Deep Learning blog series (https://blog.softwarewrighter.com/series/#deep-learning), research papers reproduced and analyzed in X_eTaL (the user).
+
 ## 2026-12-01
 
 - `plan` Saga 8, muon, AdamW and gated layers, begun (nine steps, the user's order); Saga 7 archived

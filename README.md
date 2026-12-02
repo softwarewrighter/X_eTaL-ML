@@ -11,7 +11,9 @@
   <b><a href="https://softwarewrighter.github.io/X_eTaL-ML/doc/">Read the code</a></b>
   -- the cross-reference of every demo program and library (`xetal doc`)<br>
   <b><a href="https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/">The ML timeline</a></b>
-  -- machine learning from 1943 to today, its key papers and milestones
+  -- machine learning from 1943 to today, its key papers and milestones<br>
+  <a href="https://blog.softwarewrighter.com/series/#deep-learning">The Deep Learning blog series</a>
+  -- research papers reproduced and analyzed in X_eTaL
 </p>
 
 Machine learning in [X_eTaL](https://github.com/softwarewrighter/X_eTaL),
