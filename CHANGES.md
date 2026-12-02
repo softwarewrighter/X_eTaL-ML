@@ -13,6 +13,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-01
 
+- `plan` the Backlog gains perf-isolated (the user: speed measured on a lightly loaded machine, as a saga of its own): bench-check alone on the machine, flagged programs timed against the baseline's binary alternated, the moe-router flag settled there; meanwhile no rebless under load
 - `plan` Saga 8 widened (the user: plan AdamW, Muon and SwiGLU where they are missing): muon, AdamW and gated layers, nine steps: adamw, muon-lib, net-optimizers (Net's `t_rain<` with adam, adamw or muon), net-gated (SwiGLU, GEGLU, ReGLU and GLU as layers of a Net spec, with their gradients), glu-ffn (from the Backlog), muon-vs-adamw, muon-attention, muon-mismatch, muon-timeline; docs/muon-plan.md notes the new numbering; Saga 7 marked done; muon-vs-adamw draws the pros and cons (loss by steps and by milliseconds, a learning-rate sweep, a 2-D bowl's paths, the wrong split)
 - `chore` saga step icl-timeline closed
 - `feat` the ML timeline (step icl-timeline): induction heads (Olsson et al., September 2022), the label-flip study (Wei et al., March 2023) and XSkill (Jiang, Su, Qu and Fung, March 2026, ICML 2026), each with its sources row checked at its arXiv record; GPT-3's event says what few-shot learning is; icl-vs-finetune moves beside XSkill. `docs` the timeline's README (87 events), icl-vs-finetune's README (its place, March 2026), the plan (Saga 7 row 7)

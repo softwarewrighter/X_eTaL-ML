@@ -533,6 +533,7 @@ a saga when its time comes:
 | activation-compare | Saga 5, row 30 | train-live's spiral net trained with each activation in the browser, the loss curves side by side |
 | glu-ffn | Saga 5, row 31 | taken into Saga 8 (row 5, 2026-12-01): Tiny GPT's feed-forward layer as GELU beside SwiGLU, the extra weights at 2/3 the hidden width |
 | landed-asks | Saga 7, step xetal-repin | the workarounds of the asks that landed at 49c00785 dropped: a grade per row by the rank form, `1 'g_rade r_ank M` (M4), for the row-maximum masks in moe-router, Learn's `k_nn` and Sample's `t_op`; `m_ix` of `m_ap` (M10) for cnn-digits' one `e_ach` per number; Net calling NN and Activations through a `.xtl` half of its own, named `m:` (M11), so its users import them under any alias. Each a library or demo change with its baselines reviewed |
+| perf-isolated | the user, 2026-12-01 | speed measured on a lightly loaded machine, as a saga of its own (the user runs many agents in parallel, so the machine is rarely idle and a baseline in milliseconds records the load): `just bench-check` with nothing else running; any program flagged timed against the baseline's X_eTaL binary, the two alternated, to tell X_eTaL from the machine; the moe-router flag (56 ms at the October 27 baseline, 76 ms flagged at 49c00785, 63 ms for both binaries alternated under load) settled there; the baseline reblessed only then, with the user's approval. Until then a bench-check flag is not a regression unless the alternated comparison shows one, and no baseline is reblessed under load |
 
 ## Cross-cutting
 
