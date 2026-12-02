@@ -1,0 +1,1 @@
+(docs/plan.md Saga 8 row 9; docs/muon-plan.md) the ML timeline gains AdamW (2017), Muon (2024), Moonlight (2025), Kimi K2 and MuonClip (2025) and Wen et al. (2025), each with its sources row, and the new demos beside them (glu-ffn beside Shazeer's GLU variants, February 2020, already there)

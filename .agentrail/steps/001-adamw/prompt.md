@@ -1,0 +1,1 @@
+(docs/plan.md Saga 8 row 1; docs/muon-plan.md) Optim's `a_damW`, decoupled weight decay: equal to `a_dam` at no decay; the decay not divided by Adam's denominator as L2 in the gradient is (a check showing the difference); doc examples; the bowl demo with decay

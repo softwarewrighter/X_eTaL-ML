@@ -434,7 +434,7 @@ topic cited from its paper): load balancing and the router's z-loss,
 capacity and dropped tokens, upcycling, merging and pruning experts,
 distillation.
 
-## Saga 7 -- in-context learning  [DONE 2026-12-01, begun 2026-11-22; proposed 2026-11-17]
+## Saga 7 -- in-context learning  [DONE 2026-12-01, begun 2026-11-22; archived 2026-12-01]
 
 The user, 2026-11-17: relate Gao and Gao, "A Circuit for In-Context
 Learning" (arXiv 2611.05344, November 2026, a preprint), and XSkill
@@ -476,7 +476,7 @@ not cover. The user's own check needs none of this: the paper's
 prompt batteries (its repository) on a local model place it on the
 paper's size curve.
 
-## Saga 8 -- muon, AdamW and gated layers  [PROPOSED 2026-11-23, widened 2026-12-01; not begun]
+## Saga 8 -- muon, AdamW and gated layers  [ACTIVE, begun 2026-12-01; proposed 2026-11-23, widened 2026-12-01]
 
 The user, 2026-11-23: add Muon to the libraries and a live demo
 comparing it with AdamW (Kimi K2 trained with it to great advantage:

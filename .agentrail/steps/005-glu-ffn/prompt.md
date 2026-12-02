@@ -1,0 +1,1 @@
+(docs/plan.md Saga 8 row 5; docs/muon-plan.md) (Saga 5 row 31, from the Backlog) micro-gpt's feed-forward layer as GELU beside SwiGLU (`(x W) * silu(x V) -> W2`, V at 2/3 the hidden width, the same parameter count), both trained offline by train/ from the same seed, their held-out loss and a generated name each on one page; the gate's cost a token
