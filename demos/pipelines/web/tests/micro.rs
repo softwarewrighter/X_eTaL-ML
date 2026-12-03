@@ -104,9 +104,9 @@ fn the_diffusion_sampler_is_the_arithmetic_done_directly() {
         z = next;
     }
     let mut want = Vec::new();
-    for i in 0..n {
+    for zi in z.iter().take(n) {
         for j in 0..k {
-            want.push((0..k).map(|q| z[i][q] * wd(q, j)).sum::<f64>() + wd(4, j));
+            want.push((0..k).map(|q| zi[q] * wd(q, j)).sum::<f64>() + wd(4, j));
         }
     }
     assert_eq!(r.value.len(), want.len());
@@ -185,7 +185,7 @@ fn every_stage_gives_its_value_and_the_last_is_the_pipelines() {
         assert_eq!(lines.len(), stages, "{}: {:?}", e.title, lines);
         assert!(r.expansion[lines[stages - 1].0..lines[stages - 1].1].contains(":="), "{}", e.title);
         // The math, clickable a row a stage, the chosen one marked.
-        let c = clickable(&r.tex.iter().find(|t| t.starts_with("\\begin{aligned}")).unwrap(), Some(2));
+        let c = clickable(r.tex.iter().find(|t| t.starts_with("\\begin{aligned}")).unwrap(), Some(2));
         assert_eq!(c.matches("\\htmlClass{st st-").count(), rows, "{c}");
         assert_eq!(c.matches("st-on").count(), 1, "{c}");
         assert!(c.starts_with("\\begin{aligned} & \\htmlClass{st st-1}{"), "{c}");

@@ -134,7 +134,7 @@ pub fn token(t: usize) -> String {
 
 /// The class a sentence's three words share (each word's tokens).
 pub fn class_of(ws: &[usize], cls: &[(usize, usize)]) -> Option<usize> {
-    (0..8).find(|&c| ws.iter().all(|&w| w >= 4 && w < 52 && (cls[w - 4].0 == c || cls[w - 4].1 == c)))
+    (0..8).find(|&c| ws.iter().all(|&w| (4..52).contains(&w) && (cls[w - 4].0 == c || cls[w - 4].1 == c)))
 }
 
 /// An edit of the residual stream.

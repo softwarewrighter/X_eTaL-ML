@@ -9,6 +9,9 @@
 use crate::run::printed;
 use crate::source::Range;
 
+/// A point in three dimensions.
+type P3 = (f64, f64, f64);
+
 /// The cubes drawn along an axis at most; a longer axis is drawn this
 /// long, its true extent in the label.
 pub const CAP: usize = 12;
@@ -51,11 +54,10 @@ pub fn inputs(text: &str, k: usize, labels: &[(usize, String)]) -> Vec<usize> {
             }
         }
     }
-    if words.iter().any(|w| w == "it") || !named {
-        if !out.contains(&(k - 1)) {
+    if (words.iter().any(|w| w == "it") || !named)
+        && !out.contains(&(k - 1)) {
             out.push(k - 1);
         }
-    }
     out.sort();
     out
 }
@@ -164,7 +166,7 @@ pub fn picture(shape: &[usize], known: usize, yaw: f64, pitch: f64) -> Picture {
     let scale = 0.72 * SIZE / (x1 - x0).max(y1 - y0).max(1e-9);
     let screen = |p: (f64, f64, f64)| (SIZE / 2.0 + scale * (p.0 - (x0 + x1) / 2.0), SIZE / 2.0 - scale * (p.1 - (y0 + y1) / 2.0));
     // The six faces of a unit cube: the normal, then the corners.
-    let sides: [((f64, f64, f64), [(f64, f64, f64); 4], f64); 6] = [
+    let sides: [(P3, [P3; 4], f64); 6] = [
         ((0.0, 1.0, 0.0), [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, 0.0, -1.0), (0.0, 0.0, -1.0)], 1.0),
         ((0.0, -1.0, 0.0), [(0.0, -1.0, 0.0), (1.0, -1.0, 0.0), (1.0, -1.0, -1.0), (0.0, -1.0, -1.0)], 0.6),
         ((0.0, 0.0, 1.0), [(0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (1.0, -1.0, 0.0), (0.0, -1.0, 0.0)], 0.88),
@@ -210,7 +212,7 @@ pub fn picture(shape: &[usize], known: usize, yaw: f64, pitch: f64) -> Picture {
     // Each axis' label beside the outermost of its four edges on the
     // screen, out from the middle of the picture.
     let (fc, fr, fs) = (dc as f64, -(dr as f64), -(ds as f64));
-    let side = |ends: [((f64, f64, f64), (f64, f64, f64)); 4], text: String| {
+    let side = |ends: [(P3, P3); 4], text: String| {
         let (x, y) = ends
             .iter()
             .map(|&(a, b)| {

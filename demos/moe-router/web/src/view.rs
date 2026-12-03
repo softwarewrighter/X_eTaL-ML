@@ -82,7 +82,7 @@ fn hsl(h: f64, s: f64, l: f64) -> [u8; 3] {
 /// A color for each (first, second) pair of experts.
 pub fn pair_colour(first: f64, second: f64) -> [u8; 3] {
     let k = (first as usize * 7 + second as usize * 3) % 16;
-    hsl(k as f64 * 360.0 / 16.0, 0.65, if first as usize % 2 == 0 { 0.72 } else { 0.62 })
+    hsl(k as f64 * 360.0 / 16.0, 0.65, if (first as usize).is_multiple_of(2) { 0.72 } else { 0.62 })
 }
 
 /// The slice: each point colored by its pair; the token, the two

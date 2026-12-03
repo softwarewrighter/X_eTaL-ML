@@ -190,7 +190,7 @@ fn main() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../work/mnist");
     let (xs, ys) = mnist(dir, "train");
     let (tx, ty) = mnist(dir, "t10k");
-    let mut rng = Rng(0x0dd_b1a5_e5_c0ffee);
+    let mut rng = Rng(0x00dd_b1a5_e5c0_ffee);
     let mut net = Net::new(&mut rng);
     let mut vel = net.zero();
     let mut order: Vec<usize> = (0..xs.len()).collect();

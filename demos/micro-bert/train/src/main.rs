@@ -495,7 +495,7 @@ fn main() {
     write_rows(&p("ln0"), &data(&model.ln0));
     write_rows(&p("lm"), &data(&model.lm));
     // Each layer's matrices one after another (L blocks of rows).
-    let stack = |f: &dyn Fn(&Layer) -> Vec<Vec<f64>>| -> Vec<Vec<f64>> { model.layers.iter().flat_map(|w| f(w)).collect() };
+    let stack = |f: &dyn Fn(&Layer) -> Vec<Vec<f64>>| -> Vec<Vec<f64>> { model.layers.iter().flat_map(f).collect() };
     write_rows(&p("wq"), &stack(&|w| data(&w.wq)));
     write_rows(&p("wk"), &stack(&|w| data(&w.wk)));
     write_rows(&p("wv"), &stack(&|w| data(&w.wv)));

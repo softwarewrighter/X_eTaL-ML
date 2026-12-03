@@ -17,7 +17,6 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
-use std::io::Write;
 use std::ops::{Add, Div, Mul, Neg, Sub};
 
 // Let there be Randomness: Rust's std has no RNG, so we make one (splitmix64 + Box-Muller)
@@ -56,19 +55,6 @@ impl Rng {
             let j = (self.next_u64() % (i as u64 + 1)) as usize;
             xs.swap(i, j);
         }
-    }
-
-    /// Sample an index in proportion to the given weights (need not sum to 1).
-    fn choices(&mut self, weights: &[f64]) -> usize {
-        let total: f64 = weights.iter().sum();
-        let mut r = self.uniform() * total;
-        for (i, w) in weights.iter().enumerate() {
-            r -= w;
-            if r <= 0.0 {
-                return i;
-            }
-        }
-        weights.len() - 1
     }
 }
 

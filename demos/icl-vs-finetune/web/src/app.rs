@@ -14,6 +14,9 @@ use microscope::source::{between, block};
 use crate::micro::{argmax, head, log, measured, tail, train_tail, Memory, Request, Task, N};
 use crate::model::{Action, Job, Model};
 
+/// A curve: its label, its color, and how to read its value from a point.
+type Series<P> = (&'static str, &'static str, fn(&P) -> f64);
+
 const KIND: [&str; 4] = ["kind 1", "kind 2", "kind 3", "kind 4"];
 
 fn act(m: &UseReducerHandle<Model>, a: impl Fn() -> Action + 'static) -> Callback<MouseEvent> {
@@ -181,7 +184,7 @@ fn curve() -> Html {
     let x = |s: f64| 40.0 + (w - 50.0) * s / last;
     let y = |v: f64| 10.0 + (h - 30.0) * (hi - v.clamp(lo, hi)) / (hi - lo);
     let line = |f: fn(&(f64, f64, f64)) -> f64| pts.iter().map(|p| format!("{:.1},{:.1}", x(p.0), y(f(p)))).collect::<Vec<_>>().join(" ");
-    let series: [(&str, &str, fn(&(f64, f64, f64)) -> f64); 2] = [("the in-context model", "#e8590c", |p| p.1), ("the retriever alone", "#868e96", |p| p.2)];
+    let series: [Series<(f64, f64, f64)>; 2] = [("the in-context model", "#e8590c", |p| p.1), ("the retriever alone", "#868e96", |p| p.2)];
     let body = html! {
         <svg class="curve" viewBox={format!("0 0 {w} {h}")} role="img" aria-label="accuracy over training">
             { for [0.4, 0.6, 0.8, 1.0].iter().map(|v| html! { <>

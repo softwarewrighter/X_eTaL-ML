@@ -157,7 +157,7 @@ fn commas(n: u64) -> String {
     let s = n.to_string();
     let mut out = String::new();
     for (i, c) in s.chars().enumerate() {
-        if i > 0 && (s.len() - i) % 3 == 0 {
+        if i > 0 && (s.len() - i).is_multiple_of(3) {
             out.push(',');
         }
         out.push(c);
@@ -330,7 +330,7 @@ pub fn app() -> Html {
                         <table class="facts">
                             <tr><td>{format!("VeRA's loss after 300 steps (trains {} numbers, d and b)", e.trained_v.0)}</td><td>{format!("{:.6}", at(&e.loss_v))}</td></tr>
                             <tr><td>{format!("LoRA's (trains {}), LoRA-FA's (trains {})", e.trained_v.1, 8 * r)}</td><td>{format!("{:.6} and {:.6}", at(&e.loss), at(&e.loss_fa))}</td></tr>
-                            <tr><td>{format!("the frozen projections A0 and B0, shared by every 8 x 8 layer (or regenerated from the seed)")}</td><td>{format!("{} numbers", 16 * r)}</td></tr>
+                            <tr><td>{"the frozen projections A0 and B0, shared by every 8 x 8 layer (or regenerated from the seed)"}</td><td>{format!("{} numbers", 16 * r)}</td></tr>
                         </table>
                         <div class="row">{ heat(&e.a0, largest(&[&e.a0, &e.b0]), &format!("A0: {r} x 8, frozen, shared")) }{ heat(&e.b0, largest(&[&e.a0, &e.b0]), &format!("B0: 8 x {r}, frozen, shared")) }</div>
                         <div class="row">{ heat(&column(&e.d_v), largest(&[&column(&e.d_v), &column(&e.b_v)]), &format!("d: {r} numbers, learned")) }{ heat(&column(&e.b_v), largest(&[&column(&e.d_v), &column(&e.b_v)]), "b: 8 numbers, learned") }</div>

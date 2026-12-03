@@ -99,7 +99,7 @@ pub fn expansion_ranges(expansion: &str) -> Vec<Range> {
         }
         at += line.len();
     }
-    let end = expansion.rfind("\n  ").map_or(expansion.len(), |i| i);
+    let end = expansion.rfind("\n  ").unwrap_or(expansion.len());
     starts.iter().enumerate().map(|(k, &s)| (s, starts.get(k + 1).map_or(end, |&n| n - 1))).collect()
 }
 

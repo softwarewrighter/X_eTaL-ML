@@ -6,7 +6,6 @@
 //! repository rewritten for this one's defaults.
 
 use lesson::chrome::{build, pin, pins, Frame, FRAMES, REPO, SITE};
-use microscope::libs::names;
 use microscope::run::{output, printed};
 
 /// Whether this is the default build (this repository's site, no

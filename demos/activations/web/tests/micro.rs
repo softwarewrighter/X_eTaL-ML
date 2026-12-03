@@ -33,7 +33,7 @@ fn the_curves_are_the_arithmetic_done_directly() {
     let c = run(0, p).unwrap();
     near(&c.ys[0], sigmoid, 1e-12, "sigmoid");
     near(&c.ys[1], f64::tanh, 1e-12, "tanh");
-    near(&c.ys[2], |x| ((x + 3.0).max(0.0).min(6.0)) / 6.0, 1e-12, "hard sigmoid");
+    near(&c.ys[2], |x| (x + 3.0).clamp(0.0, 6.0) / 6.0, 1e-12, "hard sigmoid");
     near(&c.ds[0], |x| sigmoid(x) * (1.0 - sigmoid(x)), 1e-12, "sigmoid's slope");
     let r = run(1, p).unwrap();
     near(&r.ys[0], |x| x.max(0.0), 0.0, "ReLU");
@@ -84,9 +84,9 @@ fn the_sliders_set_the_parameters() {
 
 #[test]
 fn the_page_shows_the_command_line_programs_code() {
-    for f in 0..FAMILIES.len() {
+    for (f, family) in FAMILIES.iter().enumerate() {
         let src = program(f, Params::default());
-        assert!(src.contains(FAMILIES[f].heading));
+        assert!(src.contains(family.heading));
         // Everything but the read-back lines is the program's own text.
         let body = src.trim_end().rsplitn(3, '\n').nth(2).unwrap();
         assert!(PROGRAM.contains(body.split("### ").nth(1).unwrap()));

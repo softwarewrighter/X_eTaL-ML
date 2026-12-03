@@ -12,6 +12,9 @@ use microscope::source::{between, block};
 use crate::micro::{class_of, gate_tail, head, log, measured, prompt, tail, token, words, Anatomy, Edit, Set, CLASS, MODELS, N};
 use crate::model::{Action, Job, Model};
 
+/// A curve: its label, its color, and how to read its value from a point.
+type Series<P> = (&'static str, &'static str, fn(&P) -> f64);
+
 const COLORS: [&str; 8] = ["#1c7ed6", "#e8590c", "#2f9e44", "#ae3ec9", "#f08c00", "#0c8599", "#c2255c", "#5c940d"];
 
 fn act(m: &UseReducerHandle<Model>, a: impl Fn() -> Action + 'static) -> Callback<MouseEvent> {
@@ -173,7 +176,7 @@ fn curves(model: usize) -> Html {
     let x = |s: f64| 40.0 + (w - 50.0) * s / last;
     let y = |v: f64| 10.0 + (h - 30.0) * (hi - v.clamp(lo, hi)) / (hi - lo);
     let line = |f: fn(&(f64, f64, f64, f64)) -> f64| pts.iter().map(|p| format!("{:.1},{:.1}", x(p.0), y(f(p)))).collect::<Vec<_>>().join(" ");
-    let series: [(&str, &str, fn(&(f64, f64, f64, f64)) -> f64); 3] = [("unique", "#1c7ed6", |p| p.1), ("recurring", "#e8590c", |p| p.2), ("fresh query label", "#868e96", |p| p.3)];
+    let series: [Series<(f64, f64, f64, f64)>; 3] = [("unique", "#1c7ed6", |p| p.1), ("recurring", "#e8590c", |p| p.2), ("fresh query label", "#868e96", |p| p.3)];
     let body = html! { <>
         <svg class="curve" viewBox={format!("0 0 {w} {h}")} role="img" aria-label="margins over training">
             <line x1="40" x2={(w - 10.0).to_string()} y1={y(0.0).to_string()} y2={y(0.0).to_string()} stroke="#adb5bd" stroke-dasharray="3 3" />

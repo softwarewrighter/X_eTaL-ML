@@ -199,9 +199,9 @@ pub fn forward(lay: &Layout, p: &[f32], feats: &[f32]) -> Forward {
                     mx = mx.max(row[s]);
                 }
                 let mut z = 0.0;
-                for s in 0..=t {
-                    row[s] = (row[s] - mx).exp();
-                    z += row[s];
+                for r in row.iter_mut().take(t + 1) {
+                    *r = (*r - mx).exp();
+                    z += *r;
                 }
                 for s in 0..=t {
                     row[s] /= z;
