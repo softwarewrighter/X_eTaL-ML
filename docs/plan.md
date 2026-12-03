@@ -522,6 +522,35 @@ Order: step 4 needs Saga 7's icl-trained; steps 1 to 3 and 5 do not,
 so they can come before Saga 7's later steps if the user wants Muon
 sooner.
 
+## Saga 9 -- moe-vit  [PROPOSED 2026-12-03; not begun]
+
+The user, 2026-12-02: implement and demo UbiMoE (arXiv 2502.05602, an
+FPGA accelerator for mixture-of-experts vision transformers) at small
+scale, with X_eTaL-fpga building the circuits (its Saga 7, fpga-moe,
+in its `docs/moe-vit.md`). This repository owns the model, its 8-bit
+reference, the one-pass attention and the round-robin dispatch as
+checked functions, the cost model and the live page; X_eTaL-fpga owns
+the circuits and the measured cost, and pins this repository. The
+plan, the model's sizes and the answer to each of X_eTaL-fpga's five
+needs: `docs/moe-vit-plan.md`.
+
+| # | Step slug | Delivers |
+| - | --------- | -------- |
+| 1 | moe-vit-sources | the paper read at source (the PDF: its formulas, kernels and notation; its code, if published), with M3ViT, V-MoE and the online softmax (Milakov and Gimelshein; FlashAttention), each a sources row; X_eTaL-fpga's asks, once filed, in `docs/fpga-asks.md` with this repository's word on each; the model's sizes and the dataset fixed (MNIST reduced to 8 x 8, or the fallback) |
+| 2 | online-softmax | Attention's `o_nline`: one head as a loop over the keys with the state (max, sum, out), rescaled as the maximum grows; equal to `h_ead` to 1e-12 on random inputs, causal and not; doc examples; the workaround for the missing left fold (F5) named |
+| 3 | int-lib | `libs/Int8`: requantization by a multiplier and a shift (half up), saturation, the 32-bit wrap, the 16-bit exp table, the integer one-pass attention and its two-pass twin (shown to differ), the integer top-k (ties to the lower expert), RMSNorm's table if step 5 needs it; each against float within a stated tolerance; the tables pinned |
+| 4 | moe-dispatch | MoE's `r_oundRobin`: each expert's tokens dealt to N units, (expert, unit, slot) for every routed token and each unit's busy clocks; checks: each routed token once, loads within one, the combined output equal to `l_ayer` |
+| 5 | moe-vit-train | `demos/moe-vit/train/` (std-only Rust, fixed seeds): the 8 x 8 digits, 16 patches, one layer of 2 heads, 4 experts at top-2 with a balance loss, no LayerNorm unless measured to need one; float training, then the 8-bit model (per-tensor scales on a calibration set, quantization-aware fine-tuning if it loses more than 2 points); data/ written: float and 8-bit weights, scales, test images, logits, every stage's outputs |
+| 6 | moe-vit | the live demo: draw a digit, its patches, each head's attention, each patch's experts, float against 8-bit, the dispatch timeline for 1 to 8 units, the one-pass attention stepped key by key; the command line runs both models on the test set, the 8-bit model equal to the trainer's outputs; `data/int8/` documented for X_eTaL-fpga's pin |
+| 7 | cost-model | the paper's three formulas in Gowin terms (18 x 18 multipliers, 18 Kbit block RAMs, LUT4s) as `cost.xtl`; the exhaustive search and the paper's binary search agreeing; the chosen configuration for the Tang Nano 9K and the Primer 20K; resources against clocks on the page |
+| 8 | cost-measured | (waits on X_eTaL-fpga's Saga 7 step 7) their measured table read at their pin; predicted beside measured, per kernel and whole; the errors reported as found; their simulated timeline on the page |
+| 9 | moe-vit-timeline | the ML timeline gains V-MoE (2021), M3ViT (2022), the online softmax (2018) or FlashAttention (2022) and UbiMoE (2025), each with its sources row, and the demo beside them (ViT, October 2020, already there) |
+
+Order: after Saga 8. X_eTaL-fpga needs nothing from here before its
+Saga 7 step 4 (ml-pin), which follows its Saga 5, so there is no
+hurry; steps 2 to 4 could move ahead of Saga 8's later steps if the
+user wants the fpga lane sooner. Step 8 waits on X_eTaL-fpga.
+
 ## Backlog
 
 Steps planned and left waiting (the user, 2026-11-01), each to go into

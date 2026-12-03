@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-03
+
+- 16:11 `plan` Saga 9, moe-vit, proposed (docs/moe-vit-plan.md): a small UbiMoE, this repository's half of X_eTaL-fpga's Saga 7, answering its five needs
+
 ## 2026-12-02
 
 - 20:36 `build` Rust pinned at 1.100.1 in rust-toolchain.toml (with rustfmt, clippy and the wasm32 target; the user, as in X_eTaL), so every machine and agent builds and lints with one version. `just warnings` (scripts/check-warnings.sh) runs the two never-deferred checks, a warning-free `cargo build --all-targets` and `cargo clippy --all-targets --all-features -- -D warnings`, in every Cargo workspace or those named; `just toolchain-bump [VERSION]` (scripts/toolchain-bump.sh) moves the pin after `rustup update` and runs the check. docs/toolchain.md says how; CLAUDE.md points to it. Clippy fixes so every workspace builds and lints clean: iterators for index loops, type aliases (P3, Series), row_of takes its shape as a pair, clamp, is_multiple_of; lora-explorer's rank test already failed before this change (an exact 0.0 comparison) and is left as found.
