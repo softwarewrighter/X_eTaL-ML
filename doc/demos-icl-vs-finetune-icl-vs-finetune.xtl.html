@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>demos/icl-vs-finetune/icl-vs-finetune.xtl - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+if (typeof katex === 'undefined') return;
+document.querySelectorAll('.c-notation').forEach(function (el) {
+var tex = el.textContent; if (!tex) return;
+try { katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+});
+});</script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>demos/activations/</h3>
+<ul>
+<li><a href="demos-activations-activations.xtl.html">activations.xtl</a></li>
+</ul>
+<h3>demos/attention/</h3>
+<ul>
+<li><a href="demos-attention-attention.xtl.html">attention.xtl</a></li>
+</ul>
+<h3>demos/backprop/</h3>
+<ul>
+<li><a href="demos-backprop-backprop.xtl.html">backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-backprop/</h3>
+<ul>
+<li><a href="demos-cnn-backprop-cnn-backprop.xtl.html">cnn-backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-digits/</h3>
+<ul>
+<li><a href="demos-cnn-digits-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-cnn-digits-cnn-digits.xtl.html">cnn-digits.xtl</a></li>
+</ul>
+<h3>demos/diffusion/</h3>
+<ul>
+<li><a href="demos-diffusion-diffusion.xtl.html">diffusion.xtl</a></li>
+</ul>
+<h3>demos/embedding-explorer/</h3>
+<ul>
+<li><a href="demos-embedding-explorer-embedding-explorer.xtl.html">embedding-explorer.xtl</a></li>
+</ul>
+<h3>demos/icl-circuit/</h3>
+<ul>
+<li><a href="demos-icl-circuit-icl-circuit.xtl.html">icl-circuit.xtl</a></li>
+</ul>
+<h3>demos/icl-trained/</h3>
+<ul>
+<li><a href="demos-icl-trained-icl-trained.xtl.html">icl-trained.xtl</a></li>
+</ul>
+<h3>demos/icl-vs-finetune/</h3>
+<ul>
+<li><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html">icl-vs-finetune.xtl</a></li>
+</ul>
+<h3>demos/k-means/</h3>
+<ul>
+<li><a href="demos-k-means-k-means.xtl.html">k-means.xtl</a></li>
+</ul>
+<h3>demos/lora-explorer/</h3>
+<ul>
+<li><a href="demos-lora-explorer-lora-explorer.xtl.html">lora-explorer.xtl</a></li>
+</ul>
+<h3>demos/micro-bert/</h3>
+<ul>
+<li><a href="demos-micro-bert-micro-bert.xtl.html">micro-bert.xtl</a></li>
+</ul>
+<h3>demos/micro-gpt/</h3>
+<ul>
+<li><a href="demos-micro-gpt-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-micro-gpt-micro-gpt.xtl.html">micro-gpt.xtl</a></li>
+</ul>
+<h3>demos/moe-finetune/</h3>
+<ul>
+<li><a href="demos-moe-finetune-base.xtl.html">base.xtl</a></li>
+<li><a href="demos-moe-finetune-moe-finetune.xtl.html">moe-finetune.xtl</a></li>
+</ul>
+<h3>demos/moe-router/</h3>
+<ul>
+<li><a href="demos-moe-router-moe-router.xtl.html">moe-router.xtl</a></li>
+</ul>
+<h3>demos/net-macro/</h3>
+<ul>
+<li><a href="demos-net-macro-net-macro.xtl.html">net-macro.xtl</a></li>
+<li><a href="demos-net-macro-train-it.xtl.html">train-it.xtl</a></li>
+</ul>
+<h3>demos/pipelines/</h3>
+<ul>
+<li><a href="demos-pipelines-diffusion.xtl.html">diffusion.xtl</a></li>
+<li><a href="demos-pipelines-equations.xtl.html">equations.xtl</a></li>
+<li><a href="demos-pipelines-pipelines.xtl.html">pipelines.xtl</a></li>
+<li><a href="demos-pipelines-rosetta.xtl.html">rosetta.xtl</a></li>
+</ul>
+<h3>demos/ternary-net/</h3>
+<ul>
+<li><a href="demos-ternary-net-ternary-net.xtl.html">ternary-net.xtl</a></li>
+</ul>
+<h3>demos/train-live/</h3>
+<ul>
+<li><a href="demos-train-live-train-live.xtl.html">train-live.xtl</a></li>
+</ul>
+<h3>demos/world-model/</h3>
+<ul>
+<li><a href="demos-world-model-world-model.xtl.html">world-model.xtl</a></li>
+</ul>
+<h3>libs/Activations/demos/</h3>
+<ul>
+<li><a href="libs-Activations-demos-curves.xtl.html">curves.xtl</a></li>
+</ul>
+<h3>libs/Activations/src/</h3>
+<ul>
+<li><a href="libs-Activations-src-Activations.xtl.html">Activations.xtl</a></li>
+</ul>
+<h3>libs/Attention/demos/</h3>
+<ul>
+<li><a href="libs-Attention-demos-previous.xtl.html">previous.xtl</a></li>
+</ul>
+<h3>libs/Attention/src/</h3>
+<ul>
+<li><a href="libs-Attention-src-Attention.xtl.html">Attention.xtl</a></li>
+</ul>
+<h3>libs/Conv/demos/</h3>
+<ul>
+<li><a href="libs-Conv-demos-edges.xtl.html">edges.xtl</a></li>
+</ul>
+<h3>libs/Conv/src/</h3>
+<ul>
+<li><a href="libs-Conv-src-Conv.xtl.html">Conv.xtl</a></li>
+</ul>
+<h3>libs/Embed/demos/</h3>
+<ul>
+<li><a href="libs-Embed-demos-pets.xtl.html">pets.xtl</a></li>
+</ul>
+<h3>libs/Embed/src/</h3>
+<ul>
+<li><a href="libs-Embed-src-Embed.xtl.html">Embed.xtl</a></li>
+</ul>
+<h3>libs/Flow/demos/</h3>
+<ul>
+<li><a href="libs-Flow-demos-mlp.xtl.html">mlp.xtl</a></li>
+</ul>
+<h3>libs/Flow/src/</h3>
+<ul>
+<li><a href="libs-Flow-src-Flow.xtlm.html">Flow.xtlm</a></li>
+</ul>
+<h3>libs/HC/demos/</h3>
+<ul>
+<li><a href="libs-HC-demos-depth.xtl.html">depth.xtl</a></li>
+</ul>
+<h3>libs/HC/src/</h3>
+<ul>
+<li><a href="libs-HC-src-HC.xtl.html">HC.xtl</a></li>
+</ul>
+<h3>libs/Integrals/demos/</h3>
+<ul>
+<li><a href="libs-Integrals-demos-convolution.xtl.html">convolution.xtl</a></li>
+<li><a href="libs-Integrals-demos-gelu.xtl.html">gelu.xtl</a></li>
+</ul>
+<h3>libs/Integrals/src/</h3>
+<ul>
+<li><a href="libs-Integrals-src-Integrals.xtlm.html">Integrals.xtlm</a></li>
+</ul>
+<h3>libs/Learn/demos/</h3>
+<ul>
+<li><a href="libs-Learn-demos-blobs.xtl.html">blobs.xtl</a></li>
+</ul>
+<h3>libs/Learn/src/</h3>
+<ul>
+<li><a href="libs-Learn-src-Learn.xtl.html">Learn.xtl</a></li>
+</ul>
+<h3>libs/LoRA/demos/</h3>
+<ul>
+<li><a href="libs-LoRA-demos-sizes.xtl.html">sizes.xtl</a></li>
+</ul>
+<h3>libs/LoRA/src/</h3>
+<ul>
+<li><a href="libs-LoRA-src-LoRA.xtl.html">LoRA.xtl</a></li>
+<li><a href="libs-LoRA-src-LoRA.xtlm.html">LoRA.xtlm</a></li>
+</ul>
+<h3>libs/MoE/demos/</h3>
+<ul>
+<li><a href="libs-MoE-demos-routing.xtl.html">routing.xtl</a></li>
+</ul>
+<h3>libs/MoE/src/</h3>
+<ul>
+<li><a href="libs-MoE-src-MoE.xtl.html">MoE.xtl</a></li>
+</ul>
+<h3>libs/Net/demos/</h3>
+<ul>
+<li><a href="libs-Net-demos-train-xor.xtl.html">train-xor.xtl</a></li>
+<li><a href="libs-Net-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/Net/src/</h3>
+<ul>
+<li><a href="libs-Net-src-Net.xtlm.html">Net.xtlm</a></li>
+</ul>
+<h3>libs/NN/demos/</h3>
+<ul>
+<li><a href="libs-NN-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/NN/src/</h3>
+<ul>
+<li><a href="libs-NN-src-NN.xtl.html">NN.xtl</a></li>
+</ul>
+<h3>libs/Norm/demos/</h3>
+<ul>
+<li><a href="libs-Norm-demos-rows.xtl.html">rows.xtl</a></li>
+</ul>
+<h3>libs/Norm/src/</h3>
+<ul>
+<li><a href="libs-Norm-src-Norm.xtl.html">Norm.xtl</a></li>
+</ul>
+<h3>libs/Optim/demos/</h3>
+<ul>
+<li><a href="libs-Optim-demos-bowl.xtl.html">bowl.xtl</a></li>
+<li><a href="libs-Optim-demos-decay.xtl.html">decay.xtl</a></li>
+</ul>
+<h3>libs/Optim/src/</h3>
+<ul>
+<li><a href="libs-Optim-src-Optim.xtl.html">Optim.xtl</a></li>
+</ul>
+<h3>libs/Quant/demos/</h3>
+<ul>
+<li><a href="libs-Quant-demos-formats.xtl.html">formats.xtl</a></li>
+</ul>
+<h3>libs/Quant/src/</h3>
+<ul>
+<li><a href="libs-Quant-src-Quant.xtl.html">Quant.xtl</a></li>
+</ul>
+<h3>libs/Sample/demos/</h3>
+<ul>
+<li><a href="libs-Sample-demos-next.xtl.html">next.xtl</a></li>
+</ul>
+<h3>libs/Sample/src/</h3>
+<ul>
+<li><a href="libs-Sample-src-Sample.xtl.html">Sample.xtl</a></li>
+</ul>
+<h3>std/</h3>
+<ul>
+<li><a href="std-Svg.xtl.html">Svg.xtl</a></li>
+<li><a href="std-System.xtlm.html">System.xtlm</a></li>
+</ul>
+<h3>work/libs/Check/src/</h3>
+<ul>
+<li><a href="work-libs-Check-src-Check.xtl.html">Check.xtl</a></li>
+<li><a href="work-libs-Check-src-Check.xtlm.html">Check.xtlm</a></li>
+</ul>
+<h3>work/libs/Equations/src/</h3>
+<ul>
+<li><a href="work-libs-Equations-src-Equations.xtl.html">Equations.xtl</a></li>
+<li><a href="work-libs-Equations-src-Equations.xtlm.html">Equations.xtlm</a></li>
+</ul>
+<h3>work/libs/Format/src/</h3>
+<ul>
+<li><a href="work-libs-Format-src-Format.xtl.html">Format.xtl</a></li>
+</ul>
+<h3>work/libs/Lists/src/</h3>
+<ul>
+<li><a href="work-libs-Lists-src-Lists.xtl.html">Lists.xtl</a></li>
+</ul>
+<h3>work/libs/Plot/src/</h3>
+<ul>
+<li><a href="work-libs-Plot-src-Plot.xtl.html">Plot.xtl</a></li>
+</ul>
+<h3>work/libs/Strings/src/</h3>
+<ul>
+<li><a href="work-libs-Strings-src-Strings.xtl.html">Strings.xtl</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+<h2>On this page</h2>
+<ul>
+<li><a href="#section-1">The tokens (moe-finetune's data/)</a></li>
+<li class="item"><a href="#u.r_ead"><span class="c-userfunc">ᵘr̲ead</span></a></li>
+<li class="item"><a href="#u.c_olumns"><span class="c-userfunc">ᵘc̲olumns</span></a></li>
+<li class="item"><a href="#x">x</a></li>
+<li class="item"><a href="#Y">Y</a></li>
+<li class="item"><a href="#kinds">kinds</a></li>
+<li class="item"><a href="#xt">xt</a></li>
+<li class="item"><a href="#Yt">Yt</a></li>
+<li class="item"><a href="#kindst">kindst</a></li>
+<li class="item"><a href="#xn">xn</a></li>
+<li class="item"><a href="#Yn">Yn</a></li>
+<li class="item"><a href="#xnt">xnt</a></li>
+<li class="item"><a href="#Ynt">Ynt</a></li>
+<li class="item"><a href="#old">old</a></li>
+<li class="item"><a href="#xo">xo</a></li>
+<li class="item"><a href="#Yo">Yo</a></li>
+<li><a href="#section-2">Fine-tuned, and an adapter kept apart</a></li>
+<li class="item"><a href="#base">base</a></li>
+<li class="item"><a href="#s">s</a></li>
+<li class="item"><a href="#p0">p0</a></li>
+<li class="item"><a href="#u.p_arts"><span class="c-userfunc">ᵘp̲arts</span></a></li>
+<li class="item"><a href="#u.f_orward"><span class="c-userfunc">ᵘf̲orward</span></a></li>
+<li class="item"><a href="#u.a_ccuracy"><span class="c-userfunc">ᵘa̲ccuracy</span></a></li>
+<li class="item"><a href="#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a></li>
+<li class="item"><a href="#u.t_une"><span class="c-userfunc">ᵘt̲une</span></a></li>
+<li><a href="#section-3">A memory, no weight changed</a></li>
+<li class="item"><a href="#D">D</a></li>
+<li class="item"><a href="#u.g_et"><span class="c-userfunc">ᵘg̲et</span></a></li>
+<li class="item"><a href="#Wt">Wt</a></li>
+<li class="item"><a href="#u.r_ms"><span class="c-userfunc">ᵘr̲ms</span></a></li>
+<li class="item"><a href="#u.c_ols"><span class="c-userfunc">ᵘc̲ols</span></a></li>
+<li class="item"><a href="#u.h_ead"><span class="c-userfunc">ᵘh̲ead</span></a></li>
+<li class="item"><a href="#u.l_ayer"><span class="c-userfunc">ᵘl̲ayer</span></a></li>
+<li class="item"><a href="#u.r_un"><span class="c-userfunc">ᵘr̲un</span></a></li>
+<li class="item"><a href="#keep">keep</a></li>
+<li class="item"><a href="#mem">mem</a></li>
+<li class="item"><a href="#before">before</a></li>
+<li class="item"><a href="#u.p_rompt"><span class="c-userfunc">ᵘp̲rompt</span></a></li>
+<li class="item"><a href="#u.a_sk"><span class="c-userfunc">ᵘa̲sk</span></a></li>
+<li><a href="#section-4">The three ways, measured</a></li>
+<li class="item"><a href="#tuned">tuned</a></li>
+<li class="item"><a href="#adapter">adapter</a></li>
+<li class="item"><a href="#xn0">xn0</a></li>
+<li class="item"><a href="#vn0">vn0</a></li>
+<li class="item"><a href="#xn1">xn1</a></li>
+<li class="item"><a href="#vn1">vn1</a></li>
+<li class="item"><a href="#xo1">xo1</a></li>
+<li class="item"><a href="#vo1">vo1</a></li>
+<li class="item"><a href="#icl">icl</a></li>
+<li class="item"><a href="#cb">cb</a></li>
+<li class="item"><a href="#ca">ca</a></li>
+<li class="item"><a href="#cm">cm</a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1><span class="kind">program</span>demos/icl-vs-finetune/icl-vs-finetune.xtl</h1>
+<div class="doc">
+<p>In-context learning against fine-tuning: the moe-finetune demo's
+task, a tiny mixture-of-experts whose kind 3 gets a new rule, given
+three ways. Fine-tuned: every weight trained on the new task's 200
+tokens (the old kinds forgotten). An adapter kept apart: LoRA on the
+shared layer and every expert, the base frozen, switched on for the
+new task's requests only. A memory (XSkill's idea, arXiv 2603.12056,
+at toy size): the tokens seen, with their classes, kept; a request's
+16 most similar retrieved into the prompt of an in-context model (the
+icl-trained demo's transformer, trained by train/ on rules drawn
+afresh for every prompt, so it never saw this task's), and no weight
+changed. For each: the new task's accuracy, the old task's, the bytes
+kept for the new task, the multiply-adds a request.</p>
+</div>
+<p class="meta"><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html">source</a> &middot; imports <code><span class="c-error">moe:</span></code> <a href="libs-MoE-src-MoE.xtl.html">libs/MoE/src/MoE.xtl</a>; <code><span class="c-error">op:</span></code> <a href="libs-Optim-src-Optim.xtl.html">libs/Optim/src/Optim.xtl</a>; <code><span class="c-error">lo:</span></code> <a href="libs-LoRA-src-LoRA.xtl.html">libs/LoRA/src/LoRA.xtl</a> <a href="libs-LoRA-src-LoRA.xtlm.html">libs/LoRA/src/LoRA.xtlm</a>; <code><span class="c-error">act:</span></code> <a href="libs-Activations-src-Activations.xtl.html">libs/Activations/src/Activations.xtl</a>; <code><span class="c-error">at:</span></code> <a href="libs-Attention-src-Attention.xtl.html">libs/Attention/src/Attention.xtl</a></p>
+<h2 class="section" id="section-1">The tokens (moe-finetune's data/)</h2>
+<div class="item" id="u.r_ead">
+<h3><a href="#u.r_ead"><span class="c-userfunc">ᵘr̲ead</span></a> <span class="type">: Char -&gt; ((Float, Float), Int)</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L25">line 25</a></div>
+<div class="doc">
+<p><code><span class="c-builtin">r̲ead</span> file</code>: (x, the classes one-hot, the kinds) of a data file:
+the inputs (9 x N, the 9th a constant 1), the kinds, the classes.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘr̲ead</span> ← <span class="c-depth0">{</span> file →
+  v ← <a href="builtins.html#n_umbers" class="c-builtin">n̲umbers</a> <a href="builtins.html#-5b-5dN_GET" class="c-builtin">⎕N̲GET</a> file
+  N ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> v<span class="c-depth1">)</span> <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> <span class="c-number">11</span>
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-depth3">(</span><span class="c-number">9</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> N<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth3">(</span><span class="c-number">9</span> <a href="builtins.html#-2a" class="c-symbol">×</a> N<span class="c-depth3">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> v, <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth3">(</span><a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> <span class="c-number">3</span><span class="c-depth3">)</span> <span class="c-symbol">'</span><a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_able" class="c-builtin">t̲able</a> <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-depth3">(</span><a href="builtins.html#n_eg" class="c-builtin">n̲eg</a> N<span class="c-depth3">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> v<span class="c-depth2">)</span>, <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> N <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-depth2">(</span><span class="c-number">9</span> <a href="builtins.html#-2a" class="c-symbol">×</a> N<span class="c-depth2">)</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> v<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#x">x</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xt">xt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xnt">xnt</a></div>
+</div>
+<div class="item" id="u.c_olumns">
+<h3><a href="#u.c_olumns"><span class="c-userfunc">ᵘc̲olumns</span></a> <span class="type">: Int -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L31">line 31</a></div>
+<div class="doc">
+<p><code>idx <span class="c-builtin">c̲olumns</span> M</code>: the columns (tokens) idx of M.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘc̲olumns</span> ← <span class="c-depth0">{</span> idx M → M <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth1">(</span><a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> M<span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_able" class="c-builtin">t̲able</a> idx <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.p_rompt"><span class="c-userfunc">ᵘp̲rompt</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_sk"><span class="c-userfunc">ᵘa̲sk</span></a></div>
+</div>
+<div class="item" id="x">
+<h3><a href="#x">x</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L32">line 32</a></div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#x">x</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Y">Y</a><span class="c-depth1">)</span>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#kinds">kinds</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/train.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#x">x</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#before">before</a></div>
+</div>
+<div class="item" id="Y">
+<h3><a href="#Y">Y</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L32">line 32</a></div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#x">x</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Y">Y</a><span class="c-depth1">)</span>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#kinds">kinds</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/train.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#x">x</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#before">before</a></div>
+</div>
+<div class="item" id="kinds">
+<h3><a href="#kinds">kinds</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L32">line 32</a></div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#x">x</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Y">Y</a><span class="c-depth1">)</span>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#kinds">kinds</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/train.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#x">x</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#keep">keep</a></div>
+</div>
+<div class="item" id="xt">
+<h3><a href="#xt">xt</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L33">line 33</a></div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xt">xt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yt">Yt</a><span class="c-depth1">)</span>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#kindst">kindst</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/test.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xt">xt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a></div>
+</div>
+<div class="item" id="Yt">
+<h3><a href="#Yt">Yt</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L33">line 33</a></div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xt">xt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yt">Yt</a><span class="c-depth1">)</span>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#kindst">kindst</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/test.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xt">xt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a></div>
+</div>
+<div class="item" id="kindst">
+<h3><a href="#kindst">kindst</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L33">line 33</a></div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xt">xt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yt">Yt</a><span class="c-depth1">)</span>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#kindst">kindst</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/test.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xt">xt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#old">old</a></div>
+</div>
+<div class="item" id="xn">
+<h3><a href="#xn">xn</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L36">line 36</a></div>
+<div class="doc">
+<p>The new task: kind 3 by its new rule, 200 tokens to learn from, 200
+held out. The old task: the held-out tokens of kinds 1, 2 and 4 (300).</p>
+</div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yn">Yn</a><span class="c-depth1">)</span>, _<span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/shift-train.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a></div>
+</div>
+<div class="item" id="Yn">
+<h3><a href="#Yn">Yn</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L36">line 36</a></div>
+<div class="doc">
+<p>The new task: kind 3 by its new rule, 200 tokens to learn from, 200
+held out. The old task: the held-out tokens of kinds 1, 2 and 4 (300).</p>
+</div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yn">Yn</a><span class="c-depth1">)</span>, _<span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/shift-train.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a></div>
+</div>
+<div class="item" id="xnt">
+<h3><a href="#xnt">xnt</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L37">line 37</a></div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xnt">xnt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Ynt">Ynt</a><span class="c-depth1">)</span>, _<span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/shift-test.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xnt">xnt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L157">demos/icl-vs-finetune/icl-vs-finetune.xtl:157</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L158">demos/icl-vs-finetune/icl-vs-finetune.xtl:158</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L159">demos/icl-vs-finetune/icl-vs-finetune.xtl:159</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L160">demos/icl-vs-finetune/icl-vs-finetune.xtl:160</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn0">xn0</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn1">xn1</a></div>
+</div>
+<div class="item" id="Ynt">
+<h3><a href="#Ynt">Ynt</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L37">line 37</a></div>
+<pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xnt">xnt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Ynt">Ynt</a><span class="c-depth1">)</span>, _<span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ead" class="c-userfunc">ᵘr̲ead</a> <span class="c-string">&quot;data/shift-test.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xnt">xnt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L157">demos/icl-vs-finetune/icl-vs-finetune.xtl:157</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L158">demos/icl-vs-finetune/icl-vs-finetune.xtl:158</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L159">demos/icl-vs-finetune/icl-vs-finetune.xtl:159</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L160">demos/icl-vs-finetune/icl-vs-finetune.xtl:160</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn0">xn0</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn1">xn1</a></div>
+</div>
+<div class="item" id="old">
+<h3><a href="#old">old</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L38">line 38</a></div>
+<pre class="code">old ← <a href="builtins.html#w_here" class="c-builtin">w̲here</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#kindst">kindst</a> <a href="builtins.html#-21-3d" class="c-symbol">≠</a> <span class="c-number">3</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a></div>
+</div>
+<div class="item" id="xo">
+<h3><a href="#xo">xo</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L39">line 39</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yo">Yo</a><span class="c-depth0">)</span> ← <span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#old">old</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_olumns" class="c-userfunc">ᵘc̲olumns</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xt">xt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#old">old</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_olumns" class="c-userfunc">ᵘc̲olumns</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yt">Yt</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L157">demos/icl-vs-finetune/icl-vs-finetune.xtl:157</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L158">demos/icl-vs-finetune/icl-vs-finetune.xtl:158</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L159">demos/icl-vs-finetune/icl-vs-finetune.xtl:159</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L160">demos/icl-vs-finetune/icl-vs-finetune.xtl:160</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo1">xo1</a></div>
+</div>
+<div class="item" id="Yo">
+<h3><a href="#Yo">Yo</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L39">line 39</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yo">Yo</a><span class="c-depth0">)</span> ← <span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#old">old</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_olumns" class="c-userfunc">ᵘc̲olumns</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xt">xt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#old">old</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_olumns" class="c-userfunc">ᵘc̲olumns</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yt">Yt</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L157">demos/icl-vs-finetune/icl-vs-finetune.xtl:157</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L158">demos/icl-vs-finetune/icl-vs-finetune.xtl:158</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L159">demos/icl-vs-finetune/icl-vs-finetune.xtl:159</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L160">demos/icl-vs-finetune/icl-vs-finetune.xtl:160</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo1">xo1</a></div>
+</div>
+<h2 class="section" id="section-2">Fine-tuned, and an adapter kept apart</h2>
+<div class="item" id="base">
+<h3><a href="#base">base</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L48">line 48</a></div>
+<div class="doc">
+<p>The base (moe-finetune's checkpoint): the shared layer S (8 x 9),
+the router (4 x 8), 4 experts (3 x 8) at top 2; with LoRA adapters
+(rank 2, alpha 4) on the shared layer (aS, bS) and each expert (As,
+Bs), B 0, so they add nothing yet. All 322 numbers in one vector:
+the base's 200, then the adapters' 122.</p>
+</div>
+<pre class="code">base ← <a href="builtins.html#n_umbers" class="c-builtin">n̲umbers</a> <a href="builtins.html#-5b-5dN_GET" class="c-builtin">⎕N̲GET</a> <span class="c-string">&quot;data/base.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#p0">p0</a></div>
+</div>
+<div class="item" id="s">
+<h3><a href="#s">s</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L49">line 49</a></div>
+<pre class="code">s ← <span class="c-number">4.0</span> <a href="libs-LoRA-src-LoRA.xtl.html#l.s_caling" class="c-libfunc">ˡᵒs̲caling</a> <span class="c-number">2</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.f_orward"><span class="c-userfunc">ᵘf̲orward</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a></div>
+</div>
+<div class="item" id="p0">
+<h3><a href="#p0">p0</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L50">line 50</a></div>
+<pre class="code">p0 ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#base">base</a> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth0">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-number">0.3</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1</span> <a href="libs-LoRA-src-LoRA.xtl.html#l.s_eeded" class="c-libfunc">ˡᵒs̲eeded</a> <span class="c-number">2</span> <span class="c-number">9</span><span class="c-depth0">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth0">(</span><span class="c-number">16</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth0">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth0">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-number">0.3</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">2</span> <a href="libs-LoRA-src-LoRA.xtl.html#l.s_eeded" class="c-libfunc">ˡᵒs̲eeded</a> <span class="c-number">8</span> <span class="c-number">8</span><span class="c-depth0">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">24</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.t_une"><span class="c-userfunc">ᵘt̲une</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L157">demos/icl-vs-finetune/icl-vs-finetune.xtl:157</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L160">demos/icl-vs-finetune/icl-vs-finetune.xtl:160</a></div>
+</div>
+<div class="item" id="u.p_arts">
+<h3><a href="#u.p_arts"><span class="c-userfunc">ᵘp̲arts</span></a> <span class="type">: a -&gt; (a, a, a, a, a, a, a)</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L51">line 51</a></div>
+<pre class="code"><span class="c-userfunc">ᵘp̲arts</span> ← <span class="c-depth0">{</span> p → <span class="c-depth1">(</span><span class="c-number">8</span> <span class="c-number">9</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">72</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> p, <span class="c-number">4</span> <span class="c-number">8</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">32</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-number">72</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> p, <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">8</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">96</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-number">104</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> p, <span class="c-number">2</span> <span class="c-number">9</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">18</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-number">200</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> p, <span class="c-number">8</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">16</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-number">218</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> p, <span class="c-number">4</span> <span class="c-number">2</span> <span class="c-number">8</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">64</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-number">234</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> p, <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">298</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> p<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.f_orward"><span class="c-userfunc">ᵘf̲orward</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a></div>
+</div>
+<div class="item" id="u.f_orward">
+<h3><a href="#u.f_orward"><span class="c-userfunc">ᵘf̲orward</span></a> <span class="type">: Float -&gt; Float -&gt; (Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L55">line 55</a></div>
+<div class="doc">
+<p><code>p <span class="c-builtin">f̲orward</span> xs</code>: the shared layer's output and each token's
+probabilities over the 3 classes (every expert run, d_ense, the same
+sum as the top 2's at this size).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘf̲orward</span> ← <span class="c-depth0">{</span> p xs →
+  <span class="c-depth1">(</span>S, R, Ws, aS, bS, As, Bs<span class="c-depth1">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.p_arts" class="c-userfunc">ᵘp̲arts</a> p
+  z ← <a href="builtins.html#t_anh" class="c-builtin">t̲anh</a> <span class="c-depth1">(</span>S, aS, bS, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#s">s</a><span class="c-depth1">)</span> <a href="libs-LoRA-src-LoRA.xtl.html#l.f_orward" class="c-libfunc">ˡᵒf̲orward</a> xs
+  <span class="c-depth1">(</span>z, <a href="libs-MoE-src-MoE.xtl.html#l.s_oftmax" class="c-libfunc">ᵐᵒᵉs̲oftmax</a> <span class="c-depth2">(</span><span class="c-depth3">(</span>Ws, As, Bs, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#s">s</a><span class="c-depth3">)</span>, <span class="c-number">2</span> <a href="libs-MoE-src-MoE.xtl.html#l.t_opk" class="c-libfunc">ᵐᵒᵉt̲opk</a> <a href="libs-MoE-src-MoE.xtl.html#l.s_oftmax" class="c-libfunc">ᵐᵒᵉs̲oftmax</a> R <a href="libs-MoE-src-MoE.xtl.html#l.s_cores" class="c-libfunc">ᵐᵒᵉs̲cores</a> z<span class="c-depth2">)</span> <a href="libs-MoE-src-MoE.xtl.html#l.d_ense" class="c-libfunc">ᵐᵒᵉd̲ense</a> z<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_ccuracy"><span class="c-userfunc">ᵘa̲ccuracy</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a></div>
+</div>
+<div class="item" id="u.a_ccuracy">
+<h3><a href="#u.a_ccuracy"><span class="c-userfunc">ᵘa̲ccuracy</span></a> <span class="type">: Float -&gt; (Float, Float) -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L61">line 61</a></div>
+<div class="doc">
+<p><code>p <span class="c-builtin">a̲ccuracy</span> <span class="c-depth0">(</span>xs, Ys<span class="c-depth0">)</span></code>: the share of tokens whose likeliest class is theirs.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘa̲ccuracy</span> ← <span class="c-depth0">{</span> p <span class="c-depth1">(</span>xs, Ys<span class="c-depth1">)</span> → <span class="c-depth1">(</span>_, P<span class="c-depth1">)</span> ← p <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.f_orward" class="c-userfunc">ᵘf̲orward</a> xs◆ <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> Ys <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1</span> <a href="libs-MoE-src-MoE.xtl.html#l.m_ask" class="c-libfunc">ᵐᵒᵉm̲ask</a> P<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> Ys <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L157">demos/icl-vs-finetune/icl-vs-finetune.xtl:157</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L158">demos/icl-vs-finetune/icl-vs-finetune.xtl:158</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L159">demos/icl-vs-finetune/icl-vs-finetune.xtl:159</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L160">demos/icl-vs-finetune/icl-vs-finetune.xtl:160</a></div>
+</div>
+<div class="item" id="u.s_tep">
+<h3><a href="#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a> <span class="type">: Float -&gt; (Float, Float, Float, Float) -&gt; (Float, Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L66">line 66</a></div>
+<div class="doc">
+<p><code>f <span class="c-builtin">s̲tep</span> <span class="c-depth0">(</span>p, m, v, t<span class="c-depth0">)</span></code>: Adam (rate 0.02) on the new tokens'
+cross-entropy, the numbers flagged by f: each token's two experts
+held fixed (MoE's gradients), then through tanh to the shared layer
+and its adapter (LoRA's).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘs̲tep</span> ← <span class="c-depth0">{</span> f <span class="c-depth1">(</span>p, m, v, t<span class="c-depth1">)</span> →
+  <span class="c-depth1">(</span>S, R, Ws, aS, bS, As, Bs<span class="c-depth1">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.p_arts" class="c-userfunc">ᵘp̲arts</a> p
+  <span class="c-depth1">(</span>z, P<span class="c-depth1">)</span> ← p <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.f_orward" class="c-userfunc">ᵘf̲orward</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>
+  g ← <span class="c-depth1">(</span>P <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yn">Yn</a><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>
+  <span class="c-depth1">(</span>dR, dAs, dBs, dz<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>R, <span class="c-depth2">(</span>Ws, As, Bs, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#s">s</a><span class="c-depth2">)</span>, <span class="c-number">2</span><span class="c-depth1">)</span> <a href="libs-MoE-src-MoE.xtl.html#l.g_rads" class="c-libfunc">ᵐᵒᵉg̲rads</a> <span class="c-depth1">(</span>z, g<span class="c-depth1">)</span>
+  dW ← <span class="c-depth1">(</span>R, <span class="c-depth2">(</span>Ws, As, Bs, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#s">s</a><span class="c-depth2">)</span>, <span class="c-number">2</span><span class="c-depth1">)</span> <a href="libs-MoE-src-MoE.xtl.html#l.g_radsW" class="c-libfunc">ᵐᵒᵉg̲radsW</a> <span class="c-depth1">(</span>z, g<span class="c-depth1">)</span>
+  gz ← dz <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> z <a href="builtins.html#-2a" class="c-symbol">×</a> z
+  <span class="c-depth1">(</span>daS, dbS, _<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>S, aS, bS, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#s">s</a><span class="c-depth1">)</span> <a href="libs-LoRA-src-LoRA.xtl.html#l.g_rads" class="c-libfunc">ˡᵒg̲rads</a> <span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>, gz<span class="c-depth1">)</span>
+  dS ← gz <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>
+  <span class="c-depth1">(</span>p2, m2, v2<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><span class="c-number">0.02</span>, t<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_dam" class="c-libfunc">ᵒᵖa̲dam</a> <span class="c-depth1">(</span>p, m, v, f <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dS<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dR<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dW<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> daS<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dbS<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dAs<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dBs<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>p2, m2, v2, t <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span><span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.t_une"><span class="c-userfunc">ᵘt̲une</span></a></div>
+</div>
+<div class="item" id="u.t_une">
+<h3><a href="#u.t_une"><span class="c-userfunc">ᵘt̲une</span></a> <span class="type">: Float -&gt; Int -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L79">line 79</a></div>
+<div class="doc">
+<p><code>f <span class="c-builtin">t̲une</span> steps</code>: the base trained for steps on the new task, the numbers f flags.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘt̲une</span> ← <span class="c-depth0">{</span> f steps → <span class="c-depth1">(</span>p, _, _, _<span class="c-depth1">)</span> ← steps <span class="c-quote">'</span><span class="c-depth1">{</span> st → f <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.s_tep" class="c-userfunc">ᵘs̲tep</a> st <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#p0">p0</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#p0">p0</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#p0">p0</a>, <span class="c-number">1</span><span class="c-depth1">)</span>◆ p <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#tuned">tuned</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#adapter">adapter</a></div>
+</div>
+<h2 class="section" id="section-3">A memory, no weight changed</h2>
+<div class="item" id="D">
+<h3><a href="#D">D</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L87">line 87</a></div>
+<div class="doc">
+<p>The in-context model (data/icl/, just icl-vs-finetune-data): an input
+layer (12 x 64: a token's 8 features, its class one-hot, a query
+flag), 4 layers of 4 heads of 16 and a SwiGLU layer of 128, the last
+norm, the unembedding to the 3 classes. Every matrix as x times it.</p>
+</div>
+<pre class="code">D ← <span class="c-number">64</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Wt">Wt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ms"><span class="c-userfunc">ᵘr̲ms</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#icl">icl</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#cm">cm</a></div>
+</div>
+<div class="item" id="u.g_et">
+<h3><a href="#u.g_et"><span class="c-userfunc">ᵘg̲et</span></a> <span class="type">: Char -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L88">line 88</a></div>
+<pre class="code"><span class="c-userfunc">ᵘg̲et</span> ← <span class="c-depth0">{</span> name → <a href="builtins.html#n_umbers" class="c-builtin">n̲umbers</a> <a href="builtins.html#-5b-5dN_GET" class="c-builtin">⎕N̲GET</a> <span class="c-string">&quot;data/icl/&quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> name <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;.txt&quot;</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Wt">Wt</a></div>
+</div>
+<div class="item" id="Wt">
+<h3><a href="#Wt">Wt</a> <span class="type">: (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L89">line 89</a></div>
+<pre class="code">Wt ← <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-number">12</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a><span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;inp&quot;</span>, <span class="c-number">4</span> <span class="c-number">64</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;g1&quot;</span>, <span class="c-number">4</span> <span class="c-number">64</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;g2&quot;</span>, <span class="c-number">4</span> <span class="c-number">64</span> <span class="c-number">64</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;wq&quot;</span>, <span class="c-number">4</span> <span class="c-number">64</span> <span class="c-number">64</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;wk&quot;</span>, <span class="c-number">4</span> <span class="c-number">64</span> <span class="c-number">64</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;wv&quot;</span>, <span class="c-number">4</span> <span class="c-number">64</span> <span class="c-number">64</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;wo&quot;</span>, <span class="c-number">4</span> <span class="c-number">64</span> <span class="c-number">128</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;wg&quot;</span>, <span class="c-number">4</span> <span class="c-number">64</span> <span class="c-number">128</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;wu&quot;</span>, <span class="c-number">4</span> <span class="c-number">128</span> <span class="c-number">64</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;wd&quot;</span>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;gf&quot;</span>, <span class="c-depth1">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">3</span><span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.g_et" class="c-userfunc">ᵘg̲et</a> <span class="c-string">&quot;un&quot;</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.l_ayer"><span class="c-userfunc">ᵘl̲ayer</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_un"><span class="c-userfunc">ᵘr̲un</span></a></div>
+</div>
+<div class="item" id="u.r_ms">
+<h3><a href="#u.r_ms"><span class="c-userfunc">ᵘr̲ms</span></a> <span class="type">: Float -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L91">line 91</a></div>
+<div class="doc">
+<p>RMS norm with a gain (eps 1e-6, as the trainer's).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘr̲ms</span> ← <span class="c-depth0">{</span> g X → <span class="c-depth1">(</span><span class="c-depth2">(</span><a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> X<span class="c-depth2">)</span> <span class="c-builtin">'</span><a href="builtins.html#r_ight" class="c-builtin">r̲ight</a> <a href="builtins.html#t_able" class="c-builtin">t̲able</a> g<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> X <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">0.000001</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth3">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> X <a href="builtins.html#-2a" class="c-symbol">×</a> X<span class="c-depth3">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a><span class="c-depth2">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span><span class="c-depth1">)</span> <span class="c-builtin">'</span><a href="builtins.html#l_eft" class="c-builtin">l̲eft</a> <a href="builtins.html#t_able" class="c-builtin">t̲able</a> <a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.l_ayer"><span class="c-userfunc">ᵘl̲ayer</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_un"><span class="c-userfunc">ᵘr̲un</span></a></div>
+</div>
+<div class="item" id="u.c_ols">
+<h3><a href="#u.c_ols"><span class="c-userfunc">ᵘc̲ols</span></a> <span class="type">: Int -&gt; a -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L93">line 93</a></div>
+<div class="doc">
+<p>Columns c of a matrix; head j's (16 of the 64).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘc̲ols</span> ← <span class="c-depth0">{</span> c W → <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> c <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> W <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.l_ayer"><span class="c-userfunc">ᵘl̲ayer</span></a></div>
+</div>
+<div class="item" id="u.h_ead">
+<h3><a href="#u.h_ead"><span class="c-userfunc">ᵘh̲ead</span></a> <span class="type">: Int -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L94">line 94</a></div>
+<pre class="code"><span class="c-userfunc">ᵘh̲ead</span> ← <span class="c-depth0">{</span> j → <span class="c-depth1">(</span><span class="c-number">16</span> <a href="builtins.html#-2a" class="c-symbol">×</a> j <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> <span class="c-number">16</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.l_ayer"><span class="c-userfunc">ᵘl̲ayer</span></a></div>
+</div>
+<div class="item" id="u.l_ayer">
+<h3><a href="#u.l_ayer"><span class="c-userfunc">ᵘl̲ayer</span></a> <span class="type">: Int -&gt; Float -&gt; (Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L98">line 98</a></div>
+<div class="doc">
+<p>Layer l on the stream X (n x 64): four causal heads, through Wo,
+added back; then the SwiGLU layer, added back. Gives the new stream
+and each head's attention from the last row (4 x n).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘl̲ayer</span> ← <span class="c-depth0">{</span> l X →
+  <span class="c-depth1">(</span>_, g1, g2, Wq, Wk, Wv, Wo, Wg, Wu, Wd, _, _<span class="c-depth1">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Wt">Wt</a>
+  n ← <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> X
+  hN ← <span class="c-depth1">(</span>l <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> g1<span class="c-depth1">)</span> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ms" class="c-userfunc">ᵘr̲ms</a> X
+  <span class="c-depth1">(</span>_, O, looks<span class="c-depth1">)</span> ← <span class="c-number">4</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>j, O, ls<span class="c-depth2">)</span> →
+    c ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.h_ead" class="c-userfunc">ᵘh̲ead</a> j
+    A ← <span class="c-depth2">(</span><a href="libs-Attention-src-Attention.xtl.html#l.c_ausal" class="c-libfunc">ᵃᵗc̲ausal</a> n<span class="c-depth2">)</span> <a href="libs-Attention-src-Attention.xtl.html#l.w_eights" class="c-libfunc">ᵃᵗw̲eights</a> <span class="c-depth2">(</span>c <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_ols" class="c-userfunc">ᵘc̲ols</a> l <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Wq, c <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_ols" class="c-userfunc">ᵘc̲ols</a> l <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Wk<span class="c-depth2">)</span> <a href="libs-Attention-src-Attention.xtl.html#l.s_cores" class="c-libfunc">ᵃᵗs̲cores</a> hN
+    <span class="c-depth2">(</span>j <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, O <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> A <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> hN <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> c <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_ols" class="c-userfunc">ᵘc̲ols</a> l <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Wv, ls <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> A<span class="c-depth2">)</span>
+  <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-depth2">(</span>n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">0</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span>, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  X2 ← X <a href="builtins.html#-2b" class="c-symbol">+</a> O <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> l <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Wo
+  <span class="c-depth1">(</span>X2 <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth2">(</span><span class="c-depth3">(</span>l <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Wg, l <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Wu<span class="c-depth3">)</span> <a href="libs-Activations-src-Activations.xtl.html#l.s_wiglu" class="c-libfunc">ᵃᶜᵗs̲wiglu</a> <span class="c-depth3">(</span>l <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> g2<span class="c-depth3">)</span> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ms" class="c-userfunc">ᵘr̲ms</a> X2<span class="c-depth2">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> l <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Wd, <span class="c-depth2">(</span><span class="c-number">4</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> looks<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_un"><span class="c-userfunc">ᵘr̲un</span></a></div>
+</div>
+<div class="item" id="u.r_un">
+<h3><a href="#u.r_un"><span class="c-userfunc">ᵘr̲un</span></a> <span class="type">: Float -&gt; (Float, Box Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L112">line 112</a></div>
+<div class="doc">
+<p><code><span class="c-builtin">r̲un</span> F</code>: the prompt's rows (n x 12) through the model: the query's
+logits over the 3 classes, and each layer's heads' attention from it.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘr̲un</span> ← <span class="c-depth0">{</span> F →
+  <span class="c-depth1">(</span>inp, _, _, _, _, _, _, _, _, _, gf, U<span class="c-depth1">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Wt">Wt</a>
+  <span class="c-depth1">(</span>_, XL, As<span class="c-depth1">)</span> ← <span class="c-number">4</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>l, X, As<span class="c-depth2">)</span> → <span class="c-depth2">(</span>X2, a<span class="c-depth2">)</span> ← l <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.l_ayer" class="c-userfunc">ᵘl̲ayer</a> X◆ <span class="c-depth2">(</span>l <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, X2, As <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#e_nclose" class="c-builtin">e̲nclose</a> a<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, F <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> inp, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="builtins.html#e_nclose" class="c-builtin">e̲nclose</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> XL<span class="c-depth3">)</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> gf <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_ms" class="c-userfunc">ᵘr̲ms</a> XL<span class="c-depth2">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> U, As<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_sk"><span class="c-userfunc">ᵘa̲sk</span></a></div>
+</div>
+<div class="item" id="keep">
+<h3><a href="#keep">keep</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L121">line 121</a></div>
+<div class="doc">
+<p>The memory: the tokens seen, with their classes: the old training
+tokens of kinds 1, 2 and 4, then the new task's 200 (8 x 800 features,
+3 x 800 classes one-hot). Before the new task, the old training
+tokens, kind 3's by its old rule.</p>
+</div>
+<pre class="code">keep ← <a href="builtins.html#w_here" class="c-builtin">w̲here</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#kinds">kinds</a> <a href="builtins.html#-21-3d" class="c-symbol">≠</a> <span class="c-number">3</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a></div>
+</div>
+<div class="item" id="mem">
+<h3><a href="#mem">mem</a> <span class="type">: (Float, Float)</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L122">line 122</a></div>
+<pre class="code">mem ← <span class="c-depth0">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">8</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#keep">keep</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_olumns" class="c-userfunc">ᵘc̲olumns</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#x">x</a><span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">8</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn">xn</a>, <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#keep">keep</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_olumns" class="c-userfunc">ᵘc̲olumns</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Y">Y</a><span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yn">Yn</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn1">xn1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo1">xo1</a></div>
+</div>
+<div class="item" id="before">
+<h3><a href="#before">before</a> <span class="type">: (Float, Float)</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L123">line 123</a></div>
+<pre class="code">before ← <span class="c-depth0">(</span><span class="c-number">8</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#x">x</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Y">Y</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn0">xn0</a></div>
+</div>
+<div class="item" id="u.p_rompt">
+<h3><a href="#u.p_rompt"><span class="c-userfunc">ᵘp̲rompt</span></a> <span class="type">: (Float, Float) -&gt; Float -&gt; (Int, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L128">line 128</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>Mx, Mc<span class="c-depth0">)</span> <span class="c-builtin">p̲rompt</span> q</code>: the 16 tokens most like q (the cosine of their
+features), least like first, and the prompt: their features and
+classes, a 0 flag, then q's features, no class and the query's flag
+(17 x 12).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘp̲rompt</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>Mx, Mc<span class="c-depth1">)</span> q →
+  top ← <span class="c-depth1">(</span><a href="builtins.html#n_eg" class="c-builtin">n̲eg</a> <span class="c-number">16</span><span class="c-depth1">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <a href="builtins.html#g_rade" class="c-builtin">g̲rade</a> <span class="c-depth1">(</span>q <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> Mx<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₁</a> Mx <a href="builtins.html#-2a" class="c-symbol">×</a> Mx<span class="c-depth1">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span>
+  <span class="c-depth1">(</span>top, <span class="c-depth2">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth3">(</span>top <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_olumns" class="c-userfunc">ᵘc̲olumns</a> Mx<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth3">(</span>top <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_olumns" class="c-userfunc">ᵘc̲olumns</a> Mc<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <span class="c-number">16</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <span class="c-number">12</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> q <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span><span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_sk"><span class="c-userfunc">ᵘa̲sk</span></a></div>
+</div>
+<div class="item" id="u.a_sk">
+<h3><a href="#u.a_sk"><span class="c-userfunc">ᵘa̲sk</span></a> <span class="type">: (Float, Float) -&gt; (Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L135">line 135</a></div>
+<div class="doc">
+<p><code>m <span class="c-builtin">a̲sk</span> <span class="c-depth0">(</span>xs, Ys<span class="c-depth0">)</span></code>: the memory m asked each token of xs: the share the
+in-context model answers right, and the share the retriever alone
+does (the class most of the 16 hold).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘa̲sk</span> ← <span class="c-depth0">{</span> m <span class="c-depth1">(</span>xs, Ys<span class="c-depth1">)</span> →
+  N ← <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> xs
+  <span class="c-depth1">(</span>_, right, voted<span class="c-depth1">)</span> ← N <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>k, right, voted<span class="c-depth2">)</span> →
+    <span class="c-depth2">(</span>top, F<span class="c-depth2">)</span> ← m <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.p_rompt" class="c-userfunc">ᵘp̲rompt</a> <span class="c-number">8</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> k <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> xs
+    <span class="c-depth2">(</span>lg, _<span class="c-depth2">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.r_un" class="c-userfunc">ᵘr̲un</a> F
+    y ← k <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Ys
+    <span class="c-depth2">(</span>_, Mc<span class="c-depth2">)</span> ← m
+    <span class="c-depth2">(</span>k <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, right <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth3">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#g_rade" class="c-builtin">g̲rade</a> <a href="builtins.html#n_eg" class="c-builtin">n̲eg</a> lg<span class="c-depth3">)</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> y, voted <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth3">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#g_rade" class="c-builtin">g̲rade</a> <a href="builtins.html#n_eg" class="c-builtin">n̲eg</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> top <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.c_olumns" class="c-userfunc">ᵘc̲olumns</a> Mc<span class="c-depth3">)</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> y<span class="c-depth2">)</span>
+  <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0.0</span>, <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>right <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> N, voted <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> N<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn0">xn0</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn1">xn1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo1">xo1</a></div>
+</div>
+<h2 class="section" id="section-4">The three ways, measured</h2>
+<div class="item" id="tuned">
+<h3><a href="#tuned">tuned</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L152">line 152</a></div>
+<div class="doc">
+<p>Fine-tuned: the base's 200 numbers trained 120 steps on the new task.
+The adapter: its 122, the base frozen.</p>
+</div>
+<pre class="code">tuned ← <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-number">200</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">122</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth0">)</span> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.t_une" class="c-userfunc">ᵘt̲une</a> <span class="c-number">120</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L158">demos/icl-vs-finetune/icl-vs-finetune.xtl:158</a></div>
+</div>
+<div class="item" id="adapter">
+<h3><a href="#adapter">adapter</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L153">line 153</a></div>
+<pre class="code">adapter ← <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-number">200</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">122</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth0">)</span> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.t_une" class="c-userfunc">ᵘt̲une</a> <span class="c-number">120</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L159">demos/icl-vs-finetune/icl-vs-finetune.xtl:159</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L160">demos/icl-vs-finetune/icl-vs-finetune.xtl:160</a></div>
+</div>
+<div class="item" id="xn0">
+<h3><a href="#xn0">xn0</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L164">line 164</a></div>
+<div class="doc">
+<p>The memory before the new task (the new task's requests), then with
+it (the new task's, then the old's): the in-context model's accuracy
+and the retriever's alone, each.</p>
+</div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn0">xn0</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#vn0">vn0</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#before">before</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_sk" class="c-userfunc">ᵘa̲sk</a> <span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xnt">xnt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Ynt">Ynt</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn0">xn0</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L167">demos/icl-vs-finetune/icl-vs-finetune.xtl:167</a></div>
+</div>
+<div class="item" id="vn0">
+<h3><a href="#vn0">vn0</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L164">line 164</a></div>
+<div class="doc">
+<p>The memory before the new task (the new task's requests), then with
+it (the new task's, then the old's): the in-context model's accuracy
+and the retriever's alone, each.</p>
+</div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn0">xn0</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#vn0">vn0</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#before">before</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_sk" class="c-userfunc">ᵘa̲sk</a> <span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xnt">xnt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Ynt">Ynt</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn0">xn0</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L167">demos/icl-vs-finetune/icl-vs-finetune.xtl:167</a></div>
+</div>
+<div class="item" id="xn1">
+<h3><a href="#xn1">xn1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L165">line 165</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn1">xn1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#vn1">vn1</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_sk" class="c-userfunc">ᵘa̲sk</a> <span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xnt">xnt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Ynt">Ynt</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn1">xn1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L168">demos/icl-vs-finetune/icl-vs-finetune.xtl:168</a></div>
+</div>
+<div class="item" id="vn1">
+<h3><a href="#vn1">vn1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L165">line 165</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn1">xn1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#vn1">vn1</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_sk" class="c-userfunc">ᵘa̲sk</a> <span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xnt">xnt</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Ynt">Ynt</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xn1">xn1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L168">demos/icl-vs-finetune/icl-vs-finetune.xtl:168</a></div>
+</div>
+<div class="item" id="xo1">
+<h3><a href="#xo1">xo1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L166">line 166</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo1">xo1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#vo1">vo1</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_sk" class="c-userfunc">ᵘa̲sk</a> <span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yo">Yo</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo1">xo1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L168">demos/icl-vs-finetune/icl-vs-finetune.xtl:168</a></div>
+</div>
+<div class="item" id="vo1">
+<h3><a href="#vo1">vo1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L166">line 166</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo1">xo1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#vo1">vo1</a><span class="c-depth0">)</span> ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#mem">mem</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.a_sk" class="c-userfunc">ᵘa̲sk</a> <span class="c-depth0">(</span><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo">xo</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#Yo">Yo</a><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#xo1">xo1</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L168">demos/icl-vs-finetune/icl-vs-finetune.xtl:168</a></div>
+</div>
+<div class="item" id="icl">
+<h3><a href="#icl">icl</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L174">line 174</a></div>
+<div class="doc">
+<p>The bytes kept for the new task (4 a number): fine-tuned, a second
+copy of the model's 200 numbers; the adapter's 122; the memory's 200
+tokens of 8 features and a class. Kept for every task: the base
+(200), the in-context model (its 12 x 64 input layer, 4 layers, the
+norm and unembedding), the old tokens in memory (600 x 9).</p>
+</div>
+<pre class="code">icl ← <span class="c-depth0">(</span><span class="c-number">12</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth0">(</span><span class="c-number">4</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a><span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a><span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">3</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">128</span><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">3</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L176">demos/icl-vs-finetune/icl-vs-finetune.xtl:176</a></div>
+</div>
+<div class="item" id="cb">
+<h3><a href="#cb">cb</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L183">line 183</a></div>
+<div class="doc">
+<p>The multiply-adds a request: the base (the shared layer, the router,
+two experts); with the adapter kept apart (its two factors on the
+shared layer and on the two experts); the memory (the similarity to
+its 800 tokens, then the in-context model on 17 rows: the input
+layer, and each layer's four projections, its attention, its SwiGLU;
+the unembedding at the last row).</p>
+</div>
+<pre class="code">cb ← <span class="c-depth0">(</span><span class="c-number">8</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">9</span><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth0">(</span><span class="c-number">4</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">8</span><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">3</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">8</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#ca">ca</a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L186">demos/icl-vs-finetune/icl-vs-finetune.xtl:186</a></div>
+</div>
+<div class="item" id="ca">
+<h3><a href="#ca">ca</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L184">line 184</a></div>
+<pre class="code">ca ← <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#cb">cb</a> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth0">(</span><span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">9</span><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth0">(</span><span class="c-number">8</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">2</span><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth0">(</span><span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">8</span><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">3</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">2</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L186">demos/icl-vs-finetune/icl-vs-finetune.xtl:186</a></div>
+</div>
+<div class="item" id="cm">
+<h3><a href="#cm">cm</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L185">line 185</a></div>
+<pre class="code">cm ← <span class="c-depth0">(</span><span class="c-number">800</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">8</span><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth0">(</span><span class="c-number">17</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">12</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth0">(</span><span class="c-number">4</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">17</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a><span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-number">17</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">18</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a><span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">3</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">17</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">128</span><span class="c-depth0">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#D">D</a> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">3</span></pre>
+<div class="uses">Used in: <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.src.html#L186">demos/icl-vs-finetune/icl-vs-finetune.xtl:186</a></div>
+</div>
+</main>
+</body>
+</html>
