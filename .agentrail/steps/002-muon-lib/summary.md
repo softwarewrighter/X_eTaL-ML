@@ -1,0 +1,1 @@
+Optim's o_rtho, o_rthoWith, m_uon, m_uonWith, s_caleMoonshot, s_caleJordan, s_vdEntropy, n_sFlops; Matrix linked for tests; 12 checks vs Matrix's SVD and by hand; demos/muon.xtl; reference page; full gate passed

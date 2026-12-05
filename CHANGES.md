@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-05
 
+- 15:11 `chore` saga step muon-lib closed
 - 15:10 `lib` Optim's Muon (step muon-lib, Saga 8): `o_rtho` and `o_rthoWith` (Newton-Schulz, Jordan's coefficients), `s_caleMoonshot`, `s_caleJordan`, `m_uon` and `m_uonWith`, `s_vdEntropy`, `n_sFlops`; X_eTaL-libraries' Matrix linked for the tests (no pin move); 12 checks against Matrix's SVD and by hand; demos/muon.xtl; the reference page explains each line; baselines reviewed (only lines added); the full gate passed
 - 09:17 `plan` docs/moe-vit-plan.md answers X_eTaL-fpga's four open integer points (4be77d8) with proposals for step int-lib: a 48-bit scaling product, a saturating exp table with 5 fraction bits, half up toward plus infinity, the rescale shifted by 15 at 32-bit widths
 - 09:16 `plan` Saga 8 gains step gate-split after muon-lib (the user): `just gate` fast before a commit, `just nightly` after, a red run bisected and fixed forward by an agentrail step
