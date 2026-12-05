@@ -28,4 +28,27 @@ sg := 50 '{ w -> 0.1 op:s_gd (w, 2.0 * w - target) } p_ower 0.0 0.0 0.0
 (ad, _, _, _) := 300 '{ (w, m, v, t) -> (w2, m2, v2) := (0.05, t + 1.0) op:a_dam (w, m, v, 2.0 * w - target); (w2, m2, v2, t + 1.0) } p_ower (0.0 0.0 0.0, 0.0 0.0 0.0, 0.0 0.0 0.0, 0.0)
 c4 := "gradient descent reaches the bottom" k:t_est k:t_rue 0.0001 > 'm_ax r_/ a_bs sg - target
 c5 := "so does Adam, near enough" k:t_est k:t_rue 0.001 > u:b_owl ad
-k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5
+## AdamW as the Rust trainers write it (icl-trained, icl-vs-finetune):
+## w - lr * (wd * w + m^ / (sqrt v^ + eps)), decay rates 0.9 and 0.95.
+u:r_ust := { (w, m, v, g) t ->
+  m2 := (0.9 * m) + 0.1 * g
+  v2 := (0.95 * v) + 0.05 * g * g
+  (w - 0.02 * (0.1 * w) + (m2 / 1.0 - 0.9 ^ t) / 0.00000001 + (v2 / 1.0 - 0.95 ^ t) ^ 0.5, m2, v2)
+}
+(d1, dm, dv) := (0.02, 0.9, 0.95, 0.1, 1.0) op:a_damWWith (w0, 0.0 * w0, 0.0 * w0, g)
+(e1, em, ev) := (w0, 0.0 * w0, 0.0 * w0, g) u:r_ust 1.0
+(d2, _, _) := (0.02, 0.9, 0.95, 0.1, 2.0) op:a_damWWith (d1, dm, dv, 0.5 * g)
+(e2, _, _) := (e1, em, ev, 0.5 * g) u:r_ust 2.0
+c6 := "AdamW is the trainers' written-out step" k:t_est (r_avel d1) k:n_ear r_avel e1
+c7 := "and the next one" k:t_est (r_avel d2) k:n_ear r_avel e2
+(f1, _, _) := (0.02, 0.0, 1.0) op:a_damW (w0, 0.0 * w0, 0.0 * w0, g)
+c8 := "AdamW at no decay is Adam, exactly" k:t_est (r_avel f1) k:i_s r_avel a1
+## Decoupled, not L2: an unused weight (gradient 0) under AdamW shrinks by
+## 1 - lr wd a step; the same decay put in the gradient (L2) is divided by
+## Adam's denominator, so it moves the weight by about lr a step, whatever wd.
+u0 := 2.0 2.0
+(aw, _, _, _) := 10 '{ (w, m, v, t) -> (w2, m2, v2) := (0.01, 0.1, t + 1.0) op:a_damW (w, m, v, 0.0 * w); (w2, m2, v2, t + 1.0) } p_ower (u0, 0.0 * u0, 0.0 * u0, 0.0)
+(l2, _, _, _) := 10 '{ (w, m, v, t) -> (w2, m2, v2) := (0.01, t + 1.0) op:a_dam (w, m, v, 0.1 * w); (w2, m2, v2, t + 1.0) } p_ower (u0, 0.0 * u0, 0.0 * u0, 0.0)
+c9 := "AdamW decays an unused weight by (1 - lr wd) a step" k:t_est aw k:n_ear u0 * 0.999 ^ 10.0
+c10 := "L2 in Adam's gradient moves it by about lr a step instead" k:t_est k:t_rue 0.001 > 'm_ax r_/ a_bs l2 - u0 - 0.1
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10

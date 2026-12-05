@@ -1,4 +1,4 @@
-## Optim: optimizers as steps: gradient descent and Adam on a weight array and its averages
+## Optim: optimizers as steps: gradient descent, Adam and AdamW on a weight array and its averages
 ##
 ## Import it with an alias of your choice: "op:" u_se< "Optim".
 ## Put libs/Optim/src on XETAL_PATH ("just path"); the reference is libs/Optim/docs.
@@ -9,7 +9,7 @@
 ## averages), and gives them back moved, as a tuple. A network's
 ## training step calls it once per weight array, and p_ower repeats the
 ## whole step. Settings come first, as a tuple: (lr, t) for Adam at step
-## t (from 1).
+## t (from 1), (lr, wd, t) for AdamW with weight decay wd.
 
 ### Gradient descent
 
@@ -45,3 +45,29 @@ l:a_dam := { (lr, t) (w, m, v, g) ->
   v2 := (0.999 * v) + 0.001 * g * g
   (w - lr * (m2 / 1.0 - 0.9 ^ t) / 0.00000001 + (v2 / 1.0 - 0.999 ^ t) ^ 0.5, m2, v2)
 }
+
+### AdamW
+
+## `(lr, b1, b2, wd, t) a_damWWith (w, m, v, g)`: AdamW's step t:
+## Adam's step with decay rates b1 and b2, and the weights decayed
+## apart from it, by lr * wd * w (Loshchilov and Hutter's decoupled
+## weight decay, as PyTorch's AdamW writes it): (w, m, v) after the
+## step. The decay is not in the gradient, so Adam's denominator does
+## not divide it: an unused weight (its gradient 0) shrinks by the
+## factor 1 - lr * wd a step.
+## >> "op:" u_se< "Optim"
+## >> (w, m, v) := (0.1, 0.9, 0.95, 0.5, 1.0) op:a_damWWith (2.0 2.0, 0.0 0.0, 0.0 0.0, 0.5 0.0)
+## >> w
+## 1.800000002 1.9
+l:a_damWWith := { (lr, b1, b2, wd, t) (w, m, v, g) ->
+  (w2, m2, v2) := (lr, b1, b2, t) l:a_damWith (w, m, v, g)
+  (w2 - lr * wd * w, m2, v2)
+}
+
+## `(lr, wd, t) a_damW (w, m, v, g)`: AdamW with Adam's usual decay
+## rates, 0.9 and 0.999; at wd 0 it is a_dam.
+## >> "op:" u_se< "Optim"
+## >> (w, m, v) := (0.1, 0.5, 1.0) op:a_damW (2.0 2.0, 0.0 0.0, 0.0 0.0, 0.5 0.0)
+## >> w
+## 1.800000002 1.9
+l:a_damW := { (lr, wd, t) (w, m, v, g) -> (lr, 0.9, 0.999, wd, t) l:a_damWWith (w, m, v, g) }

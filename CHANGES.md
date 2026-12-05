@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-05
+
+- 08:06 `lib` Optim's AdamW (step adamw, Saga 8): `a_damW` and `a_damWWith`, the weight decay applied apart from Adam's step (Loshchilov and Hutter, as PyTorch writes it); 10 checks (equal to the Rust trainers' written-out AdamW, Adam exactly at no decay, decoupled against L2 in the gradient); doc examples; demos/decay.xtl (an unused weight after 200 steps: 2 under Adam, 0.496 under L2, 1.637 under AdamW); baselines reviewed (only lines added)
+
 ## 2026-12-03
 
 - 16:11 `plan` Saga 9, moe-vit, proposed (docs/moe-vit-plan.md): a small UbiMoE, this repository's half of X_eTaL-fpga's Saga 7, answering its five needs
