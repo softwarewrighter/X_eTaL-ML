@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-05
 
+- 09:17 `plan` docs/moe-vit-plan.md answers X_eTaL-fpga's four open integer points (4be77d8) with proposals for step int-lib: a 48-bit scaling product, a saturating exp table with 5 fraction bits, half up toward plus infinity, the rescale shifted by 15 at 32-bit widths
 - 09:16 `plan` Saga 8 gains step gate-split after muon-lib (the user): `just gate` fast before a commit, `just nightly` after, a red run bisected and fixed forward by an agentrail step
 - 08:06 `chore` saga step adamw closed
 - 08:06 `lib` Optim's AdamW (step adamw, Saga 8): `a_damW` and `a_damWWith`, the weight decay applied apart from Adam's step (Loshchilov and Hutter, as PyTorch writes it); 10 checks (equal to the Rust trainers' written-out AdamW, Adam exactly at no decay, decoupled against L2 in the gradient); doc examples; demos/decay.xtl (an unused weight after 200 steps: 2 under Adam, 0.496 under L2, 1.637 under AdamW); baselines reviewed (only lines added)

@@ -126,6 +126,20 @@ tolerance; `o_nline` against float softmax attention on random inputs
 (the largest difference stated); the one-pass and two-pass integer
 forms shown to differ; the table pinned (`table.rgt`).
 
+## X_eTaL-fpga's four open points (2026-12-05)
+
+Read in their `docs/moe-vit.md` at 4be77d8, to be filed in
+`docs/fpga-asks.md` by their step moe-asks. The answers proposed here
+(2026-12-05) are what step 3 (int-lib) builds and checks; a change
+found necessary there is reported back through `docs/fpga-asks.md`.
+
+| # | Their point | Proposed |
+| - | ----------- | -------- |
+| 1 | the width of the scaling multiply | m is unsigned and below 2^15; the product of the signed 32-bit sum and m is 48 bits, signed; the shift s is 1 to 31; the result rounds half up and saturates to 8 bits. The library refuses an m or s out of range |
+| 2 | the exp table below -255, and its input's fraction bits | the score difference has 5 fraction bits (the table spans -7.97 to 0 in real units); below -255 the index saturates and the table's last word is given (exp(-255/32) * 2^15 = 11), not 0 |
+| 3 | rounding a negative quotient | half up means toward plus infinity at a tie, `floor(n / d + 1/2)` computed as `floor((2n + d) / 2d)` for d > 0, for every sign of n, as their `libs/Act` does |
+| 4 | the rescale's shift, its rounding and the widths | the rescale factor is a table word (2^15 is 1.0); the sum and each output are multiplied by it and shifted right by 15, rounding half up (2^14 added, then an arithmetic shift); the running sum is 32 bits (at most 16 x 2^15 = 2^19) and each running output 32 bits (at most 16 x 2^15 x 127, under 2^26); both bounds checked in the library |
+
 ## The float one-pass attention (step 2)
 
 Attention's `o_nline`: one head as a loop over the key and value
