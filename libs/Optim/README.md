@@ -1,6 +1,6 @@
 # Optim
 
-Optimizers as steps: gradient descent, Adam and AdamW on a weight array and its averages
+Optimizers as steps: gradient descent, Adam, AdamW and Muon on a weight array and its averages
 
 ```
 "op:" u_se< "Optim"

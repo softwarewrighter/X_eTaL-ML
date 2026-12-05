@@ -1,0 +1,31 @@
+#!/usr/bin/env xetal
+## What Muon does to an update: a gradient nearly of rank 1 (one
+## direction dominates, as Jordan found for transformers' updates),
+## orthogonalized by five Newton-Schulz steps, every direction raised to
+## about the same size. Run with "just demo-lib Optim muon".
+
+"op:" u_se< "Optim"
+"mx:" u_se< "Matrix"
+
+## A 6 x 4 gradient: a rank-1 part, plus a hundred times smaller part
+## from a seed (sin(k k), as LoRA's s_eeded makes them).
+lu := 1.0 -2.0 0.5 1.5 -1.0 0.25
+rv := 0.5 1.0 -1.0 2.0
+k := f_loat r_ange 24
+G := (lu '* t_able rv) + 0.01 * 6 4 r_eshape s_in k * k
+u:r_ound := { a -> (f_loat f_loor 0.5 + 1000.0 * a) / 1000.0 }
+## Its singular values: one dominates, 7.3 against 0.01 to 0.02.
+u:r_ound mx:s_ingular G
+## After o_rtho: 1.06, 0.83, 0.70 and 0.69, the small directions
+## raised 40 to 60 times, the large one cut 7 times.
+u:r_ound mx:s_ingular op:o_rtho G
+## Their SVD entropy, before and after (1 when all are equal): 0.0 (to
+## three places) and 0.95.
+u:r_ound (op:s_vdEntropy mx:s_ingular G) c_at op:s_vdEntropy mx:s_ingular op:o_rtho G
+## One Muon step from zero weights at rate 0.02, the gradient made a
+## thousand times larger: the step's RMS is 0.003, whatever the
+## gradient's size. Moonshot's scale aims at 0.02 * 0.2 = 0.004 for an
+## exactly orthogonal update; Newton-Schulz leaves the singular values
+## under 1 here, so the step is a little smaller.
+(W, M) := (0.02, 0.1) op:m_uon (6 4 r_eshape 0.0, 6 4 r_eshape 0.0, 1000.0 * G)
+u:r_ound (('+ r_/ r_avel W * W) / 24.0) ^ 0.5

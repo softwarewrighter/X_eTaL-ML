@@ -3,6 +3,7 @@
 
 "op:" u_se< "Optim"
 "k:" u_se< "Check"
+"mx:" u_se< "Matrix"
 
 ## Adam as train-live writes it out, for comparison.
 u:m_ove := { (m, v) t -> (m / 1.0 - 0.9 ^ t) / 0.00000001 + (v / 1.0 - 0.999 ^ t) ^ 0.5 }
@@ -51,4 +52,39 @@ u0 := 2.0 2.0
 (l2, _, _, _) := 10 '{ (w, m, v, t) -> (w2, m2, v2) := (0.01, t + 1.0) op:a_dam (w, m, v, 0.1 * w); (w2, m2, v2, t + 1.0) } p_ower (u0, 0.0 * u0, 0.0 * u0, 0.0)
 c9 := "AdamW decays an unused weight by (1 - lr wd) a step" k:t_est aw k:n_ear u0 * 0.999 ^ 10.0
 c10 := "L2 in Adam's gradient moves it by about lr a step instead" k:t_est k:t_rue 0.001 > 'm_ax r_/ a_bs l2 - u0 - 0.1
-k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10
+## Muon. Test matrices from a seed, as LoRA's s_eeded makes them:
+## sin(seed k k) for k = 1 .. r c.
+u:m_at := { (seed, r, c) -> (r c_at c) r_eshape s_in (f_loat seed) * (f_loat r_ange r * c) * f_loat r_ange r * c }
+D := u:m_at (3, 6, 4)
+## The exact U V' of D, from Matrix's SVD (u's rows are the left singular vectors).
+(Us, Ss, Vs) := mx:s_vd D
+UV := (o_\ Us) mx:m_ul Vs
+sv := mx:s_ingular op:o_rtho D
+c11 := "five of Jordan's steps leave every singular value between 0.6 and 1.25" k:t_est k:t_rue (0.6 < 'm_in r_/ sv) & 1.25 > 'm_ax r_/ sv
+c12 := "the convergent coefficients reach U V' to 1e-6" k:t_est k:t_rue 0.000001 > 'm_ax r_/ a_bs r_avel ((2.0, -1.5, 0.5, 30) op:o_rthoWith D) - UV
+## Each step maps a singular value s to a s + b s^3 + c s^5, on D's own
+## singular values over its Frobenius norm.
+fs := 5 '{ x -> (3.4445 * x) + (-4.775 * x ^ 3.0) + 2.0315 * x ^ 5.0 } p_ower Ss / 0.0000001 + ('+ r_/ r_avel D * D) ^ 0.5
+c13 := "the singular vectors are kept: Jordan's result is U diag(f(s)) V'" k:t_est k:t_rue 0.000001 > 'm_ax r_/ a_bs r_avel (op:o_rtho D) - (o_\ Us) mx:m_ul ((mx:i_dentity 4) * 4 4 r_eshape fs) mx:m_ul Vs
+c14 := "a wide matrix gives the turned result of its tall turn" k:t_est (r_avel op:o_rtho o_\ D) k:n_ear r_avel o_\ op:o_rtho D
+u:r_ms := { X -> (('+ r_/ r_avel X * X) / f_loat t_ally r_avel X) ^ 0.5 }
+c15 := "an orthogonal 6 x 4 update's RMS is sqrt(1 / 6) (Moonshot's lemma)" k:t_est (u:r_ms UV) k:n_ear (1.0 / 6.0) ^ 0.5
+c16 := "and 0.2 after Moonshot's scale" k:t_est ((op:s_caleMoonshot D) * u:r_ms UV) k:n_ear 0.2
+c17 := "Jordan's scale is sqrt(6 / 4) for it, 1 for its turn" k:t_est ((op:s_caleJordan D) c_at op:s_caleJordan o_\ D) k:n_ear (1.5 ^ 0.5) c_at 1.0
+## One Muon step by hand on a 3 x 2 matrix: momentum, Nesterov, turned
+## (tall), normalized, five steps written out, turned back, scaled, decayed.
+W3 := u:m_at (5, 3, 2)
+M3 := u:m_at (7, 3, 2)
+G3 := u:m_at (11, 3, 2)
+m3 := (0.95 * M3) + G3
+T := o_\ G3 + 0.95 * m3
+u:n_s := { X -> A := X '+ '* i_nner o_\ X; (3.4445 * X) + ((-4.775 * A) + 2.0315 * A '+ '* i_nner A) '+ '* i_nner X }
+X5 := u:n_s u:n_s u:n_s u:n_s u:n_s T / 0.0000001 + ('+ r_/ r_avel T * T) ^ 0.5
+w3 := W3 - 0.02 * ((0.2 * 3.0 ^ 0.5) * o_\ X5) + 0.1 * W3
+(mw, mm) := (0.02, 0.1) op:m_uon (W3, M3, G3)
+c18 := "m_uon is the step written out by hand" k:t_est (r_avel mw) k:n_ear r_avel w3
+c19 := "and keeps its momentum" k:t_est (r_avel mm) k:i_s r_avel m3
+c20 := "Newton-Schulz's operations: 5 steps on 64 x 64, then on 128 x 64" k:t_est ((5 op:n_sFlops (64, 64)) c_at 5 op:n_sFlops (128, 64)) k:i_s 7864320 13107200
+c21 := "SVD entropy: 1 for equal singular values, near 0 when one dominates" k:t_est k:t_rue ((op:s_vdEntropy 2.0 2.0 2.0 2.0) = 1.0) & 0.01 > op:s_vdEntropy 1.0 0.001 0.001 0.001
+c22 := "orthogonalizing raises it: D's against Jordan's result" k:t_est k:t_rue (op:s_vdEntropy Ss) < op:s_vdEntropy sv
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10 k:a_nd c11 k:a_nd c12 k:a_nd c13 k:a_nd c14 k:a_nd c15 k:a_nd c16 k:a_nd c17 k:a_nd c18 k:a_nd c19 k:a_nd c20 k:a_nd c21 k:a_nd c22
