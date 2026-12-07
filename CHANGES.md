@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-07
 
+- 13:15 `chore` saga step net-optimizers closed
 - 13:13 `lib` Net's `t_rain<` takes the optimizer (step net-optimizers, Saga 8): `... lr adamw wd` trains by AdamW, `... lr muon wd` by Muon on each hidden layer's matrix and AdamW on the last layer and every bias row, both by Optim's functions under `opt:`; `adam` (the default) expands exactly as before; one state for all three, so `s_tate<` is unchanged; tests/optimizers.xtl (13 checks against Optim by hand), bad-optimizer pinned; train-xor by each
 
 ## 2026-12-06
