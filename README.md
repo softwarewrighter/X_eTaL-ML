@@ -186,7 +186,8 @@ just                # list the recipes
 just xetal          # fetch and build the pinned X_eTaL (work/xetal, bin/xetal)
 just xetal-version  # which commits are pinned, and the binary's own report
 just eval "'+ r_/ 1 2 3"
-just gate           # the pre-commit gate: what the change touches; just gate --full for everything
+just gate           # the pre-commit gate, fast: what changed; --affected adds importers and pages, --full everything
+just nightly        # the full gate after the commits, on main; a failure traced to its commit
 ```
 
 This repository tracks no copy of X_eTaL: `XETAL_COMMIT` holds the

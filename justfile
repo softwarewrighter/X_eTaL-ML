@@ -226,9 +226,21 @@ bench-check RUNS="5":
 bench-bless RUNS="5":
     scripts/bench-check.sh --bless {{RUNS}}
 
-# The pre-commit gate: what the change touches (scripts/affected.py plans it); --full everything (after a pin)
+# The pre-commit gate, fast (about two minutes): cheap checks, warnings, what changed; --affected adds importers and pages; --full everything
 gate *FLAGS:
     scripts/gate.sh {{FLAGS}}
+
+# The long run after the commits: the full gate on main (or REF) in work/nightly/tree; green moves refs/gate/green, red finds the first failing commit
+nightly REF="main":
+    scripts/nightly.sh {{REF}}
+
+# The last nightly run's result, and a red one not yet filed
+nightly-status:
+    scripts/nightly.sh --status
+
+# File a red nightly result: a line in docs/nightly.md and an agentrail fix step at the cursor (a session's first act when one is waiting)
+nightly-file:
+    scripts/nightly.sh --file
 
 # Show the agentrail saga state and the current step
 status:

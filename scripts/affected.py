@@ -23,7 +23,17 @@ The cheap checks (the tooling self-tests, spelling, asks, rebind,
 literal c_at chains, markdown) always run; a change to the docs alone
 plans nothing else.
 
+The fast plan (--fast, for `just gate` before a commit) is what can be
+checked in about two minutes: the demos and libraries whose own files
+changed (a demo's command-line baselines only, a library's baselines
+and doc examples), and "rust DIR" for each directory holding a changed
+Rust workspace (its build and clippy, never deferred). What importers,
+pages, the browser and the tooling's self-tests would add is left to
+`just nightly` (scripts/nightly.sh), which runs the full gate after the
+commit; the gate prints what it left.
+
   scripts/py scripts/affected.py              # the plan for the present change
+  scripts/py scripts/affected.py --fast       # the fast plan for it
   scripts/py scripts/affected.py --self-test  # the planner on known changes
 """
 import os
@@ -106,6 +116,26 @@ def plan(files, demo_names, lib_names, demo_imports, lib_imports):
     return lines
 
 
+RUST = (".rs", "Cargo.toml", "Cargo.lock", "build.rs", "Trunk.toml")
+
+
+def rust_dir(f):
+    """The directory whose Cargo workspaces a changed Rust file belongs to: demos/X, shared/X, or a top-level directory."""
+    parts = f.split("/")
+    if len(parts) < 2 or not f.endswith(RUST):
+        return None
+    return "/".join(parts[:2]) if parts[0] in ("demos", "shared") and len(parts) > 2 else parts[0]
+
+
+def fast_plan(files, demo_names, lib_names):
+    """The fast plan's lines: see the module's doc."""
+    files = [f for f in files if not (f.endswith(DOCS_ONLY[0]) or f.startswith(DOCS_ONLY[1:]))]
+    touched_demos = sorted({f.split("/")[1] for f in files if f.startswith("demos/") and f.count("/") >= 2} & set(demo_names))
+    touched_libs = sorted({f.split("/")[1] for f in files if f.startswith("libs/") and f.count("/") >= 2} & set(lib_names))
+    rust = sorted({d for d in map(rust_dir, files) if d})
+    return [f"demo {d}" for d in touched_demos] + [f"lib {l}" for l in touched_libs] + [f"rust {r}" for r in rust]
+
+
 def present():
     demo_names, lib_names = demos(), libs()
     demo_imports = {d: imports(ROOT / "demos" / d) for d in demo_names}
@@ -139,13 +169,27 @@ def self_test():
         got = plan(files, demo_names, lib_names, demo_imports, lib_imports)
         if got != want:
             sys.exit(f"affected: self-test failed for {files}: planned {got}, expected {want}")
+    fast_cases = [
+        (["README.md", "docs/plan.md"], []),
+        (["libs/NN/src/NN.xtl"], ["lib NN"]),  # its importers wait for the nightly run
+        (["demos/diffusion/diffusion.xtl", "demos/diffusion/web/src/app.rs"], ["demo diffusion", "rust demos/diffusion"]),
+        (["shared/microscope/src/run.rs", "scripts/gate.sh"], ["rust shared/microscope"]),
+        (["site/Cargo.toml", "timeline/crates/ml-timeline-web/src/lib.rs"], ["rust site", "rust timeline"]),
+        (["demos/diffusion/README.md"], []),
+    ]
+    for files, want in fast_cases:
+        got = fast_plan(files, demo_names, lib_names)
+        if got != want:
+            sys.exit(f"affected: fast self-test failed for {files}: planned {got}, expected {want}")
     print("affected: self-test ok")
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--self-test"]:
         self_test()
+    elif sys.argv[1:] == ["--fast"]:
+        print("\n".join(fast_plan(changed(), demos(), libs())))
     elif sys.argv[1:]:
-        sys.exit("usage: scripts/py scripts/affected.py [--self-test]")
+        sys.exit("usage: scripts/py scripts/affected.py [--self-test | --fast]")
     else:
         print("\n".join(present()))

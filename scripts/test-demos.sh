@@ -10,6 +10,10 @@
 #   - web/browser.txt, when present: the built page in headless Chrome
 #     (scripts/browser-check.sh), a reg-rs baseline browser-<slug>;
 #   - test.sh, when present and executable: run it.
+# XETAL_CLI_ONLY=1 (the fast gate) runs the CLI baselines alone, and of
+# those only the ones without a timeout of their own in their .rgt (a
+# program longer than reg-rs's default 300 seconds); what it leaves, it
+# names as "deferred:" lines, for the nightly run (scripts/nightly.sh).
 # XETAL_BLESS=1 accepts the current output as the baselines instead
 # (creating missing ones; review the diff!).
 # XETAL_DEMOS_DIR overrides demos/ (scripts/selftest-demos.sh uses it).
@@ -64,6 +68,9 @@ for slug in ${slugs[@]+"${slugs[@]}"}; do
         "$slug: $(basename "$prog") run by the pinned xetal CLI"
       echo "blessed: $slug/$name"; continue
     fi
+    if [ "${XETAL_CLI_ONLY:-}" = 1 ] && [ -f "$d/reg/$name.rgt" ] && grep -q '^timeout' "$d/reg/$name.rgt"; then
+      echo "deferred: $slug/$name (a long program)"; continue
+    fi
     if [ ! -f "$d/reg/$name.rgt" ]; then
       echo "FAIL: $slug/$name: no reg/$name.rgt (XETAL_BLESS=1 to create)"; fail=1
     elif reg run -q -p "$name"; then
@@ -72,6 +79,13 @@ for slug in ${slugs[@]+"${slugs[@]}"}; do
       echo "FAIL: $slug/$name"; reg run -vv -p "$name" | tail -n +2; fail=1
     fi
   done
+  if [ "${XETAL_CLI_ONLY:-}" = 1 ]; then
+    for what in web browser test.sh; do
+      case $what in web) [ -f "$d/web/Cargo.toml" ] ;; browser) [ -f "$d/web/browser.txt" ] ;; test.sh) [ -x "$d/test.sh" ] ;; esac \
+        && echo "deferred: $slug/$what"
+    done
+    continue
+  fi
   if [ -f "$d/web/Cargo.toml" ]; then
     (cd "$d/web" && cargo test -q --workspace >/dev/null 2>&1) \
       && echo "ok: $slug/web" || { echo "FAIL: $slug/web"; (cd "$d/web" && cargo test -q --workspace) || true; fail=1; }

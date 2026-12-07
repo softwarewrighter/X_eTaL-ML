@@ -1,31 +1,44 @@
 #!/usr/bin/env bash
-# The pre-commit gate, in two sizes.
-#   scripts/gate.sh          affected: the cheap checks (the pinned X_eTaL,
-#                            spelling, asks, rebind, literal c_at chains,
-#                            the libraries' examples, markdown), then what
-#                            the change touches (scripts/affected.py plans
-#                            it from the files changed since HEAD): the
+# The gate, in three sizes (CLAUDE.md: fast checks before a commit, the
+# long ones after it, what they find fixed forward).
+#   scripts/gate.sh          fast, before every commit (about two
+#                            minutes): the pinned X_eTaL, the cheap checks
+#                            (spelling, CHANGES, asks, rebind, literal c_at
+#                            chains, the examples, markdown), the build and clippy of every Rust
+#                            workspace changed (never deferred), the
+#                            libraries changed (their baselines and doc
+#                            examples) and the demos changed (their
+#                            command-line baselines, the long programs
+#                            left). scripts/affected.py --fast plans it.
+#                            It ends by naming what it left to the nightly
+#                            run: importers, pages, the browser, the web
+#                            crates' tests, test.sh, the tooling's
+#                            self-tests.
+#   scripts/gate.sh --affected   the fast checks and everything the
+#                            change touches (scripts/affected.py): the
 #                            demos and libraries changed or importing a
-#                            changed library, their pages built and checked
-#                            in the browser; the ML timeline (timeline/)
-#                            when it changed. Before every commit.
+#                            changed library, their pages built and
+#                            checked in the browser; the ML timeline when
+#                            it changed. For a change whose pages must be
+#                            seen before it is pushed.
 #   scripts/gate.sh --full   everything: the tooling self-tests, the shared
 #                            page shell, every demo, every library, every
-#                            page. After a pin, before publishing the whole
-#                            site, and whenever the plan says all.
+#                            page. What `just nightly` (scripts/nightly.sh)
+#                            runs after the commits, on main.
 # Every step of 5 seconds or more prints its time; the end lists the
 # slowest three. GATE_BASE names another base than HEAD for "changed";
 # GATE_PLAN gives the plan itself (lines as affected.py prints them),
 # to try the gate's paths.
-#   scripts/gate.sh [--full]
+#   scripts/gate.sh [--affected | --full]
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
-mode=affected
+mode=fast
 case "${1:-}" in
   --full) mode=full ;;
+  --affected) mode=affected ;;
   "") ;;
-  *) echo "usage: scripts/gate.sh [--full]" >&2; exit 2 ;;
+  *) echo "usage: scripts/gate.sh [--affected | --full]" >&2; exit 2 ;;
 esac
 since=$SECONDS
 times=""
@@ -38,6 +51,75 @@ step() {
   last="$*"
   printf '==> %s\n' "$*"
 }
+
+# The cheap checks, in every mode.
+cheap() {
+  step "the cheap checks"
+  "$root/scripts/py" "$root/scripts/check-examples.py"
+  # Our asks in step with X_eTaL's ledger at the pin.
+  "$root/scripts/py" "$root/scripts/check-asks.py" --self-test
+  "$root/scripts/py" "$root/scripts/check-asks.py"
+  # Each name bound once in its scope (X_eTaL lang-choices M1).
+  "$root/scripts/py" "$root/scripts/check-rebind.py" --self-test
+  "$root/scripts/py" "$root/scripts/check-rebind.py"
+  # Concise X_eTaL: number literals strand, so a shape is written
+  # 8 13 2 r_eshape x, never (8 c_at 13 c_at 2) r_eshape x (c_at is for names).
+  if git ls-files '*.xtl' '*.xtlm' '*.rs' '*.md' | grep -v -E '^(CHANGES.md|docs/plan.md|\.agentrail)' | xargs grep -n -E '\(([0-9]+ c_at )+[0-9]+\)' ; then
+    echo "FAIL: literal c_at chains (write the numbers side by side)"; exit 1
+  fi
+  # American spellings only (the checker checks itself first).
+  "$root/scripts/py" "$root/scripts/check-spelling.py" --self-test
+  "$root/scripts/py" "$root/scripts/check-spelling.py"
+  "$root/scripts/py" "$root/scripts/check-changes.py" --self-test
+  "$root/scripts/py" "$root/scripts/check-changes.py"
+  md=(README.md CHANGES.md docs/plan.md docs/xetal-asks.md docs/gpu-asks.md docs/speed.md shared/microscope/README.md shared/lesson/README.md timeline/README.md docs/ml-timeline-plan.md docs/ml-timeline-sources.md docs/nightly.md)
+  for f in demos/*/README.md libs/*/README.md libs/*/docs/README.md; do [ -e "$f" ] && md+=("$f"); done
+  for f in "${md[@]}"; do sw-markdown-checker -f "$f" >/dev/null || { sw-markdown-checker -f "$f"; exit 1; }; done
+}
+finish() {
+  step "done"
+  printf 'gate: %s, %ss; the slowest:\n' "$mode" "$SECONDS"
+  printf "$times" | sort -rn | head -3 | sed 's/^/  /'
+  echo "gate: ok"
+}
+
+if [ "$mode" = fast ]; then
+  "$root/scripts/py" "$root/scripts/affected.py" --self-test
+  fplan="$("$root/scripts/py" "$root/scripts/affected.py" --fast)"
+  demos=(); libs=(); rust=()
+  while read -r kind name; do
+    case "$kind" in demo) demos+=("$name") ;; lib) libs+=("$name") ;; rust) rust+=("$name") ;; esac
+  done <<< "$fplan"
+  printf 'gate: fast: %s demo(s), %s library(ies), %s Rust director(ies)\n' "${#demos[@]}" "${#libs[@]}" "${#rust[@]}"
+  step "the pinned X_eTaL"
+  "$root/scripts/check-xetal.sh"
+  if [ ${#rust[@]} -gt 0 ]; then
+    step "no warnings, clippy clean: ${rust[*]}"
+    "$root/scripts/check-warnings.sh" "${rust[@]}"
+  fi
+  deferred=""
+  if [ ${#demos[@]} -gt 0 ]; then
+    step "the demos' command lines: ${demos[*]}"
+    out="$(XETAL_CLI_ONLY=1 "$root/scripts/test-demos.sh" "${demos[@]}")" || { echo "$out"; exit 1; }
+    grep -v '^deferred:' <<< "$out" || true
+    deferred="$(grep '^deferred:' <<< "$out" | sed 's/^deferred: //' | paste -sd ' ' - || true)"
+  fi
+  if [ ${#libs[@]} -gt 0 ]; then
+    step "the libraries: ${libs[*]}"
+    "$root/scripts/test-libs.sh" "${libs[@]}"
+    step "their doc examples"
+    "$root/scripts/doc-test.sh" "${libs[@]}"
+  fi
+  step "the nightly run's self-test"
+  "$root/scripts/nightly.sh" --self-test
+  cheap
+  # What the long run will add: the affected plan beyond the fast one.
+  aplan="$("$root/scripts/py" "$root/scripts/affected.py" | grep -vxF -f <(printf '%s\n' "$fplan") | paste -sd ',' - | sed 's/,/, /g' || true)"
+  [ -n "$aplan" ] && echo "left to just nightly: $aplan"
+  [ -n "$deferred" ] && echo "left to just nightly: $deferred"
+  finish
+  exit 0
+fi
 
 plan="all"
 if [ "$mode" = affected ]; then
@@ -115,28 +197,5 @@ if [ ${#libs[@]} -gt 0 ]; then
   step "their doc examples"
   "$root/scripts/doc-test.sh" "${libs[@]}"
 fi
-step "the cheap checks"
-"$root/scripts/py" "$root/scripts/check-examples.py"
-# Our asks in step with X_eTaL's ledger at the pin.
-"$root/scripts/py" "$root/scripts/check-asks.py" --self-test
-"$root/scripts/py" "$root/scripts/check-asks.py"
-# Each name bound once in its scope (X_eTaL lang-choices M1).
-"$root/scripts/py" "$root/scripts/check-rebind.py" --self-test
-"$root/scripts/py" "$root/scripts/check-rebind.py"
-# Concise X_eTaL: number literals strand, so a shape is written
-# 8 13 2 r_eshape x, never (8 c_at 13 c_at 2) r_eshape x (c_at is for names).
-if git ls-files '*.xtl' '*.xtlm' '*.rs' '*.md' | grep -v -E '^(CHANGES.md|docs/plan.md|\.agentrail)' | xargs grep -n -E '\(([0-9]+ c_at )+[0-9]+\)' ; then
-  echo "FAIL: literal c_at chains (write the numbers side by side)"; exit 1
-fi
-# American spellings only (the checker checks itself first).
-"$root/scripts/py" "$root/scripts/check-spelling.py" --self-test
-"$root/scripts/py" "$root/scripts/check-spelling.py"
-"$root/scripts/py" "$root/scripts/check-changes.py" --self-test
-"$root/scripts/py" "$root/scripts/check-changes.py"
-md=(README.md CHANGES.md docs/plan.md docs/xetal-asks.md docs/gpu-asks.md docs/speed.md shared/microscope/README.md shared/lesson/README.md timeline/README.md docs/ml-timeline-plan.md docs/ml-timeline-sources.md)
-for f in demos/*/README.md libs/*/README.md libs/*/docs/README.md; do [ -e "$f" ] && md+=("$f"); done
-for f in "${md[@]}"; do sw-markdown-checker -f "$f" >/dev/null || { sw-markdown-checker -f "$f"; exit 1; }; done
-step "done"
-printf 'gate: %s, %ss; the slowest:\n' "$mode" "$SECONDS"
-printf "$times" | sort -rn | head -3 | sed 's/^/  /'
-echo "gate: ok"
+cheap
+finish
