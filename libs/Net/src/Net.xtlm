@@ -15,7 +15,8 @@
 ## of NN (softmax, logSoftmax). The expansion calls them under the
 ## aliases nn: and act: (an expansion cannot ask which alias the caller
 ## chose), so import NN as "nn:" u_se< "NN" and Activations as
-## "act:" u_se< "Activations".
+## "act:" u_se< "Activations"; to train by AdamW or Muon (t_rain<),
+## import Optim as "opt:" u_se< "Optim".
 
 ### Reading a spec (private)
 
@@ -214,20 +215,42 @@ m:g_radient< := { what spec ->
   (d_isclose 1 s_elect nm) c_at " := { " c_at (h:t_uple Wn) c_at " ->\n" c_at ((Wn, An, Dn, Gn) h:b_ackprop (ws, 1 d_rop nm)) c_at "  " c_at (h:t_uple Gn) c_at "\n}"
 }
 
+## The optimizer word of a training step's left side ws (the words
+## after the learning rate's): "adam" when there is none.
+h:o_pt := { ws -> 4 = t_ally ws ? "adam"; d_isclose 5 s_elect ws }
+## What a training step's left side looks like, for the messages.
+trainShape := "write the step's name, then the inputs', the targets' and the learning rate's, then optionally the optimizer: \"u:s_tep X Y lr\" (Adam), \"u:s_tep X Y lr adamw wd\" or \"u:s_tep X Y lr muon wd\" (wd the weight decay)"
+## What is wrong with a training step's left side ws, or "".
+h:t_rainWrong := { ws ->
+  4 = t_ally ws ? ""
+  o := h:o_pt ws
+  (5 = t_ally ws) & o m_atch "adam" ? ""
+  (6 = t_ally ws) & (o m_atch "adamw") | o m_atch "muon" ? ""
+  trainShape
+}
+
 ## A training step for the network the spec on the right describes:
 ## on the left the step's name, the inputs', the targets' (one-hot
-## rows) and the learning rate's ("u:s_tep X Y lr"). The step takes the
-## state, a tuple of 3L + 1 arrays (each layer's weights, Adam's running
-## averages of gradients and of their squares, the step count; @
-## net:s_tate< writes the first), and gives the next: the forward pass,
-## each layer's gradient by backpropagation (as g_radient< writes it),
-## and Adam. The spec must end in softmax. Every name it binds is fresh.
+## rows) and the learning rate's ("u:s_tep X Y lr"), then optionally
+## the optimizer: adam (the default), "adamw wd" (AdamW, wd the decay's
+## name or number) or "muon wd" (Muon on each hidden layer's matrix,
+## AdamW on the last layer and on every bias row, as Muon is used).
+## The step takes the state, a tuple of 3L + 1 arrays (each layer's
+## weights, the running averages M and V, the step count; @ net:s_tate<
+## writes the first), and gives the next: the forward pass, each
+## layer's gradient by backpropagation (as g_radient< writes it), and
+## the optimizer. Adam is written out; AdamW and Muon call Optim under
+## the alias opt: ("opt:" u_se< "Optim"). Every optimizer keeps the same
+## state: Adam's and AdamW's averages, or for Muon's matrices the
+## momentum in M (V's rows there stay zero). The spec must end in
+## softmax. Every name it binds is fresh.
 ## uses: parsed
 m:t_rain< := { what spec ->
   ws := h:w_ords spec
   0 < t_ally h:t_rainable ws ? "bad-macro-argument right" []R_EJECT h:t_rainable ws
   nm := h:w_ords what
-  4 != t_ally nm ? "bad-macro-argument left" []R_EJECT "write the step's name, then the inputs', the targets' and the learning rate's: \"u:s_tep X Y lr\""
+  4 > t_ally nm ? "bad-macro-argument left" []R_EJECT trainShape
+  0 < t_ally h:t_rainWrong nm ? "bad-macro-argument left" []R_EJECT h:t_rainWrong nm
   lr := d_isclose 4 s_elect nm
   L := t_ally h:a_cts ws
   r := r_ange L
@@ -239,19 +262,49 @@ m:t_rain< := { what spec ->
   Dn := "D" h:n_ames r
   Gn := "G" h:n_ames r
   n := []G_ENSYM "n"
+  state := "(" c_at (h:j_oin '{ l -> (Wn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (Mn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (Vn h:n_th l) c_at ", " } m_ap r) c_at k c_at ")"
+  head := (d_isclose 1 s_elect nm) c_at " := { " c_at state c_at " ->\n" c_at ((Wn, An, Dn, Gn) h:b_ackprop (ws, 1 d_rop 3 t_ake nm)) c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n"
+  "adam" m_atch h:o_pt nm ? head c_at ((Wn, Mn, Vn, Gn) h:a_damSteps (lr, n, r)) c_at "}"
+  head c_at ((Wn, Mn, Vn, Gn) h:o_ptSteps (lr, n, r, d_isclose 6 s_elect nm, "muon" m_atch h:o_pt nm)) c_at "}"
+}
+
+## Adam written out, for the layers r (the weights, averages and
+## gradients named Wn, Mn, Vn, Gn; the learning rate lr; the step count
+## n): the averages under new names (each name is bound once), then the
+## next state, the weights moved, the averages, the count.
+h:a_damSteps := { (Wn, Mn, Vn, Gn) (lr, n, r) ->
   mn := "m" h:n_ames r
   vn := "v" h:n_ames r
-  ## Adam's averages, new names (each name is bound once).
   avgs := h:j_oin '{ l ->
     "  " c_at (mn h:n_th l) c_at " := (0.9 * " c_at (Mn h:n_th l) c_at ") + 0.1 * " c_at (Gn h:n_th l) c_at "\n  " c_at (vn h:n_th l) c_at " := (0.999 * " c_at (Vn h:n_th l) c_at ") + 0.001 * " c_at (Gn h:n_th l) c_at " * " c_at (Gn h:n_th l) c_at "\n"
   } m_ap r
-  ## The next state: each layer's weights moved, the averages, the count.
   moved := h:j_oin '{ l ->
     (Wn h:n_th l) c_at " - " c_at lr c_at " * (" c_at (mn h:n_th l) c_at " / 1.0 - 0.9 ^ " c_at n c_at ") / 0.00000001 + (" c_at (vn h:n_th l) c_at " / 1.0 - 0.999 ^ " c_at n c_at ") ^ 0.5, "
   } m_ap r
-  next := "(" c_at moved c_at (h:j_oin '{ l -> (mn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (vn h:n_th l) c_at ", " } m_ap r) c_at n c_at ")"
-  state := "(" c_at (h:j_oin '{ l -> (Wn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (Mn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (Vn h:n_th l) c_at ", " } m_ap r) c_at k c_at ")"
-  (d_isclose 1 s_elect nm) c_at " := { " c_at state c_at " ->\n" c_at ((Wn, An, Dn, Gn) h:b_ackprop (ws, 1 d_rop 3 t_ake nm)) c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n" c_at avgs c_at "  " c_at next c_at "\n}"
+  avgs c_at "  (" c_at moved c_at (h:j_oin '{ l -> (mn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (vn h:n_th l) c_at ", " } m_ap r) c_at n c_at ")\n"
+}
+
+## AdamW or Muon by Optim's functions, for the layers r (names as
+## h:a_damSteps has them; wd the decay; muon 1 for Muon). AdamW moves a
+## layer whole (opt:a_damW); Muon moves each hidden layer's matrix, its
+## rows but the last, by opt:m_uon, and its bias row, the last, by
+## opt:a_damW, the two joined again; the last layer is on AdamW.
+h:o_ptSteps := { (Wn, Mn, Vn, Gn) (lr, n, r, wd, muon) ->
+  On := "o" h:n_ames r
+  Pn := "p" h:n_ames r
+  Qn := "q" h:n_ames r
+  Bn := "b" h:n_ames r
+  Cn := "c" h:n_ames r
+  En := "e" h:n_ames r
+  split := '{ l -> muon & l < t_ally r } e_ach r
+  lines := h:j_oin '{ l ->
+    l s_elect split ? "  (" c_at (On h:n_th l) c_at ", " c_at (Pn h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ") opt:m_uon (-1 d_rop " c_at (Wn h:n_th l) c_at ", -1 d_rop " c_at (Mn h:n_th l) c_at ", -1 d_rop " c_at (Gn h:n_th l) c_at ")\n  (" c_at (Bn h:n_th l) c_at ", " c_at (Cn h:n_th l) c_at ", " c_at (En h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ", " c_at n c_at ") opt:a_damW (-1 t_ake " c_at (Wn h:n_th l) c_at ", -1 t_ake " c_at (Mn h:n_th l) c_at ", -1 t_ake " c_at (Vn h:n_th l) c_at ", -1 t_ake " c_at (Gn h:n_th l) c_at ")\n"
+    "  (" c_at (On h:n_th l) c_at ", " c_at (Pn h:n_th l) c_at ", " c_at (Qn h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ", " c_at n c_at ") opt:a_damW (" c_at (Wn h:n_th l) c_at ", " c_at (Mn h:n_th l) c_at ", " c_at (Vn h:n_th l) c_at ", " c_at (Gn h:n_th l) c_at ")\n"
+  } m_ap r
+  nextW := h:j_oin '{ l -> l s_elect split ? (On h:n_th l) c_at " c_at " c_at (Bn h:n_th l) c_at ", "; (On h:n_th l) c_at ", " } m_ap r
+  nextM := h:j_oin '{ l -> l s_elect split ? (Pn h:n_th l) c_at " c_at " c_at (Cn h:n_th l) c_at ", "; (Pn h:n_th l) c_at ", " } m_ap r
+  nextV := h:j_oin '{ l -> l s_elect split ? "(-1 d_rop " c_at (Vn h:n_th l) c_at ") c_at " c_at (En h:n_th l) c_at ", "; (Qn h:n_th l) c_at ", " } m_ap r
+  lines c_at "  (" c_at nextW c_at nextM c_at nextV c_at n c_at ")\n"
 }
 
 ## The starting state for a training step (t_rain<) from the weight
