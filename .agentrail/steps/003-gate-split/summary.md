@@ -1,0 +1,1 @@
+Gate split: fast just gate (14-37 s), --affected, --full; just nightly runs the full gate on main in a warm worktree, refs/gate/green, bisects a red run, files it via just nightly-file (docs/nightly.md + agentrail fix step); first nightly green at 8d966d4 in 55 min; check-warnings bash 3.2 fix; no schedule installed

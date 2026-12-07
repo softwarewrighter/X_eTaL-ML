@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-06
 
+- 18:07 `chore` saga step gate-split closed
 - 17:50 `build` the gate split (step gate-split, Saga 8): `just gate` fast before a commit (the cheap checks, warnings and clippy in the changed Rust workspaces, the changed libraries' baselines and examples, the changed demos' command lines; about 15 to 40 s), naming what it leaves; `--affected` and `--full` as before; `just nightly` runs the full gate on main in its own worktree, keeps refs/gate/green, and finds a red run's first failing commit; `just nightly-status` and `just nightly-file` (docs/nightly.md, an agentrail fix step); CLAUDE.md says when; check-warnings.sh fixed for bash 3.2
 
 ## 2026-12-05
