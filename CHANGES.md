@@ -160,6 +160,10 @@ refresh of the vendored X_eTaL.
 - 14:16 `chore` saga step lora-lib closed
 - 14:15 `lib` libs/LoRA (`lo:`): low-rank adapters, the forward pass W x + s B (A x) in factored form, `d_elta` and `m_erge`, `r_ank` by Gram-Schmidt, `p_arams`, `e_xpert`, `b_ytes`, `c_osts`; 9 doc examples, 12 checks (the merge identity, the update's rank r for r = 1 .. 5, B at 0 is the base, the research's 884,736 numbers, 1.69 MiB, 108 MiB and 2.53 GiB), a sizes demo (step lora-lib)
 
+## 2026-11-02
+
+- 13:49 `docs` docs/reg-rs-improvements.md: an audit of the 200 reg-rs baselines (read whole, and mutation-tested: 96 of 104 one-line mutants of the libraries caught). Two bugs (Sample's t_op with ties above the k-th; Integrals' LaTeX sets the body in math mode), Flow's refusals the lexer now takes first, weak and tautological checks, bare 1s and static browser goldens, 33 duplicate expansion goldens, float noise that fails on Linux; each with its fix. Nothing changed yet.
+
 ## 2026-11-01
 
 - 15:48 `plan` Saga 5 (libraries-and-demos) archived, its parked f32-tolerance and the unscheduled activation-compare and glu-ffn put in a Backlog; Saga 6 (moe-finetune) begun: `docs/fine-tune-moe-demo-plan.md` from `docs/fine-tune-moe-research.txt`, twelve steps in the research's recommended order (LoRA, LoRA-FA, QLoRA, a tiny MoE fine-tuned by each policy, VeRA, deployment)
