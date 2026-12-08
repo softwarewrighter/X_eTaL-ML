@@ -22,7 +22,7 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 | Exo | Self-improving agents | 2026/11 | X_eTaL-RSI (done) |
 | Recursa | Self-improving agents | 2026/11 | X_eTaL-RSI (planned) |
 | cmHC | Transformer architecture | 2026/11 | not yet |
-| MoR | Looped and recursive transformers | 2025/07 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
+| MoR | Looped and recursive transformers | 2025/07 | X_eTaL-ML (planned) |
 | InfuseLoop | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
 | MoR4Rec | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
 | MoLT | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
@@ -57,12 +57,12 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 ## Looped and recursive transformers
 
 Models that run the same layers several times instead of stacking new
-ones, and choose how many times. No repository works on these yet;
-the related work is noted.
+ones, and choose how many times. X_eTaL-ML plans MoR (Saga 10); no
+repository works on the other three yet; the related work is noted.
 
 | Paper | Date | Short abstract | Source | Repositories |
 | ----- | ---- | -------------- | ------ | ------------ |
-| MoR: Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation | 2025/07 | A recursive transformer reuses one shared stack of layers, and small routers send each token through its own number of recursions, so attention and the KV cache cover only the tokens still active; from 135M to 1.7B parameters it beats vanilla and recursive baselines at equal training compute with fewer parameters. | arXiv 2507.10524 (KAIST, Mila, Google; v3 2025/10) | not yet; related: X_eTaL-ML (the MoE router and the tiny GPT, where a router choosing each token's depth could be shown); X_eTaL-RSI (experiment 10 runs Ouro, a looped language model, at 1 to 4 loops) |
+| MoR: Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation | 2025/07 | A recursive transformer reuses one shared stack of layers, and small routers send each token through its own number of recursions, so attention and the KV cache cover only the tokens still active; from 135M to 1.7B parameters it beats vanilla and recursive baselines at equal training compute with fewer parameters. | arXiv 2507.10524 (KAIST, Mila, Google; v3 2025/10) | X_eTaL-ML, planned (Saga 10, mor, proposed 2026-12-08: a recursive and a MoR Tiny GPT, a MoR library, a live demo coloring each letter by its passes; docs/plan.md); related: X_eTaL-ML (the MoE router and the tiny GPT, where a router choosing each token's depth could be shown); X_eTaL-RSI (experiment 10 runs Ouro, a looped language model, at 1 to 4 loops) |
 | InfuseLoop: Cross-Trajectory Latent Injection for Scalable Parallel Looped Transformers | 2026/11 | Parallel looped transformers pass each loop only its own trajectory's previous state; InfuseLoop also feeds in hidden states already finished on later trajectories, through small attention residuals, which removes training-loss spikes and keeps the gains growing up to eight loops for 0.3% more decoding time. | arXiv 2611.22426 | not yet; related: X_eTaL-RSI (experiment 10 runs Ouro, a looped language model, at 1 to 4 loops); X_eTaL-RET (looped transformers listed under Later: macrostates over tokens and loop iterations) |
 | MoR4Rec: Mixture-of-Recursion for Sequential Recommendation | 2026/11 | Applies Mixture-of-Recursions to recommending a user's next item: a router gives each item in the history its own recursion depth, with keys and values shared across recursions and a gated attention, a few percent better than transformer baselines on three benchmarks at less compute. | arXiv 2611.29462 (University of Delhi and others) | not yet; related: X_eTaL-ML (the MoE router and the tiny GPT, where a router choosing each token's depth could be shown) |
 | MoLT: Mixture-of-Loops Transformer | 2026/11 | Asks what should pass between loops and answers with keys and values kept as a memory read across loops and depths; a variant that restarts each loop from the embeddings trains in parallel and decodes past its trained loop count, and a U-shaped version beats OLMo3 at 700M to 3B parameters (1.7 times the token efficiency at 700M) at about the same latency. | arXiv 2611.34923 (Huazhong University of Science and Technology, ByteDance Seed) | not yet; related: X_eTaL-RSI (experiment 10 runs Ouro, a looped language model, at 1 to 4 loops) (Ouro is also ByteDance Seed's); X_eTaL-RET (looped transformers listed under Later: macrostates over tokens and loop iterations) |
@@ -75,8 +75,9 @@ the related work is noted.
 
 ## Not yet worked on
 
-- MoR, InfuseLoop, MoR4Rec and MoLT (looped and recursive
-  transformers, downloaded 2026-12-08): related work in X_eTaL-RSI
+- InfuseLoop, MoR4Rec and MoLT (looped and recursive transformers,
+  downloaded 2026-12-08; X_eTaL-ML plans MoR, their common ground, as
+  Saga 10): related work in X_eTaL-RSI
   (Ouro, a looped model, in experiment 10), X_eTaL-RET (looped
   transformers as a later extension) and X_eTaL-ML (routers).
 - cmHC (arXiv 2611.27193): stream mixing in hyper-connections. Only
@@ -121,6 +122,9 @@ Kimi K2; Wen et al.), which are not among the downloaded PDFs.
   - Saga 9, moe-vit (proposed): UbiMoE's ML half, an 8x8 MNIST
     mixture-of-experts vision transformer with exact integer rules as
     X_eTaL-fpga's reference, and a cost model fed by its measurements.
+  - Saga 10, mor (proposed 2026-12-08): Mixture-of-Recursions on the
+    Tiny GPT: one shared block run up to 3 times, a router giving each
+    letter its own number of passes, a library and a live demo.
 
 ### X_eTaL-fpga
 

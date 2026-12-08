@@ -551,6 +551,33 @@ Saga 7 step 4 (ml-pin), which follows its Saga 5, so there is no
 hurry; steps 2 to 4 could move ahead of Saga 8's later steps if the
 user wants the fpga lane sooner. Step 8 waits on X_eTaL-fpga.
 
+## Saga 10 -- mor  [PROPOSED 2026-12-08; not begun]
+
+The user, 2026-12-08: pick up Mixture-of-Recursions (Bae et al., arXiv
+2507.10524; docs/papers.md, looped and recursive transformers) at toy
+size. A recursive transformer runs one shared block several times; MoR
+adds a small router that gives each token its own number of passes, so
+later passes attend over, and cache keys and values for, only the
+tokens still active. Shown on the Tiny GPT (micro-gpt: one layer, 16
+wide, 4 heads, baby names), where the question is visible letter by
+letter: which letters of a name get more passes. Everything in X_eTaL
+on a CPU, trained offline by a std-only Rust trainer with fixed seeds,
+results reported as found (at this size no claim about the paper's).
+
+| # | Step slug | Delivers |
+| - | --------- | -------- |
+| 1 | mor-sources | the paper read at source (the PDF and its code if published): its two routers (expert-choice: each pass keeps its top share of tokens; token-choice: each token picks its depth once), the balance and auxiliary losses, recursion-wise KV caching against sharing the first pass's keys and values, its parameter-sharing schemes; the related papers as sources rows (Universal Transformers, ACT, Ouro, MoLT, InfuseLoop); the sizes fixed (one shared block of micro-gpt's width, up to 3 passes) |
+| 2 | recursive-gpt | micro-gpt's block shared over N passes, no router: the trainer gains it, and the baselines of equal weights (one layer) and equal compute (N unshared layers); held-out loss for each over seeds; the forward pass in X_eTaL equal to the trainer's (1e-9) |
+| 3 | mor-lib | a library (`libs/MoR`, `mr:`): both routers (expert-choice reusing MoE's top-k; token-choice), the active-token mask per pass, attention over the active tokens only equal to dense attention under that mask, the two KV schemes, the compute counted; checks against hand-written code and, for the router's gradient, finite differences |
+| 4 | mor-train | the trainer trains MoR micro-gpt (expert-choice and token-choice, with their losses) beside step 2's baselines: held-out loss against compute, each letter's depth over the test names; data/ written: weights, depths, losses |
+| 5 | mor | the live demo: names invented letter by letter with each letter colored by its number of passes, the active tokens at each pass, the attention each pass sees, compute and loss against the recursive and plain baselines; the command line runs the model against the trainer's outputs |
+| 6 | mor-timeline | the ML timeline gains ACT (2016), Universal Transformers (2018), MoR (2025), Ouro (2025) and MoLT and InfuseLoop (2026), each with its sources row, the demo beside them |
+
+Order: after Saga 9 unless the user moves it; it needs nothing from
+another repository. X_eTaL-RSI (Ouro, a looped model) and X_eTaL-RET
+(looped transformers as a later extension) are related and may use
+its library.
+
 ## Backlog
 
 Steps planned and left waiting (the user, 2026-11-01), each to go into
