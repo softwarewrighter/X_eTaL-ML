@@ -59,3 +59,124 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 
 - cmHC (arXiv 2611.27193): stream mixing in hyper-connections. Only
   listed as a candidate in X_eTaL-manifolds docs/papers.md.
+
+## The repositories: shown so far, current, planned
+
+What each repository working on these papers has shown, what it is
+working on now and what remains, as of its latest commit in the local
+clone on 2026-12-08 (some are worked on from another machine, so a
+clone may be behind; each section gives its date). Read from each
+repository's README, plan, CHANGES and agentrail state.
+
+### X_eTaL-ML
+
+Latest commit 2026-12-08. Works on ICL Circuit (done) and UbiMoE
+(planned); also the Muon papers (Jordan; Moonshot's "Muon is Scalable";
+Kimi K2; Wen et al.), which are not among the downloaded PDFs.
+
+- **Shown so far:**
+  - Machine learning in X_eTaL on a CPU, at the command line and live
+    in the browser: 21 demos on the live site,
+    <https://softwarewrighter.github.io/X_eTaL-ML/>, built from 16 ML
+    libraries (layers, activations, attention, optimizers, MoE, LoRA,
+    quantization and more).
+  - ICL Circuit: three live demos: the paper's hand-built circuit
+    (icl-circuit), the same task learned by a small transformer
+    trained from scratch (icl-trained), and in-context learning against
+    fine-tuning (icl-vs-finetune).
+  - Training in X_eTaL: backpropagation and Adam, and now AdamW and
+    Muon (the Optim library); Net's one-line networks trained by any of
+    the three, with gated layers (SwiGLU and its kin).
+- **Current:** Saga 8 (Muon, AdamW and gated layers): steps 1 to 5 done
+  (AdamW, Muon, the gate split, Net's optimizers, Net's gated layers);
+  first an X_eTaL pin move (a formatter bug it found, fixed in X_eTaL)
+  and taking out Net's workaround for it, then step 6, glu-ffn.
+- **Planned or remaining:**
+  - Saga 8: glu-ffn (SwiGLU in the tiny GPT), muon-vs-adamw (a live
+    demo comparing them), muon-attention (Kimi K2's QK-Clip at toy
+    size), muon-mismatch (pretraining and fine-tuning optimizers
+    crossed), muon-timeline.
+  - Saga 9, moe-vit (proposed): UbiMoE's ML half, an 8x8 MNIST
+    mixture-of-experts vision transformer with exact integer rules as
+    X_eTaL-fpga's reference, and a cost model fed by its measurements.
+
+### X_eTaL-fpga
+
+Latest commit 2026-12-05 (main). Paper: UbiMoE (arXiv 2502.05602), a small mixture-of-experts vision transformer on FPGAs.
+
+- **Shown so far:**
+  - X_eTaL programs turned into circuits: the evaluator, an IR interpreter and a netlist simulator agree on every example; all 20 pinned Verilog circuits pass Icarus simulation, Verilator lint and Yosys synthesis.
+  - HEX1000, a 4-bit calculator machine written in X_eTaL, runs in the browser (https://hardwarewrighter.github.io/X_eTaL-fpga/calc/), at a terminal, as a Blender 3D mockup, and on a real Tang Nano 9K over USB serial (12+34= gives 46, C0DE+BEEF= gives 17FCD); shrunk to 438 LUTs, 81 flip-flops and 2 block RAMs so it fits the smaller 1K.
+  - An 8-bit activation unit (ReLU, sigmoid, tanh, SiLU, GELU and more) checked against X_eTaL over 3585 queries; 140 LUTs, 1 block RAM, 1 multiplier.
+- **Current:** two parallel lanes. The board lane's next step is a smoke test of HEX1000 on a Tang Nano 1K (pending); the Mac lane's next step is rtl-narrow (smaller circuits through narrower types and a shared adder). The UbiMoE work (Saga 7, fpga-moe) is planned, not begun: its first step, agreeing the interface with X_eTaL-ML, has its five needs answered by X_eTaL-ML (2026-12-05), and X_eTaL-ML has proposed answers to its four open arithmetic points (docs/moe-vit-plan.md); they still need agreeing there.
+- **Planned or remaining:**
+  - Finish the calculator (calculator rules, a physical panel, octal and decimal modes, a faster browser demo).
+  - A tiny neural layer as hardware (Saga 5), then UbiMoE at Tang scale (Saga 7): a linear kernel, gate and router, a one-pass attention unit, the whole model bit-exact with X_eTaL-ML's 8-bit model on the 9K, then a 20K board.
+  - Later: X_eTaL's own lowering to Verilog, replacing the hand-written IR twins (waits on X_eTaL asks).
+
+### X_eTaL-circuits, X_eTaL-circuits-icl, X_eTaL-circuits-completion
+
+One repository: X_eTaL-circuits is the main checkout, and the other two are git worktrees of it for two parallel lanes (branches feat/icl-behavior and feat/circuit-completion). Latest commits: main 2026-12-04, icl 2026-12-05, completion 2026-12-05. Paper: "A Circuit for In-Context Learning" (arXiv 2611.05344), whose causal method (twin prompts, a logit margin, patching, circuit graphs) it applies.
+
+- **Shown so far:**
+  - A live demo (https://softwarewrighter.github.io/X_eTaL-circuits/): GPT-2 Small's model map, every head's attention, head scores and interventions, all drawn by X_eTaL. Induction-head scores find GPT-2's known induction heads (5.5 at 95%, 5.1, 6.9, 7.10, 7.2) and previous-token head (4.11 at 100%).
+  - Edges of the induction circuit tested by path patching: 181 of 186 candidate edges confirmed on held-out seeds; 4.11 feeds the keys of all five induction heads (24-41% of their key gap); all 22 edges among the circuit's twelve heads confirmed.
+  - Faithfulness: the circuit alone keeps only 13% of the behavior (9% held out), eight times a random subgraph of its size, so real but far from complete. Adding the ten heads that feed it (completion lane, step 1) raises it only to 16% (15% held out).
+- **Current:** completion lane (Saga 3b), next step mlp-nodes: treat MLP layers as circuit nodes in patching and ablation. ICL lane (Saga 4), next step six-shot-baseline: a balanced few-shot classification battery and six-shot accuracy on one local model (its Rust workspace and run recording are done).
+- **Planned or remaining:**
+  - Completion: MLP edges, then a search for the smallest subgraph keeping 80% of the behavior (or showing none is compact), then the view.
+  - ICL behavior: label reversal, log-probability margins, a sweep of conditions, bootstrap statistics, a report and a comparison of local models.
+  - Later sagas: the paper's mechanistic experiments on Qwen3-4B-Base, ICL on X_eTaL code, circuits appearing during training, and the Baby Dragon Hatchling model.
+
+### X_eTaL-RSI
+
+Latest commit 2026-12-05 (main). Papers: Exo (arXiv 2611.00463) and Recursa (arXiv 2611.04035); also SIM, self-improving memory (arXiv 2611.18856).
+
+- **Shown so far:**
+  - Deterministic, simulated experiments on Exo's idea of a harness that improves its own tools and policies: tool synthesis, context optimization, policy evolution, a recursive optimizer, the cost of specialization, transfer, and a guardian that rejects or rolls back bad revisions (experiments 01 to 07).
+  - SIM's optimizer memory (experiment 11): carrying a record of past attempts pays on recurring work, mostly by avoiding repeat reviews.
+  - Small local models proposing tools (experiment 10): Ouro-2.6B at 4 loops proposes the best tools of any model (production cost 197280 against 336000 for the fixed harness), Ouro-1.4B gives nothing usable below 4 loops, Qwen3-1.7B's tools mostly fail review; a scripted synthesizer still beats every model (179880).
+  - Five live pages at https://softwarewrighter.github.io/X_eTaL-RSI/ (experiments 01, 04, 05, 10, 11).
+- **Current:** saga "models" (Saga 3), step 4 report: write experiment 10 into docs/report.md, the paper pages and the README; then the saga closes.
+- **Planned or remaining:**
+  - Recursa (Saga 6, proposed): a fictional firm's documents with exact answers, a knowledge repository, bootstrapping, single and split learners (experiments 20 to 23), a page and report.
+  - An "RSI Explorer" page (Saga 4, proposed) and a four-way comparison of fixed, Exo, Recursa and both (experiment 40).
+
+### X_eTaL-manifolds
+
+Latest commit 2026-12-04 (main). Paper: "Plato's Key" (a Hazy Research post, 2026-11-25, on whether two models' representations are related by a rotation and a scale); cmHC (arXiv 2611.27193) is listed only as an abstract-level candidate for a later saga.
+
+- **Shown so far:**
+  - Eight live pages (https://softwarewrighter.github.io/X_eTaL-manifolds/), each comparing geometric choices on one small ML problem: a manifold tour, sphere basics, a kNN baseline, and explorers for representations, optimization, mHC-style constrained mixing, and dynamics.
+  - Verdicts recorded: H1 (matching geometry helps) only partly holds; for H2 (constraints keep deep networks stable), unconstrained mixing's gain grows to 272 at 32 layers while doubly stochastic and orthogonal mixing stay within [0.5, 2].
+  - Plato's Key part 1 live: alignment maps fitted on constructed keys (18 facts fitted, 6 held out); no verdict yet on H4.
+- **Current:** saga platos-key (Saga 5), step 3 platos-transfer, in progress: train the document's two small networks over five seeds and test whether facts carry across a fitted rotation and scale, with controls (random rotations, shuffled pairs). The local clone has uncommitted page work for this step.
+- **Planned or remaining:**
+  - Step 4 platos-review: a cold read of the page, publish, and plan the next saga.
+  - Saga 4 topology-and-subspaces next; adaptive geometry (H3) and a constraint lab beyond mHC (where cmHC would fit) later.
+
+### X_eTaL-RET
+
+Latest commit 2026-12-08 (main). Paper: Representational Effective Theory, RET (arXiv 2605.09294).
+
+- **Shown so far:**
+  - The paper's Pythia-160M numbers reproduced, trained natively on Metal: planted-scene-boundary contrast 0.621 (paper 0.643; raw hidden states 0.082), and closure 0.92 to 0.94 on three corpora against 0.26 to 0.60 for PCA and raw states.
+  - The full RET algorithm as X_eTaL libraries with hand-derived gradients, checked on simulated systems (a particle gas, oscillators): RET's summary carries some gas temperature only when particles collide (probe R^2 0.24 to 0.28), and with the paper's attention encoder even that disappears; its higher closure there comes from moving more slowly, not predicting better.
+  - A live trajectory explorer running in the browser (https://softwarewrighter.github.io/X_eTaL-RET/explore/) and numbered demos (https://softwarewrighter.github.io/X_eTaL-RET/demos/index.html).
+- **Current:** saga "closure and geometry" (Saga 6), step 3 long-rollouts: how prediction quality falls with horizon, against a no-change baseline, on the simulated systems and Pythia's stories.
+- **Planned or remaining:**
+  - Rest of Saga 6: the predictor's vector field and fixed points, divergence of nearby rollouts, intrinsic dimension of the summaries, a retro.
+  - Saga 7 behavior prediction and Saga 8 steering, as in the paper.
+
+### X_eTaL-fine-tuning
+
+Latest commit 2026-11-25 (main). Paper: mHC, manifold-constrained hyper-connections (DeepSeek, arXiv 2512.24880), per docs/mhc-plan.md, a port of the user's Python mHC-poc; cmHC (arXiv 2611.27193) refines mHC but is not mentioned in this repository.
+
+- **Shown so far:**
+  - Six beginner LoRA lessons and a "depth track" of six mHC lessons, live at https://softwarewrighter.github.io/X_eTaL-fine-tuning/.
+  - The depth track: residual streams, Sinkhorn-Knopp, gain by depth, training at 12, 24 and 48 layers, input-dependent mixing, and a side-by-side summary.
+  - Measured: HC's forward gain starts at 10^7, 10^14 and 10^28 at 12, 24 and 48 layers, while mHC's stays within 3e-6 of 1 at every step; at 48 layers the plain skip fails to train (loss 2.77, as guessing) while HC and mHC reach 0.0027; no NaN events.
+- **Current:** the mHC saga is marked completed; its one remaining step, dynamic-training (training with input-dependent mixing), is reserved, waiting on X_eTaL-ML's ask FM13. FM13 has landed in X_eTaL-ML (libs/HC, 2026-11-25), which this clone's docs do not yet say, so the step can go ahead once it moves its pin of X_eTaL-ML.
+- **Planned or remaining:**
+  - The dynamic-training step, then a rewrite of the first lessons' prose.
+  - Saga 2: LoRA variations (QLoRA, DoRA, VeRA, rsLoRA, LoRA+), then adapters in mixtures of experts.

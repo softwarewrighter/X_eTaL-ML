@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-08
 
+- 14:03 `docs` docs/papers.md: each repository working on the papers, what it has shown so far, what it is working on now and what remains (X_eTaL-ML, X_eTaL-fpga, X_eTaL-circuits and its two lanes, X_eTaL-RSI, X_eTaL-manifolds, X_eTaL-RET, X_eTaL-fine-tuning)
 - 14:00 `docs` docs/papers.md: the research papers downloaded or printed in the last five weeks, by category, each with its date, a short abstract and the repositories working on it (RET added from X_eTaL-RET); the repositories' status to follow
 - 13:33 `fix` the site's demos test expected Net's old refusal text ("not a size or an activation"); now the message that lists the gates, since step net-gated
 - 13:30 `fix` shared/microscope's refused-macro test used swiglu as an unknown word, a Net gate word since step net-gated; now swish and the new message (found by the full gate before the pin move, which the fast gate leaves out)
