@@ -2,8 +2,9 @@
 
 The research papers downloaded or printed between 2026-11-03 and
 2026-12-08, grouped by category, and the repositories working on each.
-Made from the PDFs in ~/Downloads and ~/Documents: 6 papers, one of
-them a research blog post (the other PDFs in that range are not
+Made from the PDFs in ~/Downloads and ~/Documents: 10 papers (four
+of them, on looped and recursive transformers, downloaded on
+2026-12-08), one of them a research blog post (the other PDFs in that range are not
 papers and are left out). RET is added from X_eTaL-RET, which works on
 it and keeps its PDF in the repository rather than the downloads.
 
@@ -21,6 +22,10 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 | Exo | Self-improving agents | 2026/11 | X_eTaL-RSI (done) |
 | Recursa | Self-improving agents | 2026/11 | X_eTaL-RSI (planned) |
 | cmHC | Transformer architecture | 2026/11 | not yet |
+| MoR | Looped and recursive transformers | 2025/07 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
+| InfuseLoop | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
+| MoR4Rec | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
+| MoLT | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
 | Plato's Key | Representation learning | 2026/11 | X_eTaL-manifolds (in progress) |
 
 ## Hardware and FPGA
@@ -49,6 +54,19 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 | ----- | ---- | -------------- | ------ | ------------ |
 | cmHC: Balancing Stream Mixing in Hyper-Connections via Geometric Contraction | 2026/11 | Shows that doubly stochastic stream mixing in hyper-connections can mix too little or too much, and contracts the mixing matrices toward the interior of the Birkhoff polytope, with no new parameters, to balance the two. | arXiv 2611.27193 | not yet (listed only as a candidate to read in X_eTaL-manifolds docs/papers.md; the related mHC work is in X_eTaL-fine-tuning docs/mhc-plan.md and X_eTaL-manifolds demos/mhc-explorer) |
 
+## Looped and recursive transformers
+
+Models that run the same layers several times instead of stacking new
+ones, and choose how many times. No repository works on these yet;
+the related work is noted.
+
+| Paper | Date | Short abstract | Source | Repositories |
+| ----- | ---- | -------------- | ------ | ------------ |
+| MoR: Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation | 2025/07 | A recursive transformer reuses one shared stack of layers, and small routers send each token through its own number of recursions, so attention and the KV cache cover only the tokens still active; from 135M to 1.7B parameters it beats vanilla and recursive baselines at equal training compute with fewer parameters. | arXiv 2507.10524 (KAIST, Mila, Google; v3 2025/10) | not yet; related: X_eTaL-ML (the MoE router and the tiny GPT, where a router choosing each token's depth could be shown); X_eTaL-RSI (experiment 10 runs Ouro, a looped language model, at 1 to 4 loops) |
+| InfuseLoop: Cross-Trajectory Latent Injection for Scalable Parallel Looped Transformers | 2026/11 | Parallel looped transformers pass each loop only its own trajectory's previous state; InfuseLoop also feeds in hidden states already finished on later trajectories, through small attention residuals, which removes training-loss spikes and keeps the gains growing up to eight loops for 0.3% more decoding time. | arXiv 2611.22426 | not yet; related: X_eTaL-RSI (experiment 10 runs Ouro, a looped language model, at 1 to 4 loops); X_eTaL-RET (looped transformers listed under Later: macrostates over tokens and loop iterations) |
+| MoR4Rec: Mixture-of-Recursion for Sequential Recommendation | 2026/11 | Applies Mixture-of-Recursions to recommending a user's next item: a router gives each item in the history its own recursion depth, with keys and values shared across recursions and a gated attention, a few percent better than transformer baselines on three benchmarks at less compute. | arXiv 2611.29462 (University of Delhi and others) | not yet; related: X_eTaL-ML (the MoE router and the tiny GPT, where a router choosing each token's depth could be shown) |
+| MoLT: Mixture-of-Loops Transformer | 2026/11 | Asks what should pass between loops and answers with keys and values kept as a memory read across loops and depths; a variant that restarts each loop from the embeddings trains in parallel and decodes past its trained loop count, and a U-shaped version beats OLMo3 at 700M to 3B parameters (1.7 times the token efficiency at 700M) at about the same latency. | arXiv 2611.34923 (Huazhong University of Science and Technology, ByteDance Seed) | not yet; related: X_eTaL-RSI (experiment 10 runs Ouro, a looped language model, at 1 to 4 loops) (Ouro is also ByteDance Seed's); X_eTaL-RET (looped transformers listed under Later: macrostates over tokens and loop iterations) |
+
 ## Representation learning
 
 | Paper | Date | Short abstract | Source | Repositories |
@@ -57,6 +75,10 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 
 ## Not yet worked on
 
+- MoR, InfuseLoop, MoR4Rec and MoLT (looped and recursive
+  transformers, downloaded 2026-12-08): related work in X_eTaL-RSI
+  (Ouro, a looped model, in experiment 10), X_eTaL-RET (looped
+  transformers as a later extension) and X_eTaL-ML (routers).
 - cmHC (arXiv 2611.27193): stream mixing in hyper-connections. Only
   listed as a candidate in X_eTaL-manifolds docs/papers.md.
 
