@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-08
 
+- 12:31 `docs` ask M21: a proposed fix to X_eTaL's reflow (no break inside a lambda's parameters), tested in a scratch clone against main 417e162e, its patch kept locally for X_eTaL's agent; why a line-continuation mark would not do
 - 12:22 `docs` ask M21 corrected: the line break comes from X_eTaL's expansion reflow (D159, applied before every expansion is compiled), which breaks inside a lambda's parameter tuple where the parser takes none; Net's one-line text was valid
 - 11:58 `chore` saga step net-gated closed
 - 11:57 `lib` Net's gated layers (step net-gated, Saga 8): `swiglu`, `geglu`, `reglu` and `glu` after a size make a layer of two arrays, W and V, act(x W) * (x V); the forward macro, `m_odel<`, `g_radient<`, `t_rain<` (every optimizer), `p_arams<` and `s_hapes<` follow; tests/gated.xtl (15 checks: each gate against Activations' by hand, gradients against central differences, a SwiGLU network trained by each optimizer), two refusals pinned; the written steps take their state as one parameter, taken apart on the first line (ask M21: a 4-layer `t_rain<` failed); net-macro's page shows a typed gated spec and declines to train one

@@ -326,6 +326,21 @@ the parser takes a break there as it does in other tuples.
 Workaround in Net: the step takes one parameter and takes it apart on
 its first line.
 
+A proposed fix, written and tested in a scratch clone of `../X_eTaL`
+at main 417e162e (this repository does not change X_eTaL): the reflow
+marks a parenthesis that follows `{` and whose close is followed by
+`->` as a lambda's parameters, and never lays it out or anything
+nested in it. 22 lines in `xetal-reflow/src/lay.rs`, and a test in
+`tests/layout.rs` (13 names, and a nested pattern) that fails before
+it and passes after; the expand component's 65 tests pass, clippy is
+clean, and the patched xetal runs the four-layer step that fails at
+the pin, and Net's tests. The patch is kept locally at
+`work/asks/M21-reflow-params.patch` (gitignored), for `git apply` in
+`../X_eTaL`. The other way, the parser taking a break in a lambda's
+parameters as it does in other tuples, also works. A line-continuation
+mark such as a trailing `\` would not: names such as `o_\` and
+`s_\` end in a backslash.
+
 ### To take to X_eTaL
 
 M21, as its `docs/asks.toml` entry, ready to add there (this
