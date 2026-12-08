@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-08
 
+- 15:43 `chore` X_eTaL pinned at d1ba8a22 (from bcdd3530): ask M21 landed (its step 272, the parser takes a line break in a lambda's parameters, D243); `just gate --full` and `just bench-check` pass; docs/xetal-asks.md marks M21 landed; the Cargo.lock files follow the pinned crates
 - 14:13 `plan` Saga 10, mor, proposed (the user picked it up): Mixture-of-Recursions on the Tiny GPT in six steps (sources, a recursive GPT and its baselines, a MoR library, the trainer, a live demo, the timeline); docs/papers.md says so
 - 14:10 `docs` docs/papers.md: four papers downloaded today, a new category, looped and recursive transformers (MoR, InfuseLoop, MoR4Rec, MoLT); none worked on yet, the related work in X_eTaL-RSI (Ouro), X_eTaL-RET and X_eTaL-ML noted
 - 14:03 `docs` docs/papers.md: each repository working on the papers, what it has shown so far, what it is working on now and what remains (X_eTaL-ML, X_eTaL-fpga, X_eTaL-circuits and its two lanes, X_eTaL-RSI, X_eTaL-manifolds, X_eTaL-RET, X_eTaL-fine-tuning)

@@ -43,7 +43,7 @@ list stands on its own.
 | M18 | planned | feature | A code string's escapes and X_eTaL's backslash names: `o_\\` in `c"..."` is `error[bad-string]: unknown escape`; asked: the linter or the error points to `c#"..."#` (X_eTaL step 170 (code-string-escape-hint)) | pipelines (attention) | write the pipeline `c#"..."#` |
 | M19 | landed | feature | The libm builtins: `t_anh`, `e_rf` (and `e_rfc`), `s_qrt`, `e_xpm1`, `l_og1p` beside `s_in`, `c_os`, `a_tan`, `e_xp`, `l_og`, by the rule that a builtin is what libm gives at full accuracy and a library cannot write as well (tanh from `e_xp` cancels near 0, `^ 0.5` is not the correctly rounded sqrt, erf has no closed form); the rest of trigonometry and the special functions are libraries (X_eTaL-libraries, E4 and E5). Nothing leaves the base language (landed in X_eTaL's 4aedfb12, step 169, pinned here at abdd371d: `t_anh` exact near 0 and 1 without overflow at 1000) | Activations (planned: tanh, GELU, Mish, the exact GELU), NN (`t_anh`), Integrals' gelu demo, Equations' `sqrt`; X_eTaL-libraries' X22 asks for `t_anh` too | none left: Activations' `act:t_anh` is the builtin, its exact GELU uses `e_rf` (the private `2 s_igmoid(2x) - 1` and Abramowitz and Stegun erf gone) |
 | M20 | landed | feature | N-wise reduction, APL2's `N f/ V`: landed as `n 'f n_wise v` (X_eTaL's B21, step 172, pinned here at 49c00785): `2 '- n_wise 1 3 6` gives `2 3`, `-2 '- n_wise` the differences in reading order, `3 '+ n_wise` moving sums | the user's question (2026-10-27); pipelines and the diffusion sampler (the steps' differences), Conv's windows along one axis, the training curves' moving averages | none here: no demo or library used Lists' `li:d_eltas` or `li:w_indows` |
-| M21 | not yet taken | bug | A macro's expansion is reflowed (D159, `xetal-reflow`, called by `xetal-expand` on every expansion, runs included, not only `xetal expand`) where a line passes 80 columns, and the reflow breaks a line inside a lambda's parameter tuple, where the parser takes no line break (`{ (a, b,` then `c) -> ... }` is error[unexpected-token]: `->` separates parameters from the body). A valid one-line expansion is then refused at the call: Net's `t_rain<` for four layers (a state of 13) at the pin, and a gated two-layer one once its fresh names' numbers passed 9 (one column more) | Net (`t_rain<`, `g_radient<`) | the written step takes its state as one parameter and takes it apart on its first line, `{ g20:s ->` then `(g1:W1, ...) := g20:s` (a break in a `:=` pattern parses) |
+| M21 | landed | bug | The expansion's reflow (D159) broke a long line inside a lambda's parameter tuple, where the parser took no line break, so a valid one-line expansion was refused (Net's `t_rain<` for four layers, or a gated two-layer one once its fresh names passed `g9`). Landed in X_eTaL's step 272 (reflow-params, pinned here at d1ba8a22): the parser takes a line break inside a lambda's parameter `( )`, as S2 says of any `( )`, and an expansion's layout is kept only when it parses where the macro's text did (D243) | Net (`t_rain<`, `g_radient<`) | still in place, to drop (next step, m21-unwind): the written step takes its state as one parameter and takes it apart on its first line |
 ## Details
 
 ### M1, M2: macro libraries and seeing an expansion (landed)
@@ -296,7 +296,7 @@ Landed (B21, step 172): `n 'f n_wise v`, `2 '- n_wise c` the
 differences, `-2 '- n_wise c` in reading order, `3 '+ n_wise c` moving
 sums.
 
-### M21: the expansion's reflow breaks a lambda's parameters (not yet taken)
+### M21: the expansion's reflow breaks a lambda's parameters (landed)
 
 Found by step net-gated (2026-12-08). Net's macros write each lambda
 on one line, `u:s_tep := { (g1:W1, g2:W2, ..., g13:k) ->`, valid as
@@ -343,19 +343,11 @@ mark such as a trailing `\` would not: names such as `o_\` and
 
 ### To take to X_eTaL
 
-M21, as its `docs/asks.toml` entry, ready to add there (this
-repository does not change X_eTaL); marked not yet taken until the
-ledger has it:
-
-```toml
-[[ask]]
-id = "M21"
-repo = "X_eTaL-ML"
-ask = "the expansion reflow (D159, xetal-reflow, applied to every expansion before it is compiled) breaks a long line inside a lambda's parameter tuple, where the parser takes no line break, so a valid one-line expansion is refused; asked: no break inside a lambda's parameters (or keep a line whose laid-out form does not parse), or the parser takes one"
-state = "new"
-here = ""
-repro = "u:f_ := { (a, b,\n    c) -> a + b + c }"
-```
+Nothing waiting: every ask filed here is in X_eTaL's ledger (M21 since
+2026-12-08, landed in its step 272 with the parser fix and D243, not
+the reflow-only patch proposed above). A new ask goes here first as its
+`docs/asks.toml` entry, ready to add there (this repository does not
+change X_eTaL), and is marked not yet taken until the ledger has it.
 
 ### M5, M10
 
