@@ -108,7 +108,7 @@ fn library_macros_run_and_expand_in_the_browser_store() {
     assert_eq!(xetal_play::run(src, 1).out, "371\n");
     let e = expansion(src).unwrap().unwrap();
     assert!(e.contains("371"), "{e}");
-    assert!(xetal_play::run("\"net:\" u_se< \"Net\"\n\"2 bogus 3\" net:p_arams< @", 1).err.contains("not a size or an activation"));
+    assert!(xetal_play::run("\"net:\" u_se< \"Net\"\n\"2 bogus 3\" net:p_arams< @", 1).err.contains("not a size, an activation"));
 }
 
 /// The page without the text of its string literals (`<span class="c-string">...</span>`).

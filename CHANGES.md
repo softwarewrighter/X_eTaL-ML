@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-08
 
+- 13:33 `fix` the site's demos test expected Net's old refusal text ("not a size or an activation"); now the message that lists the gates, since step net-gated
 - 13:30 `fix` shared/microscope's refused-macro test used swiglu as an unknown word, a Net gate word since step net-gated; now swish and the new message (found by the full gate before the pin move, which the fast gate leaves out)
 - 12:31 `docs` ask M21: a proposed fix to X_eTaL's reflow (no break inside a lambda's parameters), tested in a scratch clone against main 417e162e, its patch kept locally for X_eTaL's agent; why a line-continuation mark would not do
 - 12:22 `docs` ask M21 corrected: the line break comes from X_eTaL's expansion reflow (D159, applied before every expansion is compiled), which breaks inside a lambda's parameter tuple where the parser takes none; Net's one-line text was valid
