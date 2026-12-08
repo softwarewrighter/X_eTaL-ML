@@ -63,7 +63,7 @@ fn pad(m: &UseReducerHandle<Model>, node: &NodeRef, drawing: &UseStateHandle<boo
             let r = node.cast::<Element>()?.get_bounding_client_rect();
             let x = (e.client_x() as f64 - r.left()) / r.width();
             let y = (e.client_y() as f64 - r.top()) / r.height();
-            ((0.0..1.0).contains(&x) && (0.0..1.0).contains(&y)).then(|| ((y * 28.0) as usize, (x * 28.0) as usize))
+            ((0.0..1.0).contains(&x) && (0.0..1.0).contains(&y)).then_some(((y * 28.0) as usize, (x * 28.0) as usize))
         }
     };
     let down = {
@@ -109,8 +109,8 @@ fn pad(m: &UseReducerHandle<Model>, node: &NodeRef, drawing: &UseStateHandle<boo
     }
 }
 
-/// Eight small images side by side (filters, maps).
-fn row_of(n: usize, rows: usize, cols: usize, values: &[f64], color: fn(&[f64]) -> Vec<u8>, mark: Option<(usize, usize, usize)>, pick: Option<Callback<(usize, usize, usize)>>, class: &'static str) -> Html {
+/// Eight small images side by side (filters, maps), each rows x cols.
+fn row_of(n: usize, (rows, cols): (usize, usize), values: &[f64], color: fn(&[f64]) -> Vec<u8>, mark: Option<(usize, usize, usize)>, pick: Option<Callback<(usize, usize, usize)>>, class: &'static str) -> Html {
     let size = rows * cols;
     html! {
         <div class={classes!("maps8", class)}>
@@ -132,9 +132,9 @@ fn conv(m: &UseReducerHandle<Model>, a: &Anatomy) -> Html {
     let pick = Some(Callback::from(move |(f, r, c): (usize, usize, usize)| d.dispatch(Action::Select(f, r, c))));
     let body = html! { <>
         <p class="note">{"The 8 filters (3 x 3; blue negative, red positive):"}</p>
-        { row_of(8, 3, 3, &a.k, signed, None, None, "kerns") }
+        { row_of(8, (3, 3), &a.k, signed, None, None, "kerns") }
         <p class="note">{"What each finds over the digit, after ReLU (click any cell to see how it was computed):"}</p>
-        { row_of(8, 26, 26, &a.c, scaled, Some(m.sel), pick, "fmaps") }
+        { row_of(8, (26, 26), &a.c, scaled, Some(m.sel), pick, "fmaps") }
     </> };
     panel("2. Convolution and ReLU:", "c := act:r_elu u:c_onv x",
         "The digit's nine shifted copies (every 3 x 3 window at once) times the 8 filters: one matrix product, then the biases, then ReLU keeps what is positive.",
@@ -145,7 +145,7 @@ fn pool(m: &UseReducerHandle<Model>, a: &Anatomy) -> Html {
     let (f, r, c) = m.sel;
     panel("3. Max-pooling:", "m := u:p_ool c",
         "Each map reshaped into 2 x 2 blocks and the largest of each kept: 8 maps of 13 x 13, the 1352 numbers the dense layer reads.",
-        m.focus == Stage::Pool, row_of(8, 13, 13, &a.m, scaled, Some((f, r / 2, c / 2)), None, "pmaps"))
+        m.focus == Stage::Pool, row_of(8, (13, 13), &a.m, scaled, Some((f, r / 2, c / 2)), None, "pmaps"))
 }
 
 fn probabilities(m: &UseReducerHandle<Model>, a: &Anatomy) -> Html {

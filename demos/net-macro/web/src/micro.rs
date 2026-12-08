@@ -145,11 +145,27 @@ pub fn clean(spec: &str) -> String {
     spec.chars().map(|c| if c == '"' || c == '\\' || c.is_control() { ' ' } else { c }).collect::<String>().trim().to_string()
 }
 
+/// Net's gate words: a size followed by one is a gated layer, with two
+/// weight arrays (W, then V).
+pub const GATES: [&str; 4] = ["swiglu", "geglu", "reglu", "glu"];
+
 /// Names for a typed spec's weight arrays, one per dense layer (a
-/// number after the first): w1 w2 ...
+/// number after the first), two for a gated one: w1 w2 ..., w1 v1 for a
+/// layer followed by a gate word.
 pub fn weight_names(spec: &str) -> String {
-    let dense = spec.split_whitespace().filter(|w| w.chars().all(|c| c.is_ascii_digit())).count().saturating_sub(1);
-    (1..=dense).map(|k| format!("w{k}")).collect::<Vec<_>>().join(" ")
+    let words: Vec<&str> = spec.split_whitespace().collect();
+    let mut names = vec![];
+    let mut k = 0;
+    for (i, w) in words.iter().enumerate().skip(1) {
+        if w.chars().all(|c| c.is_ascii_digit()) {
+            k += 1;
+            names.push(format!("w{k}"));
+            if words.get(i + 1).is_some_and(|g| GATES.contains(g)) {
+                names.push(format!("v{k}"));
+            }
+        }
+    }
+    names.join(" ")
 }
 
 /// The two small programs the page expands and runs for a typed spec.
@@ -189,6 +205,9 @@ pub const POINTS: usize = 300;
 /// y), 3 softmax outputs (the arms); or why not.
 pub fn trainable(spec: &str) -> Result<Vec<usize>, String> {
     let words: Vec<&str> = spec.split_whitespace().collect();
+    if words.iter().any(|w| GATES.contains(w)) {
+        return Err("A gated layer (swiglu, geglu, reglu, glu) is not trained here: the page keeps one weight array per layer. Net's t_rain< trains it (libs/Net).".into());
+    }
     let sizes: Vec<usize> = words.iter().filter_map(|w| w.parse().ok()).collect();
     match (sizes.first(), words.len() >= 2 && words[words.len() - 2..] == ["3", "softmax"]) {
         (Some(2), true) if sizes.iter().all(|&n| (1..=64).contains(&n)) => Ok(sizes),

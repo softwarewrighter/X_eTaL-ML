@@ -15,8 +15,10 @@ written, so the notation hides nothing.
 Put each library's `src/` directory on `XETAL_PATH` (`just path`
 prints them; see the [README](../../../README.md)); `net:` is the
 recommended alias. Import [NN](../../NN/docs/README.md) as `nn:` and
-[Activations](../../Activations/docs/README.md) as `act:`: the code
-the macros write calls them under those aliases (see Limits).
+[Activations](../../Activations/docs/README.md) as `act:`, and, to
+train with AdamW or Muon, [Optim](../../Optim/docs/README.md) as
+`opt:` (`"opt:" u_se< "Optim"`): the code the macros write calls them
+under those aliases (see Limits).
 
 ## A spec
 
@@ -26,12 +28,12 @@ A spec is a list of words, the input's size first:
 | ---- | ----- |
 | the first number | how many inputs an example has |
 | a later number | a dense layer with that many outputs (`nn:d_ense`), using the next weight array |
+| `swiglu`, `geglu`, `reglu`, `glu` right after a later number | that layer gated: two weight arrays, W then V, and silu, gelu, relu or sigmoid of x W times x V (see Gated layers) |
 | `relu`, `sigmoid`, `tanh`, `softplus`, `silu`, `gelu`, `mish`, `selu`, `hardSigmoid`, `hardSwish` | that function of Activations (`act:r_elu`, `act:g_elu`, ...), applied to the layer before |
 | `softmax`, `logSoftmax` | that function of NN, along each row |
 
 An activation with a setting (leaky ReLU's slope, Swish's beta, ELU's
-alpha, PReLU's slopes) or a gated layer (SwiGLU: two weight arrays) is
-not a word: write that layer by hand.
+alpha, PReLU's slopes) is not a word: write that layer by hand.
 
 A dense layer's weights are one array, as NN keeps them: from m inputs
 to n outputs it is m + 1 by n, the bias its last row.
@@ -40,10 +42,10 @@ to n outputs it is m + 1 by n, the bias its last row.
 
 | Macro | Type | What |
 | ----- | ---- | ---- |
-| `"u:name prefix" net:m_odel< "spec"` | `Char -> Char -> Char` | a whole model from one spec, as statements: each dense layer's weights read from `data/prefix1.txt`, `data/prefix2.txt`, ... and shaped as the spec says (the program stops, naming the layer, when a file holds the wrong count), then the function `u:name` |
-| `"spec" net:n_etwork< "w1 w2 ..."` | `Char -> Char -> Char` | a forward function for the spec's network, using weight arrays you made yourself, one per dense layer in order |
-| `"u:g_rad X Y" net:g_radient< "spec"` | `Char -> Char -> Char` | the gradient of the cross-entropy loss by each layer's weights: a function from the weights as a tuple `(W1, W2, ...)` to the gradients as a tuple (one array for a one-layer network), backpropagation written out (the spec ends in softmax) |
-| `"u:s_tep X Y lr" net:t_rain< "spec"` | `Char -> Char -> Char` | a training step: from a state, a tuple of 3L + 1 arrays (each layer's weights, Adam's two running averages, the step count) to the next, by the gradient above and Adam |
+| `"u:name prefix" net:m_odel< "spec"` | `Char -> Char -> Char` | a whole model from one spec, as statements: each dense layer's weights read from `data/prefix1.txt`, `data/prefix2.txt`, ... (a gated layer's V from `data/prefix1v.txt`) and shaped as the spec says (the program stops, naming the layer, when a file holds the wrong count), then the function `u:name` |
+| `"spec" net:n_etwork< "w1 w2 ..."` | `Char -> Char -> Char` | a forward function for the spec's network, using weight arrays you made yourself, one per dense layer in order, two (W, then V) for a gated one |
+| `"u:g_rad X Y" net:g_radient< "spec"` | `Char -> Char -> Char` | the gradient of the cross-entropy loss by each weight array: a function from the arrays as a tuple `(W1, W2, ...)` (a gated layer's W then V) to the gradients as a tuple (one array for a one-layer network), backpropagation written out (the spec ends in softmax) |
+| `"u:s_tep X Y lr" net:t_rain< "spec"` | `Char -> Char -> Char` | a training step: from a state, a tuple of 3P + 1 arrays for P weight arrays (the weights, two running averages each, the step count) to the next, by the gradient above and Adam; `"u:s_tep X Y lr adamw wd"` trains by AdamW, `"u:s_tep X Y lr muon wd"` by Muon (see Optimizers) |
 | `@ net:s_tate< "w1 w2 ..."` | `Unit -> Char -> Char` | the starting state for a training step: the weights, zero averages, step 0 |
 | `"spec" net:p_arams< @` | `Char -> Unit -> Char` | how many numbers the network has to learn, worked out when the program is compiled |
 | `"spec" net:s_hapes< "w1 w2 ..."` | `Char -> Char -> Char` | whether the weight arrays have the shapes the spec says: 1 or 0 |
@@ -129,8 +131,9 @@ the macro's function gives the same numbers as the hand-written one.
 A wrong spec is refused when the program is compiled, at the call:
 
 ```
-error[bad-macro-argument]: not a size or an activation (relu sigmoid tanh softplus silu gelu mish selu hardSigmoid hardSwish softmax logSoftmax): swiglu
-error[bad-macro-argument]: name one weight array per dense layer: 2 for this spec, 1 given at 190..193
+error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu mish selu hardSigmoid hardSwish softmax logSoftmax) or a gate (swiglu geglu reglu glu): swish
+error[bad-macro-argument]: name one weight array per dense layer, two (W, then V) per gated one: 2 for this spec, 1 given
+error[bad-macro-argument]: a gate (swiglu geglu reglu glu) comes right after a layer's size: swiglu
 ```
 
 ## Training
@@ -150,7 +153,8 @@ macro binds is fresh (`g1:W1`, ...), so the caller's `X`, `Y` and `lr`
 may be called anything, `n` or `k` included (`../tests/hygiene.xtl`):
 
 ```
-u:s_tep := { (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) ->
+u:a_dam := { g20:s ->
+  (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) := g20:s
   g8:A0 := X
   g9:A1 := act:t_anh g8:A0 nn:d_ense g1:W1
   g10:A2 := nn:s_oftmax g9:A1 nn:d_ense g2:W2
@@ -166,8 +170,10 @@ u:s_tep := { (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) ->
 }
 ```
 
-The state is a tuple, taken apart by name in the step's parameter and
-given back whole, each new value under a new name (X_eTaL binds each
+The state is a tuple, taken apart by name on the step's first line and
+given back whole (one parameter taken apart in the body, because a
+lambda's parameter tuple cannot span two lines and a long one is laid
+out on two: ask M21), each new value under a new name (X_eTaL binds each
 name once in its scope); `@ net:s_tate< "w1 w2"` writes the first, `(w1, w2,
 0.0 * w1, 0.0 * w2, 0.0 * w1, 0.0 * w2, 0.0)`. The lines left out are
 the second layer's averages and its moved weights. Each layer's
@@ -185,23 +191,104 @@ a one-layer one; `../tests/train.xtl` checks that 20
 written training steps equal the hand-written ones of the
 [training-live demo](../../../demos/train-live/README.md).
 
+## Gated layers
+
+A gate word after a layer's size makes the layer gated, as
+[Activations](../../Activations/docs/README.md)' gated layers are
+(GLU, Dauphin et al. 2017; ReGLU, GEGLU and SwiGLU, Shazeer 2020): two
+weight arrays, W and V, each inputs + 1 by the size given (Net keeps a
+bias row in each, as in every layer), and act(x W) * (x V), with silu
+for `swiglu`, gelu for `geglu`, relu for `reglu` and sigmoid for `glu`.
+Name W then V for it (`"2 8 swiglu 3 softmax" net:n_etwork< "w1 v1
+w2"`); `net:m_odel<` reads V from `data/prefixKv.txt`. The forward
+function writes the layer as a small function of its input:
+
+```
+u:f_ := "3 5 swiglu 3 softmax" net:n_etwork< "w1 v1 w0"
+# becomes
+u:f_ := ({ g1:x ->
+  nn:s_oftmax (({ g2:h -> (act:s_ilu g2:h nn:d_ense w1) * g2:h nn:d_ense v1 }) g1:x) nn:d_ense w0
+})
+```
+
+`net:g_radient<` and `net:t_rain<` follow: the layer's x W, x V and
+gate bound under their own names, the error at its output split by the
+product rule (to x W through Activations' derivative, `act:d_silu`, to
+x V through the gate), and each array's gradient. A trained network's
+last layer is not gated (a layer to softmax follows). Every optimizer
+moves a gated layer's two arrays alike (Muon both matrices). A gated
+layer has twice a plain one's numbers: `"2 12 swiglu 3 softmax"
+net:p_arams< @` is 111.
+
+`../tests/gated.xtl` checks, 15 times: each gate's network against
+Activations' `(W, V) act:s_wiglu` (and kin) on the input with a column
+of ones; every written gradient against central differences, to 1e-7,
+for swiglu, geglu then relu, reglu then glu (a gate into a gate) and
+tanh then swiglu; a SwiGLU network on the spiral, 400 steps by each
+optimizer (the loss 1.11 to 0.0018 by Adam, 0.0024 by AdamW, 0.085 by
+Muon; one seed, no claim); four layers with a long state; the counts
+and a model read from files.
+
+## Optimizers
+
+A word after the learning rate names the optimizer: none, or `adam`,
+for Adam as above; `adamw wd` for AdamW, its decay `wd` (a name or a
+number) applied apart from Adam's step; `muon wd` for Muon as it is
+used, each hidden layer's matrix on Muon and the last layer and every
+bias row on AdamW. Adam is written out; AdamW and Muon call
+[Optim](../../Optim/docs/README.md)'s `a_damW` and `m_uon` (momentum
+0.95, Moonshot's scale 0.2 sqrt(max(A, B)), so one learning rate
+serves both halves). From `../demos/train-xor.xtl`:
+
+```
+"u:a_dam X Y lr" net:t_rain< "2 4 tanh 2 softmax"
+"u:a_damW X Y lr adamw wd" net:t_rain< "2 4 tanh 2 softmax"
+"u:m_uon X Y lr muon wd" net:t_rain< "2 4 tanh 2 softmax"
+```
+
+From the same start, 300 steps at lr 0.05 (wd 0.01) take the loss from
+1.08 to 0.0022 by Adam, 0.0032 by AdamW and 0.0019 by Muon, and each
+reads all four points right (one seed of a toy: no claim about the
+optimizers). What the Muon line became, after the forward pass and
+the gradients:
+
+```
+  (g64:o1, g66:p1) := (lr, wd) opt:m_uon (-1 d_rop g49:W1, -1 d_rop g51:M1, -1 d_rop g61:G1)
+  (g70:b1, g72:c1, g74:e1) := (lr, wd, g63:n) opt:a_damW (-1 t_ake g49:W1, -1 t_ake g51:M1, -1 t_ake g53:V1, -1 t_ake g61:G1)
+  (g65:o2, g67:p2, g69:q2) := (lr, wd, g63:n) opt:a_damW (g50:W2, g52:M2, g54:V2, g62:G2)
+  (g64:o1 c_at g70:b1, g65:o2, g66:p1 c_at g72:c1, g67:p2, (-1 d_rop g53:V1)
+    c_at g74:e1, g69:q2, g63:n)
+```
+
+The hidden layer's rows but the last (its matrix) go to `m_uon`, its
+last row (the bias) to `a_damW`, and the two are joined again. Every
+optimizer keeps the same state, so `net:s_tate<` starts each: for
+Muon's matrices M holds Muon's momentum and V's rows stay zero.
+`../tests/optimizers.xtl` checks 20 written steps of each against
+Optim's functions called by hand on the spiral, and that `adam` named
+is the default; `../tests/train.xtl` that the default is written out as
+before.
+
 ## Demos
 
 - [`demos/train-xor.xtl`](../demos/train-xor.xtl): XOR learned from
-  random weights, the network and its training each one line.
+  random weights, the network and its training each one line, by
+  Adam, AdamW and Muon.
 - [`demos/xor.xtl`](../demos/xor.xtl): XOR with the network as one
   line (`just demo-lib Net xor`), and what the macros wrote
   (`just expand-lib Net xor`).
 
 ## Limits
 
-- The written code calls NN as `nn:` and Activations as `act:`, so
+- The written code calls NN as `nn:`, Activations as `act:` and
+  Optim as `opt:`, so
   they must be imported under those aliases: a macro's text cannot ask which alias the caller chose,
   and may not import a library itself (ask M11 in
   [`docs/xetal-asks.md`](../../../docs/xetal-asks.md)).
-- Dense layers and the activation words only: a convolution or attention
+- Dense and gated layers and the activation words only: a convolution or attention
   layer is written by hand, as the demos do. Training is with
-  cross-entropy on a softmax output, by Adam.
+  cross-entropy on a softmax output, by Adam, AdamW or Muon (Muon's
+  coefficients, momentum and scale Optim's defaults).
 - A one-layer network's gradient is one array, not a tuple: X_eTaL
   has no one-element tuple.
 - Shapes are not part of X_eTaL's types (ask M12), so a model's

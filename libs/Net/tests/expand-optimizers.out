@@ -1,0 +1,135 @@
+#!/usr/bin/env xetal
+# Net: the steps t_rain< writes for adamw and muon are Optim's
+# functions called by hand (opt:a_damW on every layer; opt:m_uon on the
+# hidden layer's matrix, opt:a_damW on its bias row and on the last
+# layer), checked with Check after 20 steps on the spiral train.xtl
+# uses, from the same start.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"k:" u_se< "Check"
+n := 60
+i := o_ffsets n
+arm := i d_iv 20
+t := (0.5 + f_loat i m_od 20) / 20.0
+a := (2.0944 * f_loat arm) + 5.5 * t
+X := o_\ (2 c_at n) r_eshape ((0.1 + 0.9 * t) * c_os a) c_at (0.1 + 0.9 * t) * s_in a
+Y := 3 nn:o_neHot 1 + arm
+lr := 0.02
+wd := 0.1
+# By hand: the gradient as demos/train-live writes it, then Optim.
+u:o_nes := { x -> x c_at_2 ((t_ally x) c_at 1) r_eshape 1.0 }
+u:g_rad := { W1 W2 ->
+  H := act:t_anh X nn:d_ense W1
+  D2 := ((nn:s_oftmax H nn:d_ense W2) - Y) / f_loat n
+  D1 := (D2 '+ '* i_nner o_\ -1 d_rop W2) * 1.0 - H * H
+  ((o_\ u:o_nes X) '+ '* i_nner D1, (o_\ u:o_nes H) '+ '* i_nner D2)
+}
+u:a_damW := { (W1, W2, M1, M2, V1, V2, k) ->
+  t := 1.0 + k
+  (G1, G2) := W1 u:g_rad W2
+  (w1, m1, v1) := (lr, wd, t) opt:a_damW (W1, M1, V1, G1)
+  (w2, m2, v2) := (lr, wd, t) opt:a_damW (W2, M2, V2, G2)
+  (w1, w2, m1, m2, v1, v2, t)
+}
+u:m_uon := { (W1, W2, M1, M2, V1, V2, k) ->
+  t := 1.0 + k
+  (G1, G2) := W1 u:g_rad W2
+  (o1, p1) := (lr, wd) opt:m_uon (-1 d_rop W1, -1 d_rop M1, -1 d_rop G1)
+  (b1, c1, e1) := (lr, wd, t) opt:a_damW (-1 t_ake W1, -1 t_ake M1, -1 t_ake V1, -1 t_ake G1)
+  (w2, m2, v2) := (lr, wd, t) opt:a_damW (W2, M2, V2, G2)
+  (o1 c_at b1, w2, p1 c_at c1, m2, (-1 d_rop V1) c_at e1, v2, t)
+}
+# By the macro, from the spec.
+u:a_damWMacro := { g28:s ->
+  (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) := g28:s
+  g8:A0 := X
+  g9:A1 := act:t_anh g8:A0 nn:d_ense g1:W1
+  g10:A2 := nn:s_oftmax g9:A1 nn:d_ense g2:W2
+  g12:D2 := (g10:A2 - Y) / f_loat t_ally X
+  g11:D1 := (g12:D2 '+ '* i_nner o_\ -1 d_rop g2:W2) * 1.0 - g9:A1 * g9:A1
+  g13:G1 := (o_\ g8:A0 c_at_2 ((t_ally g8:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g11:D1
+  g14:G2 := (o_\ g9:A1 c_at_2 ((t_ally g9:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g12:D2
+  g15:n := 1.0 + g7:k
+  (g16:o1, g18:p1, g20:q1) := (lr, wd, g15:n) opt:a_damW (g1:W1, g3:M1, g5:V1, g13:G1)
+  (g17:o2, g19:p2, g21:q2) := (lr, wd, g15:n) opt:a_damW (g2:W2, g4:M2, g6:V2, g14:G2)
+  (g16:o1, g17:o2, g18:p1, g19:p2, g20:q1, g21:q2, g15:n)
+}
+u:m_uonMacro := { g56:s ->
+  (g29:W1, g30:W2, g31:M1, g32:M2, g33:V1, g34:V2, g35:k) := g56:s
+  g36:A0 := X
+  g37:A1 := act:t_anh g36:A0 nn:d_ense g29:W1
+  g38:A2 := nn:s_oftmax g37:A1 nn:d_ense g30:W2
+  g40:D2 := (g38:A2 - Y) / f_loat t_ally X
+  g39:D1 := (g40:D2 '+ '* i_nner o_\ -1 d_rop g30:W2) * 1.0 - g37:A1 * g37:A1
+  g41:G1 := (o_\ g36:A0 c_at_2 ((t_ally g36:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g39:D1
+  g42:G2 := (o_\ g37:A1 c_at_2 ((t_ally g37:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g40:D2
+  g43:n := 1.0 + g35:k
+  (g44:o1, g46:p1) := (lr, wd) opt:m_uon (-1 d_rop g29:W1, -1 d_rop g31:M1, -1 d_rop g41:G1)
+  (g50:b1, g52:c1, g54:e1) := (lr, wd, g43:n) opt:a_damW (-1 t_ake g29:W1, -1 t_ake g31:M1, -1 t_ake g33:V1, -1 t_ake g41:G1)
+  (g45:o2, g47:p2, g49:q2) := (lr, wd, g43:n) opt:a_damW (g30:W2, g32:M2, g34:V2, g42:G2)
+  (g44:o1 c_at g50:b1, g45:o2, g46:p1 c_at g52:c1, g47:p2, (-1 d_rop g33:V1)
+    c_at g54:e1, g49:q2, g43:n)
+}
+u:a_damMacro := { g76:s ->
+  (g57:W1, g58:W2, g59:M1, g60:M2, g61:V1, g62:V2, g63:k) := g76:s
+  g64:A0 := X
+  g65:A1 := act:t_anh g64:A0 nn:d_ense g57:W1
+  g66:A2 := nn:s_oftmax g65:A1 nn:d_ense g58:W2
+  g68:D2 := (g66:A2 - Y) / f_loat t_ally X
+  g67:D1 := (g68:D2 '+ '* i_nner o_\ -1 d_rop g58:W2) * 1.0 - g65:A1 * g65:A1
+  g69:G1 := (o_\ g64:A0 c_at_2 ((t_ally g64:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g67:D1
+  g70:G2 := (o_\ g65:A1 c_at_2 ((t_ally g65:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g68:D2
+  g71:n := 1.0 + g63:k
+  g72:m1 := (0.9 * g59:M1) + 0.1 * g69:G1
+  g74:v1 := (0.999 * g61:V1) + 0.001 * g69:G1 * g69:G1
+  g73:m2 := (0.9 * g60:M2) + 0.1 * g70:G2
+  g75:v2 := (0.999 * g62:V2) + 0.001 * g70:G2 * g70:G2
+  (g57:W1 - lr * (g72:m1 / 1.0 - 0.9 ^ g71:n) / 0.00000001 + (g74:v1 / 1.0 - 0.999 ^ g71:n)
+    ^ 0.5, g58:W2 - lr * (g73:m2 / 1.0 - 0.9 ^ g71:n) / 0.00000001 + (g75:v2 / 1.0 - 0.999 ^ g71:n)
+    ^ 0.5, g72:m1, g73:m2, g74:v1, g75:v2, g71:n)
+}
+u:d_efault := { g96:s ->
+  (g77:W1, g78:W2, g79:M1, g80:M2, g81:V1, g82:V2, g83:k) := g96:s
+  g84:A0 := X
+  g85:A1 := act:t_anh g84:A0 nn:d_ense g77:W1
+  g86:A2 := nn:s_oftmax g85:A1 nn:d_ense g78:W2
+  g88:D2 := (g86:A2 - Y) / f_loat t_ally X
+  g87:D1 := (g88:D2 '+ '* i_nner o_\ -1 d_rop g78:W2) * 1.0 - g85:A1 * g85:A1
+  g89:G1 := (o_\ g84:A0 c_at_2 ((t_ally g84:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g87:D1
+  g90:G2 := (o_\ g85:A1 c_at_2 ((t_ally g85:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g88:D2
+  g91:n := 1.0 + g83:k
+  g92:m1 := (0.9 * g79:M1) + 0.1 * g89:G1
+  g94:v1 := (0.999 * g81:V1) + 0.001 * g89:G1 * g89:G1
+  g93:m2 := (0.9 * g80:M2) + 0.1 * g90:G2
+  g95:v2 := (0.999 * g82:V2) + 0.001 * g90:G2 * g90:G2
+  (g77:W1 - lr * (g92:m1 / 1.0 - 0.9 ^ g91:n) / 0.00000001 + (g94:v1 / 1.0 - 0.999 ^ g91:n)
+    ^ 0.5, g78:W2 - lr * (g93:m2 / 1.0 - 0.9 ^ g91:n) / 0.00000001 + (g95:v2 / 1.0 - 0.999 ^ g91:n)
+    ^ 0.5, g92:m1, g93:m2, g94:v1, g95:v2, g91:n)
+}
+w1 := 3 16 r_eshape 0.31 -0.42 0.17 0.05 -0.28 0.44 -0.13 0.36
+w2 := 17 3 r_eshape -0.21 0.33 0.08 -0.39 0.26
+s0 := ((w1, w2, 0.0 * w1, 0.0 * w2, 0.0 * w1, 0.0 * w2, 0.0))
+(a1, a2, am1, _, av1, _, _) := 20 'u:a_damW p_ower s0
+(b1, b2, bm1, _, bv1, _, bk) := 20 'u:a_damWMacro p_ower s0
+(c1, c2, cm1, cm2, cv1, _, _) := 20 'u:m_uon p_ower s0
+(d1, d2, dm1, dm2, dv1, _, dk) := 20 'u:m_uonMacro p_ower s0
+(e1, e2, _, _, _, _, _) := 20 'u:a_damMacro p_ower s0
+(f1, f2, _, _, _, _, _) := 20 'u:d_efault p_ower s0
+u:l_oss := { W1 W2 -> Y nn:c_rossEntropy nn:s_oftmax (act:t_anh X nn:d_ense W1) nn:d_ense W2 }
+r1 := "adamw: W1 as Optim's a_damW by hand" k:t_est a1 k:n_ear b1
+r2 := "adamw: W2 as by hand" k:t_est a2 k:n_ear b2
+r3 := "adamw: the averages as by hand" k:t_est (r_avel am1 c_at av1) k:n_ear r_avel bm1 c_at bv1
+r4 := "adamw: twenty steps counted" k:t_est 20.0 k:n_ear bk
+r5 := "muon: W1 as Optim's m_uon and a_damW by hand" k:t_est c1 k:n_ear d1
+r6 := "muon: W2 as a_damW by hand" k:t_est c2 k:n_ear d2
+r7 := "muon: the momentum and averages as by hand" k:t_est ((r_avel cm1) c_at (r_avel cm2) c_at r_avel cv1) k:n_ear (r_avel dm1) c_at (r_avel dm2) c_at r_avel dv1
+r8 := "muon: V's matrix rows stay zero" k:t_est 0.0 k:n_ear '+ r_/ r_avel a_bs -1 d_rop dv1
+r9 := "muon: twenty steps counted" k:t_est 20.0 k:n_ear dk
+r10 := "adam named is the default" k:t_est ((r_avel e1) c_at r_avel e2) k:n_ear (r_avel f1) c_at r_avel f2
+r11 := "decay makes adamw differ from adam" k:t_est k:t_rue 0.000001 < '+ r_/ r_avel a_bs b1 - e1
+r12 := "the loss falls with adamw" k:t_est k:t_rue (b1 u:l_oss b2) < w1 u:l_oss w2
+r13 := "the loss falls with muon" k:t_est k:t_rue (d1 u:l_oss d2) < w1 u:l_oss w2
+k:r_eport r1 k:a_nd r2 k:a_nd r3 k:a_nd r4 k:a_nd r5 k:a_nd r6 k:a_nd r7 k:a_nd r8 k:a_nd r9 k:a_nd r10 k:a_nd r11 k:a_nd r12 k:a_nd r13
+

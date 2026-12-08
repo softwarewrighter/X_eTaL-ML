@@ -87,6 +87,14 @@ micro-bert-data:
     @[ -s work/names.txt ] || curl -fsSL -o work/names.txt https://raw.githubusercontent.com/karpathy/makemore/988aa59/names.txt
     cargo run --release -q --manifest-path demos/micro-bert/train/Cargo.toml
 
+# Train the icl-trained demo's three transformers (mix, recurring only, gate; about 5 hours) and write their weights and prompts into data/
+icl-trained-data:
+    scripts/icl-trained-data.sh
+
+# Train the icl-vs-finetune demo's in-context model (rules drawn afresh for every prompt; about 12 minutes) and write its weights into data/icl/
+icl-vs-finetune-data:
+    scripts/icl-vs-finetune-data.sh
+
 # Train the world-model demo's network (1,936 states of a bouncing ball, a fifth held out; 25 s) and write its weights into data/
 world-model-data:
     cargo run --release -q --manifest-path demos/world-model/train/Cargo.toml
@@ -94,6 +102,10 @@ world-model-data:
 # Train the diffusion demo's convolutional denoiser (10 x 10 pictures of three shapes, ten noise levels; about 7 min, eight threads) and write its weights into data/
 diffusion-data:
     cargo run --release -q --manifest-path demos/diffusion/train/Cargo.toml
+
+# Make the moe-finetune demo's tokens and train its base model in X_eTaL (fixed seeds, half a minute), writing its data/ (then just bless moe-finetune)
+moe-base:
+    scripts/run-demo.sh moe-finetune train/base.xtl
 
 # Write the embedding explorer's corpus (4,000 sentences from templates, a fixed seed) into its data/
 embedding-data:
@@ -116,6 +128,10 @@ browser-check slug:
 # Build the live site into pages/ (not tracked; just publish publishes it)
 pages:
     scripts/build-pages.sh
+
+# Build the ML timeline alone (timeline/, its tests then trunk) into pages/ml-timeline/; just pages builds it too
+timeline:
+    scripts/build-timeline.sh
 
 # The cross-reference (xetal doc) of every library and demo program, into pages/doc; just pages builds it too
 doc:
@@ -210,9 +226,21 @@ bench-check RUNS="5":
 bench-bless RUNS="5":
     scripts/bench-check.sh --bless {{RUNS}}
 
-# The pre-commit gate: what the change touches (scripts/affected.py plans it); --full everything (after a pin)
+# The pre-commit gate, fast (about two minutes): cheap checks, warnings, what changed; --affected adds importers and pages; --full everything
 gate *FLAGS:
     scripts/gate.sh {{FLAGS}}
+
+# The long run after the commits: the full gate on main (or REF) in work/nightly/tree; green moves refs/gate/green, red finds the first failing commit
+nightly REF="main":
+    scripts/nightly.sh {{REF}}
+
+# The last nightly run's result, and a red one not yet filed
+nightly-status:
+    scripts/nightly.sh --status
+
+# File a red nightly result: a line in docs/nightly.md and an agentrail fix step at the cursor (a session's first act when one is waiting)
+nightly-file:
+    scripts/nightly.sh --file
 
 # Show the agentrail saga state and the current step
 status:
@@ -221,3 +249,16 @@ status:
 # Open the saga plan
 plan:
     @cat docs/plan.md
+
+# CHANGES.md in the common form (the checker checks itself first)
+check-changes:
+    scripts/py scripts/check-changes.py --self-test
+    scripts/py scripts/check-changes.py
+
+# The never-deferred checks: no build warning and clippy -D warnings, every Cargo workspace or those under the directories named (docs/toolchain.md)
+warnings *dirs:
+    scripts/check-warnings.sh {{dirs}}
+
+# After rustup update: move rust-toolchain.toml to the new stable (or VERSION) and run the warning check
+toolchain-bump *version:
+    scripts/toolchain-bump.sh {{version}}

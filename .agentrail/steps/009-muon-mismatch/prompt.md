@@ -1,0 +1,1 @@
+(docs/plan.md Saga 8 row 8; docs/muon-plan.md) moe-finetune's base trained with AdamW and with Muon, each fine-tuned with each: Moonshot's two-by-two table (same optimizer best, switching no help) at toy size, the old and new tasks; the router's and experts' SVD entropy; optional, Muon on LoRA's factors

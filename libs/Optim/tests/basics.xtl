@@ -15,3 +15,13 @@ w2
 ## The reference page's example.
 (w, m, v) := (0.1, 1.0) op:a_dam (1.0 1.0, 0.0 0.0, 0.0 0.0, 0.5 -2.0)
 w
+## AdamW: two steps on two weights, the second unused (its gradient 0),
+## at rate 0.1 and decay 0.5: Adam moves the first, the decay shrinks
+## both by 5% a step.
+(x1, n1, u1) := (0.1, 0.5, 1.0) op:a_damW (2.0 2.0, 0.0 0.0, 0.0 0.0, 0.5 0.0)
+x1
+(x2, _, _) := (0.1, 0.5, 2.0) op:a_damW (x1, n1, u1, 0.4 0.0)
+x2
+## With the trainers' decay rates, 0.9 and 0.95.
+(y1, _, _) := (0.1, 0.9, 0.95, 0.5, 1.0) op:a_damWWith (2.0 2.0, 0.0 0.0, 0.0 0.0, 0.5 0.0)
+y1

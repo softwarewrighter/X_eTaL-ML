@@ -91,7 +91,7 @@ impl Net {
                 Ok(n) => {
                     let s = (2.0 / last as f64).sqrt();
                     let mut w: Vec<f64> = (0..last * n).map(|_| s * rng.normal()).collect();
-                    w.extend(std::iter::repeat(0.0).take(n));
+                    w.extend(std::iter::repeat_n(0.0, n));
                     layers.push(Layer { ni: last, no: n, w, act: Act::None });
                     last = n;
                 }
@@ -197,7 +197,7 @@ fn networks(program: &str) -> Vec<(String, String, Vec<String>)> {
 fn main() {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
     let program = std::fs::read_to_string(format!("{root}/net-macro.xtl")).expect("read net-macro.xtl");
-    let mut rng = Rng(0x5eed_0f_a_5b1ca1);
+    let mut rng = Rng(0x0005_eed0_fa5b_1ca1);
     let train = spiral(&mut rng, 100);
     let test = spiral(&mut rng, 40);
     std::fs::create_dir_all(format!("{root}/data")).expect("data/");

@@ -104,9 +104,9 @@ fn the_diffusion_sampler_is_the_arithmetic_done_directly() {
         z = next;
     }
     let mut want = Vec::new();
-    for i in 0..n {
+    for zi in z.iter().take(n) {
         for j in 0..k {
-            want.push((0..k).map(|q| z[i][q] * wd(q, j)).sum::<f64>() + wd(4, j));
+            want.push((0..k).map(|q| zi[q] * wd(q, j)).sum::<f64>() + wd(4, j));
         }
     }
     assert_eq!(r.value.len(), want.len());
@@ -185,7 +185,7 @@ fn every_stage_gives_its_value_and_the_last_is_the_pipelines() {
         assert_eq!(lines.len(), stages, "{}: {:?}", e.title, lines);
         assert!(r.expansion[lines[stages - 1].0..lines[stages - 1].1].contains(":="), "{}", e.title);
         // The math, clickable a row a stage, the chosen one marked.
-        let c = clickable(&r.tex.iter().find(|t| t.starts_with("\\begin{aligned}")).unwrap(), Some(2));
+        let c = clickable(r.tex.iter().find(|t| t.starts_with("\\begin{aligned}")).unwrap(), Some(2));
         assert_eq!(c.matches("\\htmlClass{st st-").count(), rows, "{c}");
         assert_eq!(c.matches("st-on").count(), 1, "{c}");
         assert!(c.starts_with("\\begin{aligned} & \\htmlClass{st st-1}{"), "{c}");
@@ -253,4 +253,35 @@ fn compose_reads_an_integral_inside_an_equation() {
     assert_eq!(c.err, "");
     let g: Vec<f64> = c.out[0].split_whitespace().map(|w| w.parse().unwrap()).collect();
     assert!((g[0] - 0.8413447).abs() < 1e-6 && (g[1] - 1.9544997).abs() < 1e-6, "{g:?}");
+}
+
+#[test]
+fn the_integral_starter_computes_gelu_and_draws_its_call_as_math_in_place() {
+    use microscope::palette::compose;
+    use microscope::source::{pieces, Class};
+    let (title, src) = STARTERS[3];
+    assert_eq!(title, "An integral");
+    // x Phi(x) at -2, -1, 0, 1, 2: Phi(1) = 0.8413, Phi(2) = 0.9772.
+    let c = compose(src);
+    assert_eq!(c.out, ["-0.0455 -0.1587 0.0 0.8413 1.9545"]);
+    // Run draws the paper's form too: GELU = x (1/2 + the integral).
+    assert_eq!(c.tex.len(), 1, "{:?}", c.tex);
+    assert!(c.tex[0].starts_with("\\mathrm{GELU} = ") || c.tex[0].contains("GELU"), "{}", c.tex[0]);
+    assert!(c.tex[0].contains("\\int_{0}^{x}"), "{}", c.tex[0]);
+    // The e:e_q< call's two strings are one math box, its LaTeX the
+    // library's drawing (an integral sign from 0 to x); the rest is text.
+    let p = pieces(src);
+    let math: Vec<&String> = p.iter().filter(|(c, _)| *c == Class::Notation).map(|(_, t)| t).collect();
+    assert_eq!(math.len(), 1, "{math:?}");
+    assert!(math[0].contains("\\int") && math[0].contains("L"), "{}", math[0]);
+    let text: String = p.iter().filter(|(c, _)| *c != Class::Notation).map(|(_, t)| t.as_str()).collect();
+    assert!(text.contains("Equations") && !text.contains("simpson 32"), "{text}");
+    // A program whose library does not load is drawn as typed.
+    let bad = "y := \"L[] | \" e:e_q< \"integral u:=0..1 | u\"\n";
+    assert!(pieces(bad).iter().all(|(c, _)| *c != Class::Notation));
+    // The equation starter's e:e_q< call is drawn as math too (e:t_ex<
+    // takes text, not a notation); the equations inside a pipeline's
+    // code string are its text, not calls, and stay as typed.
+    let boxes = |src: &str| pieces(src).iter().filter(|(c, _)| *c == Class::Notation).count();
+    assert_eq!(STARTERS.map(|(_, src)| boxes(src)), [1, 0, 0, 1]);
 }

@@ -1,0 +1,469 @@
+#!/usr/bin/env xetal
+## Fine-tuning a tiny mixture-of-experts, each method in turn. The base
+## (base.xtl, trained by train/base.xtl) classifies tokens of 4 kinds,
+## each by its kind's own rule; the new task changes kind 3's rule. A
+## method fine-tunes the base on 200 tokens of the new task (alone, or
+## mixed with 200 of the old task's: replay), the base's own weights
+## frozen, with LoRA adapters (rank 2) on some of its parts: the shared
+## layer only; every expert, the router frozen; both; the two experts
+## the new tokens use most; every expert with the router trained too;
+## or a new expert, added with its own router row, trained alone. Each
+## is measured by the new task's accuracy, the old task's (the kinds
+## whose rule did not change: what fine-tuning must not break, 3 points
+## the bar), the numbers it trains and their bytes, where the tokens are
+## routed before and after, and how large each expert's update is.
+## Then four adapters compared (shared LoRA, expert LoRA, LoRA-FA,
+## shared VeRA), and the adapters deployed: kept apart against merged
+## (LoRA exactly, QLoRA not), two tasks' adapters switched on one base,
+## and an expert cache measuring what each way moves. Last, preference
+## tuning: SFT on either of two valid answers, then DPO on pairs of
+## them, the better preferred.
+
+"moe:" u_se< "MoE"
+"lo:" u_se< "LoRA"
+"op:" u_se< "Optim"
+
+### The tokens
+
+## `r_ead file`: (x, the classes one-hot, the kinds) of a data file:
+## the inputs (9 x N, the 9th a constant 1), the kinds, the classes.
+u:r_ead := { file ->
+  v := n_umbers []N_GET file
+  N := (t_ally v) d_iv 11
+  (((9 c_at N) r_eshape (9 * N) t_ake v, f_loat (r_ange 3) '= t_able f_loor (n_eg N) t_ake v), f_loor N t_ake (9 * N) d_rop v)
+}
+## `idx c_olumns M`: the columns (tokens) idx of M.
+u:c_olumns := { idx M -> M '+ '* i_nner f_loat (r_ange 2 s_elect s_hape M) '= t_able idx }
+## The new task: 200 tokens of kind 3 by its new rule to fine-tune on,
+## 200 held out.
+((x, Y), _) := u:r_ead "data/shift-train.txt"
+((xn, Yn), _) := u:r_ead "data/shift-test.txt"
+## The old task: the held-out tokens of kinds 1, 2 and 4, whose rule
+## the new task keeps (300).
+((xa, Ya), ka) := u:r_ead "data/test.txt"
+(xo, Yo) := ((w_here ka != 3) u:c_olumns xa, (w_here ka != 3) u:c_olumns Ya)
+## Replay: the new tokens mixed with 200 of the old task's training
+## tokens (kinds 1, 2 and 4), the usual guard against forgetting.
+((xb, Yb), kb) := u:r_ead "data/train.txt"
+old := 200 t_ake w_here kb != 3
+(xr, Yr) := (old u:c_olumns xb, old u:c_olumns Yb)
+mixed := (o_\ (o_\ x) c_at o_\ xr, o_\ (o_\ Y) c_at o_\ Yr)
+
+### The base, with room for a new expert
+
+## The base: the shared layer S (8 x 9), the router (4 x 8), the
+## experts (4 x 3 x 8). The expert layer's input here is z with a
+## constant 1 under it (9 x N), so a router row and an expert can have
+## a bias; the base's are 0. A fifth expert waits, 0, its router row a
+## bias of -30 (never in a token's top 2: the gates of the chosen two
+## are as the base's).
+w := n_umbers []N_GET "data/base.txt"
+S := 8 9 r_eshape 72 t_ake w
+R0 := (o_\ (o_\ 4 8 r_eshape 32 t_ake 72 d_rop w) c_at 1 4 r_eshape 0.0) c_at 1 9 r_eshape (8 r_eshape 0.0) c_at -30.0
+W0 := 5 3 9 r_eshape r_avel (o_\ (o_\ 12 8 r_eshape 104 d_rop w) c_at 1 12 r_eshape 0.0) c_at 3 9 r_eshape 0.0
+## The adapters: (aS, bS) on the shared layer (2 x 9, 8 x 2), (As, Bs)
+## on the experts (5 x 2 x 9, 5 x 3 x 2); s = alpha / r, alpha 4 at
+## rank 2.
+s := 4.0 lo:s_caling 2
+u:o_ne := { M -> M c_at (1 c_at 2 s_elect s_hape M) r_eshape 1.0 }
+## `(aS, bS, R, Ws, As, Bs) l_ayers x`: (z, G, P): the shared layer's
+## output, the gates over the 5 experts, each token's probabilities
+## over the classes.
+u:l_ayers := { (aS, bS, R, Ws, As, Bs) x ->
+  z := u:o_ne t_anh (S, aS, bS, s) lo:f_orward x
+  G := 2 moe:t_opk moe:s_oftmax R moe:s_cores z
+  (z, G, moe:s_oftmax ((Ws, As, Bs, s), G) moe:c_ombine z)
+}
+## `m a_ccuracy (x, Y)`: the share of tokens whose likeliest class is
+## theirs.
+u:a_ccuracy := { m (x, Y) ->
+  (_, _, P) := m u:l_ayers x
+  ('+ r_/ r_avel Y * 1 moe:m_ask P) / f_loat 2 s_elect s_hape Y
+}
+## `m s_hare x`: the share of the tokens x each expert gets (summing to 2).
+u:s_hare := { m x ->
+  (_, G, _) := m u:l_ayers x
+  moe:f_requency G
+}
+## `f p_er A`: each expert's block of A (stacked) times its flag in f.
+u:p_er := { f A -> A * (s_hape A) r_eshape r_avel f 'l_eft t_able o_ffsets (t_ally r_avel A) d_iv t_ally f }
+base := (2 9 r_eshape 0.0, 8 2 r_eshape 0.0, R0, W0, 5 2 9 r_eshape 0.0, 5 3 2 r_eshape 0.0)
+
+### The new expert's router row
+
+## It starts pointing at the new tokens and away from the old: the
+## direction from the old training tokens' mean z to the new ones', 6
+## long, its bias putting 0 halfway between the two means.
+u:m_ean := { M -> ('+ r_/_2 M) / f_loat 2 s_elect s_hape M }
+(zn, _, _) := base u:l_ayers x
+(zo, _, _) := base u:l_ayers xr
+d := (8 t_ake u:m_ean zn) - 8 t_ake u:m_ean zo
+r5 := 6.0 * d / s_qrt '+ r_/ d * d
+R5 := 5 9 r_eshape (36 t_ake r_avel R0) c_at r5 c_at n_eg '+ r_/ r5 * 0.5 * 8 t_ake (u:m_ean zn) + u:m_ean zo
+
+### A method
+
+## A method is which parts train, (shared, experts, router, new): 1 or
+## 0 for the shared layer's adapter, the base router's rows and the new
+## expert (its weights and router row), a flag per base expert's
+## adapter. The gradients of the cross-entropy go back through the
+## experts and the router (MoE's g_rads and g_radsW, each token's two
+## experts held fixed) and the shared layer (LoRA's g_rads, after tanh);
+## every expert runs on every token here (d_ense, the same sum as the
+## sparse c_ombine, faster at this size). A frozen part's gradient is 0,
+## so Adam leaves it where it is.
+## `m f_orward6 xs`: the model on the tokens xs, (z0, z, P): the shared
+## layer's output, with its constant 1, each token's probabilities.
+u:f_orward6 := { (aS, bS, R, Ws, As, Bs) xs ->
+  z0 := t_anh (S, aS, bS, s) lo:f_orward xs
+  z := u:o_ne z0
+  G := 2 moe:t_opk moe:s_oftmax R moe:s_cores z
+  (z0, z, moe:s_oftmax ((Ws, As, Bs, s), G) moe:d_ense z)
+}
+## `m b_ack6 (xs, z0, z, g)`: the gradients for every part, (daS, dbS,
+## dR, dW, dAs, dBs), from g, the loss's gradient at the softmax's input.
+u:b_ack6 := { (aS, bS, R, Ws, As, Bs) (xs, z0, z, g) ->
+  (dR, dAs, dBs, dz) := (R, (Ws, As, Bs, s), 2) moe:g_rads (z, g)
+  dW := (R, (Ws, As, Bs, s), 2) moe:g_radsW (z, g)
+  (daS, dbS, _) := (S, aS, bS, s) lo:g_rads (xs, (8 t_ake dz) * 1.0 - z0 * z0)
+  (daS, dbS, dR, dW, dAs, dBs)
+}
+## `m g_rads6 (xs, Ys)`: the model's loss on the tokens (xs, Ys) and its
+## gradients for every part, (daS, dbS, dR, dW, dAs, dBs, loss).
+u:g_rads6 := { m (xs, Ys) ->
+  (z0, z, P) := m u:f_orward6 xs
+  (daS, dbS, dR, dW, dAs, dBs) := m u:b_ack6 (xs, z0, z, (P - Ys) / f_loat 2 s_elect s_hape xs)
+  (daS, dbS, dR, dW, dAs, dBs, n_eg ('+ r_/ r_avel Ys * l_og P) / f_loat 2 s_elect s_hape xs)
+}
+## `method a_dam6 (state, grads)`: Adam's step on the parts the method
+## trains. The state: the model, Adam's averages, the step, the loss
+## after each step; the gradients and the loss, as g_rads6 gives them.
+u:a_dam6 := { (fS, fE, fR, fN) (((aS, bS, R, Ws, As, Bs), (m1, v1, m2, v2, m3, v3, m4, v4, m5, v5, m6, v6), t, losses), (daS, dbS, dR, dW, dAs, dBs, loss)) ->
+  (aS2, m12, v12) := (0.02, t) op:a_dam (aS, m1, v1, fS * daS)
+  (bS2, m22, v22) := (0.02, t) op:a_dam (bS, m2, v2, fS * dbS)
+  (R2, m32, v32) := (0.02, t) op:a_dam (R, m3, v3, ((4 r_eshape fR) c_at fN) u:p_er dR)
+  (W2, m42, v42) := (0.02, t) op:a_dam (Ws, m4, v4, (0.0 0.0 0.0 0.0 c_at fN) u:p_er dW)
+  (As2, m52, v52) := (0.02, t) op:a_dam (As, m5, v5, (fE c_at 0.0) u:p_er dAs)
+  (Bs2, m62, v62) := (0.02, t) op:a_dam (Bs, m6, v6, (fE c_at 0.0) u:p_er dBs)
+  ((aS2, bS2, R2, W2, As2, Bs2), (m12, v12, m22, v22, m32, v32, m42, v42, m52, v52, m62, v62), t + 1, losses c_at loss)
+}
+## `(method, (xs, Ys)) s_tep state`: a step on the cross-entropy of the
+## tokens (xs, Ys).
+u:s_tep := { (method, tokens) (m, adam, t, losses) -> method u:a_dam6 ((m, adam, t, losses), m u:g_rads6 tokens) }
+## `(Wb, method, tokens, steps) t_uneOn seed`: the base, its experts
+## Wb, fine-tuned by a method on the tokens: each A from the seed
+## (small), each B 0, so it starts as the base; with a new expert, its
+## router row as above.
+u:t_uneOn := { (Wb, (fS, fE, fR, fN), tokens, steps) seed ->
+  aS := 0.3 * seed lo:s_eeded 2 9
+  As := 5 2 9 r_eshape 0.3 * (seed + 1) lo:s_eeded 10 9
+  R := R0 + fN * R5 - R0
+  zero := (0.0 * aS, 8 2 r_eshape 0.0, 0.0 * R0, 0.0 * Wb, 0.0 * As, 5 3 2 r_eshape 0.0)
+  (zS, zB, zR, zW, zA, zE) := zero
+  (m, _, _, losses) := steps '{ st -> ((fS, fE, fR, fN), tokens) u:s_tep st } p_ower ((aS, zB, R, Wb, As, zE), (zS, zS, zB, zB, zR, zR, zW, zW, zA, zA, zE, zE), 1, 0 r_eshape 0.0)
+  (m, losses)
+}
+## `(method, tokens, steps) t_une seed`: the base itself fine-tuned.
+u:t_une := { (method, tokens, steps) seed -> (W0, method, tokens, steps) u:t_uneOn seed }
+## `s_ize (A, B)`: an update's size, |s B A| (Frobenius).
+u:s_ize := { (A, B) -> s * s_qrt '+ r_/ r_avel (B '+ '* i_nner A) ^ 2 }
+## `m r_eport method`: a method's measures: the new task's accuracy and
+## the old task's; the numbers trained and their bytes in FP32; the
+## new and the old tokens' share of each of the 5 experts; the update's
+## size on each base expert, the shared layer and the new expert (its
+## weights, from 0).
+u:r_eport := { m (fS, fE, fR, fN) ->
+  (aS, bS, R, Ws, As, Bs) := m
+  n := (fS * 34.0) + (24.0 * '+ r_/ fE) + (fR * 36.0) + fN * 36.0
+  sizes := '{ e -> u:s_ize (e s_elect As, e s_elect Bs) } e_ach r_ange 4
+  new := s_qrt '+ r_/ r_avel (5 s_elect Ws) ^ 2
+  (m u:a_ccuracy (xn, Yn), m u:a_ccuracy (xo, Yo), n, 4.0 * n, m u:s_hare xn, m u:s_hare xo, sizes c_at (u:s_ize (aS, bS)) c_at new)
+}
+## The methods, in the research's order, then a new expert; "selected"
+## takes the two experts the base sends most of the new tokens to.
+picked := 4 t_ake r_avel 2 moe:m_ask 5 1 r_eshape base u:s_hare x
+none := (0.0, 4 r_eshape 0.0, 0.0, 0.0)
+shared := (1.0, 4 r_eshape 0.0, 0.0, 0.0)
+experts := (0.0, 4 r_eshape 1.0, 0.0, 0.0)
+both := (1.0, 4 r_eshape 1.0, 0.0, 0.0)
+selected := (0.0, picked, 0.0, 0.0)
+router := (0.0, 4 r_eshape 1.0, 1.0, 0.0)
+added := (0.0, 4 r_eshape 0.0, 0.0, 1.0)
+u:r_ound := { v -> (f_loat f_loor 0.5 + v * 1000.0) / 1000.0 }
+
+### Four adapters compared
+
+## The research's comparison (L4307-4430), the router frozen: shared
+## LoRA (kind 1, on the shared layer: the research's attention LoRA),
+## expert LoRA (2), LoRA-FA (3: each expert's A frozen) and shared VeRA
+## (4: one pair of frozen projections for every expert, A0 (r x 9) and
+## B0 (3 x r) from the seed, each expert its own d (r numbers) and b
+## (3)), at any rank r, alpha 4. Each is the model above with its parts
+## filled in: VeRA's expert e is LoRA's factors diag(d_e) A0 and
+## diag(b_e) B0 (scale 1), which the MoE library runs as any adapter,
+## and its gradients follow from theirs: dd_e is dA_e times A0 summed
+## along each row, db_e is dB_e times B0 likewise.
+## `p_ad M`: the 4 experts' stack M with a fifth of zeros (the waiting
+## expert).
+u:p_ad := { M -> M c_at (1 c_at 1 d_rop s_hape M) r_eshape 0.0 }
+## `(kind, r, A0, B0) e_ffective (P, Q)`: the model of the adapter of a
+## kind at rank r, P and Q its trained arrays (A and B, or d and b).
+u:e_ffective := { (kind, r, A0, B0) (P, Q) ->
+  k := (4.0 lo:s_caling r) / s
+  kind = 1 ? (P, k * Q, R0, W0, 5 1 9 r_eshape 0.0, 5 3 1 r_eshape 0.0)
+  kind < 4 ? (1 9 r_eshape 0.0, 8 1 r_eshape 0.0, R0, W0, u:p_ad P, u:p_ad k * Q)
+  dA := (4 c_at r c_at 9) r_eshape (r_avel P) '* t_able 9 r_eshape 1.0
+  dB := (4 3 c_at r) r_eshape (r_avel Q) '* t_able r r_eshape 1.0
+  (1 9 r_eshape 0.0, 8 1 r_eshape 0.0, R0, W0, u:p_ad dA * (4 c_at r c_at 9) r_eshape A0, u:p_ad (dB * (4 3 c_at r) r_eshape B0) / s)
+}
+## `(kind, r, A0, B0) c_hain (daS, dbS, dAs, dBs)`: the model's
+## gradients back to the trained arrays', (dP, dQ); LoRA-FA's A gets 0.
+u:c_hain := { (kind, r, A0, B0) (daS, dbS, dAs, dBs) ->
+  k := (4.0 lo:s_caling r) / s
+  kind = 1 ? (daS, k * dbS)
+  dA := (4 c_at r c_at 9) r_eshape r_avel dAs
+  dB := (4 3 c_at r) r_eshape r_avel dBs
+  kind = 2 ? (dA, k * dB)
+  kind = 3 ? (0.0 * dA, k * dB)
+  ('+ r_/_3 dA * (s_hape dA) r_eshape A0, ('+ r_/_3 dB * (s_hape dB) r_eshape B0) / s)
+}
+## `(kind, r) s_tartC seed`: where training starts: each A (or A0's
+## stack) from the seed, as the methods above start; B at 0; VeRA's d
+## at 0.1 and b at 0.
+u:s_tartC := { (kind, r) seed ->
+  kind = 1 ? (0.3 * seed lo:s_eeded r c_at 9, (8 c_at r) r_eshape 0.0)
+  kind < 4 ? ((4 c_at r c_at 9) r_eshape 0.3 * (seed + 1) lo:s_eeded (4 * r) c_at 9, (4 3 c_at r) r_eshape 0.0)
+  ((4 c_at r) r_eshape 0.1, 4 3 r_eshape 0.0)
+}
+## `((ctx, lr), (xs, Ys)) s_tepC state`: Adam's step on P and Q at the
+## rate lr.
+u:s_tepC := { ((ctx, lr), (xs, Ys)) ((P, Q), (mP, vP, mQ, vQ), t, losses) ->
+  (daS, dbS, _, _, dAs, dBs, loss) := (ctx u:e_ffective (P, Q)) u:g_rads6 (xs, Ys)
+  (dP, dQ) := ctx u:c_hain (daS, dbS, dAs, dBs)
+  (P2, mP2, vP2) := (lr, t) op:a_dam (P, mP, vP, dP)
+  (Q2, mQ2, vQ2) := (lr, t) op:a_dam (Q, mQ, vQ, dQ)
+  ((P2, Q2), (mP2, vP2, mQ2, vQ2), t + 1, losses c_at loss)
+}
+## `(kind, r, tokens, steps, lr) c_ompare seed`: an adapter of the
+## kind at rank r fine-tuned on the tokens at the rate lr, VeRA's
+## projections from the seed: the model, the loss after each step, the
+## numbers it trains.
+u:c_ompare := { (kind, r, tokens, steps, lr) seed ->
+  (A0, B0) := (seed + 1) lo:p_rojections 3 9 c_at r
+  (P, Q) := (kind, r) u:s_tartC seed
+  ((P2, Q2), _, _, losses) := steps '{ st -> (((kind, r, A0, B0), lr), tokens) u:s_tepC st } p_ower ((P, Q), (0.0 * P, 0.0 * P, 0.0 * Q, 0.0 * Q), 1, 0 r_eshape 0.0)
+  ((kind, r, A0, B0) u:e_ffective (P2, Q2), losses, kind s_elect (17 * r) c_at (48 * r) c_at (12 * r) c_at 4 * 3 + r)
+}
+## Equal ranks, 2 each; then equal budgets, about 48 numbers each:
+## shared LoRA at rank 3 (51), expert LoRA at 1 (48), LoRA-FA at 4
+## (48), VeRA at 9 (48). Each at the methods' rate, 0.02, and at 0.1:
+## an adapter whose projections are frozen moves slowly at LoRA's rate,
+## and VeRA's paper trains at a rate several times LoRA's.
+equalRanks := 2 2 2 2
+equalBudgets := 3 1 4 9
+
+### Deploying
+
+## The research's deployment (L381-460): an adapter kept apart from the
+## base (switched per task) or merged into it (one task, as fast as the
+## base). A second task, for switching: kind 1 by a new rule (200
+## tokens to fine-tune on, 200 held out); the kinds both tasks leave
+## alone are 2 and 4 (held out, 200).
+((x2, Y2), _) := u:r_ead "data/shift2-train.txt"
+((xn2, Yn2), _) := u:r_ead "data/shift2-test.txt"
+(xe, Ye) := ((w_here 0 = ka m_od 2) u:c_olumns xa, (w_here 0 = ka m_od 2) u:c_olumns Ya)
+## `d_eltas (As, Bs)`: each expert's update s B A (LoRA's d_elta),
+## stacked as the experts are (5 x 3 x 9).
+u:d_eltas := { (As, Bs) ->
+  (D, _) := 5 '{ (D, e) -> (D c_at r_avel lo:d_elta (e s_elect As, e s_elect Bs, s), e + 1) } p_ower (0 r_eshape 0.0, 1)
+  5 3 9 r_eshape D
+}
+## `Wm m_erged m`: the model m with its experts' adapters folded into
+## the weights Wm (the adapters then 0): for LoRA, Ws + s B A; for
+## QLoRA, that quantized again.
+u:m_erged := { Wm (aS, bS, R, Ws, As, Bs) -> (aS, bS, R, Wm, 0.0 * As, 0.0 * Bs) }
+## QLoRA's base: the experts in NF4, blocks of 9 (a row each), and what
+## it computes with, W~, dequantized.
+Wq := lo:d_equant 9 lo:q_base W0
+## `m a_gainst m2`: two models on every held-out token (both tasks' and
+## the old task's, 800): the largest difference of their probabilities,
+## and the tokens whose likeliest class differs.
+xh := o_\ (o_\ xn) c_at (o_\ xn2) c_at o_\ xa
+u:a_gainst := { m m2 ->
+  (_, _, P) := m u:l_ayers xh
+  (_, _, P2) := m2 u:l_ayers xh
+  ('m_ax r_/ r_avel a_bs P - P2) c_at 0.5 * '+ r_/ r_avel a_bs (1 moe:m_ask P) - 1 moe:m_ask P2
+}
+## `m t_asks`: a model on the first task (kind 3's new rule), the
+## second (kind 1's) and the kinds neither changed.
+u:t_asks := { m -> (m u:a_ccuracy (xn, Yn)) c_at (m u:a_ccuracy (xn2, Yn2)) c_at m u:a_ccuracy (xe, Ye) }
+## The cache: the held-out tokens of the two tasks in batches of 8,
+## one task's batch then the other's (50 batches), each batch's
+## experts as the base's router sends them (fine-tuning the experts
+## leaves the routing as it was). Kept apart, the base experts are one
+## cache's keys (4) and the adapters another's, one per task and expert
+## (8); merged, each task has its own copy of every expert (8 keys).
+(_, G1, _) := base u:l_ayers xn
+(_, G2, _) := base u:l_ayers xn2
+U1 := 8 moe:u_sed 4 200 r_eshape 800 t_ake r_avel G1
+U2 := 8 moe:u_sed 4 200 r_eshape 800 t_ake r_avel G2
+Ub := o_\ 50 4 r_eshape r_avel o_\ U1 c_at U2
+Ua := o_\ 50 8 r_eshape r_avel o_\ U1 c_at (0.0 * U1) c_at (0.0 * U2) c_at U2
+## `sizes t_raffic c`: with c slots in each cache, the loads (base
+## experts, adapters or merged copies) and what moved: merged copies,
+## then the base experts and LoRA, LoRA-FA and VeRA adapters kept apart,
+## in bytes, sizes the bytes of (an expert, a LoRA adapter, LoRA-FA's B,
+## VeRA's d and b), the frozen A and projections made from their seeds.
+u:t_raffic := { (ne, nl, nf, nv) c ->
+  lb := '+ r_/ r_avel c moe:l_ru Ub
+  la := '+ r_/ r_avel c moe:l_ru Ua
+  (f_loat c) c_at lb c_at la c_at (la * ne) c_at (lb * ne) + la * nl c_at nf c_at nv
+}
+### Preference: supervised fine-tuning, then DPO
+
+## The research's order (L1475-1490, L2023-2046): supervised
+## fine-tuning (SFT) first, then preference pairs (DPO), both answers
+## of a pair valid, so the model learns a preference and not right from
+## wrong; reinforcement learning waits until those show a gain. Here a
+## new-task token's two best classes by its rule both count as right
+## (like two solutions that both pass the tests), and the better of the
+## two, its class, is preferred (the cleaner one). SFT on demonstrations
+## of either can learn what is right but not which is better.
+## `c o_nehot`: the one-hot columns of the classes c.
+u:o_nehot := { c -> f_loat (r_ange 3) '= t_able f_loor c }
+## `v_alid (Y, c2)`: (valid, preferred, rejected), one-hot: the two best
+## classes, the best (Y itself), the second best (c2, from its file).
+u:v_alid := { (Yc, c2) -> (Yc + u:o_nehot c2, Yc, u:o_nehot c2) }
+(V, Yw, Yl) := u:v_alid (Y, n_umbers []N_GET "data/shift-second-train.txt")
+(Vn, Ywn, _) := u:v_alid (Yn, n_umbers []N_GET "data/shift-second-test.txt")
+## `m p_refers x`: how often a model's answer is one of the two valid
+## classes, and how often it is the preferred one, on the held-out new
+## tokens; then the old task's accuracy.
+u:p_refers := { m ->
+  (_, _, P) := m u:l_ayers xn
+  A := 1 moe:m_ask P
+  N := f_loat 2 s_elect s_hape xn
+  (('+ r_/ r_avel A * Vn) / N) c_at (('+ r_/ r_avel A * Ywn) / N) c_at m u:a_ccuracy (xo, Yo)
+}
+## `m g_radsD ((xs, Yw, Yl), Pr, b)`: DPO's loss (Rafailov et al., 2023)
+## and gradients on the pairs: Yw the chosen answer of each token, Yl
+## the rejected, Pr the reference model's probabilities, b its beta. With
+## h = b ((log P - log Pr) . (Yw - Yl)) for a token, the loss is -log
+## sigma(h), and its gradient at the softmax's input is -b sigma(-h) (Yw
+## - Yl): the softmax's own part cancels between the two answers.
+u:g_radsD := { m ((xs, Wy, Ly), Pr, b) ->
+  (z0, z, P) := m u:f_orward6 xs
+  d := Wy - Ly
+  h := b * '+ r_/_1 d * (l_og P) - l_og Pr
+  N := f_loat 2 s_elect s_hape xs
+  q := (s_hape d) r_eshape 1.0 / 1.0 + e_xp h
+  (daS, dbS, dR, dW, dAs, dBs) := m u:b_ack6 (xs, z0, z, (n_eg b * q * d) / N)
+  (daS, dbS, dR, dW, dAs, dBs, ('+ r_/ l_og 1.0 + e_xp n_eg h) / N)
+}
+## `(method, pairs) s_tepD state`: a step of DPO on the pairs.
+u:s_tepD := { (method, pairs) (m, adam, t, losses) -> method u:a_dam6 ((m, adam, t, losses), m u:g_radsD pairs) }
+## `(m0, method, (xs, Yw, Yl), b) d_po steps`: DPO from the model m0,
+## which is also the reference, Adam starting afresh: the model and the
+## loss after each step.
+u:d_po := { (m0, method, (xs, Yw2, Yl2), b) steps ->
+  (_, _, Pr) := m0 u:f_orward6 xs
+  (aS, bS, R, Ws, As, Bs) := m0
+  (m, _, _, losses) := steps '{ st -> (method, ((xs, Yw2, Yl2), Pr, b)) u:s_tepD st } p_ower (m0, (0.0 * aS, 0.0 * aS, 0.0 * bS, 0.0 * bS, 0.0 * R, 0.0 * R, 0.0 * Ws, 0.0 * Ws, 0.0 * As, 0.0 * As, 0.0 * Bs, 0.0 * Bs), 1, 0 r_eshape 0.0)
+  (m, losses)
+}
+## The pairs: the house style's, both valid (preferred, rejected); and,
+## to show what the research warns of, each valid answer against the
+## invalid one (two pairs a token), which teaches right from wrong only.
+styled := (x, Yw, Yl)
+wrong := 1.0 - V
+checked := (o_\ (o_\ x) c_at o_\ x, o_\ (o_\ Yw) c_at o_\ Yl, o_\ (o_\ wrong) c_at o_\ wrong)
+# -- end of the core ------------------------------
+
+### Each method, seed 1, 120 steps
+
+## A line per method: the new task's accuracy, the old task's, the
+## numbers trained, their bytes, the new tokens' share of each of the 5
+## experts, the old tokens', then the update sizes (the 4 experts, the
+## shared layer, the new expert).
+u:r_ow := { (method, tokens) ->
+  (m, _) := (method, tokens, 120) u:t_une 1
+  (a, o, n, b, sn, so, sz) := m u:r_eport method
+  u:r_ound a c_at o c_at n c_at b c_at sn c_at so c_at sz
+}
+u:a_ll := { tokens -> 7 20 r_eshape (u:r_ow (none, tokens)) c_at (u:r_ow (shared, tokens)) c_at (u:r_ow (experts, tokens)) c_at (u:r_ow (both, tokens)) c_at (u:r_ow (selected, tokens)) c_at (u:r_ow (router, tokens)) c_at u:r_ow (added, tokens) }
+## Fine-tuned on the new tokens alone, then mixed with old ones.
+u:a_ll (x, Y)
+u:a_ll mixed
+
+### The four adapters, seed 1, 120 steps, on the new tokens alone
+
+## A line per adapter (shared LoRA, expert LoRA, LoRA-FA, shared VeRA):
+## the new task's accuracy, the old task's, the numbers trained; at
+## equal ranks, then at equal budgets; at the rate 0.02, then 0.1.
+u:l_ine := { (kind, r, lr) ->
+  (m, _, n) := (kind, r, (x, Y), 120, lr) u:c_ompare 1
+  (u:r_ound m u:a_ccuracy (xn, Yn)) c_at (u:r_ound m u:a_ccuracy (xo, Yo)) c_at f_loat n
+}
+u:f_our := { (ranks, lr) -> 4 3 r_eshape (u:l_ine (1, 1 s_elect ranks, lr)) c_at (u:l_ine (2, 2 s_elect ranks, lr)) c_at (u:l_ine (3, 3 s_elect ranks, lr)) c_at u:l_ine (4, 4 s_elect ranks, lr) }
+u:f_our (equalRanks, 0.02)
+u:f_our (equalBudgets, 0.02)
+u:f_our (equalRanks, 0.1)
+u:f_our (equalBudgets, 0.1)
+
+### Deploying, seed 1, 120 steps
+
+## Kept apart against merged, the new task's adapters on every expert
+## (the router frozen): LoRA on the base, then QLoRA on its 4-bit base
+## (trained on W~, merged by quantizing W~ + s B A again). A line each:
+## the largest difference of the probabilities, the tokens whose answer
+## changed (of 800), the new task's accuracy kept apart, then merged.
+(m1, _) := (experts, (x, Y), 120) u:t_une 1
+(aS1, bS1, R1, W1, A1, B1) := m1
+# -- end of the first task's adapters
+(mq, _) := (Wq, experts, (x, Y), 120) u:t_uneOn 1
+(_, _, _, _, Aq, Bq) := mq
+ml := (W1 + u:d_eltas (A1, B1)) u:m_erged m1
+mm := (lo:d_equant 9 lo:q_base Wq + u:d_eltas (Aq, Bq)) u:m_erged mq
+(m1 u:a_gainst ml) c_at (m1 u:a_ccuracy (xn, Yn)) c_at ml u:a_ccuracy (xn, Yn)
+(mq u:a_gainst mm) c_at (mq u:a_ccuracy (xn, Yn)) c_at mm u:a_ccuracy (xn, Yn)
+# -- end of the merge
+## Two tasks' adapters on one base: the base, then with the first
+## task's adapters, then with the second's (switched: the same base,
+## the other adapters), each on the first task, the second and the
+## kinds neither changed.
+(m2, _) := (experts, (x2, Y2), 120) u:t_une 1
+(_, _, _, _, A2, B2) := m2
+3 3 r_eshape (u:r_ound u:t_asks base) c_at (u:r_ound u:t_asks m1) c_at u:r_ound u:t_asks (aS1, bS1, R1, W1, A2, B2)
+# The bytes each keeps, FP32: the base (200 numbers), a task's adapters
+# (96), a merged copy (the base again); for the two tasks kept apart,
+# then merged.
+800 384 800 c_at (800 + 2 * 384) c_at 2 * 800
+# -- end of the switch
+# The cache, 1 to 4 slots in each: slots, base-expert loads, adapter
+# (or merged-copy) loads, then the bytes moved: merged copies; kept
+# apart with LoRA, LoRA-FA and VeRA adapters (rank 2: an expert 27
+# numbers, LoRA 24, LoRA-FA's B 6, VeRA 5).
+4 7 r_eshape ((108, 96, 24, 20) u:t_raffic 1) c_at ((108, 96, 24, 20) u:t_raffic 2) c_at ((108, 96, 24, 20) u:t_raffic 3) c_at (108, 96, 24, 20) u:t_raffic 4
+## At the research's size, one SwiGLU expert of 4096 x 14336 at rank 16
+## in BF16 (the LoRA library's counts): the expert, its LoRA adapters,
+## LoRA-FA's B's, VeRA's vectors, in bytes; and the cache at 2 slots.
+(be, bl, bf, bv) := (16 lo:b_ytes 3 * 4096 * 14336, 16 lo:b_ytes 16 lo:e_xpert 4096 14336, 16 lo:b_ytes f_irst 16 lo:e_xpertFA 4096 14336, 16 lo:b_ytes 16 lo:e_xpertV 4096 14336)
+be c_at bl c_at bf c_at bv
+(be, bl, bf, bv) u:t_raffic 2
+# -- end of the cache
+
+### Preference, seed 1, 120 steps each
+
+# A line each: how often the answer on the held-out new tokens is
+# valid (one of the two best), how often it is the preferred (the
+# best), and the old task's accuracy. The base; SFT on the preferred
+# answers alone (the method "every expert"); SFT on demonstrations of
+# either valid answer; that, then DPO on the pairs (the better against
+# the other valid), beta 1 and 5; then DPO on each valid answer against
+# the invalid one, beta 1.
+(mp, _) := (experts, (x, Y), 120) u:t_une 1
+(ms, _) := (experts, (x, 0.5 * V), 120) u:t_une 1
+(md1, _) := (ms, experts, styled, 1.0) u:d_po 120
+(md5, _) := (ms, experts, styled, 5.0) u:d_po 120
+(mc, _) := (ms, experts, checked, 1.0) u:d_po 120
+6 3 r_eshape (u:r_ound u:p_refers base) c_at (u:r_ound u:p_refers mp) c_at (u:r_ound u:p_refers ms) c_at (u:r_ound u:p_refers md1) c_at (u:r_ound u:p_refers md5) c_at u:r_ound u:p_refers mc

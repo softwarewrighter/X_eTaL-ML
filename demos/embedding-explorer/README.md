@@ -9,9 +9,14 @@ animals gather, and the foods, the colors, the numbers, the places.
 into the 3 that spread the words most, for a cloud to turn.
 
 Live: [Embedding explorer](https://softwarewrighter.github.io/X_eTaL-ML/embedding-explorer/)
-(drag the cloud to turn it, click a word for its five nearest; the
+(drag the cloud, with a mouse or a finger, or press the arrow keys, to turn it, click a word for its five nearest; the
 colors are the clusters k-means finds in the 64 numbers, not told the
 kinds).
+
+On [the ML
+timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#1990-03),
+at March 1990, beside the idea it shows: words described by the
+company they keep (Church and Hanks).
 
 [![Embedding explorer: the live page](screenshot.png)](https://softwarewrighter.github.io/X_eTaL-ML/embedding-explorer/)
 

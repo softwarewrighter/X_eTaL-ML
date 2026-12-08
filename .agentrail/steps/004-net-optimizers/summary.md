@@ -1,0 +1,1 @@
+Net's t_rain< takes an optimizer word: adam (default, expansion unchanged), adamw wd and muon wd via Optim under opt: (Muon on hidden matrices, AdamW on the last layer and bias rows); one state shape so s_tate< unchanged; tests/optimizers.xtl 13 checks against Optim by hand; bad-optimizer pinned; train-xor by each (1.08 -> 0.0022/0.0032/0.0019)

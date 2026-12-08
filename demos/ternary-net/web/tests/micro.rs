@@ -77,8 +77,8 @@ fn the_network_agrees_with_a_direct_forward_pass() {
     for (l, (ni, no)) in [(2, 16), (16, 16), (16, 3)].into_iter().enumerate() {
         let mut z: Vec<f64> = (0..no).map(|o| w(16, l, o)).collect();
         for (o, zo) in z.iter_mut().enumerate() {
-            for i in 0..ni {
-                *zo += h[i] * w(i, l, o);
+            for (i, hi) in h.iter().enumerate().take(ni) {
+                *zo += hi * w(i, l, o);
             }
         }
         h = if l < 2 { z.iter().map(|v| v.max(0.0)).collect() } else { z };

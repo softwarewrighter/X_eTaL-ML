@@ -1,0 +1,1 @@
+Optim's a_damW and a_damWWith (decoupled weight decay), 10 checks incl. against the Rust trainers' AdamW and against L2, doc examples, demos/decay.xtl; docs and README updated; gate passed

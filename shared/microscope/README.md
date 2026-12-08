@@ -7,10 +7,13 @@ source. This crate (`microscope`) is what the pages share.
 | Module | What it gives a page |
 | ------ | -------------------- |
 | `run` | `output(src, lines)` runs a program (the pinned `xetal-play`) and returns its printed lines, or the X_eTaL error; `numbers(line, n)` reads one printed array (`r_avel`); `lit(x)` writes a Float as an X_eTaL literal (plain decimal: X_eTaL literals have no exponent); `matrix(name, rows, cols, items)` binds a matrix; `section(src, start, end)` cuts the core out of a demo's `.xtl`; `now()` times a run |
-| `source` | `code(src)` draws any snippet decorated and colored, as X_eTaL renders it; `line(src, range)` and `block(src, range)` draw a line or a program with `range` highlighted as one block; `between` and `find` compute ranges; `shape(dims, meaning)` labels a shape as `s_hape = ...` with a tooltip |
+| `source` | `code(src)` draws any snippet decorated and colored, as X_eTaL renders it; `line(src, range)` and `block(src, range)` draw a line or a program with `range` highlighted as one block; `between` and `find` compute ranges; `shape(dims, meaning)` labels a shape as `s_hape = ...` with a tooltip; `rendered(src)` draws a program as X_eTaL's Rendered pane does, each notation call (a `## draws:` macro, as `e:e_q<`) as a `texi` span of its LaTeX for the page's KaTeX to typeset inline, `pieces(src)` the same as data |
 | `canvas`, `color` | `Canvas` draws an RGBA array scaled to its box and reports clicks as (row, column); `color` turns arrays into pixels (`field`, `scaled`, `signed`, `mask`, `ramp`) |
 | `cells` | small boards as clickable HTML cells (0 / 1 boards, shaded counts with numbers) |
-| `chrome` | `header` (logo, title, lede), `chip` (a stage: name, code, shape), `panel`, `notice`, `footer` (copyright, license, repository, all demos, the pinned X_eTaL commit, build host, sha and time) |
+| `chrome` | `header` (logo, title, lede), `chip` (a stage: name, code, shape), `panel`, `notice`, `footer` (copyright, license, repository, all demos, the pinned X_eTaL commit, build host, sha and time); `Site` (a repository's name, URL, commit and links) with `header_of` and `footer_of` for another repository's pages, whose footer adds the X_eTaL-ML commit (`ML_COMMIT`), and `provenance` the footer's text |
+| `turning` | one turning view in 3D: `Scene` (points with a color and a label, segments, vectors, wire lines such as a sphere's meridians), `Angle` (yaw, pitch: the page's state), `turn` (a drag), `key` (the arrow keys), `typical` (a scale), `project` (the stated projection), `marks` (what to draw, far to near), and `Turning`, the SVG turned by pointer, touch and keys; the embedding explorer draws with its projection and keys |
+| `heat` | small matrices as heat maps: `Matrix`, `heat(m, scale, label)` colored as the 3D stage view (red positive, blue negative, near white about 0), `largest` for a shared scale, `column`, `fill` |
+| `libs` | the libraries embedded: this repository's, those used from X_eTaL-libraries, then any under the roots named in `MICROSCOPE_LIBS` at build time; `names()`; `add(path, text)` for a data file or a library added at run time |
 
 `microscope.css` is the shared stylesheet (light and dark themes, the
 highlight, panels, chips, canvases); a page links it with
@@ -48,3 +51,7 @@ Conventions: every code snippet on a page is drawn decorated, never as
 typed ASCII; shapes are shown as `s_hape`; an X_eTaL error keeps the
 last good state and shows a notice; anything X_eTaL lacks goes in
 `docs/xetal-asks.md` and the demo's README.
+
+The teaching shell built on this crate is [`../lesson`](../lesson/README.md):
+frames, a glossary, library functions explained from their source, a
+stepper and the rest, configured by the repository whose pages use it.

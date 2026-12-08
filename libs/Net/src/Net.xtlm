@@ -10,12 +10,14 @@
 ## is a list of words: sizes and activations, the input's size first:
 ## "784 128 relu 10 softmax". A size after the first is a dense layer
 ## (nn:d_ense, with its weights: one array per layer, the bias its last
-## row); an activation is a function of Activations (relu, sigmoid,
+## row); a size followed by a gate (swiglu, geglu, reglu, glu) is a gated
+## layer, two arrays W and V and act(x W) * (x V); an activation is a function of Activations (relu, sigmoid,
 ## tanh, softplus, silu, gelu, mish, selu, hardSigmoid, hardSwish) or
 ## of NN (softmax, logSoftmax). The expansion calls them under the
 ## aliases nn: and act: (an expansion cannot ask which alias the caller
 ## chose), so import NN as "nn:" u_se< "NN" and Activations as
-## "act:" u_se< "Activations".
+## "act:" u_se< "Activations"; to train by AdamW or Muon (t_rain<),
+## import Optim as "opt:" u_se< "Optim".
 
 ### Reading a spec (private)
 
@@ -33,11 +35,24 @@ h:s_ize? := { w -> '& r_/ w m_ember? []D }
 h:a_ct? := { w -> '| r_/ '{ a -> w m_atch d_isclose a } e_ach h:w_ords actWords }
 ## The activation words: Activations' item-by-item ones, then NN's along the rows.
 actWords := "relu sigmoid tanh softplus silu gelu mish selu hardSigmoid hardSwish softmax logSoftmax"
+## The gate words: a size followed by one is a gated layer.
+gateWords := "swiglu geglu reglu glu"
+## Whether the text w names a gate.
+h:g_ate? := { w -> '| r_/ '{ a -> w m_atch d_isclose a } e_ach h:w_ords gateWords }
 ## The library of the activation word w: NN for those along the rows
 ## (softmax, logSoftmax), Activations for the rest.
 h:l_ib := { w -> (w m_atch "softmax") | w m_atch "logSoftmax" ? "nn:"; "act:" }
 ## An activation's function: relu -> act:r_elu, softmax -> nn:s_oftmax.
 h:a_ct := { w -> (h:l_ib w) c_at (1 t_ake w) c_at "_" c_at 1 d_rop w }
+## The activation of the gate word w, applied to x W: silu for swiglu
+## (Shazeer 2020), gelu for geglu, relu for reglu, sigmoid for glu
+## (Dauphin et al. 2017), as Activations' gated layers have them.
+h:g_ateAct := { w ->
+  w m_atch "swiglu" ? "silu"
+  w m_atch "geglu" ? "gelu"
+  w m_atch "reglu" ? "relu"
+  "sigmoid"
+}
 ## The spec's sizes, as Ints.
 h:s_izes := { ws -> f_loor n_umbers h:j_oin '{ w -> (h:s_ize? d_isclose w) ? (d_isclose w) c_at " "; "" } m_ap ws }
 ## What a spec looks like, for the messages.
@@ -46,30 +61,77 @@ specShape := "a spec is sizes and activations, the input's size first: \"784 128
 h:w_rong := { ws ->
   2 > t_ally ws ? specShape
   n_ot h:s_ize? d_isclose f_irst ws ? specShape
-  bad := '{ w -> n_ot (h:s_ize? d_isclose w) | h:a_ct? d_isclose w } e_ach ws
-  0 < '+ r_/ 0 + bad ? "not a size or an activation (" c_at actWords c_at "): " c_at d_isclose f_irst (w_here bad) s_elect ws
+  bad := '{ w -> n_ot (h:s_ize? d_isclose w) | (h:a_ct? d_isclose w) | h:g_ate? d_isclose w } e_ach ws
+  0 < '+ r_/ 0 + bad ? "not a size, an activation (" c_at actWords c_at ") or a gate (" c_at gateWords c_at "): " c_at d_isclose f_irst (w_here bad) s_elect ws
+  gate := '{ w -> h:g_ate? d_isclose w } e_ach ws
+  prev := 0 c_at -1 d_rop '{ w -> h:s_ize? d_isclose w } e_ach ws
+  0 < '+ r_/ 0 + gate & (n_ot prev) | (r_ange t_ally ws) = 2 ? "a gate (" c_at gateWords c_at ") comes right after a layer's size: " c_at d_isclose f_irst (w_here gate & (n_ot prev) | (r_ange t_ally ws) = 2) s_elect ws
   ""
 }
 
+### Layers and their weight arrays (private)
+
+## The word after each dense layer's size, the spec's words ws (a box
+## per layer, "" for none): its activation or its gate.
+h:a_cts := { ws ->
+  size := '{ w -> h:s_ize? d_isclose w } e_ach ws
+  at := 1 d_rop w_here size
+  more := size c_at 1
+  next := ws c_at e_nclose ""
+  '{ p -> n_ot (p + 1) s_elect more ? d_isclose (p + 1) s_elect next; "" } m_ap at
+}
+## Whether each dense layer is gated (1) or not (0).
+h:g_ated := { ws -> '{ a -> 0 + h:g_ate? d_isclose a } e_ach h:a_cts ws }
+## The weight arrays of layers gated g (one flag per layer): a plain
+## layer has one, W; a gated one two, W then V. Each array's suffix,
+## boxed: "1" "1v" "2" for a gated layer then a plain one.
+h:s_uffixes := { g ->
+  h:w_ords h:j_oin '{ l ->
+    v := (f_ormat l) c_at "v "
+    (f_ormat l) c_at " " c_at ((l s_elect g) * t_ally v) t_ake v
+  } m_ap r_ange t_ally g
+}
+## The layer of each weight array, for layers gated g.
+h:l_ayerOf := { g -> f_loor n_umbers h:j_oin '{ l -> ((1 + l s_elect g) * t_ally (f_ormat l) c_at " ") r_eshape (f_ormat l) c_at " " } m_ap r_ange t_ally g }
+## Where each layer's W is among the weight arrays (its V, if gated,
+## next), for layers gated g.
+h:w_pos := { g -> (r_ange t_ally g) + ('+ s_\ g) - g }
+## Fresh names (X_eTaL MC30, []G_ENSYM) for the prefix p and each of
+## the boxed suffixes sx: "W" and "1" "1v" give g1:W1 g2:W1v, boxed.
+h:s_yms := { p sx -> '{ s -> []G_ENSYM p c_at d_isclose s } m_ap sx }
+
 ### Writing the forward pass (private)
 
+## A gated layer as a function: of its input h (a fresh name), the
+## gate word w's activation of h W times h V (each with its bias row,
+## as nn:d_ense has it), Activations' gated layer with Net's biases.
+h:g_ateFn := { w (W, V) ->
+  h := []G_ENSYM "h"
+  "({ " c_at h c_at " -> (" c_at (h:a_ct h:g_ateAct w) c_at " " c_at h c_at " nn:d_ense " c_at W c_at ") * " c_at h c_at " nn:d_ense " c_at V c_at " }) "
+}
+
 ## The forward function for the spec's words ws and the weight names
-## ns: a lambda of nn: calls, the input x through each layer in turn.
-## The input's name is a fresh one ([]G_ENSYM, X_eTaL MC30): a name the
-## macro writes stays as written, so a caller's weight named x would
-## otherwise be captured by the parameter.
+## ns (one per weight array): a lambda of nn: calls, the input x through
+## each layer in turn. The input's name is a fresh one ([]G_ENSYM,
+## X_eTaL MC30): a name the macro writes stays as written, so a caller's
+## weight named x would otherwise be captured by the parameter.
 h:f_unction := { ws ns ->
   x := []G_ENSYM "x"
   size := '{ w -> h:s_ize? d_isclose w } e_ach ws
   k := '+ s_\ 0 + size
+  g := h:g_ated ws
+  wp := h:w_pos g
   pre := '{ i ->
+    gl := 0 c_at g
+    h:g_ate? d_isclose i s_elect ws ? (d_isclose i s_elect ws) h:g_ateFn (ns h:n_th ((i s_elect k) - 1) s_elect wp, ns h:n_th 1 + ((i s_elect k) - 1) s_elect wp)
     n_ot i s_elect size ? (h:a_ct d_isclose i s_elect ws) c_at " "
-    2 = i s_elect k ? ""
+    ((i s_elect k) s_elect gl) | 2 = i s_elect k ? ""
     "("
   } m_ap 1 d_rop r_ange t_ally ws
   post := '{ i ->
     n_ot i s_elect size ? ""
-    d := " nn:d_ense " c_at d_isclose ((i s_elect k) - 1) s_elect ns
+    ((i s_elect k) - 1) s_elect g ? ""
+    d := " nn:d_ense " c_at ns h:n_th ((i s_elect k) - 1) s_elect wp
     2 = i s_elect k ? d
     ")" c_at d
   } m_ap 1 d_rop r_ange t_ally ws
@@ -77,17 +139,17 @@ h:f_unction := { ws ns ->
 }
 ## What is wrong with the weight names ns for the spec's words ws, or "".
 h:c_ount := { ws ns ->
-  dense := -1 + '+ r_/ '{ w -> 0 + h:s_ize? d_isclose w } e_ach ws
-  (t_ally ns) = dense ? ""
-  "name one weight array per dense layer: " c_at (f_ormat dense) c_at " for this spec, " c_at (f_ormat t_ally ns) c_at " given"
+  arrays := t_ally h:s_uffixes h:g_ated ws
+  (t_ally ns) = arrays ? ""
+  "name one weight array per dense layer, two (W, then V) per gated one: " c_at (f_ormat arrays) c_at " for this spec, " c_at (f_ormat t_ally ns) c_at " given"
 }
 
 ### Networks
 
 ## A forward function for the network the spec on the left describes,
 ## using the weight arrays named on the right, one per dense layer in
-## order: an ordinary lambda of nn: calls, a batch (one example per
-## row) in, the last layer's output out.
+## order, two for a gated layer (W, then V): an ordinary lambda of nn:
+## calls, a batch (one example per row) in, the last layer's output out.
 ## uses: parsed
 m:n_etwork< := { spec weights ->
   ws := h:w_ords spec
@@ -100,11 +162,12 @@ m:n_etwork< := { spec weights ->
 ## A whole model from one spec: on the left the function's name and a
 ## prefix ("u:d_eep c"), on the right the spec. It writes, as
 ## statements, each dense layer's weights read from data/<prefix>K.txt
-## and reshaped as the spec says (inputs + 1 by outputs; the program
-## stops with an error naming the layer when a file does not hold that
-## many numbers, since r_eshape alone would silently repeat or cut the
-## data), then the function, as n_etwork< writes it. The spec is the
-## one place the network is described.
+## (a gated layer's V from data/<prefix>Kv.txt) and reshaped as the
+## spec says (inputs + 1 by outputs; the program stops with an error
+## naming the layer when a file does not hold that many numbers, since
+## r_eshape alone would silently repeat or cut the data), then the
+## function, as n_etwork< writes it. The spec is the one place the
+## network is described.
 ## uses: parsed
 m:m_odel< := { what spec ->
   ws := h:w_ords spec
@@ -114,12 +177,16 @@ m:m_odel< := { what spec ->
   name := d_isclose f_irst nm
   prefix := d_isclose 2 s_elect nm
   s := h:s_izes ws
-  ns := '{ i -> prefix c_at f_ormat i } m_ap r_ange -1 + t_ally s
-  load := '{ i ->
-    w := d_isclose i s_elect ns
+  g := h:g_ated ws
+  sx := h:s_uffixes g
+  lay := h:l_ayerOf g
+  ns := '{ j -> prefix c_at d_isclose j s_elect sx } m_ap r_ange t_ally sx
+  load := '{ j ->
+    w := d_isclose j s_elect ns
+    i := j s_elect lay
     need := (1 + i s_elect s) * (i + 1) s_elect s
     w c_at " := { v -> " c_at (f_ormat need) c_at " = t_ally v ? " c_at (f_ormat 1 + i s_elect s) c_at " " c_at (f_ormat (i + 1) s_elect s) c_at " r_eshape v; []P_ANIC \"data/" c_at w c_at ".txt holds \" c_at (f_ormat t_ally v) c_at \" numbers; layer " c_at (f_ormat i) c_at " of \\\"" c_at spec c_at "\\\" (" c_at (f_ormat i s_elect s) c_at " inputs and a bias, " c_at (f_ormat (i + 1) s_elect s) c_at " outputs) needs " c_at (f_ormat need) c_at "\" } n_umbers []N_GET \"data/" c_at w c_at ".txt\"\n"
-  } m_ap r_ange -1 + t_ally s
+  } m_ap r_ange t_ally sx
   (h:j_oin load) c_at name c_at " := " c_at ws h:f_unction ns
 }
 
@@ -139,13 +206,6 @@ h:s_lope := { w (a, z) ->
   w m_atch "tanh" ? " * 1.0 - " c_at a c_at " * " c_at a
   w m_atch "sigmoid" ? " * " c_at a c_at " * 1.0 - " c_at a
   " * act:d_" c_at w c_at " " c_at z
-}
-## The activation after each dense layer of the spec's words ws (a box
-## per layer, "" for none).
-h:a_cts := { ws ->
-  size := '{ w -> h:s_ize? d_isclose w } e_ach ws
-  at := 1 d_rop w_here size
-  '{ p -> (p < t_ally ws) & (n_ot (p + 1) s_elect size) ? d_isclose (p + 1) s_elect ws; "" } m_ap at
 }
 ## N as text.
 h:t_xt := { n -> f_ormat n }
@@ -167,38 +227,84 @@ h:t_uple := { ns ->
   "(" c_at (h:j_oin '{ l -> (l = 1) ? d_isclose l s_elect ns; ", " c_at d_isclose l s_elect ns } m_ap r_ange t_ally ns) c_at ")"
 }
 
+## The names a gated layer binds in backpropagation (fresh, one per
+## layer: its x W as Z, its x V as U, the gate's activation of Z as Q,
+## the error at its output as H, the error at U as E), or none when the
+## spec has no gated layer (so a spec without one is written as before).
+h:g_ateNames := { ws ->
+  g := h:g_ated ws
+  any := 1 m_in '+ r_/ g
+  r := (any * t_ally g) t_ake r_ange t_ally g
+  ("Z" h:n_ames r, "U" h:n_ames r, "Q" h:n_ames r, "H" h:n_ames r, "E" h:n_ames r)
+}
+
+## The error a layer's output gets back from the layer l + 1 after it
+## (D its error, W and V its weights, gated or not): D W' (the bias row
+## dropped), plus E V' for a gated one.
+h:b_ackInto := { (Dn, Wn, En, wp, g) l ->
+  D := Dn h:n_th l
+  W := Wn h:n_th l s_elect wp
+  n_ot l s_elect g ? D c_at " '+ '* i_nner o_\\ -1 d_rop " c_at W
+  "(" c_at D c_at " '+ '* i_nner o_\\ -1 d_rop " c_at W c_at ") + " c_at (En h:n_th l) c_at " '+ '* i_nner o_\\ -1 d_rop " c_at Wn h:n_th 1 + l s_elect wp
+}
+## A weight array's gradient line: G the gradient's name, A the
+## layer's input, D the error at its x W (or x V).
+h:g_radLine := { (G, A, D) ->
+  "  " c_at G c_at " := (o_\\ " c_at A c_at " c_at_2 ((t_ally " c_at A c_at ") c_at 1) r_eshape 1.0) '+ '* i_nner " c_at D c_at "\n"
+}
+
 ## The lines that run the spec's network forward from the inputs (the
-## weights bound by the caller under the names Wn) and back from the
-## targets, and bind each layer's gradient under Gn; the layers'
-## outputs are bound under An (the inputs first), the errors under
-## Dn. ws: the spec's words; xy: the inputs' and targets' names, boxed.
-h:b_ackprop := { (Wn, An, Dn, Gn) (ws, xy) ->
+## weights bound by the caller under the names Wn, one per weight
+## array) and back from the targets, and bind each array's gradient
+## under Gn; the layers' outputs are bound under An (the inputs first),
+## the errors under Dn, and a gated layer's own names under
+## (Zn, Un, Qn, Hn, En) (h:g_ateNames). ws: the spec's words; xy: the
+## inputs' and targets' names, boxed.
+h:b_ackprop := { (Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) (ws, xy) ->
   x := d_isclose 1 s_elect xy
   y := d_isclose 2 s_elect xy
   acts := h:a_cts ws
+  g := h:g_ated ws
+  wp := h:w_pos g
+  lay := h:l_ayerOf g
+  isV := 0 c_at 0 + (1 d_rop lay) = -1 d_rop lay
   L := t_ally acts
   r := r_ange L
-  fwd := h:j_oin '{ l -> "  " c_at (An h:n_th l + 1) c_at " := " c_at (h:a_ctFn d_isclose l s_elect acts) c_at (An h:n_th l) c_at " nn:d_ense " c_at (Wn h:n_th l) c_at "\n" } m_ap r
+  fwd := h:j_oin '{ l ->
+    W := Wn h:n_th l s_elect wp
+    l s_elect g ? "  " c_at (Zn h:n_th l) c_at " := " c_at (An h:n_th l) c_at " nn:d_ense " c_at W c_at "\n  " c_at (Un h:n_th l) c_at " := " c_at (An h:n_th l) c_at " nn:d_ense " c_at (Wn h:n_th 1 + l s_elect wp) c_at "\n  " c_at (Qn h:n_th l) c_at " := " c_at (h:a_ct h:g_ateAct d_isclose l s_elect acts) c_at " " c_at (Zn h:n_th l) c_at "\n  " c_at (An h:n_th l + 1) c_at " := " c_at (Qn h:n_th l) c_at " * " c_at (Un h:n_th l) c_at "\n"
+    "  " c_at (An h:n_th l + 1) c_at " := " c_at (h:a_ctFn d_isclose l s_elect acts) c_at (An h:n_th l) c_at " nn:d_ense " c_at W c_at "\n"
+  } m_ap r
   dL := "  " c_at (Dn h:n_th L) c_at " := (" c_at (An h:n_th L + 1) c_at " - " c_at y c_at ") / f_loat t_ally " c_at x c_at "\n"
-  back := h:j_oin '{ l -> "  " c_at (Dn h:n_th l) c_at " := (" c_at (Dn h:n_th l + 1) c_at " '+ '* i_nner o_\\ -1 d_rop " c_at (Wn h:n_th l + 1) c_at ")" c_at ((d_isclose l s_elect acts) h:s_lope (An h:n_th l + 1, (An h:n_th l) c_at " nn:d_ense " c_at Wn h:n_th l)) c_at "\n" } m_ap r_ev -1 d_rop r
-  grads := h:j_oin '{ l -> "  " c_at (Gn h:n_th l) c_at " := (o_\\ " c_at (An h:n_th l) c_at " c_at_2 ((t_ally " c_at (An h:n_th l) c_at ") c_at 1) r_eshape 1.0) '+ '* i_nner " c_at (Dn h:n_th l) c_at "\n" } m_ap r
+  back := h:j_oin '{ l ->
+    into := (Dn, Wn, En, wp, g) h:b_ackInto l + 1
+    l s_elect g ? "  " c_at (Hn h:n_th l) c_at " := " c_at into c_at "\n  " c_at (Dn h:n_th l) c_at " := " c_at (Hn h:n_th l) c_at " * " c_at (Un h:n_th l) c_at " * act:d_" c_at (h:g_ateAct d_isclose l s_elect acts) c_at " " c_at (Zn h:n_th l) c_at "\n  " c_at (En h:n_th l) c_at " := " c_at (Hn h:n_th l) c_at " * " c_at (Qn h:n_th l) c_at "\n"
+    "  " c_at (Dn h:n_th l) c_at " := (" c_at into c_at ")" c_at ((d_isclose l s_elect acts) h:s_lope (An h:n_th l + 1, (An h:n_th l) c_at " nn:d_ense " c_at Wn h:n_th l s_elect wp)) c_at "\n"
+  } m_ap r_ev -1 d_rop r
+  grads := h:j_oin '{ j ->
+    l := j s_elect lay
+    j s_elect isV ? h:g_radLine (Gn h:n_th j, An h:n_th l, En h:n_th l)
+    h:g_radLine (Gn h:n_th j, An h:n_th l, Dn h:n_th l)
+  } m_ap r_ange t_ally lay
   "  " c_at (An h:n_th 1) c_at " := " c_at x c_at "\n" c_at fwd c_at dL c_at back c_at grads
 }
 ## What is wrong with a trainable spec's words ws, or "".
 h:t_rainable := { ws ->
   0 < t_ally h:w_rong ws ? h:w_rong ws
   n_ot (d_isclose f_irst r_ev ws) m_atch "softmax" ? "a network trained with cross-entropy ends in softmax"
+  f_irst r_ev h:g_ated ws ? "a trained network's last layer is not gated: a layer to softmax follows it"
   ""
 }
 
 ### Training
 
-## The gradient of the cross-entropy loss by each layer's weights, for
+## The gradient of the cross-entropy loss by each weight array, for
 ## the network the spec on the right describes: on the left the
 ## function's name, the inputs' and the targets' (one-hot rows):
 ## "u:g_rad X Y". The function takes the weights as a tuple
-## (W1, .., WL) and gives the gradients as a tuple (G1, .., GL),
-## each the shape of its layer's weights: backpropagation, written out.
+## (W1, .., WL; a gated layer's W then V) and gives the gradients as a
+## tuple, each the shape of its array: backpropagation, written out
+## (a gated layer's gradients from Activations' derivatives).
 ## uses: parsed
 m:g_radient< := { what spec ->
   ws := h:w_ords spec
@@ -207,51 +313,124 @@ m:g_radient< := { what spec ->
   3 != t_ally nm ? "bad-macro-argument left" []R_EJECT "write the function's name, then the inputs' and the targets': \"u:g_rad X Y\""
   L := t_ally h:a_cts ws
   r := r_ange L
-  Wn := "W" h:n_ames r
+  sx := h:s_uffixes h:g_ated ws
+  Wn := "W" h:s_yms sx
   An := "A" h:n_ames -1 + r_ange 1 + L
   Dn := "D" h:n_ames r
-  Gn := "G" h:n_ames r
-  (d_isclose 1 s_elect nm) c_at " := { " c_at (h:t_uple Wn) c_at " ->\n" c_at ((Wn, An, Dn, Gn) h:b_ackprop (ws, 1 d_rop nm)) c_at "  " c_at (h:t_uple Gn) c_at "\n}"
+  Gn := "G" h:s_yms sx
+  (Zn, Un, Qn, Hn, En) := h:g_ateNames ws
+  w := []G_ENSYM "w"
+  (d_isclose 1 s_elect nm) c_at " := { " c_at w c_at " ->\n  " c_at (h:t_uple Wn) c_at " := " c_at w c_at "\n" c_at ((Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, 1 d_rop nm)) c_at "  " c_at (h:t_uple Gn) c_at "\n}"
+}
+
+## The optimizer word of a training step's left side ws (the words
+## after the learning rate's): "adam" when there is none.
+h:o_pt := { ws -> 4 = t_ally ws ? "adam"; d_isclose 5 s_elect ws }
+## What a training step's left side looks like, for the messages.
+trainShape := "write the step's name, then the inputs', the targets' and the learning rate's, then optionally the optimizer: \"u:s_tep X Y lr\" (Adam), \"u:s_tep X Y lr adamw wd\" or \"u:s_tep X Y lr muon wd\" (wd the weight decay)"
+## What is wrong with a training step's left side ws, or "".
+h:t_rainWrong := { ws ->
+  4 = t_ally ws ? ""
+  o := h:o_pt ws
+  (5 = t_ally ws) & o m_atch "adam" ? ""
+  (6 = t_ally ws) & (o m_atch "adamw") | o m_atch "muon" ? ""
+  trainShape
 }
 
 ## A training step for the network the spec on the right describes:
 ## on the left the step's name, the inputs', the targets' (one-hot
-## rows) and the learning rate's ("u:s_tep X Y lr"). The step takes the
-## state, a tuple of 3L + 1 arrays (each layer's weights, Adam's running
-## averages of gradients and of their squares, the step count; @
-## net:s_tate< writes the first), and gives the next: the forward pass,
-## each layer's gradient by backpropagation (as g_radient< writes it),
-## and Adam. The spec must end in softmax. Every name it binds is fresh.
+## rows) and the learning rate's ("u:s_tep X Y lr"), then optionally
+## the optimizer: adam (the default), "adamw wd" (AdamW, wd the decay's
+## name or number) or "muon wd" (Muon on each hidden layer's matrix,
+## AdamW on the last layer and on every bias row, as Muon is used).
+## The step takes the state, a tuple of 3P + 1 arrays for P weight
+## arrays (the weights, the running averages M and V, the step count;
+## @ net:s_tate< writes the first), and gives the next: the forward
+## pass, each array's gradient by backpropagation (as g_radient< writes
+## it), and the optimizer. Adam is written out; AdamW and Muon call
+## Optim under the alias opt: ("opt:" u_se< "Optim"). Every optimizer
+## keeps the same state: Adam's and AdamW's averages, or for Muon's
+## matrices the momentum in M (V's rows there stay zero). A gated
+## layer's two arrays are moved alike. The spec must end in softmax.
+## Every name it binds is fresh. The state is one parameter, taken apart
+## on the body's first line: a lambda's parameter tuple cannot span two
+## lines, and a long one is laid out on two (ask M21).
 ## uses: parsed
 m:t_rain< := { what spec ->
   ws := h:w_ords spec
   0 < t_ally h:t_rainable ws ? "bad-macro-argument right" []R_EJECT h:t_rainable ws
   nm := h:w_ords what
-  4 != t_ally nm ? "bad-macro-argument left" []R_EJECT "write the step's name, then the inputs', the targets' and the learning rate's: \"u:s_tep X Y lr\""
+  4 > t_ally nm ? "bad-macro-argument left" []R_EJECT trainShape
+  0 < t_ally h:t_rainWrong nm ? "bad-macro-argument left" []R_EJECT h:t_rainWrong nm
   lr := d_isclose 4 s_elect nm
   L := t_ally h:a_cts ws
   r := r_ange L
-  Wn := "W" h:n_ames r
-  Mn := "M" h:n_ames r
-  Vn := "V" h:n_ames r
+  g := h:g_ated ws
+  sx := h:s_uffixes g
+  ra := r_ange t_ally sx
+  Wn := "W" h:s_yms sx
+  Mn := "M" h:s_yms sx
+  Vn := "V" h:s_yms sx
   k := []G_ENSYM "k"
   An := "A" h:n_ames -1 + r_ange 1 + L
   Dn := "D" h:n_ames r
-  Gn := "G" h:n_ames r
+  Gn := "G" h:s_yms sx
+  (Zn, Un, Qn, Hn, En) := h:g_ateNames ws
   n := []G_ENSYM "n"
-  mn := "m" h:n_ames r
-  vn := "v" h:n_ames r
-  ## Adam's averages, new names (each name is bound once).
+  state := "(" c_at (h:j_oin '{ l -> (Wn h:n_th l) c_at ", " } m_ap ra) c_at (h:j_oin '{ l -> (Mn h:n_th l) c_at ", " } m_ap ra) c_at (h:j_oin '{ l -> (Vn h:n_th l) c_at ", " } m_ap ra) c_at k c_at ")"
+  split := (0 + "muon" m_atch h:o_pt nm) * (h:l_ayerOf g) < L
+  steps := (Wn, Mn, Vn, Gn) h:s_teps (lr, n, sx, nm, split)
+  st := []G_ENSYM "s"
+  (d_isclose 1 s_elect nm) c_at " := { " c_at st c_at " ->\n  " c_at state c_at " := " c_at st c_at "\n" c_at ((Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, 1 d_rop 3 t_ake nm)) c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n" c_at steps c_at "}"
+}
+
+## The optimizer's lines (h:a_damSteps or h:o_ptSteps) for the left
+## side's words nm.
+h:s_teps := { (Wn, Mn, Vn, Gn) (lr, n, sx, nm, split) ->
+  "adam" m_atch h:o_pt nm ? (Wn, Mn, Vn, Gn) h:a_damSteps (lr, n, sx)
+  (Wn, Mn, Vn, Gn) h:o_ptSteps (lr, n, sx, d_isclose 6 s_elect nm, split)
+}
+
+## Adam written out, for the weight arrays of suffixes sx (the weights,
+## averages and gradients named Wn, Mn, Vn, Gn; the learning rate lr;
+## the step count n): the averages under new names (each name is bound
+## once), then the next state, the weights moved, the averages, the
+## count.
+h:a_damSteps := { (Wn, Mn, Vn, Gn) (lr, n, sx) ->
+  r := r_ange t_ally sx
+  mn := "m" h:s_yms sx
+  vn := "v" h:s_yms sx
   avgs := h:j_oin '{ l ->
     "  " c_at (mn h:n_th l) c_at " := (0.9 * " c_at (Mn h:n_th l) c_at ") + 0.1 * " c_at (Gn h:n_th l) c_at "\n  " c_at (vn h:n_th l) c_at " := (0.999 * " c_at (Vn h:n_th l) c_at ") + 0.001 * " c_at (Gn h:n_th l) c_at " * " c_at (Gn h:n_th l) c_at "\n"
   } m_ap r
-  ## The next state: each layer's weights moved, the averages, the count.
   moved := h:j_oin '{ l ->
     (Wn h:n_th l) c_at " - " c_at lr c_at " * (" c_at (mn h:n_th l) c_at " / 1.0 - 0.9 ^ " c_at n c_at ") / 0.00000001 + (" c_at (vn h:n_th l) c_at " / 1.0 - 0.999 ^ " c_at n c_at ") ^ 0.5, "
   } m_ap r
-  next := "(" c_at moved c_at (h:j_oin '{ l -> (mn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (vn h:n_th l) c_at ", " } m_ap r) c_at n c_at ")"
-  state := "(" c_at (h:j_oin '{ l -> (Wn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (Mn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (Vn h:n_th l) c_at ", " } m_ap r) c_at k c_at ")"
-  (d_isclose 1 s_elect nm) c_at " := { " c_at state c_at " ->\n" c_at ((Wn, An, Dn, Gn) h:b_ackprop (ws, 1 d_rop 3 t_ake nm)) c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n" c_at avgs c_at "  " c_at next c_at "\n}"
+  avgs c_at "  (" c_at moved c_at (h:j_oin '{ l -> (mn h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (vn h:n_th l) c_at ", " } m_ap r) c_at n c_at ")\n"
+}
+
+## AdamW or Muon by Optim's functions, for the weight arrays of
+## suffixes sx (names as h:a_damSteps has them; wd the decay; split 1
+## for each array of a hidden layer under Muon). AdamW moves an array
+## whole (opt:a_damW); Muon moves a hidden layer's array's matrix, its
+## rows but the last, by opt:m_uon, and its bias row, the last, by
+## opt:a_damW, the two joined again; the last layer is on AdamW.
+h:o_ptSteps := { (Wn, Mn, Vn, Gn) (lr, n, sx, wd, split) ->
+  r := r_ange t_ally sx
+  On := "o" h:s_yms sx
+  Pn := "p" h:s_yms sx
+  Qn := "q" h:s_yms sx
+  Bn := "b" h:s_yms sx
+  Cn := "c" h:s_yms sx
+  En := "e" h:s_yms sx
+  lines := h:j_oin '{ l ->
+    l s_elect split ? "  (" c_at (On h:n_th l) c_at ", " c_at (Pn h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ") opt:m_uon (-1 d_rop " c_at (Wn h:n_th l) c_at ", -1 d_rop " c_at (Mn h:n_th l) c_at ", -1 d_rop " c_at (Gn h:n_th l) c_at ")\n  (" c_at (Bn h:n_th l) c_at ", " c_at (Cn h:n_th l) c_at ", " c_at (En h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ", " c_at n c_at ") opt:a_damW (-1 t_ake " c_at (Wn h:n_th l) c_at ", -1 t_ake " c_at (Mn h:n_th l) c_at ", -1 t_ake " c_at (Vn h:n_th l) c_at ", -1 t_ake " c_at (Gn h:n_th l) c_at ")\n"
+    "  (" c_at (On h:n_th l) c_at ", " c_at (Pn h:n_th l) c_at ", " c_at (Qn h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ", " c_at n c_at ") opt:a_damW (" c_at (Wn h:n_th l) c_at ", " c_at (Mn h:n_th l) c_at ", " c_at (Vn h:n_th l) c_at ", " c_at (Gn h:n_th l) c_at ")\n"
+  } m_ap r
+  nextW := h:j_oin '{ l -> l s_elect split ? (On h:n_th l) c_at " c_at " c_at (Bn h:n_th l) c_at ", "; (On h:n_th l) c_at ", " } m_ap r
+  nextM := h:j_oin '{ l -> l s_elect split ? (Pn h:n_th l) c_at " c_at " c_at (Cn h:n_th l) c_at ", "; (Pn h:n_th l) c_at ", " } m_ap r
+  nextV := h:j_oin '{ l -> l s_elect split ? "(-1 d_rop " c_at (Vn h:n_th l) c_at ") c_at " c_at (En h:n_th l) c_at ", "; (Qn h:n_th l) c_at ", " } m_ap r
+  lines c_at "  (" c_at nextW c_at nextM c_at nextV c_at n c_at ")\n"
 }
 
 ## The starting state for a training step (t_rain<) from the weight
@@ -267,22 +446,27 @@ m:s_tate< := { @ weights ->
 ### Counting and checking
 
 ## How many numbers the network of the spec on the left has to learn
-## (weights and biases), worked out when the program is compiled: the
-## call becomes that number. Nothing is written on the right: @.
+## (weights and biases; a gated layer's two arrays), worked out when
+## the program is compiled: the call becomes that number. Nothing is
+## written on the right: @.
 ## uses: parsed
 ## >> "net:" u_se< "Net"
 ## >> "2 16 relu 16 relu 3 softmax" net:p_arams< @
 ## 371
+## >> "2 16 swiglu 3 softmax" net:p_arams< @
+## 147
 m:p_arams< := { spec @ ->
   ws := h:w_ords spec
   0 < t_ally h:w_rong ws ? "bad-macro-argument left" []R_EJECT h:w_rong ws
   s := h:s_izes ws
-  f_ormat '+ r_/ (1 + -1 d_rop s) * 1 d_rop s
+  lay := h:l_ayerOf h:g_ated ws
+  f_ormat '+ r_/ (1 + lay s_elect s) * (lay + 1) s_elect s
 }
 
 ## Whether the weight arrays named on the right have the shapes the
-## spec on the left says (a layer from m inputs to n outputs is
-## m + 1 by n: the bias is the last row): 1 or 0.
+## spec says on the left (a layer from m inputs to n outputs is
+## m + 1 by n: the bias is the last row; a gated layer's W and V
+## both): 1 or 0.
 ## uses: parsed
 ## >> "net:" u_se< "Net"
 ## >> w1 := 3 4 r_eshape 0.0
@@ -295,6 +479,7 @@ m:s_hapes< := { spec weights ->
   0 < t_ally h:w_rong ws ? "bad-macro-argument left" []R_EJECT h:w_rong ws
   s := h:s_izes ws
   0 < t_ally ws h:c_ount ns ? "bad-macro-argument right" []R_EJECT ws h:c_ount ns
-  one := '{ i -> "((s_hape " c_at (d_isclose i s_elect ns) c_at ") m_atch " c_at (f_ormat 1 + i s_elect s) c_at " " c_at (f_ormat (i + 1) s_elect s) c_at ")" } m_ap r_ange t_ally ns
+  lay := h:l_ayerOf h:g_ated ws
+  one := '{ j -> "((s_hape " c_at (d_isclose j s_elect ns) c_at ") m_atch " c_at (f_ormat 1 + (j s_elect lay) s_elect s) c_at " " c_at (f_ormat ((j s_elect lay) + 1) s_elect s) c_at ")" } m_ap r_ange t_ally ns
   h:j_oin '{ i -> (i = 1) ? d_isclose i s_elect one; " & " c_at d_isclose i s_elect one } m_ap r_ange t_ally ns
 }

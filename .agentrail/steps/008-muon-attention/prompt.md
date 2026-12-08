@@ -1,0 +1,1 @@
+(docs/plan.md Saga 8 row 7; docs/muon-plan.md) Saga 7's tiny transformer (icl-trained) with AdamW, Muon and MuonClip (Kimi K2's QK-Clip: a head whose largest logit passes tau has its query and key weights scaled by sqrt(tau / max), tau low for a toy): each head's largest logit over training, the heads clipped, the loss; whether the logits grow at this size reported either way

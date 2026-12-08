@@ -1,0 +1,18 @@
+1.1101206085499158 0.0017736602046986409 0.002414515787937136 0.08502410956761862
+1.0 1.0 0.95
+ok: swiglu is act:s_wiglu
+ok: geglu is act:g_eglu
+ok: reglu is act:r_eglu
+ok: glu is act:g_lu
+ok: swiglu's gradients, central differences
+ok: geglu then relu
+ok: reglu then glu, a gate into a gate
+ok: tanh then swiglu
+ok: Adam: the loss falls by half
+ok: AdamW: the loss falls by half
+ok: Muon: the loss falls by half
+ok: four layers, a long state: the loss falls
+ok: parameters: 2 arrays of 3 by 12, one of 13 by 3
+ok: shapes agree
+ok: a model reads data/gate1.txt, gate1v.txt, gate2.txt
+15 checks, all passed

@@ -33,7 +33,8 @@ u:h_and := { (W1, W2, M1, M2, V1, V2, k) ->
   (W1 - lr * (m1, v1) u:m_ove t, W2 - lr * (m2, v2) u:m_ove t, m1, m2, v1, v2, t)
 }
 # By the macro, from the spec.
-u:m_acro := { (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) ->
+u:m_acro := { g20:s ->
+  (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) := g20:s
   g8:A0 := X
   g9:A1 := act:t_anh g8:A0 nn:d_ense g1:W1
   g10:A2 := nn:s_oftmax g9:A1 nn:d_ense g2:W2

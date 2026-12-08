@@ -1,0 +1,295 @@
+#!/usr/bin/env xetal
+## LoRA explorer: one 8 x 8 projection adapted by a rank-r update. The
+## frozen W, the trainable A (r x 8) and B (8 x r); the adapted layer
+## y = W x + s B (A x) as a pipeline of equations, drawn as math, its
+## factors kept apart; the update s B A, its rank and the merge; what
+## adapters cost on a large mixture-of-experts model; a backward step,
+## stage by stage; LoRA and LoRA-FA trained side by side to fit a known
+## update, against the best any rank-r update can do (the truncated
+## SVD); W in 4 bits, uniform and NF4 (QLoRA's base); then the rank
+## sweep.
+
+"e:" u_se< "Equations"
+"flow:" u_se< "Flow"
+"lo:" u_se< "LoRA"
+"qz:" u_se< "Quant"
+
+### Data
+
+## The rank, alpha (the scale s is alpha / r), and the sizes for the
+## costs: a SwiGLU expert (d 4096, f 14336), 64 experts a layer, 24 layers.
+r := 3
+alpha := 6.0
+d := 4096
+f := 14336
+experts := 64
+layers := 24
+## W, A, B and the input x by a fixed ripple, the sine of a square (no
+## chance). A real adapter starts with B at 0 and learns it; these are
+## made up, to show the arrays.
+i := f_loat r_ange 64
+W := 8 8 r_eshape s_in 0.7 * i * i
+j := f_loat r_ange r * 8
+A := (r c_at 8) r_eshape 0.4 * c_os 1.1 * j * j
+B := (8 c_at r) r_eshape 0.3 * s_in 0.9 * j * j
+X := c_os 0.4 * 8 t_ake i
+s := alpha lo:s_caling r
+q := r - 1
+## The known update to learn, T = P Q (8 x 8, of rank 4), by ripple;
+## the training inputs are the 8 unit vectors (I), so the loss is half
+## the squared distance between s B A and T, entry by entry. Adam at
+## the rate lr, 30 times 10 steps.
+p := f_loat r_ange 32
+T := (8 4 r_eshape 0.5 * s_in 1.3 * p * p) '+ '* i_nner 4 8 r_eshape 0.5 * c_os 0.6 * p * p
+I := 8 8 r_eshape 1.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+lr := 0.05
+chunks := 30
+every := 10
+## The quantization's block: 16 numbers (QLoRA's is 64; W has 64).
+qk := 16
+
+### The adapted layer
+
+## x goes two ways: through the frozen W, and through the adapter, A
+## first (r numbers), then B (8); the two are added.
+y := @ flow:p_ipe< c#"
+   X $x
+|> "h[k] | r" e:e_q< "sum j:=0..7 | A[k,j] * x[j]" $h
+|> "u[i] | 8" e:e_q< "sum k:=0..q | B[i,k] * h[k]" $u
+|> "y[i] | 8" e:e_q< "(sum j:=0..7 | W[i,j] * x[j]) + s * u[i]""#
+## The same pipeline, drawn as math, a row a stage.
+drawn := @ flow:m_ath< c#"
+   X $x
+|> "h[k] | r" e:e_q< "sum j:=0..7 | A[k,j] * x[j]" $h
+|> "u[i] | 8" e:e_q< "sum k:=0..q | B[i,k] * h[k]" $u
+|> "y[i] | 8" e:e_q< "(sum j:=0..7 | W[i,j] * x[j]) + s * u[i]""#
+y
+
+### The update and the merge
+
+## The update s B A (8 x 8, of rank r at most), the merged matrix W + s
+## B A, the update's rank, and how far the merged layer's output is from
+## the factored one (under 1e-12: 1).
+delta := lo:d_elta (A, B, s)
+merged := lo:m_erge (W, A, B, s)
+lo:r_ank delta
+0.000000000001 > 'm_ax r_/ a_bs y - merged '+ '* i_nner X
+## The numbers trained, against W's 64; the multiply-adds for one input,
+## factored, and to make B A first.
+(r lo:p_arams 8 8) c_at 64
+r lo:c_osts 8 8
+
+### On a large model
+
+## One expert's adapters (gate, up, down), then their MiB in BF16: one
+## expert, a layer of experts, every layer.
+n := r lo:e_xpert d c_at f
+mib := (16 lo:b_ytes n) / 1048576.0
+n
+mib c_at (mib * f_loat experts) c_at mib * f_loat experts * layers
+
+### A backward step
+
+## The loss's gradient at the output for x is g = y - (W + T) x (the
+## known update's output wanted). Back through the layer: B' g once
+## (r numbers), then the gradients of A and B (outer products, s b x'
+## and s g h') and of x, through W and through the adapter.
+h := A '+ '* i_nner X
+G := y - (W + T) '+ '* i_nner X
+back := @ flow:p_ipe< c#"
+   G $g
+|> "b[k] | r" e:e_q< "sum i:=0..7 | B[i,k] * g[i]" $b
+|> "dA[k,j] | r 8" e:e_q< "s * b[k] * X[j]" $dA
+|> "dB[i,k] | 8 r" e:e_q< "s * g[i] * h[k]" $dB
+|> "dx[j] | 8" e:e_q< "(sum i:=0..7 | W[i,j] * g[i]) + s * (sum k:=0..q | A[k,j] * b[k])""#
+## The same, drawn as math.
+backDrawn := @ flow:m_ath< c#"
+   G $g
+|> "b[k] | r" e:e_q< "sum i:=0..7 | B[i,k] * g[i]" $b
+|> "dA[k,j] | r 8" e:e_q< "s * b[k] * X[j]" $dA
+|> "dB[i,k] | 8 r" e:e_q< "s * g[i] * h[k]" $dB
+|> "dx[j] | 8" e:e_q< "(sum i:=0..7 | W[i,j] * g[i]) + s * (sum k:=0..q | A[k,j] * b[k])""#
+## The same layer written by the library's macro from a spec (lo:a_dapter<:
+## its forward and backward functions, xetal expand shows them); the
+## pipeline's dx is the macro's, within 1e-12: 1.
+"u:f_orward u:b_ackward" lo:a_dapter< "W A B s | r r | train A B"
+(_, _, dx) := u:b_ackward (8 1 r_eshape X, 8 1 r_eshape G)
+0.000000000001 > 'm_ax r_/ a_bs back - r_avel dx
+
+### Training: LoRA beside LoRA-FA
+
+## Both start as LoRA does, B at 0, from the same A (seeded); LoRA
+## trains A and B, LoRA-FA B alone. The loss after every 10 steps.
+a0 := (W, 1 lo:s_eeded r c_at 8, (8 c_at r) r_eshape 0.0, s)
+Y := (W + T) '+ '* i_nner I
+u:l_oss := { a -> a lo:l_oss (I, Y) }
+(q1, L1) := chunks '{ (z, L) ->
+  z2 := every '{ e -> lr lo:a_dam (e, (I, Y)) } p_ower z
+  (a, _, _) := z2
+  (z2, L c_at u:l_oss a)
+} p_ower (lo:a_damStart a0, u:l_oss a0)
+(q2, L2) := chunks '{ (z, L) ->
+  z2 := every '{ e -> lr lo:a_damFA (e, (I, Y)) } p_ower z
+  (a, _, _) := z2
+  (z2, L c_at u:l_oss a)
+} p_ower (lo:a_damStartFA a0, u:l_oss a0)
+L1
+L2
+## The best any update of rank k can do (Eckart-Young): half the sum of
+## T's squared singular values past the k-th. They are the eigenvalues
+## of T' T, found by power iteration, each taken out once found.
+u0 := 1.0 + 0.1 * f_loat r_ange 8
+u:b_est := { D ->
+  (_, ev) := 8 '{ (M, e) ->
+    v := 300 '{ w -> m := M '+ '* i_nner w
+      m / 0.000000000000000001 + s_qrt '+ r_/ m * m } p_ower u0
+    lam := '+ r_/ v * M '+ '* i_nner v
+    (M - lam * v '* t_able v, e c_at lam)
+  } p_ower ((o_\ D) '+ '* i_nner D, 0 r_eshape 0.0)
+  0.0 m_ax 0.5 * '{ k -> '+ r_/ k d_rop ev } e_ach r_ange 8
+}
+best := u:b_est T
+best
+## What each learned: LoRA's update, LoRA-FA's.
+((_, A1, B1, s1), _, _) := q1
+((_, A2, B2, s2), _, _) := q2
+learned := lo:d_elta (A1, B1, s1)
+learnedFA := lo:d_elta (A2, B2, s2)
+
+### W in 4 bits
+
+## QLoRA keeps the frozen W in 4 bits and computes with it dequantized.
+## W in blocks of qk, each with its scale (its largest size): uniform 4
+## bits (rounded to -7 .. 7 steps of the scale / 7) and NF4 (the
+## nearest of 16 levels at the normal's quantiles). Their RMSE against
+## W, then against a normal 8 x 8 matrix Z (Box-Muller on the ripple):
+## W's numbers are a sine, piled up near its ends, so uniform does
+## better; on normal numbers NF4 does.
+Wu := (4, qk) qz:u_niform W
+Wn := qk qz:n_f4 W
+k2 := f_loat r_ange 64
+Z := 8 8 r_eshape (s_qrt -2.0 * l_og 0.0001 m_ax 0.5 + 0.5 * s_in 78.233 * k2 * k2) * c_os 6.283185307179586 * 0.5 + 0.5 * s_in 37.719 * k2 * k2
+u:r_mse := { a b -> s_qrt ('+ r_/ r_avel (a - b) * a - b) / f_loat t_ally r_avel a }
+(Wu u:r_mse W) c_at (Wn u:r_mse W) c_at (((4, qk) qz:u_niform Z) u:r_mse Z) c_at (qk qz:n_f4 Z) u:r_mse Z
+## The adapted layer on each base (QLoRA's forward pass: the adapter
+## kept in full precision): its output's largest change from y.
+('m_ax r_/ a_bs y - (Wu, A, B, s) lo:f_orward X) c_at 'm_ax r_/ a_bs y - (Wn, A, B, s) lo:f_orward X
+
+### QLoRA: the adapter on the 4-bit base
+
+## The base stored in NF4 (blocks of qk) and trained on as LoRA is, the
+## same start and steps, the base dequantized (W~, Wn above): its loss
+## every 10 steps. W~ is W plus the 4-bit error, so what the adapter
+## has to learn is T less it; the best rank r can do for that.
+Q := qk lo:q_base W
+(q3, L3) := chunks '{ (z, L) ->
+  z2 := every '{ e -> lr lo:a_dam (e, (I, Y)) } p_ower z
+  (a, _, _) := z2
+  (z2, L c_at u:l_oss a)
+} p_ower (lo:a_damStart (lo:d_equant Q, 1 lo:s_eeded r c_at 8, (8 c_at r) r_eshape 0.0, s), u:l_oss (lo:d_equant Q, 1 lo:s_eeded r c_at 8, (8 c_at r) r_eshape 0.0, s))
+L3
+r s_elect u:b_est T - Wn - W
+## The merge into a 4-bit base: W~ + s B A quantized again. Its largest
+## miss of W~ + s B A, and of the adapter's output.
+((_, A3, B3, s3), _, _) := q3
+learnedQ := lo:d_elta (A3, B3, s3)
+Mq := lo:d_equant qk lo:m_ergeQ (Q, A3, B3, s3)
+('m_ax r_/ r_avel a_bs Mq - Wn + learnedQ) c_at 'm_ax r_/ r_avel a_bs (Mq '+ '* i_nner X) - (Q, A3, B3, s3) lo:f_orwardQ X
+## Bits a weight: 4-bit codes with a 32-bit scale per block, then the
+## scales double-quantized (8 bits, blocks of 256); a 4096 x 14336
+## projection's MiB in FP32, FP16, NF4 and NF4 double-quantized.
+bits := (qk, 256) qz:b_its 4
+bits
+(f_loat 4096 * 14336) * (32.0 16.0 c_at bits) / 8.0 * 1048576.0
+### VeRA: shared random projections, two vectors
+
+## VeRA (Kopiczko, Blankevoort and Asano, 2024) freezes A and B too:
+## A0 (r x 8) and B0 (8 x r) are random, regenerated from a seed and
+## shared by every layer of the shape, and it trains two vectors, d (r
+## numbers) scaling A0 x and b (8) scaling B0's output: y = W x + b
+## (B0 (d (A0 x))). Forward and back as pipelines, at made-up vectors
+## dv and bv (a real adapter starts with b at 0).
+(_, A0, B0, _, _) := 1 lo:v_era (W, r)
+dv := 0.5 + 0.3 * c_os 0.8 * f_loat r_ange r
+bv := 0.6 * s_in 1.7 * f_loat r_ange 8
+yv := @ flow:p_ipe< c#"
+   X $x
+|> "h[k] | r" e:e_q< "sum j:=0..7 | A0[k,j] * x[j]" $h
+|> "u[k] | r" e:e_q< "dv[k] * h[k]" $u
+|> "v[i] | 8" e:e_q< "sum k:=0..q | B0[i,k] * u[k]" $v
+|> "y[i] | 8" e:e_q< "(sum j:=0..7 | W[i,j] * x[j]) + bv[i] * v[i]""#
+## The same, drawn as math.
+drawnV := @ flow:m_ath< c#"
+   X $x
+|> "h[k] | r" e:e_q< "sum j:=0..7 | A0[k,j] * x[j]" $h
+|> "u[k] | r" e:e_q< "dv[k] * h[k]" $u
+|> "v[i] | 8" e:e_q< "sum k:=0..q | B0[i,k] * u[k]" $v
+|> "y[i] | 8" e:e_q< "(sum j:=0..7 | W[i,j] * x[j]) + bv[i] * v[i]""#
+yv
+## Back, for the gradient g at the output: c = B0' (b g) once (r
+## numbers), then dd = c (A0 x) and db = g (B0 (d (A0 x))), item by
+## item, and dx through W and through the adapter. The projections are
+## in every gradient and get none.
+hv := A0 '+ '* i_nner X
+vv := B0 '+ '* i_nner dv * hv
+Gv := yv - (W + T) '+ '* i_nner X
+backV := @ flow:p_ipe< c#"
+   Gv $g
+|> "c[k] | r" e:e_q< "sum i:=0..7 | B0[i,k] * bv[i] * g[i]" $c
+|> "dd[k] | r" e:e_q< "c[k] * hv[k]" $dd
+|> "db[i] | 8" e:e_q< "g[i] * vv[i]" $db
+|> "dx[j] | 8" e:e_q< "(sum i:=0..7 | W[i,j] * g[i]) + (sum k:=0..q | A0[k,j] * dv[k] * c[k])""#
+## The same, drawn as math.
+backDrawnV := @ flow:m_ath< c#"
+   Gv $g
+|> "c[k] | r" e:e_q< "sum i:=0..7 | B0[i,k] * bv[i] * g[i]" $c
+|> "dd[k] | r" e:e_q< "c[k] * hv[k]" $dd
+|> "db[i] | 8" e:e_q< "g[i] * vv[i]" $db
+|> "dx[j] | 8" e:e_q< "(sum i:=0..7 | W[i,j] * g[i]) + (sum k:=0..q | A0[k,j] * dv[k] * c[k])""#
+## The macro's VeRA layer from its spec: the pipelines' y and dx are
+## its forward and backward functions', within 1e-12: 1 1.
+"u:f_orwardV u:b_ackwardV" lo:a_dapter< "W A0 B0 dv bv | r r | train dv bv"
+(_, _, dxv) := u:b_ackwardV (8 1 r_eshape X, 8 1 r_eshape Gv)
+0.000000000001 > ('m_ax r_/ a_bs yv - u:f_orwardV X) c_at 'm_ax r_/ a_bs backV - r_avel dxv
+## VeRA trained beside LoRA, from its start (b at 0, d at 0.1), on the
+## same known update and steps: its loss every 10 steps.
+V := 1 lo:v_era (W, r)
+(q4, L4) := chunks '{ (z, L) ->
+  z2 := every '{ e -> lr lo:a_damV (e, (I, Y)) } p_ower z
+  (a, _, _) := z2
+  (z2, L c_at a lo:l_ossV (I, Y))
+} p_ower (lo:a_damStartV V, V lo:l_ossV (I, Y))
+L4
+((_, _, _, d4, b4), _, _) := q4
+learnedV := lo:d_eltaV (A0, B0, d4, b4)
+## What it trains against LoRA, on this layer: 8 + r and 16 r numbers;
+## its projections, 16 r numbers, are shared by every 8 x 8 layer (or
+## regenerated from the seed). On the large model: one expert's VeRA
+## numbers, a layer of experts', and the projections they share, two
+## pairs, 2 r (d + f).
+(r lo:p_aramsV 8 8) c_at r lo:p_arams 8 8
+(r lo:e_xpertV d c_at f) c_at (experts * r lo:e_xpertV d c_at f) c_at 2 * r * d + f
+# -- end of the explorer at rank r
+
+### The rank sweep
+
+## LoRA and LoRA-FA trained at each rank 1 .. 8 (300 steps each) from
+## the same start: LoRA reaches the best above at every rank; LoRA-FA,
+## its update held in A's row space, does not; nor does VeRA, which
+## trains 8 + k numbers.
+u:s_tart := { k -> (W, 1 lo:s_eeded k c_at 8, (8 c_at k) r_eshape 0.0, alpha lo:s_caling k) }
+u:l_ora := { k ->
+  (a, _, _) := 300 '{ e -> lr lo:a_dam (e, (I, Y)) } p_ower lo:a_damStart u:s_tart k
+  u:l_oss a
+}
+u:v_era := { k ->
+  (a, _, _) := 300 '{ e -> lr lo:a_damV (e, (I, Y)) } p_ower lo:a_damStartV 1 lo:v_era (W, k)
+  a lo:l_ossV (I, Y)
+}
+u:f_a := { k ->
+  (a, _, _) := 300 '{ e -> lr lo:a_damFA (e, (I, Y)) } p_ower lo:a_damStartFA u:s_tart k
+  u:l_oss a
+}
+'u:l_ora e_ach r_ange 8
+'u:f_a e_ach r_ange 8
+'u:v_era e_ach r_ange 8

@@ -1,5 +1,5 @@
-error[bad-macro-argument]: not a size or an activation (relu sigmoid tanh softplus silu gelu mish selu hardSigmoid hardSwish softmax logSoftmax): swiglu
- --> bad-activation.xtl:8:11
+error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu mish selu hardSigmoid hardSwish softmax logSoftmax) or a gate (swiglu geglu reglu glu): swish
+ --> bad-activation.xtl:7:11
   |
-8 | u:f_wd := "2 2 swiglu" net:n_etwork< "w"
-  |           ^^^^^^^^^^^^
+7 | u:f_wd := "2 2 swish" net:n_etwork< "w"
+  |           ^^^^^^^^^^^

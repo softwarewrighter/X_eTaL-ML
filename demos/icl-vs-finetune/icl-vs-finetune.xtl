@@ -1,0 +1,186 @@
+#!/usr/bin/env xetal
+## In-context learning against fine-tuning: the moe-finetune demo's
+## task, a tiny mixture-of-experts whose kind 3 gets a new rule, given
+## three ways. Fine-tuned: every weight trained on the new task's 200
+## tokens (the old kinds forgotten). An adapter kept apart: LoRA on the
+## shared layer and every expert, the base frozen, switched on for the
+## new task's requests only. A memory (XSkill's idea, arXiv 2603.12056,
+## at toy size): the tokens seen, with their classes, kept; a request's
+## 16 most similar retrieved into the prompt of an in-context model (the
+## icl-trained demo's transformer, trained by train/ on rules drawn
+## afresh for every prompt, so it never saw this task's), and no weight
+## changed. For each: the new task's accuracy, the old task's, the bytes
+## kept for the new task, the multiply-adds a request.
+
+"moe:" u_se< "MoE"
+"op:" u_se< "Optim"
+"lo:" u_se< "LoRA"
+"act:" u_se< "Activations"
+"at:" u_se< "Attention"
+
+### The tokens (moe-finetune's data/)
+
+## `r_ead file`: (x, the classes one-hot, the kinds) of a data file:
+## the inputs (9 x N, the 9th a constant 1), the kinds, the classes.
+u:r_ead := { file ->
+  v := n_umbers []N_GET file
+  N := (t_ally v) d_iv 11
+  (((9 c_at N) r_eshape (9 * N) t_ake v, f_loat (r_ange 3) '= t_able f_loor (n_eg N) t_ake v), f_loor N t_ake (9 * N) d_rop v)
+}
+## `idx c_olumns M`: the columns (tokens) idx of M.
+u:c_olumns := { idx M -> M '+ '* i_nner f_loat (r_ange 2 s_elect s_hape M) '= t_able idx }
+((x, Y), kinds) := u:r_ead "data/train.txt"
+((xt, Yt), kindst) := u:r_ead "data/test.txt"
+## The new task: kind 3 by its new rule, 200 tokens to learn from, 200
+## held out. The old task: the held-out tokens of kinds 1, 2 and 4 (300).
+((xn, Yn), _) := u:r_ead "data/shift-train.txt"
+((xnt, Ynt), _) := u:r_ead "data/shift-test.txt"
+old := w_here kindst != 3
+(xo, Yo) := (old u:c_olumns xt, old u:c_olumns Yt)
+
+### Fine-tuned, and an adapter kept apart
+
+## The base (moe-finetune's checkpoint): the shared layer S (8 x 9),
+## the router (4 x 8), 4 experts (3 x 8) at top 2; with LoRA adapters
+## (rank 2, alpha 4) on the shared layer (aS, bS) and each expert (As,
+## Bs), B 0, so they add nothing yet. All 322 numbers in one vector:
+## the base's 200, then the adapters' 122.
+base := n_umbers []N_GET "data/base.txt"
+s := 4.0 lo:s_caling 2
+p0 := base c_at (r_avel 0.3 * 1 lo:s_eeded 2 9) c_at (16 r_eshape 0.0) c_at (r_avel 0.3 * 2 lo:s_eeded 8 8) c_at 24 r_eshape 0.0
+u:p_arts := { p -> (8 9 r_eshape 72 t_ake p, 4 8 r_eshape 32 t_ake 72 d_rop p, 4 3 8 r_eshape 96 t_ake 104 d_rop p, 2 9 r_eshape 18 t_ake 200 d_rop p, 8 2 r_eshape 16 t_ake 218 d_rop p, 4 2 8 r_eshape 64 t_ake 234 d_rop p, 4 3 2 r_eshape 298 d_rop p) }
+## `p f_orward xs`: the shared layer's output and each token's
+## probabilities over the 3 classes (every expert run, d_ense, the same
+## sum as the top 2's at this size).
+u:f_orward := { p xs ->
+  (S, R, Ws, aS, bS, As, Bs) := u:p_arts p
+  z := t_anh (S, aS, bS, s) lo:f_orward xs
+  (z, moe:s_oftmax ((Ws, As, Bs, s), 2 moe:t_opk moe:s_oftmax R moe:s_cores z) moe:d_ense z)
+}
+## `p a_ccuracy (xs, Ys)`: the share of tokens whose likeliest class is theirs.
+u:a_ccuracy := { p (xs, Ys) -> (_, P) := p u:f_orward xs; ('+ r_/ r_avel Ys * 1 moe:m_ask P) / f_loat 2 s_elect s_hape Ys }
+## `f s_tep (p, m, v, t)`: Adam (rate 0.02) on the new tokens'
+## cross-entropy, the numbers flagged by f: each token's two experts
+## held fixed (MoE's gradients), then through tanh to the shared layer
+## and its adapter (LoRA's).
+u:s_tep := { f (p, m, v, t) ->
+  (S, R, Ws, aS, bS, As, Bs) := u:p_arts p
+  (z, P) := p u:f_orward xn
+  g := (P - Yn) / f_loat 2 s_elect s_hape xn
+  (dR, dAs, dBs, dz) := (R, (Ws, As, Bs, s), 2) moe:g_rads (z, g)
+  dW := (R, (Ws, As, Bs, s), 2) moe:g_radsW (z, g)
+  gz := dz * 1.0 - z * z
+  (daS, dbS, _) := (S, aS, bS, s) lo:g_rads (xn, gz)
+  dS := gz '+ '* i_nner o_\ xn
+  (p2, m2, v2) := (0.02, t) op:a_dam (p, m, v, f * (r_avel dS) c_at (r_avel dR) c_at (r_avel dW) c_at (r_avel daS) c_at (r_avel dbS) c_at (r_avel dAs) c_at r_avel dBs)
+  (p2, m2, v2, t + 1)
+}
+## `f t_une steps`: the base trained for steps on the new task, the numbers f flags.
+u:t_une := { f steps -> (p, _, _, _) := steps '{ st -> f u:s_tep st } p_ower (p0, 0.0 * p0, 0.0 * p0, 1); p }
+
+### A memory, no weight changed
+
+## The in-context model (data/icl/, just icl-vs-finetune-data): an input
+## layer (12 x 64: a token's 8 features, its class one-hot, a query
+## flag), 4 layers of 4 heads of 16 and a SwiGLU layer of 128, the last
+## norm, the unembedding to the 3 classes. Every matrix as x times it.
+D := 64
+u:g_et := { name -> n_umbers []N_GET "data/icl/" c_at name c_at ".txt" }
+Wt := ((12 c_at D) r_eshape u:g_et "inp", 4 64 r_eshape u:g_et "g1", 4 64 r_eshape u:g_et "g2", 4 64 64 r_eshape u:g_et "wq", 4 64 64 r_eshape u:g_et "wk", 4 64 64 r_eshape u:g_et "wv", 4 64 64 r_eshape u:g_et "wo", 4 64 128 r_eshape u:g_et "wg", 4 64 128 r_eshape u:g_et "wu", 4 128 64 r_eshape u:g_et "wd", u:g_et "gf", (D c_at 3) r_eshape u:g_et "un")
+## RMS norm with a gain (eps 1e-6, as the trainer's).
+u:r_ms := { g X -> ((r_ange t_ally X) 'r_ight t_able g) * X / ((0.000001 + ('+ r_/_2 X * X) / f_loat D) ^ 0.5) 'l_eft t_able r_ange D }
+## Columns c of a matrix; head j's (16 of the 64).
+u:c_ols := { c W -> o_\ c s_elect o_\ W }
+u:h_ead := { j -> (16 * j - 1) + r_ange 16 }
+## Layer l on the stream X (n x 64): four causal heads, through Wo,
+## added back; then the SwiGLU layer, added back. Gives the new stream
+## and each head's attention from the last row (4 x n).
+u:l_ayer := { l X ->
+  (_, g1, g2, Wq, Wk, Wv, Wo, Wg, Wu, Wd, _, _) := Wt
+  n := t_ally X
+  hN := (l s_elect g1) u:r_ms X
+  (_, O, looks) := 4 '{ (j, O, ls) ->
+    c := u:h_ead j
+    A := (at:c_ausal n) at:w_eights (c u:c_ols l s_elect Wq, c u:c_ols l s_elect Wk) at:s_cores hN
+    (j + 1, O c_at_2 A '+ '* i_nner hN '+ '* i_nner c u:c_ols l s_elect Wv, ls c_at n s_elect A)
+  } p_ower (1, (n c_at 0) r_eshape 0.0, 0 r_eshape 0.0)
+  X2 := X + O '+ '* i_nner l s_elect Wo
+  (X2 + ((l s_elect Wg, l s_elect Wu) act:s_wiglu (l s_elect g2) u:r_ms X2) '+ '* i_nner l s_elect Wd, (4 c_at n) r_eshape looks)
+}
+## `r_un F`: the prompt's rows (n x 12) through the model: the query's
+## logits over the 3 classes, and each layer's heads' attention from it.
+u:r_un := { F ->
+  (inp, _, _, _, _, _, _, _, _, _, gf, U) := Wt
+  (_, XL, As) := 4 '{ (l, X, As) -> (X2, a) := l u:l_ayer X; (l + 1, X2, As c_at e_nclose a) } p_ower (1, F '+ '* i_nner inp, 0 r_eshape e_nclose 0.0)
+  (((t_ally XL) s_elect gf u:r_ms XL) '+ '* i_nner U, As)
+}
+## The memory: the tokens seen, with their classes: the old training
+## tokens of kinds 1, 2 and 4, then the new task's 200 (8 x 800 features,
+## 3 x 800 classes one-hot). Before the new task, the old training
+## tokens, kind 3's by its old rule.
+keep := w_here kinds != 3
+mem := (o_\ (o_\ 8 t_ake keep u:c_olumns x) c_at o_\ 8 t_ake xn, o_\ (o_\ keep u:c_olumns Y) c_at o_\ Yn)
+before := (8 t_ake x, Y)
+## `(Mx, Mc) p_rompt q`: the 16 tokens most like q (the cosine of their
+## features), least like first, and the prompt: their features and
+## classes, a 0 flag, then q's features, no class and the query's flag
+## (17 x 12).
+u:p_rompt := { (Mx, Mc) q ->
+  top := (n_eg 16) t_ake g_rade (q '+ '* i_nner Mx) / ('+ r_/_1 Mx * Mx) ^ 0.5
+  (top, (o_\ (top u:c_olumns Mx) c_at (top u:c_olumns Mc) c_at 1 16 r_eshape 0.0) c_at 1 12 r_eshape q c_at 0.0 0.0 0.0 1.0)
+}
+## `m a_sk (xs, Ys)`: the memory m asked each token of xs: the share the
+## in-context model answers right, and the share the retriever alone
+## does (the class most of the 16 hold).
+u:a_sk := { m (xs, Ys) ->
+  N := 2 s_elect s_hape xs
+  (_, right, voted) := N '{ (k, right, voted) ->
+    (top, F) := m u:p_rompt 8 t_ake k s_elect o_\ xs
+    (lg, _) := u:r_un F
+    y := k s_elect o_\ Ys
+    (_, Mc) := m
+    (k + 1, right + (1 s_elect g_rade n_eg lg) s_elect y, voted + (1 s_elect g_rade n_eg '+ r_/_2 top u:c_olumns Mc) s_elect y)
+  } p_ower (1, 0.0, 0.0)
+  (right / f_loat N, voted / f_loat N)
+}
+# -- end of the core ---
+
+### The three ways, measured
+
+## Fine-tuned: the base's 200 numbers trained 120 steps on the new task.
+## The adapter: its 122, the base frozen.
+tuned := ((200 r_eshape 1.0) c_at 122 r_eshape 0.0) u:t_une 120
+adapter := ((200 r_eshape 0.0) c_at 122 r_eshape 1.0) u:t_une 120
+## Accuracy on the new task, then the old: the base; fine-tuned; the
+## adapter left on for every request; the adapter switched on for the
+## new task's requests only (the old ones get the base).
+(p0 u:a_ccuracy (xnt, Ynt)) c_at p0 u:a_ccuracy (xo, Yo)
+(tuned u:a_ccuracy (xnt, Ynt)) c_at tuned u:a_ccuracy (xo, Yo)
+(adapter u:a_ccuracy (xnt, Ynt)) c_at adapter u:a_ccuracy (xo, Yo)
+(adapter u:a_ccuracy (xnt, Ynt)) c_at p0 u:a_ccuracy (xo, Yo)
+## The memory before the new task (the new task's requests), then with
+## it (the new task's, then the old's): the in-context model's accuracy
+## and the retriever's alone, each.
+(xn0, vn0) := before u:a_sk (xnt, Ynt)
+(xn1, vn1) := mem u:a_sk (xnt, Ynt)
+(xo1, vo1) := mem u:a_sk (xo, Yo)
+xn0 c_at vn0
+xn1 c_at vn1 c_at xo1 c_at vo1
+## The bytes kept for the new task (4 a number): fine-tuned, a second
+## copy of the model's 200 numbers; the adapter's 122; the memory's 200
+## tokens of 8 features and a class. Kept for every task: the base
+## (200), the in-context model (its 12 x 64 input layer, 4 layers, the
+## norm and unembedding), the old tokens in memory (600 x 9).
+icl := (12 * D) + (4 * (2 * D) + (4 * D * D) + 3 * D * 128) + D + D * 3
+4 * 200 122 1800
+4 * 200 c_at icl c_at 5400
+## The multiply-adds a request: the base (the shared layer, the router,
+## two experts); with the adapter kept apart (its two factors on the
+## shared layer and on the two experts); the memory (the similarity to
+## its 800 tokens, then the in-context model on 17 rows: the input
+## layer, and each layer's four projections, its attention, its SwiGLU;
+## the unembedding at the last row).
+cb := (8 * 9) + (4 * 8) + 2 * 3 * 8
+ca := cb + (2 * 9) + (8 * 2) + 2 * (2 * 8) + 3 * 2
+cm := (800 * 8) + (17 * 12 * D) + (4 * (4 * 17 * D * D) + (17 * 18 * D) + 3 * 17 * D * 128) + D * 3
+cb c_at ca c_at cm

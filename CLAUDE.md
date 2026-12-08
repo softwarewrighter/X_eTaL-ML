@@ -26,6 +26,11 @@ First thing in the session. Read the output carefully: it tells you the
 current step number, prompt, skill docs, and past trajectories. If `next`
 exits non-zero, the saga is complete or absent — do not invent work.
 
+Then `just nightly-status`: if the last nightly run is red and not yet
+filed, `just nightly-file` (it adds a fix step at the cursor and a line
+in docs/nightly.md); commit that, and the fix step is this session's
+work.
+
 ### 2. BEGIN — `agentrail begin`
 Run immediately after reading `next` output. This transitions the step from
 Pending to InProgress so the recorded history matches what actually
@@ -278,6 +283,30 @@ a safety net for what is not yet committed.
 
 <!-- agentrail:global:end -->
 
+## Before every commit and push: no compiler or clippy warnings
+
+Decided with the user (2026-12-02). Checks run at two speeds: fast
+ones before each commit, slow ones (the full gate, every golden, the
+pages) nightly or when a step closes, and a test failure those find
+may be fixed forward. Two checks are never deferred. Before any commit
+or push, in every Rust workspace the change touches (a component, a
+demo's or a page's web crate, a trainer, a tool):
+
+- `cargo build --all-targets` gives no warnings, and
+- `cargo clippy --all-targets --all-features -- -D warnings` passes.
+
+A warning is fixed, never silenced (no `#[allow]`), before the commit
+is made, whoever caused it. When a new Rust release brings new
+warnings into code that was clean, making the build and clippy clean
+again is the first commit, before any other work. A commit made over
+a warning is a mistake to fix at once, not a later cleanup.
+
+`just warnings` runs both checks over every Cargo workspace here (or
+those under the directories named). The Rust version is pinned in
+`rust-toolchain.toml`; after `rustup update`, `just toolchain-bump`
+moves it and runs the check, and the move is its own commit, with any
+fixes it needs (docs/toolchain.md).
+
 <!-- X_eTaL-ML repo-specific policy below: keep it OUTSIDE the
      agentrail markers so `agentrail instructions apply` never
      overwrites it. AGENTS.md is a symlink to this file; never edit
@@ -395,8 +424,11 @@ Read before working:
     on British forms. Docs are ASCII-only markdown (`sw-markdown-checker`). User-facing
     docs (README, demo and library pages) say what and how; saga/step
     talk lives only in `docs/plan.md`.
-11. `CHANGES.md` gets a line for every commit (newest first, grouped
-    by day, Pacific time, a category), as in `../X_eTaL`.
+11. `CHANGES.md` gets a line for every commit, newest first, grouped
+    by day (Pacific), each line beginning with its time and a category
+    (`- 14:05 \`feat\` ...`), the categories those its `Categories:`
+    paragraph lists; the gate checks the form (`scripts/check-changes.py`,
+    the same file in every X_eTaL repository; `just check-changes`).
 12. NEVER run `sw-install` unless the user explicitly asks.
 13. Work is committed directly to `main` and pushed (the user's
     choice); the feat/ -> pr/ branch handoff in the briefing above
@@ -404,13 +436,17 @@ Read before working:
 
 ## Every step ends with
 
-1. Tests exist for what the step delivered, and `just gate` passes:
-   the cheap checks and what the change touches (`scripts/affected.py`
-   plans it: the demos and libraries changed or importing a changed
-   library, their pages built and checked in the browser); `just gate
-   --full` (everything: tooling self-tests, every demo, library and
-   page) after a pin or a change to the shared shell or the scripts,
-   which the plan asks for by itself.
+1. Tests exist for what the step delivered, and `just gate` passes
+   before each commit: the fast gate (about two minutes; the cheap
+   checks, warnings and clippy in the changed Rust workspaces, the
+   changed libraries' baselines and examples, the changed demos'
+   command-line baselines). It names what it leaves; `just nightly`
+   (scripts/nightly.sh) runs the full gate on main after the commits,
+   by hand or on a schedule, and a failure it finds is fixed forward by
+   the next session (`just nightly-status`, `just nightly-file`,
+   docs/nightly.md). Run `just gate --affected` before pushing a change
+   whose pages must be seen first (a demo's page, the shared shell),
+   and `just gate --full` before a pin moves.
 2. Docs updated: README (gallery, libraries, status), the demo's or
    library's pages, `CHANGES.md`, `docs/plan.md`,
    `docs/xetal-asks.md` as needed.
@@ -427,7 +463,9 @@ Read before working:
 
 ```bash
 just                      # list recipes
-just gate                 # pre-commit gate: what the change touches; --full for everything
+just gate                 # pre-commit gate, fast; --affected, --full for more
+just nightly              # the full gate after the commits, on main
+just nightly-status       # the last nightly result
 agentrail status          # current saga state
 agentrail next            # current step + context
 agentrail plan            # the saga plan
