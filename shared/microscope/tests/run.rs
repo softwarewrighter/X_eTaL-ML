@@ -70,6 +70,6 @@ fn a_program_uses_a_macro_library_and_its_expansion_is_shown() {
 
 #[test]
 fn a_refused_macro_call_is_an_error_with_its_message() {
-    let e = microscope::run::expanded("\"net:\" u_se< \"Net\"\n\"2 2 swiglu\" net:p_arams< @\n").unwrap_err();
-    assert!(e.contains("not a size or an activation") && e.contains("swiglu"), "{e}");
+    let e = microscope::run::expanded("\"net:\" u_se< \"Net\"\n\"2 2 swish\" net:p_arams< @\n").unwrap_err();
+    assert!(e.contains("not a size, an activation") && e.contains("swish"), "{e}");
 }
