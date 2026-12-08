@@ -10,7 +10,8 @@
 n := 4 2 r_eshape 0.0 0.0 0.0 1.0 1.0 0.0 1.0 1.0
 k := 2 nn:o_neHot 1 2 2 1
 x := 3 2 r_eshape 0.1 -0.2 0.3 0.4 -0.5 0.6
-u:s_tep := { (g1:W1, g2:M1, g3:V1, g4:k) ->
+u:s_tep := { g12:s ->
+  (g1:W1, g2:M1, g3:V1, g4:k) := g12:s
   g5:A0 := n
   g6:A1 := nn:s_oftmax g5:A0 nn:d_ense g1:W1
   g7:D1 := (g6:A1 - k) / f_loat t_ally n
@@ -21,14 +22,15 @@ u:s_tep := { (g1:W1, g2:M1, g3:V1, g4:k) ->
   (g1:W1 - 0.02 * (g10:m1 / 1.0 - 0.9 ^ g9:n) / 0.00000001 + (g11:v1 / 1.0 - 0.999 ^ g9:n)
     ^ 0.5, g10:m1, g11:v1, g9:n)
 }
-u:g_rad := { g12:W1 ->
-  g13:A0 := n
-  g14:A1 := nn:s_oftmax g13:A0 nn:d_ense g12:W1
-  g15:D1 := (g14:A1 - k) / f_loat t_ally n
-  g16:G1 := (o_\ g13:A0 c_at_2 ((t_ally g13:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g15:D1
-  g16:G1
+u:g_rad := { g18:w ->
+  g13:W1 := g18:w
+  g14:A0 := n
+  g15:A1 := nn:s_oftmax g14:A0 nn:d_ense g13:W1
+  g16:D1 := (g15:A1 - k) / f_loat t_ally n
+  g17:G1 := (o_\ g14:A0 c_at_2 ((t_ally g14:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g16:D1
+  g17:G1
 }
-u:f_wd := ({ g17:x -> nn:s_oftmax g17:x nn:d_ense x })
+u:f_wd := ({ g19:x -> nn:s_oftmax g19:x nn:d_ense x })
 # By hand.
 u:h_and := { w -> nn:s_oftmax n nn:d_ense w }
 u:h_andGrad := { w -> (o_\ n c_at_2 ((t_ally n) c_at 1) r_eshape 1.0) '+ '* i_nner ((u:h_and w) - k) / f_loat t_ally n }

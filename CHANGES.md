@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-08
+
+- 11:57 `lib` Net's gated layers (step net-gated, Saga 8): `swiglu`, `geglu`, `reglu` and `glu` after a size make a layer of two arrays, W and V, act(x W) * (x V); the forward macro, `m_odel<`, `g_radient<`, `t_rain<` (every optimizer), `p_arams<` and `s_hapes<` follow; tests/gated.xtl (15 checks: each gate against Activations' by hand, gradients against central differences, a SwiGLU network trained by each optimizer), two refusals pinned; the written steps take their state as one parameter, taken apart on the first line (ask M21: a 4-layer `t_rain<` failed); net-macro's page shows a typed gated spec and declines to train one
+
 ## 2026-12-07
 
 - 13:15 `chore` saga step net-optimizers closed

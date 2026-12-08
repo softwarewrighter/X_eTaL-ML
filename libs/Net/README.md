@@ -1,7 +1,7 @@
 # Net
 
 A network written as one line: a macro library that turns
-`"784 128 relu 10 softmax"` into an ordinary forward function of NN
+`"784 128 relu 10 softmax"` (or a gated layer, `"2 8 swiglu 3 softmax"`) into an ordinary forward function of NN
 calls, visible with `xetal expand`; from the same spec, the
 backpropagated gradient and a training step (`net:t_rain<`) by Adam,
 AdamW or Muon.

@@ -1,0 +1,346 @@
+#!/usr/bin/env xetal
+# Net: gated layers (swiglu, geglu, reglu, glu after a size): the
+# macro's network against Activations' gated layers by hand, every
+# written gradient against central differences, a SwiGLU network
+# trained on a spiral by each optimizer, the counts and a model read
+# from files; checked with Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"k:" u_se< "Check"
+X := 5 3 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4
+Y := 3 nn:o_neHot 1 3 2 2 1
+w1 := 4 5 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0 0.1 0.2 0.3 -0.4
+v1 := 4 5 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35
+w2 := 6 4 r_eshape 1.0 -1.0 0.5 0.5 -0.25 2.0 0.0 0.1 0.7
+v2 := 6 4 r_eshape -0.4 0.9 0.15 -0.8 0.3
+w3 := 5 3 r_eshape 0.2 -0.6 0.9 -0.1 0.4
+w0 := 6 3 r_eshape 0.3 -0.2 0.7 0.1
+# Activations' gated layers take no bias: Net's arrays have theirs as
+# the last row, so by hand the input gets a column of ones.
+u:o_nes := { x -> x c_at_2 ((t_ally x) c_at 1) r_eshape 1.0 }
+### The forward pass
+u:s_w := ({ g1:x ->
+  nn:s_oftmax (({ g2:h -> (act:s_ilu g2:h nn:d_ense w1) * g2:h nn:d_ense v1 }) g1:x) nn:d_ense w0
+})
+u:g_e := ({ g3:x ->
+  nn:s_oftmax (({ g4:h -> (act:g_elu g4:h nn:d_ense w1) * g4:h nn:d_ense v1 }) g3:x) nn:d_ense w0
+})
+u:r_e := ({ g5:x ->
+  nn:s_oftmax (({ g6:h -> (act:r_elu g6:h nn:d_ense w1) * g6:h nn:d_ense v1 }) g5:x) nn:d_ense w0
+})
+u:g_l := ({ g7:x ->
+  nn:s_oftmax (({ g8:h -> (act:s_igmoid g8:h nn:d_ense w1) * g8:h nn:d_ense v1 }) g7:x) nn:d_ense w0
+})
+f1 := "swiglu is act:s_wiglu" k:t_est (u:s_w X) k:n_ear nn:s_oftmax ((w1, v1) act:s_wiglu u:o_nes X) nn:d_ense w0
+f2 := "geglu is act:g_eglu" k:t_est (u:g_e X) k:n_ear nn:s_oftmax ((w1, v1) act:g_eglu u:o_nes X) nn:d_ense w0
+f3 := "reglu is act:r_eglu" k:t_est (u:r_e X) k:n_ear nn:s_oftmax ((w1, v1) act:r_eglu u:o_nes X) nn:d_ense w0
+f4 := "glu is act:g_lu" k:t_est (u:g_l X) k:n_ear nn:s_oftmax ((w1, v1) act:g_lu u:o_nes X) nn:d_ense w0
+### The gradients against central differences
+u:g_a := { g30:w ->
+  (g9:W1, g10:W1v, g11:W2) := g30:w
+  g12:A0 := X
+  g28:Z1 := g12:A0 nn:d_ense g9:W1
+  g26:U1 := g12:A0 nn:d_ense g10:W1v
+  g24:Q1 := act:s_ilu g28:Z1
+  g13:A1 := g24:Q1 * g26:U1
+  g14:A2 := nn:s_oftmax g13:A1 nn:d_ense g11:W2
+  g16:D2 := (g14:A2 - Y) / f_loat t_ally X
+  g22:H1 := g16:D2 '+ '* i_nner o_\ -1 d_rop g11:W2
+  g15:D1 := g22:H1 * g26:U1 * act:d_silu g28:Z1
+  g20:E1 := g22:H1 * g24:Q1
+  g17:G1 := (o_\ g12:A0 c_at_2 ((t_ally g12:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g15:D1
+  g18:G1v := (o_\ g12:A0 c_at_2 ((t_ally g12:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g20:E1
+  g19:G2 := (o_\ g13:A1 c_at_2 ((t_ally g13:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g16:D2
+  (g17:G1, g18:G1v, g19:G2)
+}
+u:g_b := { g61:w ->
+  (g31:W1, g32:W1v, g33:W2, g34:W3) := g61:w
+  g35:A0 := X
+  g58:Z1 := g35:A0 nn:d_ense g31:W1
+  g55:U1 := g35:A0 nn:d_ense g32:W1v
+  g52:Q1 := act:g_elu g58:Z1
+  g36:A1 := g52:Q1 * g55:U1
+  g37:A2 := act:r_elu g36:A1 nn:d_ense g33:W2
+  g38:A3 := nn:s_oftmax g37:A2 nn:d_ense g34:W3
+  g41:D3 := (g38:A3 - Y) / f_loat t_ally X
+  g40:D2 := (g41:D3 '+ '* i_nner o_\ -1 d_rop g34:W3) * f_loat g37:A2 > 0.0
+  g49:H1 := g40:D2 '+ '* i_nner o_\ -1 d_rop g33:W2
+  g39:D1 := g49:H1 * g55:U1 * act:d_gelu g58:Z1
+  g46:E1 := g49:H1 * g52:Q1
+  g42:G1 := (o_\ g35:A0 c_at_2 ((t_ally g35:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g39:D1
+  g43:G1v := (o_\ g35:A0 c_at_2 ((t_ally g35:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g46:E1
+  g44:G2 := (o_\ g36:A1 c_at_2 ((t_ally g36:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g40:D2
+  g45:G3 := (o_\ g37:A2 c_at_2 ((t_ally g37:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g41:D3
+  (g42:G1, g43:G1v, g44:G2, g45:G3)
+}
+u:g_c := { g94:w ->
+  (g62:W1, g63:W1v, g64:W2, g65:W2v, g66:W3) := g94:w
+  g67:A0 := X
+  g91:Z1 := g67:A0 nn:d_ense g62:W1
+  g88:U1 := g67:A0 nn:d_ense g63:W1v
+  g85:Q1 := act:r_elu g91:Z1
+  g68:A1 := g85:Q1 * g88:U1
+  g92:Z2 := g68:A1 nn:d_ense g64:W2
+  g89:U2 := g68:A1 nn:d_ense g65:W2v
+  g86:Q2 := act:s_igmoid g92:Z2
+  g69:A2 := g86:Q2 * g89:U2
+  g70:A3 := nn:s_oftmax g69:A2 nn:d_ense g66:W3
+  g73:D3 := (g70:A3 - Y) / f_loat t_ally X
+  g83:H2 := g73:D3 '+ '* i_nner o_\ -1 d_rop g66:W3
+  g72:D2 := g83:H2 * g89:U2 * act:d_sigmoid g92:Z2
+  g80:E2 := g83:H2 * g86:Q2
+  g82:H1 := (g72:D2 '+ '* i_nner o_\ -1 d_rop g64:W2) + g80:E2 '+ '* i_nner o_\ -1 d_rop g65:W2v
+  g71:D1 := g82:H1 * g88:U1 * act:d_relu g91:Z1
+  g79:E1 := g82:H1 * g85:Q1
+  g74:G1 := (o_\ g67:A0 c_at_2 ((t_ally g67:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g71:D1
+  g75:G1v := (o_\ g67:A0 c_at_2 ((t_ally g67:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g79:E1
+  g76:G2 := (o_\ g68:A1 c_at_2 ((t_ally g68:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g72:D2
+  g77:G2v := (o_\ g68:A1 c_at_2 ((t_ally g68:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g80:E2
+  g78:G3 := (o_\ g69:A2 c_at_2 ((t_ally g69:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g73:D3
+  (g74:G1, g75:G1v, g76:G2, g77:G2v, g78:G3)
+}
+u:g_d := { g125:w ->
+  (g95:W1, g96:W2, g97:W2v, g98:W3) := g125:w
+  g99:A0 := X
+  g100:A1 := act:t_anh g99:A0 nn:d_ense g95:W1
+  g123:Z2 := g100:A1 nn:d_ense g96:W2
+  g120:U2 := g100:A1 nn:d_ense g97:W2v
+  g117:Q2 := act:s_ilu g123:Z2
+  g101:A2 := g117:Q2 * g120:U2
+  g102:A3 := nn:s_oftmax g101:A2 nn:d_ense g98:W3
+  g105:D3 := (g102:A3 - Y) / f_loat t_ally X
+  g114:H2 := g105:D3 '+ '* i_nner o_\ -1 d_rop g98:W3
+  g104:D2 := g114:H2 * g120:U2 * act:d_silu g123:Z2
+  g111:E2 := g114:H2 * g117:Q2
+  g103:D1 := ((g104:D2 '+ '* i_nner o_\ -1 d_rop g96:W2) + g111:E2 '+ '* i_nner
+    o_\ -1 d_rop g97:W2v) * 1.0 - g100:A1 * g100:A1
+  g106:G1 := (o_\ g99:A0 c_at_2 ((t_ally g99:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g103:D1
+  g107:G2 := (o_\ g100:A1 c_at_2 ((t_ally g100:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g104:D2
+  g108:G2v := (o_\ g100:A1 c_at_2 ((t_ally g100:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g111:E2
+  g109:G3 := (o_\ g101:A2 c_at_2 ((t_ally g101:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g105:D3
+  (g106:G1, g107:G2, g108:G2v, g109:G3)
+}
+# Each network's loss of all its weights as one flat vector t (the
+# arrays' items in order), and the central difference by each item,
+# (L(t + e) - L(t - e)) / 2e, against the written gradients, flat, to
+# 1e-7 as tests/gradients.xtl has them.
+u:p_art := { (o, r, c) t -> (r c_at c) r_eshape (r * c) t_ake o d_rop t }
+u:l_a := { t -> Y nn:c_rossEntropy nn:s_oftmax (((0, 4, 5) u:p_art t, (20, 4, 5) u:p_art t) act:s_wiglu u:o_nes X) nn:d_ense (40, 6, 3) u:p_art t }
+u:l_b := { t -> Y nn:c_rossEntropy nn:s_oftmax (act:r_elu (((0, 4, 5) u:p_art t, (20, 4, 5) u:p_art t) act:g_eglu u:o_nes X) nn:d_ense (40, 6, 4) u:p_art t) nn:d_ense (64, 5, 3) u:p_art t }
+u:l_c := { t -> Y nn:c_rossEntropy nn:s_oftmax (((40, 6, 4) u:p_art t, (64, 6, 4) u:p_art t) act:g_lu u:o_nes ((0, 4, 5) u:p_art t, (20, 4, 5) u:p_art t) act:r_eglu u:o_nes X) nn:d_ense (88, 5, 3) u:p_art t }
+u:l_d := { t -> Y nn:c_rossEntropy nn:s_oftmax (((20, 6, 4) u:p_art t, (44, 6, 4) u:p_art t) act:s_wiglu u:o_nes act:t_anh X nn:d_ense (0, 4, 5) u:p_art t) nn:d_ense (68, 5, 3) u:p_art t }
+e := 0.00001
+u:b_ump := { t i -> e * f_loat i = r_ange t_ally t }
+u:g_ap := { g f -> 'm_ax r_/ a_bs g - f }
+u:c_entral := { f_ t -> '{ i -> ((f_ t + t u:b_ump i) - f_ t - t u:b_ump i) / 2.0 * e } e_ach r_ange t_ally t }
+(a1, a2, a3) := u:g_a (w1, v1, w0)
+(b1, b2, b3, b4) := u:g_b (w1, v1, w2, w3)
+(c1, c2, c3, c4, c5) := u:g_c (w1, v1, w2, v2, w3)
+(d1, d2, d3, d4) := u:g_d (w1, w2, v2, w3)
+g1 := "swiglu's gradients, central differences" k:t_est k:t_rue 0.0000001 > ((r_avel a1) c_at (r_avel a2) c_at r_avel a3) u:g_ap 'u:l_a u:c_entral (r_avel w1) c_at (r_avel v1) c_at r_avel w0
+g2 := "geglu then relu" k:t_est k:t_rue 0.0000001 > ((r_avel b1) c_at (r_avel b2) c_at (r_avel b3) c_at r_avel b4) u:g_ap 'u:l_b u:c_entral (r_avel w1) c_at (r_avel v1) c_at (r_avel w2) c_at r_avel w3
+g3 := "reglu then glu, a gate into a gate" k:t_est k:t_rue 0.0000001 > ((r_avel c1) c_at (r_avel c2) c_at (r_avel c3) c_at (r_avel c4) c_at r_avel c5) u:g_ap 'u:l_c u:c_entral (r_avel w1) c_at (r_avel v1) c_at (r_avel w2) c_at (r_avel v2) c_at r_avel w3
+g4 := "tanh then swiglu" k:t_est k:t_rue 0.0000001 > ((r_avel d1) c_at (r_avel d2) c_at (r_avel d3) c_at r_avel d4) u:g_ap 'u:l_d u:c_entral (r_avel w1) c_at (r_avel w2) c_at (r_avel v2) c_at r_avel w3
+### Trained: a SwiGLU network on a spiral, by each optimizer
+n := 60
+i := o_ffsets n
+arm := i d_iv 20
+s := (0.5 + f_loat i m_od 20) / 20.0
+a := (2.0944 * f_loat arm) + 5.5 * s
+P := o_\ (2 c_at n) r_eshape ((0.1 + 0.9 * s) * c_os a) c_at (0.1 + 0.9 * s) * s_in a
+Q := 3 nn:o_neHot 1 + arm
+lr := 0.02
+wd := 0.01
+u:a_dam := { g161:s ->
+  (g126:W1, g127:W1v, g128:W2, g129:M1, g130:M1v, g131:M2, g132:V1, g133:V1v,
+    g134:V2, g135:k) := g161:s
+  g136:A0 := P
+  g152:Z1 := g136:A0 nn:d_ense g126:W1
+  g150:U1 := g136:A0 nn:d_ense g127:W1v
+  g148:Q1 := act:s_ilu g152:Z1
+  g137:A1 := g148:Q1 * g150:U1
+  g138:A2 := nn:s_oftmax g137:A1 nn:d_ense g128:W2
+  g140:D2 := (g138:A2 - Q) / f_loat t_ally P
+  g146:H1 := g140:D2 '+ '* i_nner o_\ -1 d_rop g128:W2
+  g139:D1 := g146:H1 * g150:U1 * act:d_silu g152:Z1
+  g144:E1 := g146:H1 * g148:Q1
+  g141:G1 := (o_\ g136:A0 c_at_2 ((t_ally g136:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g139:D1
+  g142:G1v := (o_\ g136:A0 c_at_2 ((t_ally g136:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g144:E1
+  g143:G2 := (o_\ g137:A1 c_at_2 ((t_ally g137:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g140:D2
+  g154:n := 1.0 + g135:k
+  g155:m1 := (0.9 * g129:M1) + 0.1 * g141:G1
+  g158:v1 := (0.999 * g132:V1) + 0.001 * g141:G1 * g141:G1
+  g156:m1v := (0.9 * g130:M1v) + 0.1 * g142:G1v
+  g159:v1v := (0.999 * g133:V1v) + 0.001 * g142:G1v * g142:G1v
+  g157:m2 := (0.9 * g131:M2) + 0.1 * g143:G2
+  g160:v2 := (0.999 * g134:V2) + 0.001 * g143:G2 * g143:G2
+  (g126:W1 - lr * (g155:m1 / 1.0 - 0.9 ^ g154:n) / 0.00000001 + (g158:v1 / 1.0 - 0.999 ^ g154:n)
+    ^ 0.5, g127:W1v - lr * (g156:m1v / 1.0 - 0.9 ^ g154:n) / 0.00000001 + (g159:v1v / 1.0 - 0.999 ^ g154:n)
+    ^ 0.5, g128:W2 - lr * (g157:m2 / 1.0 - 0.9 ^ g154:n) / 0.00000001 + (g160:v2 / 1.0 - 0.999 ^ g154:n)
+    ^ 0.5, g155:m1, g156:m1v, g157:m2, g158:v1, g159:v1v, g160:v2, g154:n)
+}
+u:a_damW := { g209:s ->
+  (g162:W1, g163:W1v, g164:W2, g165:M1, g166:M1v, g167:M2, g168:V1, g169:V1v,
+    g170:V2, g171:k) := g209:s
+  g172:A0 := P
+  g188:Z1 := g172:A0 nn:d_ense g162:W1
+  g186:U1 := g172:A0 nn:d_ense g163:W1v
+  g184:Q1 := act:s_ilu g188:Z1
+  g173:A1 := g184:Q1 * g186:U1
+  g174:A2 := nn:s_oftmax g173:A1 nn:d_ense g164:W2
+  g176:D2 := (g174:A2 - Q) / f_loat t_ally P
+  g182:H1 := g176:D2 '+ '* i_nner o_\ -1 d_rop g164:W2
+  g175:D1 := g182:H1 * g186:U1 * act:d_silu g188:Z1
+  g180:E1 := g182:H1 * g184:Q1
+  g177:G1 := (o_\ g172:A0 c_at_2 ((t_ally g172:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g175:D1
+  g178:G1v := (o_\ g172:A0 c_at_2 ((t_ally g172:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g180:E1
+  g179:G2 := (o_\ g173:A1 c_at_2 ((t_ally g173:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g176:D2
+  g190:n := 1.0 + g171:k
+  (g191:o1, g194:p1, g197:q1) := (lr, wd, g190:n) opt:a_damW (g162:W1, g165:M1, g168:V1, g177:G1)
+  (g192:o1v, g195:p1v, g198:q1v) := (lr, wd, g190:n) opt:a_damW (g163:W1v, g166:M1v, g169:V1v, g178:G1v)
+  (g193:o2, g196:p2, g199:q2) := (lr, wd, g190:n) opt:a_damW (g164:W2, g167:M2, g170:V2, g179:G2)
+  (g191:o1, g192:o1v, g193:o2, g194:p1, g195:p1v, g196:p2, g197:q1, g198:q1v,
+    g199:q2, g190:n)
+}
+u:m_uon := { g257:s ->
+  (g210:W1, g211:W1v, g212:W2, g213:M1, g214:M1v, g215:M2, g216:V1, g217:V1v,
+    g218:V2, g219:k) := g257:s
+  g220:A0 := P
+  g236:Z1 := g220:A0 nn:d_ense g210:W1
+  g234:U1 := g220:A0 nn:d_ense g211:W1v
+  g232:Q1 := act:s_ilu g236:Z1
+  g221:A1 := g232:Q1 * g234:U1
+  g222:A2 := nn:s_oftmax g221:A1 nn:d_ense g212:W2
+  g224:D2 := (g222:A2 - Q) / f_loat t_ally P
+  g230:H1 := g224:D2 '+ '* i_nner o_\ -1 d_rop g212:W2
+  g223:D1 := g230:H1 * g234:U1 * act:d_silu g236:Z1
+  g228:E1 := g230:H1 * g232:Q1
+  g225:G1 := (o_\ g220:A0 c_at_2 ((t_ally g220:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g223:D1
+  g226:G1v := (o_\ g220:A0 c_at_2 ((t_ally g220:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g228:E1
+  g227:G2 := (o_\ g221:A1 c_at_2 ((t_ally g221:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g224:D2
+  g238:n := 1.0 + g219:k
+  (g239:o1, g242:p1) := (lr, wd) opt:m_uon (-1 d_rop g210:W1, -1 d_rop g213:M1, -1 d_rop g225:G1)
+  (g248:b1, g251:c1, g254:e1) := (lr, wd, g238:n) opt:a_damW (-1 t_ake g210:W1, -1 t_ake g213:M1, -1 t_ake g216:V1, -1 t_ake g225:G1)
+  (g240:o1v, g243:p1v) := (lr, wd) opt:m_uon (-1 d_rop g211:W1v, -1 d_rop g214:M1v, -1 d_rop g226:G1v)
+  (g249:b1v, g252:c1v, g255:e1v) := (lr, wd, g238:n) opt:a_damW (-1 t_ake g211:W1v, -1 t_ake g214:M1v, -1 t_ake g217:V1v, -1 t_ake g226:G1v)
+  (g241:o2, g244:p2, g247:q2) := (lr, wd, g238:n) opt:a_damW (g212:W2, g215:M2, g218:V2, g227:G2)
+  (g239:o1 c_at g248:b1, g240:o1v c_at g249:b1v, g241:o2, g242:p1 c_at g251:c1,
+    g243:p1v c_at g252:c1v, g244:p2, (-1 d_rop g216:V1) c_at g254:e1, (-1 d_rop g217:V1v)
+    c_at g255:e1v, g247:q2, g238:n)
+}
+s1 := (f_loat (3 12 r_eshape r_oll! 36 r_eshape 201) - 101) / 200.0
+s2 := (f_loat (3 12 r_eshape r_oll! 36 r_eshape 201) - 101) / 200.0
+s3 := (f_loat (13 3 r_eshape r_oll! 39 r_eshape 201) - 101) / 200.0
+s0 := ((s1, s2, s3, 0.0 * s1, 0.0 * s2, 0.0 * s3, 0.0 * s1, 0.0 * s2, 0.0 * s3, 0.0))
+(p1, p2, p3, _, _, _, _, _, _, _) := 400 'u:a_dam p_ower s0
+(q1, q2, q3, _, _, _, _, _, _, _) := 400 'u:a_damW p_ower s0
+(r1, r2, r3, _, _, _, _, _, _, _) := 400 'u:m_uon p_ower s0
+u:b_efore := ({ g258:x ->
+  nn:s_oftmax (({ g259:h -> (act:s_ilu g259:h nn:d_ense s1) * g259:h nn:d_ense s2 }) g258:x) nn:d_ense s3
+})
+u:a_fterAdam := ({ g260:x ->
+  nn:s_oftmax (({ g261:h -> (act:s_ilu g261:h nn:d_ense p1) * g261:h nn:d_ense p2 }) g260:x) nn:d_ense p3
+})
+u:a_fterAdamW := ({ g262:x ->
+  nn:s_oftmax (({ g263:h -> (act:s_ilu g263:h nn:d_ense q1) * g263:h nn:d_ense q2 }) g262:x) nn:d_ense q3
+})
+u:a_fterMuon := ({ g264:x ->
+  nn:s_oftmax (({ g265:h -> (act:s_ilu g265:h nn:d_ense r1) * g265:h nn:d_ense r2 }) g264:x) nn:d_ense r3
+})
+y := 1 + arm
+l0 := Q nn:c_rossEntropy u:b_efore P
+# The loss before, then after 400 steps by Adam, AdamW and Muon, and
+# each one's accuracy on the spiral.
+l0 c_at (Q nn:c_rossEntropy u:a_fterAdam P) c_at (Q nn:c_rossEntropy u:a_fterAdamW P) c_at Q nn:c_rossEntropy u:a_fterMuon P
+(y nn:a_ccuracy u:a_fterAdam P) c_at (y nn:a_ccuracy u:a_fterAdamW P) c_at y nn:a_ccuracy u:a_fterMuon P
+t1 := "Adam: the loss falls by half" k:t_est k:t_rue (Q nn:c_rossEntropy u:a_fterAdam P) < l0 / 2.0
+t2 := "AdamW: the loss falls by half" k:t_est k:t_rue (Q nn:c_rossEntropy u:a_fterAdamW P) < l0 / 2.0
+t3 := "Muon: the loss falls by half" k:t_est k:t_rue (Q nn:c_rossEntropy u:a_fterMuon P) < l0 / 2.0
+# Four layers: a state of 16 (five weight arrays, their averages, the
+# count), its tuple long enough to be laid
+# out on two lines (ask M21), trained by the same step.
+u:d_eep := { g327:s ->
+  (g266:W1, g267:W2, g268:W2v, g269:W3, g270:W4, g271:M1, g272:M2, g273:M2v,
+    g274:M3, g275:M4, g276:V1, g277:V2, g278:V2v, g279:V3, g280:V4, g281:k) := g327:s
+  g282:A0 := P
+  g283:A1 := act:t_anh g282:A0 nn:d_ense g266:W1
+  g313:Z2 := g283:A1 nn:d_ense g267:W2
+  g309:U2 := g283:A1 nn:d_ense g268:W2v
+  g305:Q2 := act:s_ilu g313:Z2
+  g284:A2 := g305:Q2 * g309:U2
+  g285:A3 := act:t_anh g284:A2 nn:d_ense g269:W3
+  g286:A4 := nn:s_oftmax g285:A3 nn:d_ense g270:W4
+  g290:D4 := (g286:A4 - Q) / f_loat t_ally P
+  g289:D3 := (g290:D4 '+ '* i_nner o_\ -1 d_rop g270:W4) * 1.0 - g285:A3 * g285:A3
+  g301:H2 := g289:D3 '+ '* i_nner o_\ -1 d_rop g269:W3
+  g288:D2 := g301:H2 * g309:U2 * act:d_silu g313:Z2
+  g297:E2 := g301:H2 * g305:Q2
+  g287:D1 := ((g288:D2 '+ '* i_nner o_\ -1 d_rop g267:W2) + g297:E2 '+ '* i_nner
+    o_\ -1 d_rop g268:W2v) * 1.0 - g283:A1 * g283:A1
+  g291:G1 := (o_\ g282:A0 c_at_2 ((t_ally g282:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g287:D1
+  g292:G2 := (o_\ g283:A1 c_at_2 ((t_ally g283:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g288:D2
+  g293:G2v := (o_\ g283:A1 c_at_2 ((t_ally g283:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g297:E2
+  g294:G3 := (o_\ g284:A2 c_at_2 ((t_ally g284:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g289:D3
+  g295:G4 := (o_\ g285:A3 c_at_2 ((t_ally g285:A3) c_at 1) r_eshape 1.0) '+ '* i_nner g290:D4
+  g316:n := 1.0 + g281:k
+  g317:m1 := (0.9 * g271:M1) + 0.1 * g291:G1
+  g322:v1 := (0.999 * g276:V1) + 0.001 * g291:G1 * g291:G1
+  g318:m2 := (0.9 * g272:M2) + 0.1 * g292:G2
+  g323:v2 := (0.999 * g277:V2) + 0.001 * g292:G2 * g292:G2
+  g319:m2v := (0.9 * g273:M2v) + 0.1 * g293:G2v
+  g324:v2v := (0.999 * g278:V2v) + 0.001 * g293:G2v * g293:G2v
+  g320:m3 := (0.9 * g274:M3) + 0.1 * g294:G3
+  g325:v3 := (0.999 * g279:V3) + 0.001 * g294:G3 * g294:G3
+  g321:m4 := (0.9 * g275:M4) + 0.1 * g295:G4
+  g326:v4 := (0.999 * g280:V4) + 0.001 * g295:G4 * g295:G4
+  (g266:W1 - lr * (g317:m1 / 1.0 - 0.9 ^ g316:n) / 0.00000001 + (g322:v1 / 1.0 - 0.999 ^ g316:n)
+    ^ 0.5, g267:W2 - lr * (g318:m2 / 1.0 - 0.9 ^ g316:n) / 0.00000001 + (g323:v2 / 1.0 - 0.999 ^ g316:n)
+    ^ 0.5, g268:W2v - lr * (g319:m2v / 1.0 - 0.9 ^ g316:n) / 0.00000001 + (g324:v2v / 1.0 - 0.999 ^ g316:n)
+    ^ 0.5, g269:W3 - lr * (g320:m3 / 1.0 - 0.9 ^ g316:n) / 0.00000001 + (g325:v3 / 1.0 - 0.999 ^ g316:n)
+    ^ 0.5, g270:W4 - lr * (g321:m4 / 1.0 - 0.9 ^ g316:n) / 0.00000001 + (g326:v4 / 1.0 - 0.999 ^ g316:n)
+    ^ 0.5, g317:m1, g318:m2, g319:m2v, g320:m3, g321:m4, g322:v1, g323:v2,
+    g324:v2v, g325:v3, g326:v4, g316:n)
+}
+x1 := (f_loat (3 6 r_eshape r_oll! 18 r_eshape 201) - 101) / 200.0
+x2 := (f_loat (7 6 r_eshape r_oll! 42 r_eshape 201) - 101) / 200.0
+x3 := (f_loat (7 6 r_eshape r_oll! 42 r_eshape 201) - 101) / 200.0
+x4 := (f_loat (7 6 r_eshape r_oll! 42 r_eshape 201) - 101) / 200.0
+x5 := (f_loat (7 3 r_eshape r_oll! 21 r_eshape 201) - 101) / 200.0
+(z1, z2, z3, z4, z5, _, _, _, _, _, _, _, _, _, _, _) := 200 'u:d_eep p_ower ((x1, x2, x3, x4, x5, 0.0 * x1, 0.0 * x2, 0.0 * x3, 0.0 * x4, 0.0 * x5, 0.0 * x1,
+    0.0 * x2, 0.0 * x3, 0.0 * x4, 0.0 * x5, 0.0))
+u:d_eep0 := ({ g328:x ->
+  nn:s_oftmax (act:t_anh (({ g329:h -> (act:s_ilu g329:h nn:d_ense x2) * g329:h nn:d_ense x3 })
+      act:t_anh g328:x nn:d_ense x1) nn:d_ense x4) nn:d_ense x5
+})
+u:d_eep200 := ({ g330:x ->
+  nn:s_oftmax (act:t_anh (({ g331:h -> (act:s_ilu g331:h nn:d_ense z2) * g331:h nn:d_ense z3 })
+      act:t_anh g330:x nn:d_ense z1) nn:d_ense z4) nn:d_ense z5
+})
+t4 := "four layers, a long state: the loss falls" k:t_est k:t_rue (Q nn:c_rossEntropy u:d_eep200 P) < Q nn:c_rossEntropy u:d_eep0 P
+### Counted, shaped, read from files
+c6 := "parameters: 2 arrays of 3 by 12, one of 13 by 3" k:t_est 111 k:i_s (111)
+c7 := "shapes agree" k:t_est 1 k:i_s (((s_hape s1) m_atch 3 12) & ((s_hape s2) m_atch 3 12) & ((s_hape s3) m_atch 13 3))
+gate1 := { v ->
+  6 = t_ally v ? 3 2 r_eshape v
+  []P_ANIC "data/gate1.txt holds " c_at (f_ormat t_ally v) c_at " numbers; layer 1 of \"2 2 swiglu 2 softmax\" (2 inputs and a bias, 2 outputs) needs 6"
+} n_umbers []N_GET "data/gate1.txt"
+gate1v := { v ->
+  6 = t_ally v ? 3 2 r_eshape v
+  []P_ANIC "data/gate1v.txt holds " c_at (f_ormat t_ally v) c_at " numbers; layer 1 of \"2 2 swiglu 2 softmax\" (2 inputs and a bias, 2 outputs) needs 6"
+} n_umbers []N_GET "data/gate1v.txt"
+gate2 := { v ->
+  6 = t_ally v ? 3 2 r_eshape v
+  []P_ANIC "data/gate2.txt holds " c_at (f_ormat t_ally v) c_at " numbers; layer 2 of \"2 2 swiglu 2 softmax\" (2 inputs and a bias, 2 outputs) needs 6"
+} n_umbers []N_GET "data/gate2.txt"
+u:f_ile := { g332:x ->
+  nn:s_oftmax (({ g333:h -> (act:s_ilu g333:h nn:d_ense gate1) * g333:h nn:d_ense gate1v })
+    g332:x) nn:d_ense gate2
+}
+m1 := 3 2 r_eshape 0.5 -0.3 0.8 0.2 0.1 -0.1
+m2 := 3 2 r_eshape 0.7 0.4 -0.6 0.9 0.0 0.2
+m3 := 3 2 r_eshape 1.0 -1.0 -0.5 0.5 0.1 0.0
+c8 := "a model reads data/gate1.txt, gate1v.txt, gate2.txt" k:t_est (u:f_ile P) k:n_ear nn:s_oftmax ((m1, m2) act:s_wiglu u:o_nes P) nn:d_ense m3
+k:r_eport f1 k:a_nd f2 k:a_nd f3 k:a_nd f4 k:a_nd g1 k:a_nd g2 k:a_nd g3 k:a_nd g4 k:a_nd t1 k:a_nd t2 k:a_nd t3 k:a_nd t4 k:a_nd c6 k:a_nd c7 k:a_nd c8
+

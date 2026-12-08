@@ -1,0 +1,112 @@
+#!/usr/bin/env xetal
+# Net: gated layers (swiglu, geglu, reglu, glu after a size): the
+# macro's network against Activations' gated layers by hand, every
+# written gradient against central differences, a SwiGLU network
+# trained on a spiral by each optimizer, the counts and a model read
+# from files; checked with Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"k:" u_se< "Check"
+X := 5 3 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4
+Y := 3 nn:o_neHot 1 3 2 2 1
+w1 := 4 5 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0 0.1 0.2 0.3 -0.4
+v1 := 4 5 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35
+w2 := 6 4 r_eshape 1.0 -1.0 0.5 0.5 -0.25 2.0 0.0 0.1 0.7
+v2 := 6 4 r_eshape -0.4 0.9 0.15 -0.8 0.3
+w3 := 5 3 r_eshape 0.2 -0.6 0.9 -0.1 0.4
+w0 := 6 3 r_eshape 0.3 -0.2 0.7 0.1
+# Activations' gated layers take no bias: Net's arrays have theirs as
+# the last row, so by hand the input gets a column of ones.
+u:o_nes := { x -> x c_at_2 ((t_ally x) c_at 1) r_eshape 1.0 }
+### The forward pass
+u:s_w := "3 5 swiglu 3 softmax" net:n_etwork< "w1 v1 w0"
+u:g_e := "3 5 geglu 3 softmax" net:n_etwork< "w1 v1 w0"
+u:r_e := "3 5 reglu 3 softmax" net:n_etwork< "w1 v1 w0"
+u:g_l := "3 5 glu 3 softmax" net:n_etwork< "w1 v1 w0"
+f1 := "swiglu is act:s_wiglu" k:t_est (u:s_w X) k:n_ear nn:s_oftmax ((w1, v1) act:s_wiglu u:o_nes X) nn:d_ense w0
+f2 := "geglu is act:g_eglu" k:t_est (u:g_e X) k:n_ear nn:s_oftmax ((w1, v1) act:g_eglu u:o_nes X) nn:d_ense w0
+f3 := "reglu is act:r_eglu" k:t_est (u:r_e X) k:n_ear nn:s_oftmax ((w1, v1) act:r_eglu u:o_nes X) nn:d_ense w0
+f4 := "glu is act:g_lu" k:t_est (u:g_l X) k:n_ear nn:s_oftmax ((w1, v1) act:g_lu u:o_nes X) nn:d_ense w0
+### The gradients against central differences
+"u:g_a X Y" net:g_radient< "3 5 swiglu 3 softmax"
+"u:g_b X Y" net:g_radient< "3 5 geglu 4 relu 3 softmax"
+"u:g_c X Y" net:g_radient< "3 5 reglu 4 glu 3 softmax"
+"u:g_d X Y" net:g_radient< "3 5 tanh 4 swiglu 3 softmax"
+# Each network's loss of all its weights as one flat vector t (the
+# arrays' items in order), and the central difference by each item,
+# (L(t + e) - L(t - e)) / 2e, against the written gradients, flat, to
+# 1e-7 as tests/gradients.xtl has them.
+u:p_art := { (o, r, c) t -> (r c_at c) r_eshape (r * c) t_ake o d_rop t }
+u:l_a := { t -> Y nn:c_rossEntropy nn:s_oftmax (((0, 4, 5) u:p_art t, (20, 4, 5) u:p_art t) act:s_wiglu u:o_nes X) nn:d_ense (40, 6, 3) u:p_art t }
+u:l_b := { t -> Y nn:c_rossEntropy nn:s_oftmax (act:r_elu (((0, 4, 5) u:p_art t, (20, 4, 5) u:p_art t) act:g_eglu u:o_nes X) nn:d_ense (40, 6, 4) u:p_art t) nn:d_ense (64, 5, 3) u:p_art t }
+u:l_c := { t -> Y nn:c_rossEntropy nn:s_oftmax (((40, 6, 4) u:p_art t, (64, 6, 4) u:p_art t) act:g_lu u:o_nes ((0, 4, 5) u:p_art t, (20, 4, 5) u:p_art t) act:r_eglu u:o_nes X) nn:d_ense (88, 5, 3) u:p_art t }
+u:l_d := { t -> Y nn:c_rossEntropy nn:s_oftmax (((20, 6, 4) u:p_art t, (44, 6, 4) u:p_art t) act:s_wiglu u:o_nes act:t_anh X nn:d_ense (0, 4, 5) u:p_art t) nn:d_ense (68, 5, 3) u:p_art t }
+e := 0.00001
+u:b_ump := { t i -> e * f_loat i = r_ange t_ally t }
+u:g_ap := { g f -> 'm_ax r_/ a_bs g - f }
+u:c_entral := { f_ t -> '{ i -> ((f_ t + t u:b_ump i) - f_ t - t u:b_ump i) / 2.0 * e } e_ach r_ange t_ally t }
+(a1, a2, a3) := u:g_a (w1, v1, w0)
+(b1, b2, b3, b4) := u:g_b (w1, v1, w2, w3)
+(c1, c2, c3, c4, c5) := u:g_c (w1, v1, w2, v2, w3)
+(d1, d2, d3, d4) := u:g_d (w1, w2, v2, w3)
+g1 := "swiglu's gradients, central differences" k:t_est k:t_rue 0.0000001 > ((r_avel a1) c_at (r_avel a2) c_at r_avel a3) u:g_ap 'u:l_a u:c_entral (r_avel w1) c_at (r_avel v1) c_at r_avel w0
+g2 := "geglu then relu" k:t_est k:t_rue 0.0000001 > ((r_avel b1) c_at (r_avel b2) c_at (r_avel b3) c_at r_avel b4) u:g_ap 'u:l_b u:c_entral (r_avel w1) c_at (r_avel v1) c_at (r_avel w2) c_at r_avel w3
+g3 := "reglu then glu, a gate into a gate" k:t_est k:t_rue 0.0000001 > ((r_avel c1) c_at (r_avel c2) c_at (r_avel c3) c_at (r_avel c4) c_at r_avel c5) u:g_ap 'u:l_c u:c_entral (r_avel w1) c_at (r_avel v1) c_at (r_avel w2) c_at (r_avel v2) c_at r_avel w3
+g4 := "tanh then swiglu" k:t_est k:t_rue 0.0000001 > ((r_avel d1) c_at (r_avel d2) c_at (r_avel d3) c_at r_avel d4) u:g_ap 'u:l_d u:c_entral (r_avel w1) c_at (r_avel w2) c_at (r_avel v2) c_at r_avel w3
+### Trained: a SwiGLU network on a spiral, by each optimizer
+n := 60
+i := o_ffsets n
+arm := i d_iv 20
+s := (0.5 + f_loat i m_od 20) / 20.0
+a := (2.0944 * f_loat arm) + 5.5 * s
+P := o_\ (2 c_at n) r_eshape ((0.1 + 0.9 * s) * c_os a) c_at (0.1 + 0.9 * s) * s_in a
+Q := 3 nn:o_neHot 1 + arm
+lr := 0.02
+wd := 0.01
+"u:a_dam P Q lr" net:t_rain< "2 12 swiglu 3 softmax"
+"u:a_damW P Q lr adamw wd" net:t_rain< "2 12 swiglu 3 softmax"
+"u:m_uon P Q lr muon wd" net:t_rain< "2 12 swiglu 3 softmax"
+s1 := (f_loat (3 12 r_eshape r_oll! 36 r_eshape 201) - 101) / 200.0
+s2 := (f_loat (3 12 r_eshape r_oll! 36 r_eshape 201) - 101) / 200.0
+s3 := (f_loat (13 3 r_eshape r_oll! 39 r_eshape 201) - 101) / 200.0
+s0 := @ net:s_tate< "s1 s2 s3"
+(p1, p2, p3, _, _, _, _, _, _, _) := 400 'u:a_dam p_ower s0
+(q1, q2, q3, _, _, _, _, _, _, _) := 400 'u:a_damW p_ower s0
+(r1, r2, r3, _, _, _, _, _, _, _) := 400 'u:m_uon p_ower s0
+u:b_efore := "2 12 swiglu 3 softmax" net:n_etwork< "s1 s2 s3"
+u:a_fterAdam := "2 12 swiglu 3 softmax" net:n_etwork< "p1 p2 p3"
+u:a_fterAdamW := "2 12 swiglu 3 softmax" net:n_etwork< "q1 q2 q3"
+u:a_fterMuon := "2 12 swiglu 3 softmax" net:n_etwork< "r1 r2 r3"
+y := 1 + arm
+l0 := Q nn:c_rossEntropy u:b_efore P
+# The loss before, then after 400 steps by Adam, AdamW and Muon, and
+# each one's accuracy on the spiral.
+l0 c_at (Q nn:c_rossEntropy u:a_fterAdam P) c_at (Q nn:c_rossEntropy u:a_fterAdamW P) c_at Q nn:c_rossEntropy u:a_fterMuon P
+(y nn:a_ccuracy u:a_fterAdam P) c_at (y nn:a_ccuracy u:a_fterAdamW P) c_at y nn:a_ccuracy u:a_fterMuon P
+t1 := "Adam: the loss falls by half" k:t_est k:t_rue (Q nn:c_rossEntropy u:a_fterAdam P) < l0 / 2.0
+t2 := "AdamW: the loss falls by half" k:t_est k:t_rue (Q nn:c_rossEntropy u:a_fterAdamW P) < l0 / 2.0
+t3 := "Muon: the loss falls by half" k:t_est k:t_rue (Q nn:c_rossEntropy u:a_fterMuon P) < l0 / 2.0
+# Four layers: a state of 16 (five weight arrays, their averages, the
+# count), its tuple long enough to be laid
+# out on two lines (ask M21), trained by the same step.
+"u:d_eep P Q lr" net:t_rain< "2 6 tanh 6 swiglu 6 tanh 3 softmax"
+x1 := (f_loat (3 6 r_eshape r_oll! 18 r_eshape 201) - 101) / 200.0
+x2 := (f_loat (7 6 r_eshape r_oll! 42 r_eshape 201) - 101) / 200.0
+x3 := (f_loat (7 6 r_eshape r_oll! 42 r_eshape 201) - 101) / 200.0
+x4 := (f_loat (7 6 r_eshape r_oll! 42 r_eshape 201) - 101) / 200.0
+x5 := (f_loat (7 3 r_eshape r_oll! 21 r_eshape 201) - 101) / 200.0
+(z1, z2, z3, z4, z5, _, _, _, _, _, _, _, _, _, _, _) := 200 'u:d_eep p_ower @ net:s_tate< "x1 x2 x3 x4 x5"
+u:d_eep0 := "2 6 tanh 6 swiglu 6 tanh 3 softmax" net:n_etwork< "x1 x2 x3 x4 x5"
+u:d_eep200 := "2 6 tanh 6 swiglu 6 tanh 3 softmax" net:n_etwork< "z1 z2 z3 z4 z5"
+t4 := "four layers, a long state: the loss falls" k:t_est k:t_rue (Q nn:c_rossEntropy u:d_eep200 P) < Q nn:c_rossEntropy u:d_eep0 P
+### Counted, shaped, read from files
+c6 := "parameters: 2 arrays of 3 by 12, one of 13 by 3" k:t_est 111 k:i_s "2 12 swiglu 3 softmax" net:p_arams< @
+c7 := "shapes agree" k:t_est 1 k:i_s "2 12 swiglu 3 softmax" net:s_hapes< "s1 s2 s3"
+"u:f_ile gate" net:m_odel< "2 2 swiglu 2 softmax"
+m1 := 3 2 r_eshape 0.5 -0.3 0.8 0.2 0.1 -0.1
+m2 := 3 2 r_eshape 0.7 0.4 -0.6 0.9 0.0 0.2
+m3 := 3 2 r_eshape 1.0 -1.0 -0.5 0.5 0.1 0.0
+c8 := "a model reads data/gate1.txt, gate1v.txt, gate2.txt" k:t_est (u:f_ile P) k:n_ear nn:s_oftmax ((m1, m2) act:s_wiglu u:o_nes P) nn:d_ense m3
+k:r_eport f1 k:a_nd f2 k:a_nd f3 k:a_nd f4 k:a_nd g1 k:a_nd g2 k:a_nd g3 k:a_nd g4 k:a_nd t1 k:a_nd t2 k:a_nd t3 k:a_nd t4 k:a_nd c6 k:a_nd c7 k:a_nd c8

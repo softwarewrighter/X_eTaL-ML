@@ -43,6 +43,7 @@ list stands on its own.
 | M18 | planned | feature | A code string's escapes and X_eTaL's backslash names: `o_\\` in `c"..."` is `error[bad-string]: unknown escape`; asked: the linter or the error points to `c#"..."#` (X_eTaL step 170 (code-string-escape-hint)) | pipelines (attention) | write the pipeline `c#"..."#` |
 | M19 | landed | feature | The libm builtins: `t_anh`, `e_rf` (and `e_rfc`), `s_qrt`, `e_xpm1`, `l_og1p` beside `s_in`, `c_os`, `a_tan`, `e_xp`, `l_og`, by the rule that a builtin is what libm gives at full accuracy and a library cannot write as well (tanh from `e_xp` cancels near 0, `^ 0.5` is not the correctly rounded sqrt, erf has no closed form); the rest of trigonometry and the special functions are libraries (X_eTaL-libraries, E4 and E5). Nothing leaves the base language (landed in X_eTaL's 4aedfb12, step 169, pinned here at abdd371d: `t_anh` exact near 0 and 1 without overflow at 1000) | Activations (planned: tanh, GELU, Mish, the exact GELU), NN (`t_anh`), Integrals' gelu demo, Equations' `sqrt`; X_eTaL-libraries' X22 asks for `t_anh` too | none left: Activations' `act:t_anh` is the builtin, its exact GELU uses `e_rf` (the private `2 s_igmoid(2x) - 1` and Abramowitz and Stegun erf gone) |
 | M20 | landed | feature | N-wise reduction, APL2's `N f/ V`: landed as `n 'f n_wise v` (X_eTaL's B21, step 172, pinned here at 49c00785): `2 '- n_wise 1 3 6` gives `2 3`, `-2 '- n_wise` the differences in reading order, `3 '+ n_wise` moving sums | the user's question (2026-10-27); pipelines and the diffusion sampler (the steps' differences), Conv's windows along one axis, the training curves' moving averages | none here: no demo or library used Lists' `li:d_eltas` or `li:w_indows` |
+| M21 | not yet taken | bug | A lambda's parameter tuple cannot span two lines (`{ (a, b,` then `c) -> a + b + c }` is error[unexpected-token]: `->` separates parameters from the body), while a tuple value and a tuple pattern on the left of `:=` can; and a macro's expansion is laid out before it is parsed, so a macro writing a long parameter tuple on one line is refused at the call: Net's `t_rain<` for four layers (`"2 4 tanh 4 tanh 4 tanh 3 softmax"`, a state of 13) failed at the pin, and a gated 2-layer one once the names' numbers passed 9 | Net (`t_rain<`, `g_radient<`) | the written step takes its state as one parameter and takes it apart on its first line, `{ g20:s ->` then `(g1:W1, ...) := g20:s` |
 ## Details
 
 ### M1, M2: macro libraries and seeing an expansion (landed)
@@ -295,13 +296,45 @@ Landed (B21, step 172): `n 'f n_wise v`, `2 '- n_wise c` the
 differences, `-2 '- n_wise c` in reading order, `3 '+ n_wise c` moving
 sums.
 
+### M21: a lambda's parameter tuple over two lines (not yet taken)
+
+Found by step net-gated (2026-12-08). The parser takes a tuple over
+two lines as a value and as a pattern on the left of `:=`, but not as
+a lambda's parameters:
+
+```
+u:f_ := { (a, b,
+    c) -> a + b + c }       # error[unexpected-token]: `->` separates parameters from the body
+x := (1, 2,
+  3)                        # fine
+(a, b, c) := x              # fine, and over two lines too
+```
+
+A macro's expansion is laid out (as `xetal expand` shows it) before it
+is parsed, so a one-line parameter tuple a macro writes is broken in
+two once it is long, and the call is refused with that message: Net's
+`t_rain<` for `"2 4 tanh 4 tanh 4 tanh 3 softmax"` (13 names) at the
+pin, and for a gated two-layer spec (10 names, `W1v` and kin) once
+earlier macros had pushed its fresh names past `g9`. Asked: a
+parameter tuple may span lines as other tuples do (or the layout does
+not break one). Workaround in Net: the step takes one parameter and
+takes it apart on its first line.
+
 ### To take to X_eTaL
 
-Nothing waiting: every ask filed here is in X_eTaL's ledger (M17 to
-M20 since 2026-10-28, M17 landed by its code strings). A new ask goes
-here first as its `docs/asks.toml` entry, ready to add there (this
-repository does not change X_eTaL), and is marked not yet taken until
-the ledger has it.
+M21, as its `docs/asks.toml` entry, ready to add there (this
+repository does not change X_eTaL); marked not yet taken until the
+ledger has it:
+
+```toml
+[[ask]]
+id = "M21"
+repo = "X_eTaL-ML"
+ask = "a lambda's parameter tuple may span lines, as a tuple value and a `:=` pattern can; a macro's expansion is laid out before it is parsed, so a long parameter tuple a macro writes on one line is broken in two and refused"
+state = "new"
+here = ""
+repro = "u:f_ := { (a, b,\n    c) -> a + b + c }"
+```
 
 ### M5, M10
 
