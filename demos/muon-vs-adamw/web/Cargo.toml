@@ -1,0 +1,16 @@
+[package]
+name = "muon-vs-adamw-web"
+description = "Muon against AdamW: X_eTaL trains one small network on handwritten digits three ways, AdamW, Muon and Muon on everything, live, with the loss against steps and time, the update's directions and a learning-rate sweep"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+microscope = { path = "../../../shared/microscope" }
+yew = { version = "0.21", features = ["csr"] }
+gloo-timers = "0.3"
+web-sys = { version = "0.3", features = ["HtmlInputElement", "HtmlSelectElement"] }
+console_error_panic_hook = "0.1"
+
+[workspace]

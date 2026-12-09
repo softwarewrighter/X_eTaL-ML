@@ -203,6 +203,9 @@ result is about orthogonal, not exactly.
   after 0 to 5 Newton-Schulz rounds (the weak ones from 0.002 to 0.69,
   the strong one swinging about 1), and one round's map of a singular
   value, both drawn.
+- [`../../../demos/muon-vs-adamw`](../../../demos/muon-vs-adamw/README.md):
+  a 196-32-32-10 network on digits trained by AdamW, Muon and Muon on
+  everything in the browser ([live](https://softwarewrighter.github.io/X_eTaL-ML/muon-vs-adamw/)).
 - [`../../../demos/cnn-backprop`](../../../demos/cnn-backprop/README.md):
   CNN training's Adam on its filters, biases and dense weights.
 

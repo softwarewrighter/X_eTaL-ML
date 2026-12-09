@@ -1,7 +1,6 @@
 # Muon against AdamW
 
-Draft: the command-line program and its learning-rate sweep are done;
-the page is being built.
+Live: <https://softwarewrighter.github.io/X_eTaL-ML/muon-vs-adamw/>
 
 One small network on handwritten digits, trained three ways from the
 same starting weights by the [Net](../../libs/Net/docs/README.md)
@@ -53,10 +52,28 @@ The program takes about two minutes, mostly two singular value
 decompositions of 32 x 32 matrices (about 45 seconds each; ask E14 in
 `docs/xetal-libraries-asks.md`).
 
+## The page
+
+The page trains the three ways live in your browser, from the seed
+you pick (1 to 3), five steps of one way at a time so the three stay
+level, up to the command-line program's 40 steps. A table gives each
+way's training loss, test share right and X_eTaL milliseconds a step;
+Plot draws the training loss against steps and against seconds. Two
+charts are recorded, not run: the first update's singular values
+(from the command-line run's baseline, since one SVD of 32 x 32 takes
+about 45 seconds here) and the learning-rate sweep. The page shows all
+the code it runs: the program's head, each way's run, and the small
+Plot programs, with the numbers it passes in elided.
+
+On [the ML
+timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2024-12),
+at December 2024, beside Muon (Jordan).
+
 ## Run it
 
 ```bash
 just muon-vs-adamw-data    # 14 x 14 digits from MNIST into data/ (once)
 just run muon-vs-adamw     # the three ways, about two minutes
+just serve muon-vs-adamw   # the page, locally
 just muon-vs-adamw-sweep   # the learning-rate sweep into data/sweep.txt, about 20 minutes
 ```

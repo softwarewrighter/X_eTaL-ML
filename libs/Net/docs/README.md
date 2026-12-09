@@ -274,6 +274,9 @@ before.
 - [`demos/xor.xtl`](../demos/xor.xtl): XOR with the network as one
   line (`just demo-lib Net xor`), and what the macros wrote
   (`just expand-lib Net xor`).
+- [`../../../demos/muon-vs-adamw`](../../../demos/muon-vs-adamw/README.md):
+  a 196-32-32-10 network on digits trained by AdamW, Muon and Muon on
+  everything in the browser ([live](https://softwarewrighter.github.io/X_eTaL-ML/muon-vs-adamw/)).
 
 ## Limits
 

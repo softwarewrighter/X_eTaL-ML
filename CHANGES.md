@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-09
+
+- 09:21 `feat` muon-vs-adamw is live: its page trains AdamW, Muon and Muon on everything in the browser from a chosen seed (5 steps of one way a run), the loss against steps and X_eTaL seconds drawn by Plot, the recorded first update's singular values and the learning-rate sweep, all code shown, 7 tests (the page's 10 steps equal the command line's); Muon (2024) on the ML timeline; plan: step 7 done, Saga 11 (arena, the user's head-to-head playground, gated activations first) proposed, two Muon runs to the Backlog
+
 ## 2026-12-08
 
 - 21:20 `feat` muon-vs-adamw's command-line program (draft, no page yet): a 196-32-32-10 network on 14 x 14 digits trained by AdamW, Muon and Muon everywhere from Philox-seeded weights, its learning-rate sweep (scripts/muon-vs-adamw-sweep.sh, just muon-vs-adamw-sweep, data/sweep.txt: tuned, the three tie at this size), the digits' trainer (just muon-vs-adamw-data) and its baseline; ask E14 to X_eTaL-libraries for fast singular values
