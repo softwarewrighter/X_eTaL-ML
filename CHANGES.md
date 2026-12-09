@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-08
 
+- 16:18 `chore` agentrail: step 6 (m21-unwind) complete
 - 16:13 `refactor` Net drops its M21 workaround (step m21-unwind): `t_rain<` and `g_radient<` take the state or weights tuple as the lambda's parameter again; expansion baselines reblessed after review (headers only); the reference page and docs/xetal-asks.md updated
 - 16:12 `docs` docs/slides/circuits-ret-rsi-ml.md: a slide deck on X_eTaL-circuits, -ML, -RET and -RSI (verified, not as expected, short-term, longer-term; why an array language), each result linked to its live page; `just slides` builds it with pandoc into pages/slides/ (reveal.js, live with the site; just pages builds it too), `--files` also .pptx, .odp and .pdf in work/slides/
 - 15:43 `chore` X_eTaL pinned at d1ba8a22 (from bcdd3530): ask M21 landed (its step 272, the parser takes a line break in a lambda's parameters, D243); `just gate --full` and `just bench-check` pass; docs/xetal-asks.md marks M21 landed; the Cargo.lock files follow the pinned crates

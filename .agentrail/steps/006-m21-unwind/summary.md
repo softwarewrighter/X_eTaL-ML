@@ -1,0 +1,1 @@
+Net's t_rain< and g_radient< take their tuple as the lambda's parameter again (M21 landed at d1ba8a22); expansion baselines reblessed after review (headers only); docs updated; gate and gate --affected pass
