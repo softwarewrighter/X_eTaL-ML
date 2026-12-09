@@ -1,0 +1,96 @@
+#!/usr/bin/env xetal
+## Muon against AdamW on handwritten digits: one network (196 inputs,
+## two hidden layers of 32, 10 outputs), the same starting weights,
+## trained three ways by Net's training step: AdamW on every weight
+## array; Muon on the hidden layers' matrices with AdamW on their bias
+## rows and the output layer (the split Jordan and Moonshot use); and
+## Muon on every array, biases and output included (the wrong split),
+## written out from Net's gradient and Optim's m_uon. Then what Muon
+## does to an update: one step's singular values from each, and their
+## SVD entropy.
+
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"net:" u_se< "Net"
+"opt:" u_se< "Optim"
+"mx:" u_se< "Matrix"
+"r:" u_se< "Random"
+
+### The digits: 14 x 14, a label then 196 pixels a line (just muon-vs-adamw-data)
+tr := 100 197 r_eshape n_umbers []N_GET "data/train.txt"
+te := 200 197 r_eshape n_umbers []N_GET "data/test.txt"
+X := (f_loat 1 d_rop_2 tr) / 255.0
+Y := 10 nn:o_neHot 1 + f_loor 100 r_eshape 1 t_ake_2 tr
+TX := (f_loat 1 d_rop_2 te) / 255.0
+TL := f_loor 200 r_eshape 1 t_ake_2 te
+
+### The three ways to train, each at its best rate from the sweep (data/sweep.txt)
+lrA := 0.03
+lrM := 0.03
+lrE := 0.03
+wd := 0.01
+"u:a_damW X Y lrA adamw wd" net:t_rain< "196 32 relu 32 relu 10 softmax"
+"u:m_uon X Y lrM muon wd" net:t_rain< "196 32 relu 32 relu 10 softmax"
+## Muon on every array: Net's gradient, then Optim's m_uon on each.
+"u:g_rad X Y" net:g_radient< "196 32 relu 32 relu 10 softmax"
+u:e_very := { (W1, W2, W3, M1, M2, M3, k) ->
+  (G1, G2, G3) := u:g_rad (W1, W2, W3)
+  (V1, N1) := (lrE, wd) opt:m_uon (W1, M1, G1)
+  (V2, N2) := (lrE, wd) opt:m_uon (W2, M2, G2)
+  (V3, N3) := (lrE, wd) opt:m_uon (W3, M3, G3)
+  (V1, V2, V3, N1, N2, N3, k + 1)
+}
+
+### The starting weights, the same for all three, from a seed
+## Each layer's (inputs + 1) x outputs, uniform within +-sqrt(6 /
+## inputs) (He's, for ReLU), drawn by Random's counter generator
+## (Philox): number k of layer l is the identity [k, l, 0, 0], so a
+## seed gives the same weights wherever and in whatever order.
+seed := 1
+u:i_nit := { (l, i, o) ->
+  n := (i + 1) * o
+  ids := o_\ (4 c_at n) r_eshape (o_ffsets n) c_at (n r_eshape l) c_at (2 * n) r_eshape 0
+  ((i + 1) c_at o) r_eshape ((6.0 / f_loat i) ^ 0.5) * (2.0 * seed r:s_amples ids) - 1.0
+}
+w1 := u:i_nit (1, 196, 32)
+w2 := u:i_nit (2, 32, 32)
+w3 := u:i_nit (3, 32, 10)
+a0 := @ net:s_tate< "w1 w2 w3"
+m0 := @ net:s_tate< "w1 w2 w3"
+e0 := (w1, w2, w3, 0.0 * w1, 0.0 * w2, 0.0 * w3, 0)
+## The training loss and the share of the 200 test digits read right,
+## from a state's first three arrays.
+u:l_oss := { (p1, p2, p3) -> Y nn:c_rossEntropy ("196 32 relu 32 relu 10 softmax" net:n_etwork< "p1 p2 p3") X }
+u:r_ight := { (p1, p2, p3) -> (f_loat '+ r_/ TL = (nn:a_rgmax ("196 32 relu 32 relu 10 softmax" net:n_etwork< "p1 p2 p3") TX) - 1) / 200.0 }
+u:r_ound := { a -> (f_loat f_loor 0.5 + 10000.0 * a) / 10000.0 }
+# -- end of the core ------------------------------------------
+
+### Forty steps each, the loss after 10 and 40 (AdamW, Muon, Muon everywhere)
+## Ten steps, then thirty more from there.
+a10 := 10 'u:a_damW p_ower a0
+m10 := 10 'u:m_uon p_ower m0
+e10 := 10 'u:e_very p_ower e0
+(a1, a2, a3, _, _, _, _, _, _, _) := a10
+(b1, b2, b3, _, _, _, _, _, _, _) := 30 'u:a_damW p_ower a10
+(c1, c2, c3, _, _, _, _, _, _, _) := m10
+(d1, d2, d3, _, _, _, _, _, _, _) := 30 'u:m_uon p_ower m10
+(e1, e2, e3, _, _, _, _) := e10
+(f1, f2, f3, _, _, _, _) := 30 'u:e_very p_ower e10
+u:r_ound (u:l_oss (w1, w2, w3)) c_at (u:l_oss (a1, a2, a3)) c_at u:l_oss (b1, b2, b3)
+u:r_ound (u:l_oss (w1, w2, w3)) c_at (u:l_oss (c1, c2, c3)) c_at u:l_oss (d1, d2, d3)
+u:r_ound (u:l_oss (w1, w2, w3)) c_at (u:l_oss (e1, e2, e3)) c_at u:l_oss (f1, f2, f3)
+## The test digits read right after forty steps, each way.
+u:r_ound (u:r_ight (b1, b2, b3)) c_at (u:r_ight (d1, d2, d3)) c_at u:r_ight (f1, f2, f3)
+
+### What one step does to the hidden matrix (32 x 32, its bias row left out)
+(g1, g2, _, _, _, _, _, _, _, _) := u:a_damW a0
+(h1, h2, _, _, _, _, _, _, _, _) := u:m_uon m0
+## The first step's update to it: AdamW's singular values fall away
+## from the first; Muon's are nearly level. (Each SVD of a 32 x 32
+## matrix takes about 45 seconds here, so there are two: ask E14.)
+sA := mx:s_ingular -1 d_rop g2 - w2
+sM := mx:s_ingular -1 d_rop h2 - w2
+u:r_ound sA
+u:r_ound sM
+## Their SVD entropy (1 when every direction is equal): AdamW's, Muon's.
+u:r_ound (opt:s_vdEntropy sA) c_at opt:s_vdEntropy sM

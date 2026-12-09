@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-08
 
+- 21:20 `feat` muon-vs-adamw's command-line program (draft, no page yet): a 196-32-32-10 network on 14 x 14 digits trained by AdamW, Muon and Muon everywhere from Philox-seeded weights, its learning-rate sweep (scripts/muon-vs-adamw-sweep.sh, just muon-vs-adamw-sweep, data/sweep.txt: tuned, the three tie at this size), the digits' trainer (just muon-vs-adamw-data) and its baseline; ask E14 to X_eTaL-libraries for fast singular values
 - 18:38 `docs` Optim's newton-schulz demo shows o_rtho round by round (the four singular values after 0 to 5 rounds, and one round's map of a singular value, both drawn), with a reference section and the charts kept in libs/Optim/docs
 - 17:41 `docs` Optim's reference explains the muon demo in plain words (its four lines in a table) with its chart, drawn by the demo and kept as libs/Optim/docs/muon-chart.svg; the libraries site puts a reference's SVG images inline (site/build.rs), tested; Random and Bits linked from X_eTaL-libraries (no pin move) for step 7's seeded weights
 - 17:26 `chore` agentrail: step 7 (muon-vs-adamw) begun

@@ -99,11 +99,25 @@ agent is extending Plot (the same library and alias), not adding one.
 | - | ------ | ---- | --- | ---------------- | ---------- |
 | E12 | landed | feature | Plot's line charts over real x values: a function's graph from explicit (xs, ys), `p:f_unction!` and several in one chart, `p:f_unctions!`, with a legend (f and its derivative, or a built-in beside a user's own); round-number ticks on both axes; a gap where a value is NaN or infinite rather than a line to it; the picture's SVG text given back, as `l_ine!` does, for a page to draw; and a linspace helper (n points from a to b). Its agent's word, 2026-10-29: extending Plot, not a new library. Landed in its ad4ec09 (Saga 17 step 3, svg-function-plots, pinned here at 6b09aad): `l_inspace`, `f_unction!`, `f_unctions!`, `f_unctionChart!`, an (x over y) pair per curve, the horizontal axis ticked at x's values; NaN and infinite values not specially handled (its stated limit) | the activations explorer (every Activations function and its derivative over -6..6; a user's own activation), Activations' reference page | none for the explorer's built-ins (finite over -6..6); a user's function that gives NaN or an infinity will be refused by the page before it is drawn, until Plot leaves a gap |
 
+## Matrix: singular values fast enough for training demos (2026-12-08)
+
+Filed from `demos/muon-vs-adamw` (Saga 8 step 7): Muon's case is made
+by an update's singular values and their SVD entropy, but one
+`mx:s_ingular` of a 32 x 32 matrix takes about 45 seconds at the
+pinned commit (c7e812e5, X_eTaL d1ba8a2, this machine under load);
+`mx:e_igenvalues` of its 32 x 32 Gram matrix takes the same, so the
+time is the cyclic Jacobi itself (30 sweeps at most, each rotation a
+separate step of the interpreter), not the SVD's extra U and V.
+
+| # | Status | Kind | Ask | Demos, libraries | Workaround |
+| - | ------ | ---- | --- | ---------------- | ---------- |
+| E14 | not yet taken | performance | Singular values of an m x n matrix (n up to 64, say) in about a second: a values-only path (`mx:s_ingularValues m`, no U or V kept), and Jacobi sweeps done a round at a time (a round-robin ordering rotates n/2 disjoint pairs at once, so a sweep is n - 1 array steps, not n (n - 1) / 2 scalar ones), or Golub-Kahan bidiagonalization then QR. Repro: the demo's core (`demos/muon-vs-adamw/muon-vs-adamw.xtl` up to its end-of-core marker), then `q := -1 d_rop w2` (32 x 32, full rank) and `mx:s_ingular q`: about 45 s; the same for `mx:e_igenvalues (o_\ q) '+ '* i_nner q`. Same results as today's to 1e-9 | muon-vs-adamw (an update's singular values, its SVD entropy; the page), Optim's muon demos (4 x 6, fast enough now), later muon-attention | two SVDs in the demo, not five (the SVD entropy of the two updates, not of the weights before and after); the page shows the update's singular values from the recorded run |
+
 ## To take to X_eTaL-libraries
 
 Nothing waiting: E1 to E9 are in its plan since 2026-10-23 (its
 07ca150, Sagas 17 to 23), E10 and E11 since 2026-10-28 (its 8db355b,
 Sagas 24 and 25); E1, E2, E3 and E12 have landed in the commit pinned here (6b09aad, its
-Saga 17); E13 is new (2026-10-30), from the sampler's scan. A new ask
+Saga 17); E13 is new (2026-10-30), from the sampler's scan; E14 is new (2026-12-08), from muon-vs-adamw's singular values. A new ask
 goes in a table above as not yet taken, with the demos and libraries
 here as its users, until that repository's plan takes it.

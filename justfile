@@ -116,6 +116,15 @@ cnn-backprop-data:
     scripts/mnist.sh
     cargo run --release -q --manifest-path demos/cnn-backprop/train/Cargo.toml
 
+# Fetch MNIST into work/mnist/ and write the muon-vs-adamw demo's 14 x 14 digits (600 to train on, 200 to test) into its data/
+muon-vs-adamw-data:
+    scripts/mnist.sh
+    cargo run --release -q --manifest-path demos/muon-vs-adamw/train/Cargo.toml
+
+# The muon-vs-adamw demo's learning-rate sweep (each way, rate and seed, 40 steps) into its data/sweep.txt, about 20 minutes
+muon-vs-adamw-sweep *args:
+    scripts/muon-vs-adamw-sweep.sh {{args}}
+
 # Fetch MNIST into work/mnist/, train the cnn-digits demo's network and write its weights, samples and the batch program's test digits into its data/
 cnn-train:
     scripts/mnist.sh

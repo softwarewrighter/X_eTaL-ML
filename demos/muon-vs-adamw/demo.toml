@@ -1,0 +1,11 @@
+# One demo's description: read by scripts/demos.py for the tests, the
+# README's demo list and the live catalog (pages/index.html).
+slug = "muon-vs-adamw"            # the directory name, demos/<slug>/
+title = "Muon against AdamW"
+summary = "One small network on handwritten digits, trained three ways from the same weights in X_eTaL: AdamW, Muon on the hidden matrices, and Muon on everything. The loss against steps and against milliseconds, what one step does to a weight matrix's directions, and a learning-rate sweep for each."
+concepts = ["optimizers", "Muon", "AdamW", "singular values", "macro libraries (.xtlm)"]        # the X_eTaL ideas it shows
+status = "draft"             # draft | live | deferred
+order = 51                  # position in the catalog (lower first)
+needs = []                   # asks in docs/xetal-asks.md it waits on or works around
+line = "\"u:m_uon X Y lrM muon wd\" net:t_rain< \"196 32 relu 32 relu 10 softmax\""
+why = "One line writes a whole training step with Muon: the macro puts each hidden layer's matrix on Optim's m_uon (its update orthogonalized, every direction about the same size) and the bias rows and the output layer on AdamW, the split Muon is meant for."
