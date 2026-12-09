@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-08
 
+- 17:41 `docs` Optim's reference explains the muon demo in plain words (its four lines in a table) with its chart, drawn by the demo and kept as libs/Optim/docs/muon-chart.svg; the libraries site puts a reference's SVG images inline (site/build.rs), tested; Random and Bits linked from X_eTaL-libraries (no pin move) for step 7's seeded weights
 - 17:26 `chore` agentrail: step 7 (muon-vs-adamw) begun
 - 17:26 `feat` Optim's muon demo draws the gradient's singular values before and after o_rtho as a chart (Plot's p:c_hart!, shown with the output on the libraries site); its stderr baseline (the drawn file's line) reviewed and blessed
 - 16:25 `plan` Muon first (the user): glu-ffn moved after muon-vs-adamw, muon-attention and muon-mismatch (agentrail reorder, the cursor repaired to step 7 by reopening and closing step 6 with its commit)

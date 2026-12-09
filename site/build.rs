@@ -47,7 +47,7 @@ fn main() {
             .and_then(|end| head[..end].rfind('"').map(|start| head[start + 1..end].to_string()))
             .unwrap_or_default();
         let docs = fs::read_to_string(dir.join("docs/README.md")).unwrap_or_default();
-        let docs = html(&name, &docs);
+        let docs = html(&dir.join("docs"), &name, &docs);
         let types = fs::read_to_string(dir.join("tests/types.out")).unwrap_or_default();
         let mut demos: Vec<PathBuf> = fs::read_dir(dir.join("demos"))
             .map(|d| d.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "xtl")).collect())
@@ -100,12 +100,26 @@ fn main() {
 /// X_eTaL and inline X_eTaL code are rendered; shell blocks, paths,
 /// commands and types stay as typed. Links to its demos go to the demo
 /// in this site; other relative links go to the file in the repository.
-fn html(name: &str, md: &str) -> String {
+/// An image of an SVG file beside the page (`![what](chart.svg)`) is
+/// put in the page inline, so the site needs no copy of the file.
+fn html(docs: &std::path::Path, name: &str, md: &str) -> String {
     use pulldown_cmark::{CodeBlockKind, CowStr, Event, Options, Parser, Tag, TagEnd};
     let mut events = Vec::new();
     let mut block: Option<(String, String)> = None; // (language, text)
+    let mut in_image = false; // inside an inlined image: its alt text is dropped
     for event in Parser::new_ext(md, Options::ENABLE_TABLES) {
+        if in_image {
+            in_image = !matches!(event, Event::End(TagEnd::Image));
+            continue;
+        }
         match (&mut block, event) {
+            (None, Event::Start(Tag::Image { dest_url, .. })) if !dest_url.contains("://") && dest_url.ends_with(".svg") => {
+                let file = docs.join(dest_url.as_ref());
+                println!("cargo:rerun-if-changed={}", file.display());
+                let svg = fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+                events.push(Event::Html(CowStr::from(format!("<span class=\"figure\">{svg}</span>"))));
+                in_image = true;
+            }
             (None, Event::Start(Tag::CodeBlock(kind))) => {
                 let lang = match kind {
                     CodeBlockKind::Fenced(l) => l.to_string(),

@@ -126,3 +126,11 @@ fn without_strings(html: &str) -> String {
     out.push_str(rest);
     out
 }
+
+#[test]
+fn a_reference_shows_its_svg_charts_inline() {
+    let optim = LIBRARIES.iter().find(|l| l.name == "Optim").expect("Optim");
+    let at = optim.docs.find("<span class=\"figure\"><svg").expect("the muon chart inline");
+    assert!(optim.docs[at..].contains("Muon evens out directions"), "the chart's own title");
+    assert!(!optim.docs.contains("src=\"muon-chart.svg\""), "no image left to fetch");
+}

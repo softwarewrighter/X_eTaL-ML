@@ -111,6 +111,38 @@ orthogonal 6 x 4 update's RMS is sqrt(1 / 6), and 0.2 after Moonshot's
 scale; `m_uon` is the step written out by hand on a 3 x 2 matrix; the
 operation count; the SVD entropy, and that orthogonalizing raises it.
 
+## What the muon demo shows, in plain words
+
+Training nudges each weight matrix a little every step, in the
+direction its gradient gives. A matrix's gradient can be split into
+directions, each with a strength (its singular values). In real
+networks the gradient is lopsided: one direction is loud and the rest
+whisper, so a plain step pushes almost only one way and the matrix
+learns one thing at a time. Muon evens the strengths out before it
+steps (`o_rtho`), so a step teaches the matrix many things at once.
+
+[`demos/muon.xtl`](../demos/muon.xtl) shows it on a 6 x 4 gradient
+made to be lopsided: one strong rank-1 pattern plus a part a hundred
+times smaller. Its four printed lines, then its chart:
+
+| Line | What it is | Value |
+| ---- | ---------- | ----- |
+| 1 | the gradient's four strengths (singular values) | 7.309, 0.02, 0.014, 0.011: one loud, three whispers |
+| 2 | the same after `o_rtho`, five Newton-Schulz steps | 1.064, 0.827, 0.696, 0.69: the loud one cut 7 times, the whispers raised 40 to 60 times |
+| 3 | SVD entropy before and after: 0 when one direction holds everything, 1 when all are equal | 0.0, then 0.951 |
+| 4 | the size (RMS) of one Muon step at rate 0.02, the gradient made a thousand times larger | 0.003, set by the rate, not by the gradient |
+
+The strengths after are not exactly 1: five cheap steps stop at
+"about equal", which trains as well (Jordan). Line 4 is why Muon's
+rate carries over from AdamW's (Moonshot's scale aims at 0.02 x 0.2 =
+0.004; the strengths under 1 make it a little less).
+
+![The four singular values before (one spike at 7.3) and after o_rtho (all near 1)](muon-chart.svg)
+
+The chart (drawn by the demo with Plot's `p:c_hart!`, this copy from
+`just demo-lib Optim muon`): the gradient (blue) is one spike and three
+near zero; after Muon (red) all four are about the same height.
+
 ## Demos
 
 - [`demos/bowl.xtl`](../demos/bowl.xtl): a long narrow bowl, where
