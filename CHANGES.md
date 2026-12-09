@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-09
 
+- 10:39 `plan` arena next (the user): Saga 11's six steps inserted after muon-vs-adamw as agentrail steps 8 to 13 (glu-family, net-knobs, arena, arena-3d, arena-custom, activations-more), Saga 8's last four now 14 to 17
 - 10:37 `chore` agentrail complete step 7 (muon-vs-adamw)
 - 09:21 `feat` muon-vs-adamw is live: its page trains AdamW, Muon and Muon on everything in the browser from a chosen seed (5 steps of one way a run), the loss against steps and X_eTaL seconds drawn by Plot, the recorded first update's singular values and the learning-rate sweep, all code shown, 7 tests (the page's 10 steps equal the command line's); Muon (2024) on the ML timeline; plan: step 7 done, Saga 11 (arena, the user's head-to-head playground, gated activations first) proposed, two Muon runs to the Backlog
 

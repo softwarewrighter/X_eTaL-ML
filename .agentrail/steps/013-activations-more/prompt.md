@@ -1,0 +1,1 @@
+(docs/plan.md Saga 11, arena; moved ahead of Saga 8's remaining steps by the user, 2026-12-09: "arena next") (maybe later, the user) the activations not here yet: squared ReLU (Primer; the NanoGPT speedrun's, with Muon), ReLU6, hard tanh, softsign, log-sigmoid, CELU; each with its derivative, in Activations' reference and the activations explorer, and as Net words

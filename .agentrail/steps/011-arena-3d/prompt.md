@@ -1,0 +1,1 @@
+(docs/plan.md Saga 11, arena; moved ahead of Saga 8's remaining steps by the user, 2026-12-09: "arena next") the bench in 3D, WebGL2: the layers as slabs sized by width with batches flowing forward and gradients back, the loss over two directions in weight space with both contestants' paths, each layer's weights as a height field as it trains; drag and drop in 3D

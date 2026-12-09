@@ -1,0 +1,1 @@
+(docs/plan.md Saga 11, arena; moved ahead of Saga 8's remaining steps by the user, 2026-12-09: "arena next") the custom contestant builder: optimizer, activation (gated or not), width and depth, normalization, schedule, initialization, precision (Quant: ternary, 4-bit) picked from the palette and written as one Net spec shown beside it

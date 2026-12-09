@@ -579,7 +579,7 @@ another repository. X_eTaL-RSI (Ouro, a looped model) and X_eTaL-RET
 (looped transformers as a later extension) are related and may use
 its library.
 
-## Saga 11 -- arena  [PROPOSED 2026-12-09; not begun]
+## Saga 11 -- arena  [TAKEN into Saga 8's saga as its steps 8 to 13, 2026-12-09]
 
 The user, 2026-12-09: a page linked from Net's library page where two
 training recipes race head to head, "an arena": contestants dragged
@@ -607,8 +607,11 @@ others maybe later".
 | 5 | arena-3d | the bench in 3D, WebGL2: the layers as slabs sized by width with batches flowing forward and gradients back, the loss over two directions in weight space with both contestants' paths, each layer's weights as a height field as it trains; drag and drop in 3D |
 | 6 | arena-custom | the custom contestant builder: optimizer, activation (gated or not), width and depth, normalization, schedule, initialization, precision (Quant: ternary, 4-bit) picked from the palette and written as one Net spec shown beside it |
 
-Order: after Saga 8, before Sagas 9 and 10 unless the user moves it;
-step 1 can go earlier, beside Saga 8's glu-ffn, which uses SwiGLU.
+Order: the user, 2026-12-09, "arena next": the six steps inserted into
+the active saga after muon-vs-adamw (agentrail steps 8 to 13, in the
+order glu-family, net-knobs, arena, arena-3d, arena-custom, then
+activations-more, "maybe later"), ahead of Saga 8's muon-attention,
+muon-mismatch, glu-ffn and muon-timeline (now steps 14 to 17).
 
 ## Backlog
 
