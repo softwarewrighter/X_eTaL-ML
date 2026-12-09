@@ -69,6 +69,8 @@ the libraries without setup.
 | `(W, V) act:r_eglu x` | `(Float, Float) -> Float -> Float` | relu(x W) * (x V) |
 | `(W, V) act:g_eglu x` | `(Float, Float) -> Float -> Float` | gelu(x W) * (x V) |
 | `(W, V) act:s_wiglu x` | `(Float, Float) -> Float -> Float` | silu(x W) * (x V) |
+| `(b, W, V) act:s_wigluBeta x` | `(Float, Float, Float) -> Float -> Float` | swish_b(x W) * (x V); b = 1 is `s_wiglu` |
+| `(W, V) act:b_ilinear x` | `Num a => (a, a) -> a -> a` | (x W) * (x V), no activation on the gate (Shazeer 2020) |
 
 ### Derivatives, in terms of the input
 

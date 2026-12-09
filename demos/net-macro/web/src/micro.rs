@@ -147,7 +147,13 @@ pub fn clean(spec: &str) -> String {
 
 /// Net's gate words: a size followed by one is a gated layer, with two
 /// weight arrays (W, then V).
-pub const GATES: [&str; 4] = ["swiglu", "geglu", "reglu", "glu"];
+pub const GATES: [&str; 5] = ["swiglu", "geglu", "reglu", "glu", "bilinear"];
+
+/// Whether a spec word is a gate, with or without its setting
+/// (`swiglu:1.5`).
+pub fn is_gate(w: &str) -> bool {
+    GATES.contains(&w.split(':').next().unwrap_or(w))
+}
 
 /// Names for a typed spec's weight arrays, one per dense layer (a
 /// number after the first), two for a gated one: w1 w2 ..., w1 v1 for a
@@ -160,7 +166,7 @@ pub fn weight_names(spec: &str) -> String {
         if w.chars().all(|c| c.is_ascii_digit()) {
             k += 1;
             names.push(format!("w{k}"));
-            if words.get(i + 1).is_some_and(|g| GATES.contains(g)) {
+            if words.get(i + 1).is_some_and(|g| is_gate(g)) {
                 names.push(format!("v{k}"));
             }
         }
@@ -205,8 +211,8 @@ pub const POINTS: usize = 300;
 /// y), 3 softmax outputs (the arms); or why not.
 pub fn trainable(spec: &str) -> Result<Vec<usize>, String> {
     let words: Vec<&str> = spec.split_whitespace().collect();
-    if words.iter().any(|w| GATES.contains(w)) {
-        return Err("A gated layer (swiglu, geglu, reglu, glu) is not trained here: the page keeps one weight array per layer. Net's t_rain< trains it (libs/Net).".into());
+    if words.iter().any(|w| is_gate(w)) {
+        return Err("A gated layer (swiglu, geglu, reglu, glu, bilinear) is not trained here: the page keeps one weight array per layer. Net's t_rain< trains it (libs/Net).".into());
     }
     let sizes: Vec<usize> = words.iter().filter_map(|w| w.parse().ok()).collect();
     match (sizes.first(), words.len() >= 2 && words[words.len() - 2..] == ["3", "softmax"]) {

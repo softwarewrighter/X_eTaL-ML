@@ -80,10 +80,12 @@ fn a_typed_spec_is_expanded_and_counted() {
 
 #[test]
 fn a_bad_spec_is_refused_with_the_macros_message() {
-    let e = typed("2 8 swish 3").unwrap_err();
-    assert!(e.contains("not a size, an activation") && e.contains("swish"), "{e}");
+    let e = typed("2 8 prelu 3").unwrap_err();
+    assert!(e.contains("not a size, an activation") && e.contains("prelu"), "{e}");
     // A gate word makes a gated layer: two weight arrays, W then V.
     assert_eq!(weight_names("2 8 swiglu 3 softmax"), "w1 v1 w2");
+    assert_eq!(weight_names("2 8 swiglu:1.5 4 bilinear 3 softmax"), "w1 v1 w2 v2 w3", "a gate with its setting, and bilinear");
+    assert!(typed("2 8 leaky:0.2 4 bilinear 3 softmax").is_ok(), "the new words expand on the page");
     assert!(typed("2 8 swiglu 3 softmax").unwrap().expansion.contains("act:s_ilu"));
     assert_eq!(typed("2 8 swiglu 3 softmax").unwrap().params, 2 * 3 * 8 + 9 * 3);
     assert!(trainable("2 8 swiglu 3 softmax").unwrap_err().contains("gated"));

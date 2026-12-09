@@ -1,0 +1,74 @@
+#!/usr/bin/env xetal
+# Net: the words with a parameter (leaky:0.2, elu:0.5, swish:1.5,
+# swiglu:1.5; leaky and elu and swish alone take 0.01, 1.0 and 1.0),
+# geluErf and the bilinear gate: the macro's network against
+# Activations by hand, every written gradient against central
+# differences, two networks trained by Adam; checked with Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"k:" u_se< "Check"
+X := 5 3 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4
+Y := 3 nn:o_neHot 1 3 2 2 1
+w1 := 4 5 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0 0.1 0.2 0.3 -0.4
+v1 := 4 5 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35
+w2 := 6 4 r_eshape 1.0 -1.0 0.5 0.5 -0.25 2.0 0.0 0.1 0.7
+w3 := 5 3 r_eshape 0.2 -0.6 0.9 -0.1 0.4
+w0 := 6 3 r_eshape 0.3 -0.2 0.7 0.1
+# Activations' gated layers take no bias: Net's arrays have theirs as
+# the last row, so by hand the input gets a column of ones.
+u:o_nes := { x -> x c_at_2 ((t_ally x) c_at 1) r_eshape 1.0 }
+### The forward pass
+u:n_k := "3 5 leaky:0.2 3 softmax" net:n_etwork< "w1 w0"
+u:n_d := "3 5 leaky 3 softmax" net:n_etwork< "w1 w0"
+u:n_e := "3 5 geluErf 3 softmax" net:n_etwork< "w1 w0"
+u:n_b := "3 5 bilinear 3 softmax" net:n_etwork< "w1 v1 w0"
+u:n_s := "3 5 swiglu:1.5 3 softmax" net:n_etwork< "w1 v1 w0"
+u:n_w := "3 5 swiglu 3 softmax" net:n_etwork< "w1 v1 w0"
+f1 := "leaky:0.2 is 0.2 act:l_eaky" k:t_est (u:n_k X) k:n_ear nn:s_oftmax (0.2 act:l_eaky X nn:d_ense w1) nn:d_ense w0
+f2 := "leaky alone is its slope 0.01" k:t_est (u:n_d X) k:n_ear nn:s_oftmax (0.01 act:l_eaky X nn:d_ense w1) nn:d_ense w0
+f3 := "geluErf is act:g_eluErf" k:t_est (u:n_e X) k:n_ear nn:s_oftmax (act:g_eluErf X nn:d_ense w1) nn:d_ense w0
+f4 := "bilinear is act:b_ilinear" k:t_est (u:n_b X) k:n_ear nn:s_oftmax ((w1, v1) act:b_ilinear u:o_nes X) nn:d_ense w0
+f5 := "swiglu:1.5 is act:s_wigluBeta" k:t_est (u:n_s X) k:n_ear nn:s_oftmax ((1.5, w1, v1) act:s_wigluBeta u:o_nes X) nn:d_ense w0
+f6 := "swiglu alone is still act:s_wiglu" k:t_est (u:n_w X) k:n_ear nn:s_oftmax ((w1, v1) act:s_wiglu u:o_nes X) nn:d_ense w0
+### The gradients against central differences
+"u:g_a X Y" net:g_radient< "3 5 leaky:0.2 4 elu 3 softmax"
+"u:g_b X Y" net:g_radient< "3 5 bilinear 4 swish:1.5 3 softmax"
+"u:g_c X Y" net:g_radient< "3 5 swiglu:1.5 4 geluErf 3 softmax"
+"u:g_d X Y" net:g_radient< "3 5 elu:0.5 4 leaky 3 softmax"
+# Each network's loss of all its weights as one flat vector t (the
+# arrays' items in order), and the central difference by each item,
+# (L(t + e) - L(t - e)) / 2e, against the written gradients, flat, to
+# 1e-7 as tests/gradients.xtl has them.
+u:p_art := { (o, r, c) t -> (r c_at c) r_eshape (r * c) t_ake o d_rop t }
+u:l_a := { t -> Y nn:c_rossEntropy nn:s_oftmax (1.0 act:e_lu (0.2 act:l_eaky X nn:d_ense (0, 4, 5) u:p_art t) nn:d_ense (20, 6, 4) u:p_art t) nn:d_ense (44, 5, 3) u:p_art t }
+u:l_b := { t -> Y nn:c_rossEntropy nn:s_oftmax (1.5 act:s_wish (((0, 4, 5) u:p_art t, (20, 4, 5) u:p_art t) act:b_ilinear u:o_nes X) nn:d_ense (40, 6, 4) u:p_art t) nn:d_ense (64, 5, 3) u:p_art t }
+u:l_c := { t -> Y nn:c_rossEntropy nn:s_oftmax (act:g_eluErf (((1.5, (0, 4, 5) u:p_art t, (20, 4, 5) u:p_art t)) act:s_wigluBeta u:o_nes X) nn:d_ense (40, 6, 4) u:p_art t) nn:d_ense (64, 5, 3) u:p_art t }
+u:l_d := { t -> Y nn:c_rossEntropy nn:s_oftmax (0.01 act:l_eaky (0.5 act:e_lu X nn:d_ense (0, 4, 5) u:p_art t) nn:d_ense (20, 6, 4) u:p_art t) nn:d_ense (44, 5, 3) u:p_art t }
+e := 0.00001
+u:b_ump := { t i -> e * f_loat i = r_ange t_ally t }
+u:g_ap := { g f -> 'm_ax r_/ a_bs g - f }
+u:c_entral := { f_ t -> '{ i -> ((f_ t + t u:b_ump i) - f_ t - t u:b_ump i) / 2.0 * e } e_ach r_ange t_ally t }
+(a1, a2, a3) := u:g_a (w1, w2, w3)
+(b1, b2, b3, b4) := u:g_b (w1, v1, w2, w3)
+(c1, c2, c3, c4) := u:g_c (w1, v1, w2, w3)
+(d1, d2, d3) := u:g_d (w1, w2, w3)
+g1 := "leaky:0.2 then elu" k:t_est k:t_rue 0.0000001 > ((r_avel a1) c_at (r_avel a2) c_at r_avel a3) u:g_ap 'u:l_a u:c_entral (r_avel w1) c_at (r_avel w2) c_at r_avel w3
+g2 := "bilinear then swish:1.5" k:t_est k:t_rue 0.0000001 > ((r_avel b1) c_at (r_avel b2) c_at (r_avel b3) c_at r_avel b4) u:g_ap 'u:l_b u:c_entral (r_avel w1) c_at (r_avel v1) c_at (r_avel w2) c_at r_avel w3
+g3 := "swiglu:1.5 then geluErf" k:t_est k:t_rue 0.0000001 > ((r_avel c1) c_at (r_avel c2) c_at (r_avel c3) c_at r_avel c4) u:g_ap 'u:l_c u:c_entral (r_avel w1) c_at (r_avel v1) c_at (r_avel w2) c_at r_avel w3
+g4 := "elu:0.5 then leaky" k:t_est k:t_rue 0.0000001 > ((r_avel d1) c_at (r_avel d2) c_at r_avel d3) u:g_ap 'u:l_d u:c_entral (r_avel w1) c_at (r_avel w2) c_at r_avel w3
+### Trained by Adam: the loss falls by half in 100 steps
+lr := 0.05
+"u:t_b X Y lr" net:t_rain< "3 5 bilinear 3 softmax"
+"u:t_s X Y lr" net:t_rain< "3 5 swiglu:1.5 3 softmax"
+sb := @ net:s_tate< "w1 v1 w0"
+ss := @ net:s_tate< "w1 v1 w0"
+(p1, p2, p3, _, _, _, _, _, _, _) := 100 'u:t_b p_ower sb
+(q1, q2, q3, _, _, _, _, _, _, _) := 100 'u:t_s p_ower ss
+u:l_oss := { f_ -> Y nn:c_rossEntropy f_ X }
+u:b_after := "3 5 bilinear 3 softmax" net:n_etwork< "p1 p2 p3"
+u:s_after := "3 5 swiglu:1.5 3 softmax" net:n_etwork< "q1 q2 q3"
+t1 := "bilinear: the loss falls by half" k:t_est k:t_rue (u:l_oss 'u:b_after) < 0.5 * u:l_oss 'u:n_b
+t2 := "swiglu:1.5: the loss falls by half" k:t_est k:t_rue (u:l_oss 'u:s_after) < 0.5 * u:l_oss 'u:n_s
+k:r_eport f1 k:a_nd f2 k:a_nd f3 k:a_nd f4 k:a_nd f5 k:a_nd f6 k:a_nd g1 k:a_nd g2 k:a_nd g3 k:a_nd g4 k:a_nd t1 k:a_nd t2

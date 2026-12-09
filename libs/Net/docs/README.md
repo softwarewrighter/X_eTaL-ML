@@ -28,12 +28,17 @@ A spec is a list of words, the input's size first:
 | ---- | ----- |
 | the first number | how many inputs an example has |
 | a later number | a dense layer with that many outputs (`nn:d_ense`), using the next weight array |
-| `swiglu`, `geglu`, `reglu`, `glu` right after a later number | that layer gated: two weight arrays, W then V, and silu, gelu, relu or sigmoid of x W times x V (see Gated layers) |
-| `relu`, `sigmoid`, `tanh`, `softplus`, `silu`, `gelu`, `mish`, `selu`, `hardSigmoid`, `hardSwish` | that function of Activations (`act:r_elu`, `act:g_elu`, ...), applied to the layer before |
+| `swiglu`, `geglu`, `reglu`, `glu`, `bilinear` right after a later number | that layer gated: two weight arrays, W then V, and silu, gelu, relu, sigmoid or nothing of x W times x V (see Gated layers) |
+| `relu`, `sigmoid`, `tanh`, `softplus`, `silu`, `gelu`, `geluErf`, `mish`, `selu`, `leaky`, `elu`, `swish`, `hardSigmoid`, `hardSwish` | that function of Activations (`act:r_elu`, `act:g_elu`, ...), applied to the layer before |
 | `softmax`, `logSoftmax` | that function of NN, along each row |
 
-An activation with a setting (leaky ReLU's slope, Swish's beta, ELU's
-alpha, PReLU's slopes) is not a word: write that layer by hand.
+Four words take a setting after a colon, one number: `leaky:0.2`
+(leaky ReLU's slope below 0, `0.2 act:l_eaky`), `elu:0.5` (ELU's
+alpha), `swish:1.5` (Swish's beta) and `swiglu:1.5` (SwiGLU with
+swish of that beta on its gate, `act:s_wigluBeta`). Without one,
+`leaky` is 0.01 (PyTorch's) and the others 1.0, so `swish` is `silu`
+and `swiglu` is SwiGLU. PReLU, whose slopes are learned, is not a
+word: write that layer by hand.
 
 A dense layer's weights are one array, as NN keeps them: from m inputs
 to n outputs it is m + 1 by n, the bias its last row.
@@ -131,9 +136,10 @@ the macro's function gives the same numbers as the hand-written one.
 A wrong spec is refused when the program is compiled, at the call:
 
 ```
-error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu mish selu hardSigmoid hardSwish softmax logSoftmax) or a gate (swiglu geglu reglu glu): swish
+error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish softmax logSoftmax) or a gate (swiglu geglu reglu glu bilinear): prelu
 error[bad-macro-argument]: name one weight array per dense layer, two (W, then V) per gated one: 2 for this spec, 1 given
-error[bad-macro-argument]: a gate (swiglu geglu reglu glu) comes right after a layer's size: swiglu
+error[bad-macro-argument]: a gate (swiglu geglu reglu glu bilinear) comes right after a layer's size: swiglu
+error[bad-macro-argument]: a parameter is one number after a colon, and only leaky elu swish swiglu take one: relu:0.3
 ```
 
 ## Training
@@ -192,10 +198,12 @@ written training steps equal the hand-written ones of the
 
 A gate word after a layer's size makes the layer gated, as
 [Activations](../../Activations/docs/README.md)' gated layers are
-(GLU, Dauphin et al. 2017; ReGLU, GEGLU and SwiGLU, Shazeer 2020): two
-weight arrays, W and V, each inputs + 1 by the size given (Net keeps a
-bias row in each, as in every layer), and act(x W) * (x V), with silu
-for `swiglu`, gelu for `geglu`, relu for `reglu` and sigmoid for `glu`.
+(GLU, Dauphin et al. 2017; ReGLU, GEGLU, SwiGLU and the bilinear
+layer, Shazeer 2020): two weight arrays, W and V, each inputs + 1 by
+the size given (Net keeps a bias row in each, as in every layer), and
+act(x W) * (x V), with silu for `swiglu` (swish of beta b for
+`swiglu:b`), gelu for `geglu`, relu for `reglu`, sigmoid for `glu`
+and none for `bilinear`, (x W) * (x V).
 Name W then V for it (`"2 8 swiglu 3 softmax" net:n_etwork< "w1 v1
 w2"`); `net:m_odel<` reads V from `data/prefixKv.txt`. The forward
 function writes the layer as a small function of its input:
@@ -225,6 +233,17 @@ tanh then swiglu; a SwiGLU network on the spiral, 400 steps by each
 optimizer (the loss 1.11 to 0.0018 by Adam, 0.0024 by AdamW, 0.085 by
 Muon; one seed, no claim); four layers with a long state; the counts
 and a model read from files.
+
+`../tests/words.xtl` checks the words with a setting, `geluErf` and
+`bilinear`, 12 times: each network against Activations by hand
+(`leaky:0.2` is `0.2 act:l_eaky`, `leaky` alone 0.01, `bilinear` is
+`act:b_ilinear`, `swiglu:1.5` is `act:s_wigluBeta`, `swiglu` alone
+still `act:s_wiglu`); every written gradient against central
+differences, to 1e-7, for leaky:0.2 then elu, bilinear then swish:1.5,
+swiglu:1.5 then geluErf, and elu:0.5 then leaky; a bilinear and a
+swiglu:1.5 network trained by Adam, the loss halved in 100 steps.
+`../tests/bad-param.xtl` and `../tests/bad-number.xtl` are the
+refusals.
 
 ## Optimizers
 
