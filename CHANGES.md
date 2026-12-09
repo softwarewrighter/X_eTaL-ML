@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-09
 
+- 10:52 `docs` muon-vs-adamw's catalog screenshot (just screenshots muon-vs-adamw; the site build wants one for a live demo); agentrail begin step 8 (glu-family) was committed as 5da89fb
 - 10:42 `fix` the ML timeline's Muon entry gets its row in docs/ml-timeline-sources.md (the timeline's test every_event_has_its_source failed the site build)
 - 10:39 `plan` arena next (the user): Saga 11's six steps inserted after muon-vs-adamw as agentrail steps 8 to 13 (glu-family, net-knobs, arena, arena-3d, arena-custom, activations-more), Saga 8's last four now 14 to 17
 - 10:37 `chore` agentrail complete step 7 (muon-vs-adamw)
