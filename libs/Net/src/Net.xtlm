@@ -319,8 +319,7 @@ m:g_radient< := { what spec ->
   Dn := "D" h:n_ames r
   Gn := "G" h:s_yms sx
   (Zn, Un, Qn, Hn, En) := h:g_ateNames ws
-  w := []G_ENSYM "w"
-  (d_isclose 1 s_elect nm) c_at " := { " c_at w c_at " ->\n  " c_at (h:t_uple Wn) c_at " := " c_at w c_at "\n" c_at ((Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, 1 d_rop nm)) c_at "  " c_at (h:t_uple Gn) c_at "\n}"
+  (d_isclose 1 s_elect nm) c_at " := { " c_at (h:t_uple Wn) c_at " ->\n" c_at ((Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, 1 d_rop nm)) c_at "  " c_at (h:t_uple Gn) c_at "\n}"
 }
 
 ## The optimizer word of a training step's left side ws (the words
@@ -352,9 +351,7 @@ h:t_rainWrong := { ws ->
 ## keeps the same state: Adam's and AdamW's averages, or for Muon's
 ## matrices the momentum in M (V's rows there stay zero). A gated
 ## layer's two arrays are moved alike. The spec must end in softmax.
-## Every name it binds is fresh. The state is one parameter, taken apart
-## on the body's first line: a lambda's parameter tuple cannot span two
-## lines, and a long one is laid out on two (ask M21).
+## Every name it binds is fresh.
 ## uses: parsed
 m:t_rain< := { what spec ->
   ws := h:w_ords spec
@@ -380,8 +377,7 @@ m:t_rain< := { what spec ->
   state := "(" c_at (h:j_oin '{ l -> (Wn h:n_th l) c_at ", " } m_ap ra) c_at (h:j_oin '{ l -> (Mn h:n_th l) c_at ", " } m_ap ra) c_at (h:j_oin '{ l -> (Vn h:n_th l) c_at ", " } m_ap ra) c_at k c_at ")"
   split := (0 + "muon" m_atch h:o_pt nm) * (h:l_ayerOf g) < L
   steps := (Wn, Mn, Vn, Gn) h:s_teps (lr, n, sx, nm, split)
-  st := []G_ENSYM "s"
-  (d_isclose 1 s_elect nm) c_at " := { " c_at st c_at " ->\n  " c_at state c_at " := " c_at st c_at "\n" c_at ((Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, 1 d_rop 3 t_ake nm)) c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n" c_at steps c_at "}"
+  (d_isclose 1 s_elect nm) c_at " := { " c_at state c_at " ->\n" c_at ((Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, 1 d_rop 3 t_ake nm)) c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n" c_at steps c_at "}"
 }
 
 ## The optimizer's lines (h:a_damSteps or h:o_ptSteps) for the left

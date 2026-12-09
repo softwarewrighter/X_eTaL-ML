@@ -16,8 +16,7 @@ y := 1 2 2 1
 Y := 2 nn:o_neHot y
 lr := 0.05
 wd := 0.01
-u:a_dam := { g20:s ->
-  (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) := g20:s
+u:a_dam := { (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) ->
   g8:A0 := X
   g9:A1 := act:t_anh g8:A0 nn:d_ense g1:W1
   g10:A2 := nn:s_oftmax g9:A1 nn:d_ense g2:W2
@@ -34,35 +33,33 @@ u:a_dam := { g20:s ->
     ^ 0.5, g2:W2 - lr * (g17:m2 / 1.0 - 0.9 ^ g15:n) / 0.00000001 + (g19:v2 / 1.0 - 0.999 ^ g15:n)
     ^ 0.5, g16:m1, g17:m2, g18:v1, g19:v2, g15:n)
 }
-u:a_damW := { g48:s ->
-  (g21:W1, g22:W2, g23:M1, g24:M2, g25:V1, g26:V2, g27:k) := g48:s
-  g28:A0 := X
-  g29:A1 := act:t_anh g28:A0 nn:d_ense g21:W1
-  g30:A2 := nn:s_oftmax g29:A1 nn:d_ense g22:W2
-  g32:D2 := (g30:A2 - Y) / f_loat t_ally X
-  g31:D1 := (g32:D2 '+ '* i_nner o_\ -1 d_rop g22:W2) * 1.0 - g29:A1 * g29:A1
-  g33:G1 := (o_\ g28:A0 c_at_2 ((t_ally g28:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g31:D1
-  g34:G2 := (o_\ g29:A1 c_at_2 ((t_ally g29:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g32:D2
-  g35:n := 1.0 + g27:k
-  (g36:o1, g38:p1, g40:q1) := (lr, wd, g35:n) opt:a_damW (g21:W1, g23:M1, g25:V1, g33:G1)
-  (g37:o2, g39:p2, g41:q2) := (lr, wd, g35:n) opt:a_damW (g22:W2, g24:M2, g26:V2, g34:G2)
-  (g36:o1, g37:o2, g38:p1, g39:p2, g40:q1, g41:q2, g35:n)
+u:a_damW := { (g20:W1, g21:W2, g22:M1, g23:M2, g24:V1, g25:V2, g26:k) ->
+  g27:A0 := X
+  g28:A1 := act:t_anh g27:A0 nn:d_ense g20:W1
+  g29:A2 := nn:s_oftmax g28:A1 nn:d_ense g21:W2
+  g31:D2 := (g29:A2 - Y) / f_loat t_ally X
+  g30:D1 := (g31:D2 '+ '* i_nner o_\ -1 d_rop g21:W2) * 1.0 - g28:A1 * g28:A1
+  g32:G1 := (o_\ g27:A0 c_at_2 ((t_ally g27:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g30:D1
+  g33:G2 := (o_\ g28:A1 c_at_2 ((t_ally g28:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g31:D2
+  g34:n := 1.0 + g26:k
+  (g35:o1, g37:p1, g39:q1) := (lr, wd, g34:n) opt:a_damW (g20:W1, g22:M1, g24:V1, g32:G1)
+  (g36:o2, g38:p2, g40:q2) := (lr, wd, g34:n) opt:a_damW (g21:W2, g23:M2, g25:V2, g33:G2)
+  (g35:o1, g36:o2, g37:p1, g38:p2, g39:q1, g40:q2, g34:n)
 }
-u:m_uon := { g76:s ->
-  (g49:W1, g50:W2, g51:M1, g52:M2, g53:V1, g54:V2, g55:k) := g76:s
-  g56:A0 := X
-  g57:A1 := act:t_anh g56:A0 nn:d_ense g49:W1
-  g58:A2 := nn:s_oftmax g57:A1 nn:d_ense g50:W2
-  g60:D2 := (g58:A2 - Y) / f_loat t_ally X
-  g59:D1 := (g60:D2 '+ '* i_nner o_\ -1 d_rop g50:W2) * 1.0 - g57:A1 * g57:A1
-  g61:G1 := (o_\ g56:A0 c_at_2 ((t_ally g56:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g59:D1
-  g62:G2 := (o_\ g57:A1 c_at_2 ((t_ally g57:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g60:D2
-  g63:n := 1.0 + g55:k
-  (g64:o1, g66:p1) := (lr, wd) opt:m_uon (-1 d_rop g49:W1, -1 d_rop g51:M1, -1 d_rop g61:G1)
-  (g70:b1, g72:c1, g74:e1) := (lr, wd, g63:n) opt:a_damW (-1 t_ake g49:W1, -1 t_ake g51:M1, -1 t_ake g53:V1, -1 t_ake g61:G1)
-  (g65:o2, g67:p2, g69:q2) := (lr, wd, g63:n) opt:a_damW (g50:W2, g52:M2, g54:V2, g62:G2)
-  (g64:o1 c_at g70:b1, g65:o2, g66:p1 c_at g72:c1, g67:p2, (-1 d_rop g53:V1)
-    c_at g74:e1, g69:q2, g63:n)
+u:m_uon := { (g47:W1, g48:W2, g49:M1, g50:M2, g51:V1, g52:V2, g53:k) ->
+  g54:A0 := X
+  g55:A1 := act:t_anh g54:A0 nn:d_ense g47:W1
+  g56:A2 := nn:s_oftmax g55:A1 nn:d_ense g48:W2
+  g58:D2 := (g56:A2 - Y) / f_loat t_ally X
+  g57:D1 := (g58:D2 '+ '* i_nner o_\ -1 d_rop g48:W2) * 1.0 - g55:A1 * g55:A1
+  g59:G1 := (o_\ g54:A0 c_at_2 ((t_ally g54:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g57:D1
+  g60:G2 := (o_\ g55:A1 c_at_2 ((t_ally g55:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g58:D2
+  g61:n := 1.0 + g53:k
+  (g62:o1, g64:p1) := (lr, wd) opt:m_uon (-1 d_rop g47:W1, -1 d_rop g49:M1, -1 d_rop g59:G1)
+  (g68:b1, g70:c1, g72:e1) := (lr, wd, g61:n) opt:a_damW (-1 t_ake g47:W1, -1 t_ake g49:M1, -1 t_ake g51:V1, -1 t_ake g59:G1)
+  (g63:o2, g65:p2, g67:q2) := (lr, wd, g61:n) opt:a_damW (g48:W2, g50:M2, g52:V2, g60:G2)
+  (g62:o1 c_at g68:b1, g63:o2, g64:p1 c_at g70:c1, g65:p2, (-1 d_rop g51:V1)
+    c_at g72:e1, g67:q2, g61:n)
 }
 w1 := (f_loat (3 4 r_eshape r_oll! 12 r_eshape 201) - 101) / 100.0
 w2 := (f_loat (5 2 r_eshape r_oll! 10 r_eshape 201) - 101) / 100.0
@@ -71,10 +68,10 @@ s0 := ((w1, w2, 0.0 * w1, 0.0 * w2, 0.0 * w1, 0.0 * w2, 0.0))
 (a1, a2, _, _, _, _, _) := 300 'u:a_dam p_ower s0
 (b1, b2, _, _, _, _, _) := 300 'u:a_damW p_ower s0
 (c1, c2, _, _, _, _, _) := 300 'u:m_uon p_ower s0
-u:b_efore := ({ g77:x -> nn:s_oftmax (act:t_anh g77:x nn:d_ense w1) nn:d_ense w2 })
-u:a_dam300 := ({ g78:x -> nn:s_oftmax (act:t_anh g78:x nn:d_ense a1) nn:d_ense a2 })
-u:a_damW300 := ({ g79:x -> nn:s_oftmax (act:t_anh g79:x nn:d_ense b1) nn:d_ense b2 })
-u:m_uon300 := ({ g80:x -> nn:s_oftmax (act:t_anh g80:x nn:d_ense c1) nn:d_ense c2 })
+u:b_efore := ({ g74:x -> nn:s_oftmax (act:t_anh g74:x nn:d_ense w1) nn:d_ense w2 })
+u:a_dam300 := ({ g75:x -> nn:s_oftmax (act:t_anh g75:x nn:d_ense a1) nn:d_ense a2 })
+u:a_damW300 := ({ g76:x -> nn:s_oftmax (act:t_anh g76:x nn:d_ense b1) nn:d_ense b2 })
+u:m_uon300 := ({ g77:x -> nn:s_oftmax (act:t_anh g77:x nn:d_ense c1) nn:d_ense c2 })
 # The loss before, then after 300 steps of Adam, AdamW and Muon.
 (Y nn:c_rossEntropy u:b_efore X) c_at (Y nn:c_rossEntropy u:a_dam300 X) c_at (Y nn:c_rossEntropy u:a_damW300 X) c_at Y nn:c_rossEntropy u:m_uon300 X
 # The classes each reads after, and its accuracy.

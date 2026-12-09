@@ -42,8 +42,7 @@ u:m_uon := { (W1, W2, M1, M2, V1, V2, k) ->
   (o1 c_at b1, w2, p1 c_at c1, m2, (-1 d_rop V1) c_at e1, v2, t)
 }
 # By the macro, from the spec.
-u:a_damWMacro := { g28:s ->
-  (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) := g28:s
+u:a_damWMacro := { (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) ->
   g8:A0 := X
   g9:A1 := act:t_anh g8:A0 nn:d_ense g1:W1
   g10:A2 := nn:s_oftmax g9:A1 nn:d_ense g2:W2
@@ -56,57 +55,54 @@ u:a_damWMacro := { g28:s ->
   (g17:o2, g19:p2, g21:q2) := (lr, wd, g15:n) opt:a_damW (g2:W2, g4:M2, g6:V2, g14:G2)
   (g16:o1, g17:o2, g18:p1, g19:p2, g20:q1, g21:q2, g15:n)
 }
-u:m_uonMacro := { g56:s ->
-  (g29:W1, g30:W2, g31:M1, g32:M2, g33:V1, g34:V2, g35:k) := g56:s
-  g36:A0 := X
-  g37:A1 := act:t_anh g36:A0 nn:d_ense g29:W1
-  g38:A2 := nn:s_oftmax g37:A1 nn:d_ense g30:W2
-  g40:D2 := (g38:A2 - Y) / f_loat t_ally X
-  g39:D1 := (g40:D2 '+ '* i_nner o_\ -1 d_rop g30:W2) * 1.0 - g37:A1 * g37:A1
-  g41:G1 := (o_\ g36:A0 c_at_2 ((t_ally g36:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g39:D1
-  g42:G2 := (o_\ g37:A1 c_at_2 ((t_ally g37:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g40:D2
-  g43:n := 1.0 + g35:k
-  (g44:o1, g46:p1) := (lr, wd) opt:m_uon (-1 d_rop g29:W1, -1 d_rop g31:M1, -1 d_rop g41:G1)
-  (g50:b1, g52:c1, g54:e1) := (lr, wd, g43:n) opt:a_damW (-1 t_ake g29:W1, -1 t_ake g31:M1, -1 t_ake g33:V1, -1 t_ake g41:G1)
-  (g45:o2, g47:p2, g49:q2) := (lr, wd, g43:n) opt:a_damW (g30:W2, g32:M2, g34:V2, g42:G2)
-  (g44:o1 c_at g50:b1, g45:o2, g46:p1 c_at g52:c1, g47:p2, (-1 d_rop g33:V1)
-    c_at g54:e1, g49:q2, g43:n)
+u:m_uonMacro := { (g28:W1, g29:W2, g30:M1, g31:M2, g32:V1, g33:V2, g34:k) ->
+  g35:A0 := X
+  g36:A1 := act:t_anh g35:A0 nn:d_ense g28:W1
+  g37:A2 := nn:s_oftmax g36:A1 nn:d_ense g29:W2
+  g39:D2 := (g37:A2 - Y) / f_loat t_ally X
+  g38:D1 := (g39:D2 '+ '* i_nner o_\ -1 d_rop g29:W2) * 1.0 - g36:A1 * g36:A1
+  g40:G1 := (o_\ g35:A0 c_at_2 ((t_ally g35:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g38:D1
+  g41:G2 := (o_\ g36:A1 c_at_2 ((t_ally g36:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g39:D2
+  g42:n := 1.0 + g34:k
+  (g43:o1, g45:p1) := (lr, wd) opt:m_uon (-1 d_rop g28:W1, -1 d_rop g30:M1, -1 d_rop g40:G1)
+  (g49:b1, g51:c1, g53:e1) := (lr, wd, g42:n) opt:a_damW (-1 t_ake g28:W1, -1 t_ake g30:M1, -1 t_ake g32:V1, -1 t_ake g40:G1)
+  (g44:o2, g46:p2, g48:q2) := (lr, wd, g42:n) opt:a_damW (g29:W2, g31:M2, g33:V2, g41:G2)
+  (g43:o1 c_at g49:b1, g44:o2, g45:p1 c_at g51:c1, g46:p2, (-1 d_rop g32:V1)
+    c_at g53:e1, g48:q2, g42:n)
 }
-u:a_damMacro := { g76:s ->
-  (g57:W1, g58:W2, g59:M1, g60:M2, g61:V1, g62:V2, g63:k) := g76:s
-  g64:A0 := X
-  g65:A1 := act:t_anh g64:A0 nn:d_ense g57:W1
-  g66:A2 := nn:s_oftmax g65:A1 nn:d_ense g58:W2
-  g68:D2 := (g66:A2 - Y) / f_loat t_ally X
-  g67:D1 := (g68:D2 '+ '* i_nner o_\ -1 d_rop g58:W2) * 1.0 - g65:A1 * g65:A1
-  g69:G1 := (o_\ g64:A0 c_at_2 ((t_ally g64:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g67:D1
-  g70:G2 := (o_\ g65:A1 c_at_2 ((t_ally g65:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g68:D2
-  g71:n := 1.0 + g63:k
-  g72:m1 := (0.9 * g59:M1) + 0.1 * g69:G1
-  g74:v1 := (0.999 * g61:V1) + 0.001 * g69:G1 * g69:G1
-  g73:m2 := (0.9 * g60:M2) + 0.1 * g70:G2
-  g75:v2 := (0.999 * g62:V2) + 0.001 * g70:G2 * g70:G2
-  (g57:W1 - lr * (g72:m1 / 1.0 - 0.9 ^ g71:n) / 0.00000001 + (g74:v1 / 1.0 - 0.999 ^ g71:n)
-    ^ 0.5, g58:W2 - lr * (g73:m2 / 1.0 - 0.9 ^ g71:n) / 0.00000001 + (g75:v2 / 1.0 - 0.999 ^ g71:n)
-    ^ 0.5, g72:m1, g73:m2, g74:v1, g75:v2, g71:n)
+u:a_damMacro := { (g55:W1, g56:W2, g57:M1, g58:M2, g59:V1, g60:V2, g61:k) ->
+  g62:A0 := X
+  g63:A1 := act:t_anh g62:A0 nn:d_ense g55:W1
+  g64:A2 := nn:s_oftmax g63:A1 nn:d_ense g56:W2
+  g66:D2 := (g64:A2 - Y) / f_loat t_ally X
+  g65:D1 := (g66:D2 '+ '* i_nner o_\ -1 d_rop g56:W2) * 1.0 - g63:A1 * g63:A1
+  g67:G1 := (o_\ g62:A0 c_at_2 ((t_ally g62:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g65:D1
+  g68:G2 := (o_\ g63:A1 c_at_2 ((t_ally g63:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g66:D2
+  g69:n := 1.0 + g61:k
+  g70:m1 := (0.9 * g57:M1) + 0.1 * g67:G1
+  g72:v1 := (0.999 * g59:V1) + 0.001 * g67:G1 * g67:G1
+  g71:m2 := (0.9 * g58:M2) + 0.1 * g68:G2
+  g73:v2 := (0.999 * g60:V2) + 0.001 * g68:G2 * g68:G2
+  (g55:W1 - lr * (g70:m1 / 1.0 - 0.9 ^ g69:n) / 0.00000001 + (g72:v1 / 1.0 - 0.999 ^ g69:n)
+    ^ 0.5, g56:W2 - lr * (g71:m2 / 1.0 - 0.9 ^ g69:n) / 0.00000001 + (g73:v2 / 1.0 - 0.999 ^ g69:n)
+    ^ 0.5, g70:m1, g71:m2, g72:v1, g73:v2, g69:n)
 }
-u:d_efault := { g96:s ->
-  (g77:W1, g78:W2, g79:M1, g80:M2, g81:V1, g82:V2, g83:k) := g96:s
-  g84:A0 := X
-  g85:A1 := act:t_anh g84:A0 nn:d_ense g77:W1
-  g86:A2 := nn:s_oftmax g85:A1 nn:d_ense g78:W2
-  g88:D2 := (g86:A2 - Y) / f_loat t_ally X
-  g87:D1 := (g88:D2 '+ '* i_nner o_\ -1 d_rop g78:W2) * 1.0 - g85:A1 * g85:A1
-  g89:G1 := (o_\ g84:A0 c_at_2 ((t_ally g84:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g87:D1
-  g90:G2 := (o_\ g85:A1 c_at_2 ((t_ally g85:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g88:D2
-  g91:n := 1.0 + g83:k
-  g92:m1 := (0.9 * g79:M1) + 0.1 * g89:G1
-  g94:v1 := (0.999 * g81:V1) + 0.001 * g89:G1 * g89:G1
-  g93:m2 := (0.9 * g80:M2) + 0.1 * g90:G2
-  g95:v2 := (0.999 * g82:V2) + 0.001 * g90:G2 * g90:G2
-  (g77:W1 - lr * (g92:m1 / 1.0 - 0.9 ^ g91:n) / 0.00000001 + (g94:v1 / 1.0 - 0.999 ^ g91:n)
-    ^ 0.5, g78:W2 - lr * (g93:m2 / 1.0 - 0.9 ^ g91:n) / 0.00000001 + (g95:v2 / 1.0 - 0.999 ^ g91:n)
-    ^ 0.5, g92:m1, g93:m2, g94:v1, g95:v2, g91:n)
+u:d_efault := { (g74:W1, g75:W2, g76:M1, g77:M2, g78:V1, g79:V2, g80:k) ->
+  g81:A0 := X
+  g82:A1 := act:t_anh g81:A0 nn:d_ense g74:W1
+  g83:A2 := nn:s_oftmax g82:A1 nn:d_ense g75:W2
+  g85:D2 := (g83:A2 - Y) / f_loat t_ally X
+  g84:D1 := (g85:D2 '+ '* i_nner o_\ -1 d_rop g75:W2) * 1.0 - g82:A1 * g82:A1
+  g86:G1 := (o_\ g81:A0 c_at_2 ((t_ally g81:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g84:D1
+  g87:G2 := (o_\ g82:A1 c_at_2 ((t_ally g82:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g85:D2
+  g88:n := 1.0 + g80:k
+  g89:m1 := (0.9 * g76:M1) + 0.1 * g86:G1
+  g91:v1 := (0.999 * g78:V1) + 0.001 * g86:G1 * g86:G1
+  g90:m2 := (0.9 * g77:M2) + 0.1 * g87:G2
+  g92:v2 := (0.999 * g79:V2) + 0.001 * g87:G2 * g87:G2
+  (g74:W1 - lr * (g89:m1 / 1.0 - 0.9 ^ g88:n) / 0.00000001 + (g91:v1 / 1.0 - 0.999 ^ g88:n)
+    ^ 0.5, g75:W2 - lr * (g90:m2 / 1.0 - 0.9 ^ g88:n) / 0.00000001 + (g92:v2 / 1.0 - 0.999 ^ g88:n)
+    ^ 0.5, g89:m1, g90:m2, g91:v1, g92:v2, g88:n)
 }
 w1 := 3 16 r_eshape 0.31 -0.42 0.17 0.05 -0.28 0.44 -0.13 0.36
 w2 := 17 3 r_eshape -0.21 0.33 0.08 -0.39 0.26

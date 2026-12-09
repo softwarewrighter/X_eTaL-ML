@@ -153,8 +153,7 @@ macro binds is fresh (`g1:W1`, ...), so the caller's `X`, `Y` and `lr`
 may be called anything, `n` or `k` included (`../tests/hygiene.xtl`):
 
 ```
-u:a_dam := { g20:s ->
-  (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) := g20:s
+u:a_dam := { (g1:W1, g2:W2, g3:M1, g4:M2, g5:V1, g6:V2, g7:k) ->
   g8:A0 := X
   g9:A1 := act:t_anh g8:A0 nn:d_ense g1:W1
   g10:A2 := nn:s_oftmax g9:A1 nn:d_ense g2:W2
@@ -170,10 +169,8 @@ u:a_dam := { g20:s ->
 }
 ```
 
-The state is a tuple, taken apart by name on the step's first line and
-given back whole (one parameter taken apart in the body, because a
-lambda's parameter tuple cannot span two lines and a long one is laid
-out on two: ask M21), each new value under a new name (X_eTaL binds each
+The state is a tuple, taken apart by name in the step's parameter and
+given back whole, each new value under a new name (X_eTaL binds each
 name once in its scope); `@ net:s_tate< "w1 w2"` writes the first, `(w1, w2,
 0.0 * w1, 0.0 * w2, 0.0 * w1, 0.0 * w2, 0.0)`. The lines left out are
 the second layer's averages and its moved weights. Each layer's
