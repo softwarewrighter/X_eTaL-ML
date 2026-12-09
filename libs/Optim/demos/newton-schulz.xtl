@@ -1,0 +1,38 @@
+#!/usr/bin/env xetal
+## How o_rtho evens out a matrix's directions, round by round: Muon's
+## five quintic Newton-Schulz steps on the muon demo's lopsided
+## gradient, with no SVD, only matrix products. Each round maps every
+## singular value s to a s + b s^3 + c s^5 (Jordan's a, b, c) and keeps
+## the singular vectors. Run with "just demo-lib Optim newton-schulz".
+
+"op:" u_se< "Optim"
+"mx:" u_se< "Matrix"
+"p:" u_se< "Plot"
+
+## The muon demo's 6 x 4 gradient: one strong rank-1 part, plus a part
+## a hundred times smaller.
+lu := 1.0 -2.0 0.5 1.5 -1.0 0.25
+rv := 0.5 1.0 -1.0 2.0
+k := f_loat r_ange 24
+G := (lu '* t_able rv) + 0.01 * 6 4 r_eshape s_in k * k
+u:r_ound := { a -> (f_loat f_loor 0.5 + 1000.0 * a) / 1000.0 }
+## The singular values after 0 to 5 rounds, a row each (0 rounds: only
+## divided by the matrix's size, so the largest is 1): the small ones
+## grow about 3.4 times a round, the large one swings about 1.
+## (Written out: e_ach gives one number a call, not a row, until
+## X_eTaL has nested arrays.)
+u:a_fter := { n -> mx:s_ingular (3.4445, -4.775, 2.0315, n) op:o_rthoWith G }
+S := 6 4 r_eshape (u:a_fter 0) c_at (u:a_fter 1) c_at (u:a_fter 2) c_at (u:a_fter 3) c_at (u:a_fter 4) c_at u:a_fter 5
+u:r_ound S
+## Drawn: each direction's strength against the rounds (T: a row a
+## direction).
+T := o_\ S
+r := f_loat (r_ange 6) - 1
+u:s_eries := { j -> e_nclose 2 6 r_eshape r c_at j s_elect T }
+_ := ("Round by round" "rounds" "singular value" "first" "second" "third" "fourth") p:f_unctionChart! (u:s_eries 1) c_at (u:s_eries 2) c_at (u:s_eries 3) c_at u:s_eries 4
+## What one round does to any singular value s in 0 .. 1.2: small ones
+## multiplied by about 3.4, the rest kept between about 0.7 and 1.2,
+## never exactly 1 (so o_rtho is about, not exactly, orthogonal).
+s := 101 p:l_inspace (0.0, 1.2)
+f := (3.4445 * s) + (-4.775 * s * s * s) + 2.0315 * s * s * s * s * s
+_ := ("One Newton-Schulz round" "singular value before" "after" "one round" "no change") p:f_unctionChart! (e_nclose 2 101 r_eshape s c_at f) c_at e_nclose 2 101 r_eshape s c_at s

@@ -143,6 +143,45 @@ The chart (drawn by the demo with Plot's `p:c_hart!`, this copy from
 `just demo-lib Optim muon`): the gradient (blue) is one spike and three
 near zero; after Muon (red) all four are about the same height.
 
+## How o_rtho evens them out, round by round
+
+Muon never computes an SVD. `o_rthoWith` divides the matrix by its
+size (so every singular value is at most 1), turns a tall matrix on
+its side, then repeats five times one round of matrix products:
+`A = X X'`, then `X = a X + (b A + c A A) X`, with Jordan's
+a = 3.4445, b = -4.775, c = 2.0315. A round keeps the matrix's
+directions (its singular vectors) and changes only their strengths:
+each strength s becomes a s + b s^3 + c s^5.
+
+What Muon orthogonalizes is not the momentum alone: `m_uonWith` first
+updates the momentum, M2 = 0.95 M + G, then orthogonalizes G + 0.95 M2
+(Nesterov's look-ahead).
+
+[`demos/newton-schulz.xtl`](../demos/newton-schulz.xtl) prints the
+muon demo's gradient's four strengths after each round, a row a round:
+
+| Rounds | The four singular values |
+| ------ | ------------------------ |
+| 0 (only divided by its size) | 1.0, 0.003, 0.002, 0.002 |
+| 1 | 0.701, 0.009, 0.007, 0.005 |
+| 2 | 1.114, 0.033, 0.023, 0.018 |
+| 3 | 0.721, 0.112, 0.078, 0.062 |
+| 4 | 1.09, 0.381, 0.265, 0.214 |
+| 5 | 1.064, 0.827, 0.696, 0.69 |
+
+The weak directions grow about 3.4 times a round; the strong one swings
+about 1 and stays near it. Five rounds stop short of equal, which
+Jordan found trains as well.
+
+![Each of the four singular values against rounds 0 to 5](newton-schulz-rounds.svg)
+
+Why: what one round does to any strength. Near 0 the curve is steep
+(a weak direction is multiplied by about 3.4); from about 0.3 on it
+stays between about 0.7 and 1.2. It never sits exactly on 1, so the
+result is about orthogonal, not exactly.
+
+![One round's map of a singular value, against the line of no change](newton-schulz-step.svg)
+
 ## Demos
 
 - [`demos/bowl.xtl`](../demos/bowl.xtl): a long narrow bowl, where
@@ -159,6 +198,11 @@ near zero; after Muon (red) all four are about the same height.
   RMS the same whatever the gradient's size. It also draws the
   singular values before and after as a chart (Plot's `p:c_hart!`): the
   gradient's one spike against Muon's nearly flat line.
+- [`demos/newton-schulz.xtl`](../demos/newton-schulz.xtl): `o_rtho`
+  round by round on the muon demo's gradient, its four singular values
+  after 0 to 5 Newton-Schulz rounds (the weak ones from 0.002 to 0.69,
+  the strong one swinging about 1), and one round's map of a singular
+  value, both drawn.
 - [`../../../demos/cnn-backprop`](../../../demos/cnn-backprop/README.md):
   CNN training's Adam on its filters, biases and dense weights.
 

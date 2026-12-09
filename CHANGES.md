@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-08
 
+- 18:38 `docs` Optim's newton-schulz demo shows o_rtho round by round (the four singular values after 0 to 5 rounds, and one round's map of a singular value, both drawn), with a reference section and the charts kept in libs/Optim/docs
 - 17:41 `docs` Optim's reference explains the muon demo in plain words (its four lines in a table) with its chart, drawn by the demo and kept as libs/Optim/docs/muon-chart.svg; the libraries site puts a reference's SVG images inline (site/build.rs), tested; Random and Bits linked from X_eTaL-libraries (no pin move) for step 7's seeded weights
 - 17:26 `chore` agentrail: step 7 (muon-vs-adamw) begun
 - 17:26 `feat` Optim's muon demo draws the gradient's singular values before and after o_rtho as a chart (Plot's p:c_hart!, shown with the output on the libraries site); its stderr baseline (the drawn file's line) reviewed and blessed
