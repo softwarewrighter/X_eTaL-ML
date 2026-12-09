@@ -2,10 +2,11 @@
 ## What Muon does to an update: a gradient nearly of rank 1 (one
 ## direction dominates, as Jordan found for transformers' updates),
 ## orthogonalized by five Newton-Schulz steps, every direction raised to
-## about the same size. Run with "just demo-lib Optim muon".
+## about the same size, printed and drawn. Run with "just demo-lib Optim muon".
 
 "op:" u_se< "Optim"
 "mx:" u_se< "Matrix"
+"p:" u_se< "Plot"
 
 ## A 6 x 4 gradient: a rank-1 part, plus a hundred times smaller part
 ## from a seed (sin(k k), as LoRA's s_eeded makes them).
@@ -22,6 +23,9 @@ u:r_ound mx:s_ingular op:o_rtho G
 ## Their SVD entropy, before and after (1 when all are equal): 0.0 (to
 ## three places) and 0.95.
 u:r_ound (op:s_vdEntropy mx:s_ingular G) c_at op:s_vdEntropy mx:s_ingular op:o_rtho G
+## The same as a picture: the four singular values before (one at 7.3,
+## three near 0) and after (all between 0.69 and 1.06).
+_ := ("Muon evens out directions" "direction" "singular value" "the gradient" "after o_rtho") p:c_hart! (e_nclose mx:s_ingular G) c_at e_nclose mx:s_ingular op:o_rtho G
 ## One Muon step from zero weights at rate 0.02, the gradient made a
 ## thousand times larger: the step's RMS is 0.003, whatever the
 ## gradient's size. Moonshot's scale aims at 0.02 * 0.2 = 0.004 for an

@@ -124,7 +124,9 @@ operation count; the SVD entropy, and that orthogonalizing raises it.
 - [`demos/muon.xtl`](../demos/muon.xtl): a gradient nearly of rank 1
   (singular values 7.3, 0.02, 0.014, 0.011) orthogonalized to 1.06,
   0.83, 0.70, 0.69, its SVD entropy from 0.0 to 0.95; one Muon step's
-  RMS the same whatever the gradient's size.
+  RMS the same whatever the gradient's size. It also draws the
+  singular values before and after as a chart (Plot's `p:c_hart!`): the
+  gradient's one spike against Muon's nearly flat line.
 - [`../../../demos/cnn-backprop`](../../../demos/cnn-backprop/README.md):
   CNN training's Adam on its filters, biases and dense weights.
 
