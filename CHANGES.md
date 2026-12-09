@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-09
 
+- 12:14 `chore` agentrail complete step 8 (glu-family)
 - 11:00 `feat` Net's specs take geluErf, leaky, elu, swish and the bilinear gate, and a setting after a colon for leaky, elu, swish and swiglu (leaky:0.2, swiglu:1.5); Activations gains s_wigluBeta and b_ilinear; tests/words.xtl (12 checks: by hand, central differences, trained) and two refusals; every earlier expansion unchanged; the net-macro page names a gate with its setting (swiglu:1.5) and bilinear (is_gate, tested)
 - 10:52 `docs` muon-vs-adamw's catalog screenshot (just screenshots muon-vs-adamw; the site build wants one for a live demo); agentrail begin step 8 (glu-family) was committed as 5da89fb
 - 10:42 `fix` the ML timeline's Muon entry gets its row in docs/ml-timeline-sources.md (the timeline's test every_event_has_its_source failed the site build)
