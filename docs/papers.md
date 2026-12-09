@@ -26,6 +26,9 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 | InfuseLoop | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
 | MoR4Rec | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
 | MoLT | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
+| MoR-ViT | Looped and recursive transformers | 2025/08 | X_eTaL-ML (planned) |
+| Recurloop | Looped and recursive transformers | 2026/12 | X_eTaL-ML (planned) |
+| EvoReasoner | Looped and recursive transformers | 2026/12 | X_eTaL-ML (planned; or X_eTaL-manifolds) |
 | Plato's Key | Representation learning | 2026/11 | X_eTaL-manifolds (in progress) |
 
 ## Hardware and FPGA
@@ -58,7 +61,10 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 
 Models that run the same layers several times instead of stacking new
 ones, and choose how many times. X_eTaL-ML plans MoR (Saga 10); no
-repository works on the other three yet; the related work is noted.
+repository works on InfuseLoop, MoR4Rec or MoLT yet; the related work is noted.
+MoR-ViT, Recurloop and EvoReasoner were named by the user on 2026-12-09
+and are not downloaded or read yet: their short abstracts below are
+the user's summaries, to be replaced when Saga 10 step 1 reads them.
 
 | Paper | Date | Short abstract | Source | Repositories |
 | ----- | ---- | -------------- | ------ | ------------ |
@@ -66,6 +72,9 @@ repository works on the other three yet; the related work is noted.
 | InfuseLoop: Cross-Trajectory Latent Injection for Scalable Parallel Looped Transformers | 2026/11 | Parallel looped transformers pass each loop only its own trajectory's previous state; InfuseLoop also feeds in hidden states already finished on later trajectories, through small attention residuals, which removes training-loss spikes and keeps the gains growing up to eight loops for 0.3% more decoding time. | arXiv 2611.22426 | not yet; related: X_eTaL-RSI (experiment 10 runs Ouro, a looped language model, at 1 to 4 loops); X_eTaL-RET (looped transformers listed under Later: macrostates over tokens and loop iterations) |
 | MoR4Rec: Mixture-of-Recursion for Sequential Recommendation | 2026/11 | Applies Mixture-of-Recursions to recommending a user's next item: a router gives each item in the history its own recursion depth, with keys and values shared across recursions and a gated attention, a few percent better than transformer baselines on three benchmarks at less compute. | arXiv 2611.29462 (University of Delhi and others) | not yet; related: X_eTaL-ML (the MoE router and the tiny GPT, where a router choosing each token's depth could be shown) |
 | MoLT: Mixture-of-Loops Transformer | 2026/11 | Asks what should pass between loops and answers with keys and values kept as a memory read across loops and depths; a variant that restarts each loop from the embeddings trains in parallel and decodes past its trained loop count, and a U-shaped version beats OLMo3 at 700M to 3B parameters (1.7 times the token efficiency at 700M) at about the same latency. | arXiv 2611.34923 (Huazhong University of Science and Technology, ByteDance Seed) | not yet; related: X_eTaL-RSI (experiment 10 runs Ouro, a looped language model, at 1 to 4 loops) (Ouro is also ByteDance Seed's); X_eTaL-RET (looped transformers listed under Later: macrostates over tokens and loop iterations) |
+| MoR-ViT: Efficient Vision Transformer with Mixture-of-Recursions | 2025/08 | (The user's summary, not yet read.) MoR's token-level routing of recursion depth applied to image patches, reported to cut parameters and speed up inference on ImageNet-1K. | arXiv 2507.21761 | X_eTaL-ML, planned (Saga 10 step 7, mor-vit: MoR on Saga 9's 8 x 8 digits transformer, each patch its own number of passes; docs/plan.md) |
+| Recurloop Transformer: Superposition Across Depth and Tokens | 2026/12 | (The user's summary, not yet read.) In MoR and other recursive models a token's refined hidden state is thrown away once the token is predicted; Recurloop carries superposed states across both depth and the following tokens. | arXiv 2612.03907 | X_eTaL-ML, planned (Saga 10 step 5, recurloop: the carried state in the MoR Tiny GPT at equal compute; docs/plan.md) |
+| EvoReasoner: Geometry Guided Expert Specialization for Recursive Reasoning | 2026/12 | (The user's summary, not yet read.) A geometry-guided cascade of experts over recurrent `[CLS]` representations, built beside small recursive reasoners (HRM, TRM, GRAM). | arXiv 2612.04990 | X_eTaL-ML, planned as a candidate (Saga 10 step 8; step 1 decides whether it stays there or goes to X_eTaL-manifolds, if the geometry of the states is the point) |
 
 ## Representation learning
 
@@ -122,9 +131,11 @@ Kimi K2; Wen et al.), which are not among the downloaded PDFs.
   - Saga 9, moe-vit (proposed): UbiMoE's ML half, an 8x8 MNIST
     mixture-of-experts vision transformer with exact integer rules as
     X_eTaL-fpga's reference, and a cost model fed by its measurements.
-  - Saga 10, mor (proposed 2026-12-08): Mixture-of-Recursions on the
+  - Saga 10, mor (proposed 2026-12-08, widened 2026-12-09): Mixture-of-Recursions on the
     Tiny GPT: one shared block run up to 3 times, a router giving each
-    letter its own number of passes, a library and a live demo.
+    letter its own number of passes, a library and a live demo;
+    Recurloop's carried state beside it, MoR-ViT on Saga 9's digits,
+    and EvoReasoner as a candidate.
 
 ### X_eTaL-fpga
 

@@ -552,7 +552,7 @@ Saga 7 step 4 (ml-pin), which follows its Saga 5, so there is no
 hurry; steps 2 to 4 could move ahead of Saga 8's later steps if the
 user wants the fpga lane sooner. Step 8 waits on X_eTaL-fpga.
 
-## Saga 10 -- mor  [PROPOSED 2026-12-08; not begun]
+## Saga 10 -- mor  [PROPOSED 2026-12-08, widened 2026-12-09; not begun]
 
 The user, 2026-12-08: pick up Mixture-of-Recursions (Bae et al., arXiv
 2507.10524; docs/papers.md, looped and recursive transformers) at toy
@@ -565,19 +565,44 @@ letter: which letters of a name get more passes. Everything in X_eTaL
 on a CPU, trained offline by a std-only Rust trainer with fixed seeds,
 results reported as found (at this size no claim about the paper's).
 
+The user, 2026-12-09, naming three newer papers on the same idea and
+asking where they belong: here, as one recursion saga, rather than a
+new repository. What each is, below, is the user's summary only; none
+has been read at source yet (step 1 reads them):
+
+- **MoR-ViT** (arXiv 2507.21761, 2025/08): MoR's token-level routing
+  applied to image patches in a vision transformer, reported to cut
+  parameters and speed up inference on ImageNet-1K. Here: MoR on Saga
+  9's small digits transformer, each patch its own number of passes.
+- **Recurloop** (arXiv 2612.03907, 2026/12): in MoR and other
+  recursive models the refined hidden state of a token is thrown away
+  once the token is predicted; Recurloop carries superposed states
+  across both depth and the following tokens. Here: that state carried
+  forward in the MoR Tiny GPT, beside MoR without it, at equal compute.
+- **EvoReasoner** (arXiv 2612.04990, 2026/12): a geometry-guided
+  cascade of experts over recurrent `[CLS]` representations, built
+  beside small recursive reasoners (HRM, TRM, GRAM). Here by default,
+  as a candidate step; if step 1 finds the geometry of the `[CLS]`
+  states is the point rather than the routing, it goes to
+  X_eTaL-manifolds instead, and its step here is dropped.
+
 | # | Step slug | Delivers |
 | - | --------- | -------- |
-| 1 | mor-sources | the paper read at source (the PDF and its code if published): its two routers (expert-choice: each pass keeps its top share of tokens; token-choice: each token picks its depth once), the balance and auxiliary losses, recursion-wise KV caching against sharing the first pass's keys and values, its parameter-sharing schemes; the related papers as sources rows (Universal Transformers, ACT, Ouro, MoLT, InfuseLoop); the sizes fixed (one shared block of micro-gpt's width, up to 3 passes) |
+| 1 | mor-sources | the papers read at source (the PDFs and their code if published). MoR: its two routers (expert-choice: each pass keeps its top share of tokens; token-choice: each token picks its depth once), the balance and auxiliary losses, recursion-wise KV caching against sharing the first pass's keys and values, its parameter-sharing schemes. MoR-ViT: what changes for patches (a class token, no causal mask). Recurloop: what state is carried, to which tokens, at what cost. EvoReasoner: its cascade and what geometry guides it, with HRM, TRM and GRAM as sources rows, and the decision recorded: a step here (8) or a note to X_eTaL-manifolds. The related papers as sources rows (Universal Transformers, ACT, Ouro, MoLT, InfuseLoop); docs/papers.md's rows corrected from the user's summaries to what was read; the sizes fixed (one shared block of micro-gpt's width, up to 3 passes) |
 | 2 | recursive-gpt | micro-gpt's block shared over N passes, no router: the trainer gains it, and the baselines of equal weights (one layer) and equal compute (N unshared layers); held-out loss for each over seeds; the forward pass in X_eTaL equal to the trainer's (1e-9) |
-| 3 | mor-lib | a library (`libs/MoR`, `mr:`): both routers (expert-choice reusing MoE's top-k; token-choice), the active-token mask per pass, attention over the active tokens only equal to dense attention under that mask, the two KV schemes, the compute counted; checks against hand-written code and, for the router's gradient, finite differences |
+| 3 | mor-lib | a library (`libs/MoR`, `mr:`): both routers (expert-choice reusing MoE's top-k; token-choice), the active-token mask per pass, attention over the active tokens only equal to dense attention under that mask, the two KV schemes, the compute counted; checks against hand-written code and, for the router's gradient, finite differences. Written for a sequence of tokens whatever they stand for, so step 7's patches use it unchanged |
 | 4 | mor-train | the trainer trains MoR micro-gpt (expert-choice and token-choice, with their losses) beside step 2's baselines: held-out loss against compute, each letter's depth over the test names; data/ written: weights, depths, losses |
-| 5 | mor | the live demo: names invented letter by letter with each letter colored by its number of passes, the active tokens at each pass, the attention each pass sees, compute and loss against the recursive and plain baselines; the command line runs the model against the trainer's outputs |
-| 6 | mor-timeline | the ML timeline gains ACT (2016), Universal Transformers (2018), MoR (2025), Ouro (2025) and MoLT and InfuseLoop (2026), each with its sources row, the demo beside them |
+| 5 | recurloop | Recurloop's carried state (as step 1 reads it) added to MoR's library as a function and to the trainer as a variant; the MoR Tiny GPT with and without it at equal compute, held-out loss over seeds, and what the carried state holds for the next letter; reported as found, including no gain |
+| 6 | mor | the live demo: names invented letter by letter with each letter colored by its number of passes, the active tokens at each pass, the attention each pass sees, compute and loss against the recursive and plain baselines, and Recurloop's variant beside MoR; the command line runs the model against the trainer's outputs |
+| 7 | mor-vit | (after Saga 9 step 5, moe-vit-train) MoR-ViT at toy size: Saga 9's 8 x 8 digits, 16 patches, one shared block run up to 3 passes with step 3's router; each patch's depth drawn over the digit (which strokes get more passes), against the same model unshared and shared without a router; a section of moe-vit's page or its own, decided then |
+| 8 | evoreasoner | (only if step 1 keeps it here) EvoReasoner's cascade at toy size on a task step 1 chooses from the paper's (a small puzzle a recursive reasoner solves pass by pass), its `[CLS]` state recorded each pass and the cascade's choices drawn; otherwise this step becomes an ask in X_eTaL-manifolds and is closed here |
+| 9 | mor-timeline | the ML timeline gains ACT (2016), Universal Transformers (2018), MoR and MoR-ViT (2025), Ouro (2025), MoLT and InfuseLoop (2026), Recurloop and, if kept, EvoReasoner with HRM and TRM (2026), each with its sources row, the demos beside them |
 
 Order: after Saga 9 unless the user moves it; it needs nothing from
-another repository. X_eTaL-RSI (Ouro, a looped model) and X_eTaL-RET
-(looped transformers as a later extension) are related and may use
-its library.
+another repository. Step 7 waits on Saga 9's trainer; the rest do
+not. X_eTaL-RSI (Ouro, a looped model) and X_eTaL-RET (looped
+transformers as a later extension) are related and may use its
+library; X_eTaL-manifolds may take EvoReasoner (step 1 decides).
 
 ## Saga 11 -- arena  [TAKEN into Saga 8's saga as its steps 8 to 13, 2026-12-09]
 

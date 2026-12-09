@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-09
 
+- 15:15 `plan` Saga 10 (mor) widened with the three papers the user named: Recurloop's carried state beside MoR in the Tiny GPT (step 5), MoR-ViT on Saga 9's digits transformer (step 7, after moe-vit-train), EvoReasoner as a candidate step that step 1 keeps here or sends to X_eTaL-manifolds; papers.md gains their rows, marked as the user's summaries until read at source (arXiv was not reachable from the session that wrote them)
 - 12:22 `chore` agentrail begin step 9 (net-knobs)
 - 12:14 `chore` agentrail complete step 8 (glu-family)
 - 11:00 `feat` Net's specs take geluErf, leaky, elu, swish and the bilinear gate, and a setting after a colon for leaky, elu, swish and swiglu (leaky:0.2, swiglu:1.5); Activations gains s_wigluBeta and b_ilinear; tests/words.xtl (12 checks: by hand, central differences, trained) and two refusals; every earlier expansion unchanged; the net-macro page names a gate with its setting (swiglu:1.5) and bilinear (is_gate, tested)
