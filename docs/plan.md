@@ -520,7 +520,7 @@ SwiGLU in a transformer.
 | 9 | muon-mismatch | moe-finetune's base trained with AdamW and with Muon, each fine-tuned with each: Moonshot's two-by-two table (same optimizer best, switching no help) at toy size, the old and new tasks; the router's and experts' SVD entropy; optional, Muon on LoRA's factors |
 | 10 | muon-timeline | the ML timeline gains AdamW (2017), Muon (2024), Moonlight (2025), Kimi K2 and MuonClip (2025) and Wen et al. (2025), each with its sources row, and the new demos beside them (glu-ffn beside Shazeer's GLU variants, February 2020, already there) |
 
-Order: the user's (2026-12-01), with gate-split inserted after muon-lib
+Order: the user's (2026-12-01), with gate-split inserted after muon-lib; m21-unwind inserted before glu-ffn and, the user (2026-12-08): "prioritize Muon work now", so glu-ffn moved after the three Muon demos (muon-vs-adamw, muon-attention, muon-mismatch), still before muon-timeline, which shows it
 (2026-12-05). Saga 7, which muon-attention builds on, is done.
 
 ## Saga 9 -- moe-vit  [PROPOSED 2026-12-03; not begun]

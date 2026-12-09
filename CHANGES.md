@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-08
 
+- 16:25 `plan` Muon first (the user): glu-ffn moved after muon-vs-adamw, muon-attention and muon-mismatch (agentrail reorder, the cursor repaired to step 7 by reopening and closing step 6 with its commit)
 - 16:18 `chore` agentrail: step 6 (m21-unwind) complete
 - 16:13 `refactor` Net drops its M21 workaround (step m21-unwind): `t_rain<` and `g_radient<` take the state or weights tuple as the lambda's parameter again; expansion baselines reblessed after review (headers only); the reference page and docs/xetal-asks.md updated
 - 16:12 `docs` docs/slides/circuits-ret-rsi-ml.md: a slide deck on X_eTaL-circuits, -ML, -RET and -RSI (verified, not as expected, short-term, longer-term; why an array language), each result linked to its live page; `just slides` builds it with pandoc into pages/slides/ (reveal.js, live with the site; just pages builds it too), `--files` also .pptx, .odp and .pdf in work/slides/
