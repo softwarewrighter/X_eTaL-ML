@@ -108,6 +108,7 @@ repository's own screenshots only.
 | 2024 | 10 | The Nobel Prize in Physics | The Nobel Prize in Physics 2024, announced October 8, 2024 (the press release) | <https://www.nobelprize.org/prizes/physics/2024/summary/> |
 | 2024 | 10 | The Nobel Prize in Chemistry | The Nobel Prize in Chemistry 2024, announced October 9, 2024 (the press release) | <https://www.nobelprize.org/prizes/chemistry/2024/summary/> |
 | 2024 | 12 | DeepSeek-V3 technical report | DeepSeek-AI, arXiv v1 2024-12-27 | <https://arxiv.org/abs/2412.19437> |
+| 2024 | 12 | Muon: an optimizer for hidden layers in neural networks | Keller Jordan, blog post, December 8, 2024 (the NanoGPT speedrun records and CIFAR-10 speed records it set) | <https://kellerjordan.github.io/posts/muon/> |
 | 2025 | 1 | DeepSeek-R1 | DeepSeek-AI, DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning, arXiv v1 2025-01-22; Nature 645 (2025), https://doi.org/10.1038/s41586-025-09422-z | <https://arxiv.org/abs/2501.12948> |
 | 2025 | 3 | The Turing Award for reinforcement learning | ACM's announcement of the 2024 A.M. Turing Award, March 5, 2025 | <https://www.acm.org/media-center/2025/march/turing-award-2024> |
 | 2025 | 7 | Gold at the Mathematical Olympiad | Google DeepMind's blog, July 21, 2025 | <https://deepmind.google/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/> |
