@@ -129,6 +129,10 @@ browser-check slug:
 pages:
     scripts/build-pages.sh
 
+# Build the slide decks (docs/slides/*.md, pandoc to reveal.js) into pages/slides/; --files also makes .pptx, .odp, .pdf in work/slides/; just pages builds them too
+slides *args:
+    scripts/build-slides.sh {{args}}
+
 # Build the ML timeline alone (timeline/, its tests then trunk) into pages/ml-timeline/; just pages builds it too
 timeline:
     scripts/build-timeline.sh

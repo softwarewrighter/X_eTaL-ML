@@ -7,6 +7,7 @@
 #   - pages/libs/, the libraries' site (site/, trunk);
 #   - pages/ml-timeline/, the ML timeline (timeline/, scripts/build-timeline.sh);
 #   - pages/doc/, the cross-reference (scripts/doc-site.sh);
+#   - pages/slides/, the slide decks (scripts/build-slides.sh);
 #   - pages/index.html, the catalog, from every demo.toml.
 # A demo removed from demos/ loses its pages/<slug>/. With arguments
 # (demo slugs, libs for the libraries' site, ml-timeline for the
@@ -52,6 +53,7 @@ if wanted libs; then
 fi
 wanted ml-timeline && "$root/scripts/build-timeline.sh"
 "$root/scripts/doc-site.sh"
+"$root/scripts/build-slides.sh"
 cp "$root/images/xetal-logo-orange.png" "$root/images/favicon.ico" "$root/pages/"
 "$root/scripts/py" "$root/scripts/build-catalog.py"
 echo "pages/ built; just publish puts it live (after committing your changes)."
