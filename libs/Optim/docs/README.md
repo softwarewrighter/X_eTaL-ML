@@ -39,6 +39,10 @@ the libraries without setup.
 | `op:s_caleJordan W` | `a -> Float` | max(1, rows / columns)^0.5, Jordan's scale |
 | `(lr, wd) op:m_uon (W, M, G)` | `(Float, Float) -> (Float, Float, Float) -> (Float, Float)` | Muon's step on one weight matrix, as Moonshot runs it: momentum 0.95, Nesterov, `o_rtho`, Moonshot's scale, decoupled decay: `(W, M)` |
 | `(lr, mu, wd, s) op:m_uonWith (W, M, G)` | `(Float, Float, Float, Float) -> (Float, Float, Float) -> (Float, Float)` | the same with momentum mu and scale s |
+| `(lr, wd, r) op:m_uonRounds (W, M, G)` | `(Float, Float, Int) -> (Float, Float, Float) -> (Float, Float)` | `m_uon` with r Newton-Schulz rounds for 5; 0 is normalized momentum, Muon without its evening out |
+| `(peak, warm) op:w_armup n` | `Num a => (Float, a) -> Float -> Float` | the rate at step n (1, 2, ...): rising in a line to peak over warm steps, then peak |
+| `(peak, total) op:c_osine n` | `Num a => (Float, a) -> Float -> Float` | from peak down half a cosine to 0 at step total (Loshchilov and Hutter), 0 after |
+| `(peak, warm, total) op:w_armupCosine n` | `Num a => (Float, a, a) -> Float -> Float` | warm-up, then the cosine to 0 at step total |
 | `op:s_vdEntropy s` | `Num a => a -> Float` | of a matrix's singular values: 1 when all are equal, near 0 when one dominates |
 | `n op:n_sFlops (r, c)` | `Num a => a -> (a, a) -> a` | the floating-point operations of n Newton-Schulz steps on an r x c matrix |
 

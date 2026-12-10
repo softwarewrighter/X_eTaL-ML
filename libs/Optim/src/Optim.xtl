@@ -72,6 +72,37 @@ l:a_damWWith := { (lr, b1, b2, wd, t) (w, m, v, g) ->
 ## 1.800000002 1.9
 l:a_damW := { (lr, wd, t) (w, m, v, g) -> (lr, 0.9, 0.999, wd, t) l:a_damWWith (w, m, v, g) }
 
+### Learning-rate schedules
+
+## `(peak, warm) w_armup n`: the rate at step n (1, 2, ...): rising
+## in a line from peak / warm to peak over the first warm steps, then
+## peak.
+## >> "op:" u_se< "Optim"
+## >> (0.1, 4) op:w_armup 1.0 2.0 8.0
+## 0.025 0.05 0.1
+l:w_armup := { (peak, warm) n -> peak * 1.0 m_in n / f_loat warm }
+
+## `(peak, total) c_osine n`: the rate at step n falling from peak to 0
+## at step total along half a cosine (Loshchilov and Hutter 2017,
+## without restarts), 0 after.
+## >> "op:" u_se< "Optim"
+## >> (0.1, 10) op:c_osine 0.0 5.0 10.0
+## 0.1 0.05 0.0
+l:c_osine := { (peak, total) n -> peak * 0.5 * 1.0 + c_os (p_i @) * 1.0 m_in n / f_loat total }
+
+## `(peak, warm, total) w_armupCosine n`: warm-up to peak over the
+## first warm steps, then the cosine down to 0 at step total: the
+## schedule most language models train with.
+## >> "op:" u_se< "Optim"
+## >> (0.1, 2, 12) op:w_armupCosine 1.0 2.0 7.0 12.0
+## 0.05 0.1 0.05 0.0
+l:w_armupCosine := { (peak, warm, total) n ->
+  up := (peak, warm) l:w_armup n
+  down := (peak, total - warm) l:c_osine 0.0 m_ax n - f_loat warm
+  early := f_loat n <= f_loat warm
+  (early * up) + (1.0 - early) * down
+}
+
 ### Muon
 
 ## `(a, b, c, n) o_rthoWith D`: n quintic Newton-Schulz steps toward the
@@ -138,6 +169,20 @@ l:m_uonWith := { (lr, mu, wd, s) (W, M, G) ->
 ## >> r_avel W
 ## 0.980301802195599 0.0 0.0 1.0
 l:m_uon := { (lr, wd) (W, M, G) -> (lr, 0.95, wd, l:s_caleMoonshot W) l:m_uonWith (W, M, G) }
+
+## `(lr, wd, r) m_uonRounds (W, M, G)`: m_uon with r Newton-Schulz
+## rounds in place of 5: fewer is cheaper and less even; 0 leaves the
+## update only divided by its size (normalized momentum, Muon without
+## its orthogonalization, the control for what the evening out does).
+## >> "op:" u_se< "Optim"
+## >> (W, M) := (0.1, 0.0, 0) op:m_uonRounds (2 2 r_eshape 1.0 0.0 0.0 1.0, 2 2 r_eshape 0.0, 2 2 r_eshape 1.0 0.0 0.0 0.0)
+## >> r_avel W
+## 0.9717157302030135 0.0 0.0 1.0
+l:m_uonRounds := { (lr, wd, r) (W, M, G) ->
+  M2 := (0.95 * M) + G
+  O := (3.4445, -4.775, 2.0315, r) l:o_rthoWith G + 0.95 * M2
+  (W - lr * ((l:s_caleMoonshot W) * O) + wd * W, M2)
+}
 
 ## `s_vdEntropy s`: of a matrix's singular values s, -(1 / log n) sum p
 ## log p with p = s^2 / sum s^2: 1 when every singular value is equal,

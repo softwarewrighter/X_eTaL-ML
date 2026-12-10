@@ -1,0 +1,11 @@
+#!/usr/bin/env xetal
+# Net: ns (Newton-Schulz rounds) is Muon's alone.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+X := 4 2 r_eshape 0.0
+Y := 4 2 r_eshape 0.0
+lr := 0.1
+wd := 0.01
+"u:s X Y lr adamw wd ns 3" net:t_rain< "2 3 relu 2 softmax"

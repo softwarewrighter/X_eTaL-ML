@@ -1,0 +1,15 @@
+#!/usr/bin/env xetal
+# Init: the bounds, the bias row, the seed and the layer, checked with Check.
+"in:" u_se< "Init"
+"k:" u_se< "Check"
+w := (1, 1) in:h_e (100, 50)
+x := (1, 1) in:x_avier (100, 50)
+c1 := "an (i + 1) x o array" k:t_est (s_hape w) k:i_s 101 50
+c2 := "the bias row is 0" k:t_est k:t_rue '& r_/ 0.0 = r_avel -1 t_ake w
+c3 := "He within +-sqrt(6 / 100)" k:t_est k:t_rue ((6.0 / 100.0) ^ 0.5) > 'm_ax r_/ r_avel a_bs w
+c4 := "He's variance near 2 / 100" k:t_est k:t_rue 0.002 > a_bs 0.02 - ('+ r_/ r_avel (-1 d_rop w) * -1 d_rop w) / 5000.0
+c5 := "Xavier within +-sqrt(6 / 150)" k:t_est k:t_rue ((6.0 / 150.0) ^ 0.5) > 'm_ax r_/ r_avel a_bs x
+c6 := "the same seed and layer, the same weights" k:t_est ((1, 1) in:h_e (100, 50)) k:n_ear w
+c7 := "another seed, other weights" k:t_est k:t_rue n_ot '& r_/ r_avel (-1 d_rop w) = -1 d_rop (2, 1) in:h_e (100, 50)
+c8 := "another layer, other weights" k:t_est k:t_rue n_ot '& r_/ r_avel (-1 d_rop w) = -1 d_rop (1, 2) in:h_e (100, 50)
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8

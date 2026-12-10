@@ -1,0 +1,11 @@
+#!/usr/bin/env xetal
+# Net: an option is clip, batch or ns.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+X := 4 2 r_eshape 0.0
+Y := 4 2 r_eshape 0.0
+lr := 0.1
+wd := 0.01
+"u:s X Y lr adamw wd dropout 0.1" net:t_rain< "2 3 relu 2 softmax"

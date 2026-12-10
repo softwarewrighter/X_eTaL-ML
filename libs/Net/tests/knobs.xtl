@@ -1,0 +1,78 @@
+#!/usr/bin/env xetal
+# Net: a training step's knobs: a schedule for the learning rate (a
+# function of the step count), clip c, batch b and Muon's ns r; each
+# against what it should equal; checked with Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"k:" u_se< "Check"
+X := 6 2 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4 -1.2 0.8 0.5 -0.3
+Y := 2 nn:o_neHot 1 2 2 1 1 2
+w1 := 3 4 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0 0.1 0.2 0.3
+w2 := 5 4 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35
+w3 := 5 2 r_eshape 0.2 -0.6 0.9 -0.1 0.4
+lr := 0.05
+wd := 0.01
+s0 := @ net:s_tate< "w1 w2 w3"
+### A schedule: a function of the step count n (1, 2, ...)
+u:c_onst := { n -> 0.05 }
+u:s_ched := { n -> (0.05, 3, 30) opt:w_armupCosine n }
+"u:a_lr X Y lr adamw wd" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:a_fn X Y u:c_onst adamw wd" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:a_sc X Y u:s_ched adamw wd" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+(p1, p2, p3, _, _, _, _, _, _, _) := 3 'u:a_lr p_ower s0
+(q1, q2, q3, _, _, _, _, _, _, _) := 3 'u:a_fn p_ower s0
+c1 := "a constant schedule is the rate itself" k:t_est ((r_avel p1) c_at (r_avel p2) c_at r_avel p3) k:n_ear (r_avel q1) c_at (r_avel q2) c_at r_avel q3
+u:l_oss := { (a, b, c) -> Y nn:c_rossEntropy ("2 4 relu 4 tanh 2 softmax" net:n_etwork< "a b c") X }
+(h1, h2, h3, _, _, _, _, _, _, _) := 30 'u:a_sc p_ower s0
+c2 := "warm-up then cosine: the loss falls by half" k:t_est k:t_rue (u:l_oss (h1, h2, h3)) < 0.5 * u:l_oss (w1, w2, w3)
+### clip c: the gradients scaled together to a joint norm of at most c
+"u:g_rad X Y" net:g_radient< "2 4 relu 4 tanh 2 softmax"
+"u:a_cl X Y lr adamw wd clip 0.1" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:a_big X Y lr adamw wd clip 1000.0" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+(G1, G2, G3) := u:g_rad (w1, w2, w3)
+gn := (('+ r_/ r_avel G1 * G1) + ('+ r_/ r_avel G2 * G2) + '+ r_/ r_avel G3 * G3) ^ 0.5
+sc := 1.0 m_in 0.1 / 0.000000000001 + gn
+z1 := 0.0 * w1
+z2 := 0.0 * w2
+z3 := 0.0 * w3
+(m1, _, _) := (lr, wd, 1.0) opt:a_damW (w1, z1, z1, sc * G1)
+(m2, _, _) := (lr, wd, 1.0) opt:a_damW (w2, z2, z2, sc * G2)
+(m3, _, _) := (lr, wd, 1.0) opt:a_damW (w3, z3, z3, sc * G3)
+(r1, r2, r3, _, _, _, _, _, _, _) := u:a_cl s0
+c3 := "the gradients' norm is over 0.1 here" k:t_est k:t_rue gn > 0.1
+c4 := "clip 0.1 is AdamW of the scaled gradients" k:t_est ((r_avel r1) c_at (r_avel r2) c_at r_avel r3) k:n_ear (r_avel m1) c_at (r_avel m2) c_at r_avel m3
+(t1, t2, t3, _, _, _, _, _, _, _) := u:a_big s0
+(u1, u2, u3, _, _, _, _, _, _, _) := u:a_lr s0
+c5 := "a clip above the norm changes nothing" k:t_est ((r_avel t1) c_at (r_avel t2) c_at r_avel t3) k:n_ear (r_avel u1) c_at (r_avel u2) c_at r_avel u3
+### batch b: b examples a step, in turn
+X12 := 2 t_ake X
+Y12 := 2 t_ake Y
+X34 := 2 t_ake 2 d_rop X
+Y34 := 2 t_ake 2 d_rop Y
+"u:a_b6 X Y lr" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:a_bb X Y lr batch 6" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:a_b2 X Y lr batch 2" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:a_12 X12 Y12 lr" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:a_34 X34 Y34 lr" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+(e1, e2, e3, _, _, _, _, _, _, _) := 2 'u:a_b6 p_ower s0
+(f1, f2, f3, _, _, _, _, _, _, _) := 2 'u:a_bb p_ower s0
+c6 := "a batch of every example is the full batch" k:t_est ((r_avel e1) c_at (r_avel e2) c_at r_avel e3) k:n_ear (r_avel f1) c_at (r_avel f2) c_at r_avel f3
+(j1, j2, j3, _, _, _, _, _, _, _) := 2 'u:a_b2 p_ower s0
+(l1, l2, l3, _, _, _, _, _, _, _) := u:a_34 u:a_12 s0
+c7 := "batch 2: rows 1 and 2, then rows 3 and 4" k:t_est ((r_avel j1) c_at (r_avel j2) c_at r_avel j3) k:n_ear (r_avel l1) c_at (r_avel l2) c_at r_avel l3
+### ns r: Muon's Newton-Schulz rounds
+"u:m_5 X Y lr muon wd" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:m_ns5 X Y lr muon wd ns 5" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:m_ns0 X Y lr muon wd ns 0" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+(v1, v2, v3, _, _, _, _, _, _, _) := 3 'u:m_5 p_ower s0
+(x1, x2, x3, _, _, _, _, _, _, _) := 3 'u:m_ns5 p_ower s0
+(y1, y2, y3, _, _, _, _, _, _, _) := 30 'u:m_ns0 p_ower s0
+c8 := "ns 5 is Muon as it is" k:t_est ((r_avel v1) c_at (r_avel v2) c_at r_avel v3) k:n_ear (r_avel x1) c_at (r_avel x2) c_at r_avel x3
+c9 := "ns 0 (normalized momentum) still trains" k:t_est k:t_rue (u:l_oss (y1, y2, y3)) < u:l_oss (w1, w2, w3)
+### Everything at once
+"u:a_ll X Y u:s_ched muon wd clip 1.0 batch 4 ns 3" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+(o1, o2, o3, _, _, _, _, _, _, _) := 30 'u:a_ll p_ower s0
+c10 := "a schedule, clip, batch and ns together: the loss falls" k:t_est k:t_rue (u:l_oss (o1, o2, o3)) < u:l_oss (w1, w2, w3)
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10

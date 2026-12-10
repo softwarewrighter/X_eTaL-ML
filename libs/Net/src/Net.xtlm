@@ -370,17 +370,71 @@ m:g_radient< := { what spec ->
 
 ## The optimizer word of a training step's left side ws (the words
 ## after the learning rate's): "adam" when there is none.
-h:o_pt := { ws -> 4 = t_ally ws ? "adam"; d_isclose 5 s_elect ws }
+h:o_pt := { ws ->
+  5 > t_ally ws ? "adam"
+  h:o_ptWord? d_isclose 5 s_elect ws ? d_isclose 5 s_elect ws
+  "adam"
+}
+## The optimizer words.
+optWords := "adam adamw muon"
+## Whether the text w is an optimizer word.
+h:o_ptWord? := { w -> '| r_/ '{ a -> w m_atch d_isclose a } e_ach h:w_ords optWords }
+## How many words the optimizer takes in ws: 0 (none written), 1
+## (adam), 2 (adamw wd, muon wd).
+h:o_ptLen := { ws ->
+  5 > t_ally ws ? 0
+  n_ot h:o_ptWord? d_isclose 5 s_elect ws ? 0
+  (d_isclose 5 s_elect ws) m_atch "adam" ? 1
+  2
+}
+## The words after the optimizer: options, a key then its value each.
+h:o_pts := { ws -> (4 + h:o_ptLen ws) d_rop ws }
+## The option words: clip c (the gradients scaled so their joint norm
+## is at most c), batch b (b examples a step, in turn), ns r (Muon's
+## Newton-Schulz rounds).
+optionWords := "clip batch ns"
+## Where each option's key is among the options os: 1 3 5 ...
+h:k_eys := { os -> 1 + 2 * o_ffsets f_loor (f_loat t_ally os) / 2.0 }
+## The value of the option key among ws's options, or "".
+h:o_ption := { ws key ->
+  os := h:o_pts ws
+  at := w_here '{ w -> key m_atch d_isclose w } e_ach os
+  0 = t_ally at ? ""
+  d_isclose (1 + f_irst at) s_elect os
+}
+## Whether the option key is given in ws.
+h:h_as? := { ws key -> 0 < t_ally ws h:o_ption key }
 ## What a training step's left side looks like, for the messages.
-trainShape := "write the step's name, then the inputs', the targets' and the learning rate's, then optionally the optimizer: \"u:s_tep X Y lr\" (Adam), \"u:s_tep X Y lr adamw wd\" or \"u:s_tep X Y lr muon wd\" (wd the weight decay)"
+trainShape := "write the step's name, then the inputs', the targets' and the learning rate's (a name, a number, or u:f for a schedule f of the step count), then optionally the optimizer, then options: \"u:s_tep X Y lr\" (Adam), \"u:s_tep X Y lr adamw wd\", \"u:s_tep X Y lr muon wd\" (wd the weight decay); options clip c, batch b, ns r (Muon's rounds)"
 ## What is wrong with a training step's left side ws, or "".
 h:t_rainWrong := { ws ->
-  4 = t_ally ws ? ""
-  o := h:o_pt ws
-  (5 = t_ally ws) & o m_atch "adam" ? ""
-  (6 = t_ally ws) & (o m_atch "adamw") | o m_atch "muon" ? ""
-  trainShape
+  4 > t_ally ws ? trainShape
+  0 < t_ally h:b_adOpt ws ? h:b_adOpt ws
+  (2 = h:o_ptLen ws) & 5 = t_ally ws ? trainShape
+  os := h:o_pts ws
+  0 < (t_ally os) m_od 2 ? "options come in pairs, a key then its value (" c_at optionWords c_at "): " c_at h:j_oin os
+  keys := (h:k_eys os) s_elect os
+  vals := (1 + h:k_eys os) s_elect os
+  badk := '{ w -> n_ot '| r_/ '{ a -> (d_isclose w) m_atch d_isclose a } e_ach h:w_ords optionWords } e_ach keys
+  0 < '+ r_/ 0 + badk ? "an option is " c_at optionWords c_at ": " c_at d_isclose (f_irst w_here badk) s_elect keys
+  badv := '{ w -> n_ot h:n_um? d_isclose w } e_ach vals
+  0 < '+ r_/ 0 + badv ? "an option's value is a number: " c_at d_isclose (f_irst w_here badv) s_elect vals
+  (ws h:h_as? "batch") & n_ot '& r_/ (ws h:o_ption "batch") m_ember? "0123456789" ? "batch takes a whole number of examples: " c_at ws h:o_ption "batch"
+  (ws h:h_as? "ns") & n_ot "muon" m_atch h:o_pt ws ? "ns (Newton-Schulz rounds) is Muon's: write it after muon wd"
+  (ws h:h_as? "ns") & n_ot '& r_/ (ws h:o_ption "ns") m_ember? "0123456789" ? "ns takes a whole number of rounds: " c_at ws h:o_ption "ns"
+  ""
 }
+## What is wrong with the word after a training step's learning rate,
+## or "": it is an optimizer or an option's key.
+h:b_adOpt := { ws ->
+  5 > t_ally ws ? ""
+  w := d_isclose 5 s_elect ws
+  (h:o_ptWord? w) | '| r_/ '{ a -> w m_atch d_isclose a } e_ach h:w_ords optionWords ? ""
+  "not an optimizer (" c_at optWords c_at ") or an option (" c_at optionWords c_at "): " c_at w
+}
+## The learning rate's text at step n: a name or number as written, a
+## schedule u:f called on the step count, (u:f n).
+h:l_rText := { w n -> h:c_olon? w ? "(" c_at w c_at " " c_at n c_at ")"; w }
 
 ## A training step for the network the spec on the right describes:
 ## on the left the step's name, the inputs', the targets' (one-hot
@@ -405,7 +459,6 @@ m:t_rain< := { what spec ->
   nm := h:w_ords what
   4 > t_ally nm ? "bad-macro-argument left" []R_EJECT trainShape
   0 < t_ally h:t_rainWrong nm ? "bad-macro-argument left" []R_EJECT h:t_rainWrong nm
-  lr := d_isclose 4 s_elect nm
   L := t_ally h:a_cts ws
   r := r_ange L
   g := h:g_ated ws
@@ -420,17 +473,54 @@ m:t_rain< := { what spec ->
   Gn := "G" h:s_yms sx
   (Zn, Un, Qn, Hn, En) := h:g_ateNames ws
   n := []G_ENSYM "n"
+  lr := (d_isclose 4 s_elect nm) h:l_rText n
+  (data, xy) := k h:b_atch nm
+  (clip, used) := (Gn, sx) h:c_lip nm h:o_ption "clip"
   state := "(" c_at (h:j_oin '{ l -> (Wn h:n_th l) c_at ", " } m_ap ra) c_at (h:j_oin '{ l -> (Mn h:n_th l) c_at ", " } m_ap ra) c_at (h:j_oin '{ l -> (Vn h:n_th l) c_at ", " } m_ap ra) c_at k c_at ")"
   split := (0 + "muon" m_atch h:o_pt nm) * (h:l_ayerOf g) < L
-  steps := (Wn, Mn, Vn, Gn) h:s_teps (lr, n, sx, nm, split)
-  (d_isclose 1 s_elect nm) c_at " := { " c_at state c_at " ->\n" c_at ((Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, 1 d_rop 3 t_ake nm)) c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n" c_at steps c_at "}"
+  steps := (Wn, Mn, Vn, used) h:s_teps (lr, n, sx, nm, split)
+  (d_isclose 1 s_elect nm) c_at " := { " c_at state c_at " ->\n" c_at data c_at ((Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, xy)) c_at clip c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n" c_at steps c_at "}"
 }
 
 ## The optimizer's lines (h:a_damSteps or h:o_ptSteps) for the left
 ## side's words nm.
 h:s_teps := { (Wn, Mn, Vn, Gn) (lr, n, sx, nm, split) ->
   "adam" m_atch h:o_pt nm ? (Wn, Mn, Vn, Gn) h:a_damSteps (lr, n, sx)
-  (Wn, Mn, Vn, Gn) h:o_ptSteps (lr, n, sx, d_isclose 6 s_elect nm, split)
+  wd := d_isclose 6 s_elect nm
+  mu := (nm h:h_as? "ns") h:p_ickText ("(" c_at lr c_at ", " c_at wd c_at ", " c_at (nm h:o_ption "ns") c_at ") opt:m_uonRounds", "(" c_at lr c_at ", " c_at wd c_at ") opt:m_uon")
+  (Wn, Mn, Vn, Gn) h:o_ptSteps (lr, n, sx, wd, split, mu)
+}
+## Text a when c, else text b.
+h:p_ickText := { c (a, b) -> c ? a; b }
+## The lines that take the step's batch for the training step's left
+## side nm and step count k: b examples in turn from its inputs X and
+## targets Y (the k-th step's rows k b + 1 .. k b + b, round the end),
+## and the names of the batch's inputs and targets, boxed; no lines and
+## X and Y without the batch option (no fresh names taken then, so a
+## step without options expands as before).
+h:b_atch := { k nm ->
+  X := d_isclose 2 s_elect nm
+  Y := d_isclose 3 s_elect nm
+  n_ot nm h:h_as? "batch" ? ("", 1 d_rop 3 t_ake nm)
+  b := nm h:o_ption "batch"
+  i := []G_ENSYM "i"
+  x := []G_ENSYM "x"
+  y := []G_ENSYM "y"
+  lines := "  " c_at i c_at " := 1 + ((f_loor (f_loat " c_at k c_at ") * " c_at b c_at ".0) + o_ffsets " c_at b c_at ") m_od t_ally " c_at X c_at "\n  " c_at x c_at " := " c_at i c_at " s_elect " c_at X c_at "\n  " c_at y c_at " := " c_at i c_at " s_elect " c_at Y c_at "\n"
+  (lines, (e_nclose x) c_at e_nclose y)
+}
+## The lines that clip the gradients Gn (of the arrays of suffixes sx)
+## to a joint norm of at most c, and the clipped gradients' names; no
+## lines and Gn without the clip option.
+h:c_lip := { (Gn, sx) c ->
+  0 = t_ally c ? ("", Gn)
+  Kn := "K" h:s_yms sx
+  r := r_ange t_ally Gn
+  gn := []G_ENSYM "gn"
+  sc := []G_ENSYM "sc"
+  sq := h:j_oin '{ l -> "('+ r_/ r_avel " c_at (Gn h:n_th l) c_at " * " c_at (Gn h:n_th l) c_at ") + " } m_ap r
+  scaled := h:j_oin '{ l -> "  " c_at (Kn h:n_th l) c_at " := " c_at sc c_at " * " c_at (Gn h:n_th l) c_at "\n" } m_ap r
+  ("  " c_at gn c_at " := (" c_at sq c_at "0.0) ^ 0.5\n  " c_at sc c_at " := 1.0 m_in " c_at c c_at " / 0.000000000001 + " c_at gn c_at "\n" c_at scaled, Kn)
 }
 
 ## Adam written out, for the weight arrays of suffixes sx (the weights,
@@ -457,7 +547,7 @@ h:a_damSteps := { (Wn, Mn, Vn, Gn) (lr, n, sx) ->
 ## whole (opt:a_damW); Muon moves a hidden layer's array's matrix, its
 ## rows but the last, by opt:m_uon, and its bias row, the last, by
 ## opt:a_damW, the two joined again; the last layer is on AdamW.
-h:o_ptSteps := { (Wn, Mn, Vn, Gn) (lr, n, sx, wd, split) ->
+h:o_ptSteps := { (Wn, Mn, Vn, Gn) (lr, n, sx, wd, split, mu) ->
   r := r_ange t_ally sx
   On := "o" h:s_yms sx
   Pn := "p" h:s_yms sx
@@ -466,7 +556,7 @@ h:o_ptSteps := { (Wn, Mn, Vn, Gn) (lr, n, sx, wd, split) ->
   Cn := "c" h:s_yms sx
   En := "e" h:s_yms sx
   lines := h:j_oin '{ l ->
-    l s_elect split ? "  (" c_at (On h:n_th l) c_at ", " c_at (Pn h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ") opt:m_uon (-1 d_rop " c_at (Wn h:n_th l) c_at ", -1 d_rop " c_at (Mn h:n_th l) c_at ", -1 d_rop " c_at (Gn h:n_th l) c_at ")\n  (" c_at (Bn h:n_th l) c_at ", " c_at (Cn h:n_th l) c_at ", " c_at (En h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ", " c_at n c_at ") opt:a_damW (-1 t_ake " c_at (Wn h:n_th l) c_at ", -1 t_ake " c_at (Mn h:n_th l) c_at ", -1 t_ake " c_at (Vn h:n_th l) c_at ", -1 t_ake " c_at (Gn h:n_th l) c_at ")\n"
+    l s_elect split ? "  (" c_at (On h:n_th l) c_at ", " c_at (Pn h:n_th l) c_at ") := " c_at mu c_at " (-1 d_rop " c_at (Wn h:n_th l) c_at ", -1 d_rop " c_at (Mn h:n_th l) c_at ", -1 d_rop " c_at (Gn h:n_th l) c_at ")\n  (" c_at (Bn h:n_th l) c_at ", " c_at (Cn h:n_th l) c_at ", " c_at (En h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ", " c_at n c_at ") opt:a_damW (-1 t_ake " c_at (Wn h:n_th l) c_at ", -1 t_ake " c_at (Mn h:n_th l) c_at ", -1 t_ake " c_at (Vn h:n_th l) c_at ", -1 t_ake " c_at (Gn h:n_th l) c_at ")\n"
     "  (" c_at (On h:n_th l) c_at ", " c_at (Pn h:n_th l) c_at ", " c_at (Qn h:n_th l) c_at ") := (" c_at lr c_at ", " c_at wd c_at ", " c_at n c_at ") opt:a_damW (" c_at (Wn h:n_th l) c_at ", " c_at (Mn h:n_th l) c_at ", " c_at (Vn h:n_th l) c_at ", " c_at (Gn h:n_th l) c_at ")\n"
   } m_ap r
   nextW := h:j_oin '{ l -> l s_elect split ? (On h:n_th l) c_at " c_at " c_at (Bn h:n_th l) c_at ", "; (On h:n_th l) c_at ", " } m_ap r

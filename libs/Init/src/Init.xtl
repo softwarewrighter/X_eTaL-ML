@@ -1,0 +1,51 @@
+## Init: starting weights for a layer from a seed: He, Xavier (Glorot), LeCun and a plain scale, as Net's arrays are shaped
+##
+## Import it with an alias of your choice: "in:" u_se< "Init".
+## Put libs/Init/src on XETAL_PATH ("just path"); the reference is libs/Init/docs.
+## Names with l: are exported; h: names are private to this file.
+##
+## A layer from i inputs to o outputs has an (i + 1) x o array, the
+## bias its last row, as NN's d_ense and Net keep them. Its weights are
+## drawn uniform within +-a, a set by the rule, and its biases are 0.
+## The numbers come from the Random library's counter generator
+## (Philox): number k of layer l is the identity [k, l, 0, 0] under the
+## seed, so a seed gives the same weights wherever, in whatever order.
+
+"r:" u_se< "Random"
+
+### Drawing (private)
+
+## n numbers uniform in (-1, 1) for layer l under the seed.
+h:u_nit := { (seed, l) n ->
+  ids := o_\ (4 c_at n) r_eshape (o_ffsets n) c_at (n r_eshape l) c_at (2 * n) r_eshape 0
+  (2.0 * seed r:s_amples ids) - 1.0
+}
+## The (i + 1) x o array: i x o weights within +-a, then a row of 0s.
+h:l_ayer := { (seed, l, a) (i, o) -> ((i c_at o) r_eshape a * (seed, l) h:u_nit i * o) c_at (1 c_at o) r_eshape 0.0 }
+
+### Initializations
+
+## `(seed, l, a) u_niform (i, o)`: layer l's weights from i inputs to
+## o outputs, uniform within +-a; biases 0.
+## >> "in:" u_se< "Init"
+## >> s_hape (1, 1, 0.1) in:u_niform (3, 2)
+## 4 2
+l:u_niform := { (seed, l, a) (i, o) -> (seed, l, a) h:l_ayer (i, o) }
+
+## `(seed, l) h_e (i, o)`: He et al. (2015), for ReLU: within
+## +-sqrt(6 / i), so the variance is 2 / i.
+## >> "in:" u_se< "Init"
+## >> 'm_ax r_/ r_avel a_bs (1, 1) in:h_e (6, 4)
+## 0.9422627687454224
+l:h_e := { (seed, l) (i, o) -> (seed, l, (6.0 / f_loat i) ^ 0.5) h:l_ayer (i, o) }
+
+## `(seed, l) x_avier (i, o)`: Glorot and Bengio (2010), for tanh and
+## sigmoid: within +-sqrt(6 / (i + o)).
+## >> "in:" u_se< "Init"
+## >> -1 t_ake (1, 1) in:x_avier (2, 3)
+## 0.0 0.0 0.0
+l:x_avier := { (seed, l) (i, o) -> (seed, l, (6.0 / f_loat i + o) ^ 0.5) h:l_ayer (i, o) }
+
+## `(seed, l) l_eCun (i, o)`: LeCun et al. (1998), for SELU and the
+## smooth ones: within +-sqrt(3 / i), so the variance is 1 / i.
+l:l_eCun := { (seed, l) (i, o) -> (seed, l, (3.0 / f_loat i) ^ 0.5) h:l_ayer (i, o) }

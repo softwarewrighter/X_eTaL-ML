@@ -1,0 +1,1 @@
+Net spec words for LayerNorm and RMSNorm (from Norm) after a layer, and residual connections around equal-width layers; their backward passes written and checked against central differences; every earlier expansion unchanged; the arena's BERT-era and LLaMA-style contestants gain them. See docs/plan.md Saga 11 row 4a.

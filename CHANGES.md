@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-10
+
+- 12:50 `feat` Net's training steps take a schedule for the rate (a function of the step count) and options clip c, batch b and ns r (Muon's rounds), each refused by name when wrong, a step without options written as before; Optim gains w_armup, c_osine, w_armupCosine and m_uonRounds; new library Init (He, Xavier, LeCun, uniform from a seed by Philox) with checks and a demo; tests/knobs.xtl (10 checks against what each knob equals); the norm-res step inserted after the arena
+
 ## 2026-12-09
 
 - 15:15 `plan` Saga 10 (mor) widened with the three papers the user named: Recurloop's carried state beside MoR in the Tiny GPT (step 5), MoR-ViT on Saga 9's digits transformer (step 7, after moe-vit-train), EvoReasoner as a candidate step that step 1 keeps here or sends to X_eTaL-manifolds; papers.md gains their rows, marked as the user's summaries until read at source (arXiv was not reachable from the session that wrote them)

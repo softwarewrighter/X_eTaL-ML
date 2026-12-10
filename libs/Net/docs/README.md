@@ -285,6 +285,47 @@ Optim's functions called by hand on the spiral, and that `adam` named
 is the default; `../tests/train.xtl` that the default is written out as
 before.
 
+## Schedules and options
+
+The learning rate may be a schedule: a function of the step count
+(1, 2, ...) named with a colon, called with the step count each step.
+Optim has warm-up, the cosine and both together:
+
+```
+u:s_ched := { n -> (0.05, 3, 30) opt:w_armupCosine n }
+"u:s_tep X Y u:s_ched adamw wd" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+```
+
+After the optimizer (or after the rate, for Adam) come options, a key
+then a number each, in any order:
+
+| Option | What |
+| ------ | ---- |
+| `clip c` | the gradients scaled together so their joint norm is at most c (and left alone below it) |
+| `batch b` | b examples a step, in turn: step k takes rows k b + 1 to k b + b, wrapping round the end |
+| `ns r` | Muon's Newton-Schulz rounds (5 without it); `ns 0` is normalized momentum, the control for what the rounds do; Muon's only |
+
+```
+"u:a_ll X Y u:s_ched muon wd clip 1.0 batch 4 ns 3" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+```
+
+A step without options is written exactly as before. With `clip`, the
+gradients' joint norm and the scaled gradients are written after
+backpropagation; with `batch`, the rows are picked before the forward
+pass. `../tests/knobs.xtl` checks each against what it should equal:
+a constant schedule is the rate itself; `clip 0.1` is AdamW of the
+gradients scaled by hand, a clip above the norm changes nothing;
+`batch 6` of six examples is the full batch, `batch 2` twice is a step
+on rows 1 and 2 then one on rows 3 and 4; `ns 5` is Muon as it is,
+and `ns 0` still trains; a schedule, clip, batch and ns together
+lower the loss. An unknown word, an option without its number, `ns`
+without Muon and a batch that is not a whole number are refused with
+messages saying so (`bad-option`, `bad-ns`, `bad-batch`,
+`bad-optimizer`).
+
+Starting weights by a rule (He's, Xavier's, LeCun's) come from
+[Init](../../Init/docs/README.md).
+
 ## Demos
 
 - [`demos/train-xor.xtl`](../demos/train-xor.xtl): XOR learned from
@@ -307,7 +348,8 @@ before.
 - Dense and gated layers and the activation words only: a convolution or attention
   layer is written by hand, as the demos do. Training is with
   cross-entropy on a softmax output, by Adam, AdamW or Muon (Muon's
-  coefficients, momentum and scale Optim's defaults).
+  coefficients, momentum and scale Optim's defaults, its rounds
+  settable). No normalization or residual connections yet.
 - A one-layer network's gradient is one array, not a tuple: X_eTaL
   has no one-element tuple.
 - Shapes are not part of X_eTaL's types (ask M12), so a model's

@@ -36,7 +36,7 @@ include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
 /// The libraries in groups, as the landing page and the README show
 /// them (a test requires every library to be in exactly one).
 pub const GROUPS: &[(&str, &[&str])] = &[
-    ("Networks", &["NN", "Activations", "Net", "Flow", "Optim"]),
+    ("Networks", &["NN", "Activations", "Net", "Flow", "Optim", "Init"]),
     ("Transformers", &["Attention", "Norm", "Sample", "HC"]),
     ("Pictures and weights", &["Conv", "Quant"]),
     ("Fine-tuning", &["LoRA", "MoE"]),
