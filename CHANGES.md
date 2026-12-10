@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-10
 
+- 14:50 `fix` the home page's side menu fits the window and scrolls (it was sticky with no height limit, so its last links, the libraries among them, were out of reach unless zoomed far out); the catalog self-test checks it
 - 13:02 `fix` the libraries page's live check expects 17 libraries (Init is the 17th)
 - 13:00 `chore` agentrail begin step 10 (arena)
 - 12:55 `chore` agentrail complete step 9 (net-knobs)

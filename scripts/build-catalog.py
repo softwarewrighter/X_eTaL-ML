@@ -88,7 +88,7 @@ pre {{ background:var(--card); border:1px solid var(--line); border-radius:8px; 
 /* the catalog's table of contents: a sidebar at the top left, above the cards on a phone */
 .with-toc {{ display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; max-width: 1240px; margin: 0 auto; padding: 0 16px; }}
 .with-toc main {{ max-width: none; margin: 0; padding: 0; }}
-nav.toc {{ position: sticky; top: 16px; align-self: start; padding-top: 24px; font-size: .92rem; }}
+nav.toc {{ position: sticky; top: 16px; align-self: start; padding-top: 24px; font-size: .92rem; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px; }}
 nav.toc h2 {{ font-size: 1rem; margin: 0 0 8px; }}
 nav.toc h3 {{ font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 14px 0 4px; }}
 nav.toc ul {{ list-style: none; padding: 0; margin: 0; }}

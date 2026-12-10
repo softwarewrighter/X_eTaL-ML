@@ -44,6 +44,10 @@ grep -q '<h2>Probe &amp; Co</h2>' "$out/index.html" \
   || { echo "selftest: the catalog has no card for the demo" >&2; exit 1; }
 ! grep -q 'href="probe/"' "$out/index.html" \
   || { echo "selftest: the catalog links a demo with no web app" >&2; exit 1; }
+# The side menu fits the window and scrolls, so its last links are
+# reachable at any zoom.
+grep -q 'nav.toc { position: sticky;[^}]*max-height: calc(100vh - 32px); overflow-y: auto;' "$out/index.html" \
+  || { echo "selftest: the catalog's side menu cannot scroll" >&2; exit 1; }
 # A demo's key line is drawn by X_eTaL on its card, with why.
 printf 'line = "%s"\nwhy = "One reduce."\n' "'+ r_/ r_ange 10" >> "$XETAL_DEMOS_DIR/probe/demo.toml"
 "$root/scripts/py" "$root/scripts/build-catalog.py" "$out/index.html" >/dev/null
