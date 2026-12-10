@@ -1,0 +1,1 @@
+Net's t_rain< takes a schedule for the rate and options clip, batch, ns (Muon's rounds), refused by name when wrong, earlier expansions unchanged; Optim gains w_armup, c_osine, w_armupCosine, m_uonRounds; new library Init (He, Xavier, LeCun, uniform by Philox) with 8 checks and a demo; tests/knobs.xtl 10 checks; norm-res inserted as step 11 after the arena (the user)

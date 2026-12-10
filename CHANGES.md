@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-10
 
+- 12:55 `chore` agentrail complete step 9 (net-knobs)
 - 12:50 `feat` Net's training steps take a schedule for the rate (a function of the step count) and options clip c, batch b and ns r (Muon's rounds), each refused by name when wrong, a step without options written as before; Optim gains w_armup, c_osine, w_armupCosine and m_uonRounds; new library Init (He, Xavier, LeCun, uniform from a seed by Philox) with checks and a demo; tests/knobs.xtl (10 checks against what each knob equals); the norm-res step inserted after the arena
 
 ## 2026-12-09
