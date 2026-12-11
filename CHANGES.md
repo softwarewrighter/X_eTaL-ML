@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-11
 
+- 11:02 `plan` the arena-sets step inserted after sgd (the user: more toy sets, go); agentrail begin step 12 (arena-sets)
 - 10:54 `chore` agentrail complete step 11 (sgd)
 - 10:01 `feat` SGD: Net's training step takes sgd (written out), momentum mu and nesterov mu (Optim's new m_omentum and n_esterov); tests/sgd.xtl (10 checks, each step by hand); the arena gains SGD, SGD with momentum and Nesterov, rates 0.3 and 1.0, Plain SGD and sigmoid, and Classic as momentum SGD and tanh (a page test pins both); arena.xtl's stray doc block made a remark
 - 09:44 `plan` the sgd step inserted before norm-res (the user: why isn't SGD one of the optimizers?); agentrail begin step 11 (sgd)

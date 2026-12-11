@@ -1,0 +1,1 @@
+More toy sets for the arena (the user, 2026-12-11: what other choices are interesting? then go): two spirals (Lang and Witbrock 1988), a 4 x 4 checkerboard, two moons, and two overlapping blobs with about 15% of training labels flipped (held-out true); in arena.xtl, on the page's set menu, tested; the two-spirals benchmark on the ML timeline with its source row.
