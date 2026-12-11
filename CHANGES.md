@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-11
 
+- 09:22 `chore` agentrail complete step 10 (arena)
 - 09:01 `demo` the arena, live: two contestants (six combinations or a custom optimizer, activation and rate) race on spiral arms, wavy rings or XOR from the same seed; the decision regions side by side, the loss curves, the scoreboard, divergence flagged, all code shown; arena.xtl at the command line, its contestant blocks the page's (tested); 6 page tests
 
 ## 2026-12-10
