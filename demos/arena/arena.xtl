@@ -1,0 +1,77 @@
+#!/usr/bin/env xetal
+## The arena: two contestants, each a network and a way of training it
+## (an optimizer, an activation, a learning rate), race on the same toy
+## set from weights drawn from the same seed. Here "BERT era" (AdamW and
+## GELU) meets "LLaMA style" (AdamW and SwiGLU) on three spiral arms,
+## 200 steps each; the page races any two, live. Run with "just run
+## arena".
+
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"in:" u_se< "Init"
+
+### The toy sets
+
+## Each takes an offset o: 0.0 gives the training points, 0.5 the
+## held-out ones, set between them. Points are rows (x, y), labels
+## 1, 2, ...
+
+## Three spiral arms, 30 points an arm.
+u:s_piral := { o ->
+  arm := f_loor (f_loat o_ffsets 90) / 30.0
+  t := (1.0 + o + f_loat (o_ffsets 90) m_od 30) / 31.0
+  a := (4.0 * t) + 2.0944 * f_loat arm
+  ((90 1 r_eshape t * c_os a) c_at_2 90 1 r_eshape t * s_in a, 1 + arm)
+}
+## Two rings, the inner one wavy, 40 points each.
+u:c_ircles := { o ->
+  c := f_loor (f_loat o_ffsets 80) / 40.0
+  a := (2.0 * p_i @) * (o + f_loat (o_ffsets 80) m_od 40) / 40.0
+  r := (0.4 + 0.5 * f_loat c) + 0.1 * s_in 5.0 * a
+  ((80 1 r_eshape r * c_os a) c_at_2 80 1 r_eshape r * s_in a, 1 + c)
+}
+## XOR: a 10 x 10 grid, the class by the signs of x and y.
+u:x_or := { o ->
+  x := -1.0 + (o + 0.5 + f_loat (o_ffsets 100) m_od 10) / 5.0
+  y := -1.0 + (o + 0.5 + f_loat f_loor (f_loat o_ffsets 100) / 10.0) / 5.0
+  ((100 1 r_eshape x) c_at_2 100 1 r_eshape y, 1 + 0 + 0.0 > x * y)
+}
+
+### The match
+
+(X, L) := u:s_piral 0.0
+(Xt, Lt) := u:s_piral 0.5
+Y := 3 nn:o_neHot L
+seed := 1
+wd := 0.01
+# -- end of the head
+
+## Contestant A: BERT era, AdamW and gelu.
+lrA := 0.01
+a1 := (seed, 1) in:h_e (2, 16)
+a2 := (seed, 2) in:h_e (16, 16)
+a3 := (seed, 3) in:x_avier (16, 3)
+"u:a_step X Y lrA adamw wd" net:t_rain< "2 16 gelu 16 gelu 3 softmax"
+u:a_net := { (p1, p2, p3) Z -> ("2 16 gelu 16 gelu 3 softmax" net:n_etwork< "p1 p2 p3") Z }
+# -- end of contestant A
+
+## Contestant B: LLaMA style, AdamW and swiglu.
+lrB := 0.01
+b1 := (seed, 1) in:h_e (2, 16)
+bv1 := (seed, 11) in:h_e (2, 16)
+b2 := (seed, 2) in:h_e (16, 16)
+bv2 := (seed, 12) in:h_e (16, 16)
+b3 := (seed, 3) in:x_avier (16, 3)
+"u:b_step X Y lrB adamw wd" net:t_rain< "2 16 swiglu 16 swiglu 3 softmax"
+u:b_net := { (p1, p2, p3, p4, p5) Z -> ("2 16 swiglu 16 swiglu 3 softmax" net:n_etwork< "p1 p2 p3 p4 p5") Z }
+# -- end of contestant B
+
+## 200 steps each; then each one's training loss, its share of the
+## training points right and of the held-out ones, A then B.
+(x1, x2, x3, _, _, _, _, _, _, _) := 200 'u:a_step p_ower @ net:s_tate< "a1 a2 a3"
+(y1, y2, y3, y4, y5, _, _, _, _, _, _, _, _, _, _, _) := 200 'u:b_step p_ower @ net:s_tate< "b1 bv1 b2 bv2 b3"
+u:r_ound := { v -> (f_loat f_loor 0.5 + 10000.0 * v) / 10000.0 }
+u:r_ound (Y nn:c_rossEntropy (x1, x2, x3) u:a_net X) c_at (L nn:a_ccuracy (x1, x2, x3) u:a_net X) c_at Lt nn:a_ccuracy (x1, x2, x3) u:a_net Xt
+u:r_ound (Y nn:c_rossEntropy (y1, y2, y3, y4, y5) u:b_net X) c_at (L nn:a_ccuracy (y1, y2, y3, y4, y5) u:b_net X) c_at Lt nn:a_ccuracy (y1, y2, y3, y4, y5) u:b_net Xt

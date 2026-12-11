@@ -1,0 +1,11 @@
+# One demo's description: read by scripts/demos.py for the tests, the
+# README's demo list and the live catalog (pages/index.html).
+slug = "arena"            # the directory name, demos/<slug>/
+title = "The arena"
+summary = "Two networks race head to head on a toy set, trained live by X_eTaL in your browser from the same starting weights. Each is an optimizer and an activation, picked from combinations people use (AdamW and GELU, AdamW and SwiGLU, Muon) or mixed by you, with its rate. Watch the decision regions grow side by side, the loss curves and the scoreboard."
+concepts = ["optimizers", "activation functions", "gated layers", "initialization", "macro libraries (.xtlm)"]        # the X_eTaL ideas it shows
+status = "live"              # draft | live | deferred
+order = 52                  # position in the catalog (lower first)
+needs = []                   # asks in docs/xetal-asks.md it waits on or works around
+line = "\"u:b_step X Y lrB adamw wd\" net:t_rain< \"2 16 swiglu 16 swiglu 3 softmax\""
+why = "One line writes a contestant's whole training step: the forward pass, every gradient by backpropagation (a gated layer's split by the product rule) and the optimizer; changing the optimizer or the activation is changing a word, so the arena can race any combination."

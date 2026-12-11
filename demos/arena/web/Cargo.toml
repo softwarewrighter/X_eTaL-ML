@@ -1,0 +1,16 @@
+[package]
+name = "arena-web"
+description = "The arena: two networks, each an optimizer and an activation, race live on a toy set from the same seed in X_eTaL: the loss, the shares right, the decision regions, a scoreboard"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+microscope = { path = "../../../shared/microscope" }
+yew = { version = "0.21", features = ["csr"] }
+gloo-timers = "0.3"
+web-sys = { version = "0.3", features = ["HtmlInputElement", "HtmlSelectElement"] }
+console_error_panic_hook = "0.1"
+
+[workspace]

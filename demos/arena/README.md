@@ -1,0 +1,68 @@
+# The arena
+
+Live: <https://softwarewrighter.github.io/X_eTaL-ML/arena/>
+
+Two contestants race head to head on a toy set. Each is a network
+(2 inputs, two hidden layers of 16, a softmax over the classes) and a
+way of training it: an optimizer, an activation and a learning rate.
+Both start from weights drawn from the same seed and train full batch,
+live in your browser, a few steps at a time each so they stay level.
+
+## Contestants
+
+Representative combinations, roughly in the order they arrived, or a
+custom mix of any optimizer, activation and rate:
+
+| Combination | Optimizer | Activation |
+| ----------- | --------- | ---------- |
+| Classic | Adam | tanh |
+| Deep learning 2015 | Adam | ReLU |
+| BERT era | AdamW | GELU |
+| LLaMA style | AdamW | SwiGLU (gated) |
+| Muon and ReLU | Muon | ReLU |
+| Muon and SwiGLU | Muon | SwiGLU (gated) |
+
+The custom choices: Adam, AdamW or Muon; relu, tanh, sigmoid, gelu,
+silu, leaky, elu, mish, softplus, or the gated swiglu, geglu, reglu and
+glu; a rate from 0.001 to 0.1. The sets: three spiral arms, two rings
+(the inner one wavy) and XOR, each with held-out points between the
+training ones. See the [ML timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2020-02)
+beside Shazeer's GLU variants, and the other combinations nearby.
+
+## What the page shows
+
+- the decision regions side by side, redrawn after each run: each
+  point of the plane colored by the class the network gives it,
+  paler where it is less sure, with the training and held-out points;
+- the scoreboard: steps, training loss, training and held-out points
+  right, steps to a loss under 0.1, time a step, who is ahead; a
+  contestant that blows up is flagged and stops;
+- both loss curves, drawn by Plot;
+- the whole program it runs.
+
+## How it works
+
+`arena.xtl` is the command-line match (`just run arena`): the toy
+sets, the seed, then a block per contestant. A block draws its
+starting weights with [Init](../../libs/Init/docs/README.md) (He's
+rule, Xavier's for tanh, sigmoid and the last layer), writes its
+training step with one line of the [Net](../../libs/Net/docs/README.md)
+macro library and its network with another:
+
+```
+"u:b_step X Y lrB adamw wd" net:t_rain< "2 16 swiglu 16 swiglu 3 softmax"
+```
+
+The page writes the same blocks for whichever contestants are picked
+(a test checks it writes the command-line ones), runs them a few steps
+at a time from the state it keeps in files, and asks each network for
+its answer over a 26 x 26 grid for the regions. From seed 1 on the
+spiral, 200 steps: BERT era reaches a loss of 0.016 and all 90
+held-out points, LLaMA style 0.0008 and 87 of 90 (one seed of a toy:
+a race, not a verdict).
+
+## Coming
+
+Normalization and residual connections as contestant choices, a 3-D
+bench (the network as slabs with data flowing, the loss landscape,
+weights as heights) and a fuller custom builder.
