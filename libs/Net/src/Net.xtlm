@@ -376,15 +376,16 @@ h:o_pt := { ws ->
   "adam"
 }
 ## The optimizer words.
-optWords := "adam adamw muon"
+optWords := "adam adamw muon sgd momentum nesterov"
 ## Whether the text w is an optimizer word.
 h:o_ptWord? := { w -> '| r_/ '{ a -> w m_atch d_isclose a } e_ach h:w_ords optWords }
 ## How many words the optimizer takes in ws: 0 (none written), 1
-## (adam), 2 (adamw wd, muon wd).
+## (adam, sgd), 2 (adamw wd, muon wd, momentum mu, nesterov mu).
 h:o_ptLen := { ws ->
   5 > t_ally ws ? 0
   n_ot h:o_ptWord? d_isclose 5 s_elect ws ? 0
   (d_isclose 5 s_elect ws) m_atch "adam" ? 1
+  (d_isclose 5 s_elect ws) m_atch "sgd" ? 1
   2
 }
 ## The words after the optimizer: options, a key then its value each.
@@ -486,9 +487,28 @@ m:t_rain< := { what spec ->
 ## side's words nm.
 h:s_teps := { (Wn, Mn, Vn, Gn) (lr, n, sx, nm, split) ->
   "adam" m_atch h:o_pt nm ? (Wn, Mn, Vn, Gn) h:a_damSteps (lr, n, sx)
+  '| r_/ '{ a -> (h:o_pt nm) m_atch d_isclose a } e_ach h:w_ords "sgd momentum nesterov" ? (Wn, Mn, Vn, Gn) h:s_gdSteps (lr, n, sx, nm)
   wd := d_isclose 6 s_elect nm
   mu := (nm h:h_as? "ns") h:p_ickText ("(" c_at lr c_at ", " c_at wd c_at ", " c_at (nm h:o_ption "ns") c_at ") opt:m_uonRounds", "(" c_at lr c_at ", " c_at wd c_at ") opt:m_uon")
   (Wn, Mn, Vn, Gn) h:o_ptSteps (lr, n, sx, wd, split, mu)
+}
+## Gradient descent for the weight arrays of suffixes sx (names as
+## h:a_damSteps has them): sgd written out, W - lr G; momentum mu and
+## nesterov mu by Optim's m_omentum and n_esterov, the velocity kept in
+## M. V is carried unchanged (zeros), so every optimizer keeps one
+## state.
+h:s_gdSteps := { (Wn, Mn, Vn, Gn) (lr, n, sx, nm) ->
+  r := r_ange t_ally sx
+  o := h:o_pt nm
+  keepM := h:j_oin '{ l -> (Mn h:n_th l) c_at ", " } m_ap r
+  keepV := h:j_oin '{ l -> (Vn h:n_th l) c_at ", " } m_ap r
+  "sgd" m_atch o ? "  (" c_at (h:j_oin '{ l -> (Wn h:n_th l) c_at " - " c_at lr c_at " * " c_at (Gn h:n_th l) c_at ", " } m_ap r) c_at keepM c_at keepV c_at n c_at ")\n"
+  On := "o" h:s_yms sx
+  Pn := "p" h:s_yms sx
+  f := ("momentum" m_atch o) h:p_ickText ("opt:m_omentum", "opt:n_esterov")
+  mu := d_isclose 6 s_elect nm
+  lines := h:j_oin '{ l -> "  (" c_at (On h:n_th l) c_at ", " c_at (Pn h:n_th l) c_at ") := (" c_at lr c_at ", " c_at mu c_at ") " c_at f c_at " (" c_at (Wn h:n_th l) c_at ", " c_at (Mn h:n_th l) c_at ", " c_at (Gn h:n_th l) c_at ")\n" } m_ap r
+  lines c_at "  (" c_at (h:j_oin '{ l -> (On h:n_th l) c_at ", " } m_ap r) c_at (h:j_oin '{ l -> (Pn h:n_th l) c_at ", " } m_ap r) c_at keepV c_at n c_at ")\n"
 }
 ## Text a when c, else text b.
 h:p_ickText := { c (a, b) -> c ? a; b }

@@ -19,6 +19,30 @@
 ## 0.9 2.2
 l:s_gd := { lr (w, g) -> w - lr * g }
 
+## `(lr, mu) m_omentum (w, m, g)`: SGD with momentum (heavy ball, as
+## PyTorch writes it): the velocity m becomes mu m + g and the weights
+## move against it by lr; gives (w, m).
+## >> "op:" u_se< "Optim"
+## >> (w, m) := (0.5, 0.9) op:m_omentum (1.0 2.0, 0.2 -0.4, 0.2 -0.4)
+## >> w
+## 0.81 2.38
+l:m_omentum := { (lr, mu) (w, m, g) ->
+  m2 := (mu * m) + g
+  (w - lr * m2, m2)
+}
+
+## `(lr, mu) n_esterov (w, m, g)`: Nesterov's momentum (Sutskever et
+## al. 2013's form): the velocity as m_omentum's, the weights moved
+## against g + mu m, a look ahead along it; gives (w, m).
+## >> "op:" u_se< "Optim"
+## >> (w, m) := (0.5, 0.9) op:n_esterov (1.0 2.0, 0.2 -0.4, 0.2 -0.4)
+## >> w
+## 0.729 2.542
+l:n_esterov := { (lr, mu) (w, m, g) ->
+  m2 := (mu * m) + g
+  (w - lr * g + mu * m2, m2)
+}
+
 ### Adam
 
 ## `(lr, b1, b2, t) a_damWith (w, m, v, g)`: Adam's step t (from 1)

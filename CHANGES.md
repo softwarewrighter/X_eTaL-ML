@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-11
 
+- 10:01 `feat` SGD: Net's training step takes sgd (written out), momentum mu and nesterov mu (Optim's new m_omentum and n_esterov); tests/sgd.xtl (10 checks, each step by hand); the arena gains SGD, SGD with momentum and Nesterov, rates 0.3 and 1.0, Plain SGD and sigmoid, and Classic as momentum SGD and tanh (a page test pins both); arena.xtl's stray doc block made a remark
 - 09:44 `plan` the sgd step inserted before norm-res (the user: why isn't SGD one of the optimizers?); agentrail begin step 11 (sgd)
 - 09:22 `chore` agentrail complete step 10 (arena)
 - 09:01 `demo` the arena, live: two contestants (six combinations or a custom optimizer, activation and rate) race on spiral arms, wavy rings or XOR from the same seed; the decision regions side by side, the loss curves, the scoreboard, divergence flagged, all code shown; arena.xtl at the command line, its contestant blocks the page's (tested); 6 page tests

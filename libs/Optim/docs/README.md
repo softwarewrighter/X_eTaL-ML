@@ -29,6 +29,8 @@ the libraries without setup.
 | Function | Type | What |
 | -------- | ---- | ---- |
 | `lr op:s_gd (w, g)` | `Num a => a -> (a, a) -> a` | the weights moved against their gradient by the rate |
+| `(lr, mu) op:m_omentum (w, m, g)` | `Num a => (a, a) -> (a, a, a) -> (a, a)` | SGD with momentum (heavy ball, PyTorch's form): m becomes mu m + g, w moves by lr m: `(w, m)` |
+| `(lr, mu) op:n_esterov (w, m, g)` | `Num a => (a, a) -> (a, a, a) -> (a, a)` | Nesterov's momentum: the same velocity, w moved by lr (g + mu m), a look ahead: `(w, m)` |
 | `(lr, t) op:a_dam (w, m, v, g)` | `(Float, Float) -> (Float, Float, Float, Float) -> (Float, Float, Float)` | Adam's step t with decay rates 0.9 and 0.999: `(w, m, v)` |
 | `(lr, b1, b2, t) op:a_damWith (w, m, v, g)` | `(Float, Float, Float, Float) -> (Float, Float, Float, Float) -> (Float, Float, Float)` | the same with decay rates b1 and b2 |
 | `(lr, wd, t) op:a_damW (w, m, v, g)` | `(Float, Float, Float) -> (Float, Float, Float, Float) -> (Float, Float, Float)` | AdamW's step t: Adam's step, and the weights decayed apart from it by `lr * wd * w`; at wd 0 it is `a_dam` |

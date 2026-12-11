@@ -95,7 +95,7 @@ impl Model {
 
     pub fn first() -> Self {
         let p = presets();
-        Model::new(0, 1, [p[2].clone(), p[3].clone()])
+        Model::new(0, 1, [p[3].clone(), p[4].clone()])
     }
 
     pub fn done(&self) -> bool {

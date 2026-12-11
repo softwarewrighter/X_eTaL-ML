@@ -15,16 +15,20 @@ custom mix of any optimizer, activation and rate:
 
 | Combination | Optimizer | Activation |
 | ----------- | --------- | ---------- |
-| Classic | Adam | tanh |
+| Plain SGD and sigmoid | SGD | sigmoid |
+| Classic | SGD with momentum 0.9 | tanh |
 | Deep learning 2015 | Adam | ReLU |
 | BERT era | AdamW | GELU |
 | LLaMA style | AdamW | SwiGLU (gated) |
 | Muon and ReLU | Muon | ReLU |
 | Muon and SwiGLU | Muon | SwiGLU (gated) |
 
-The custom choices: Adam, AdamW or Muon; relu, tanh, sigmoid, gelu,
+The custom choices: Adam, AdamW, Muon, SGD, SGD with momentum or
+Nesterov's momentum (0.9); relu, tanh, sigmoid, gelu,
 silu, leaky, elu, mish, softplus, or the gated swiglu, geglu, reglu and
-glu; a rate from 0.001 to 0.1. The sets: three spiral arms, two rings
+glu; a rate from 0.001 to 1.0 (SGD wants large ones: plain SGD and
+sigmoid at 1.0 is still at a loss of 0.64 after 300 steps on the
+spiral, where momentum SGD and tanh at 0.1 reaches 0.03). The sets: three spiral arms, two rings
 (the inner one wavy) and XOR, each with held-out points between the
 training ones. See the [ML timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2020-02)
 beside Shazeer's GLU variants, and the other combinations nearby.

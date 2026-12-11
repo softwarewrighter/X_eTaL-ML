@@ -28,13 +28,13 @@ pub const SETS: [Set; 3] = [
 ];
 
 /// The optimizers Net's training step takes.
-pub const OPTIMIZERS: [(&str, &str); 3] = [("Adam", "adam"), ("AdamW", "adamw wd"), ("Muon", "muon wd")];
+pub const OPTIMIZERS: [(&str, &str); 6] = [("Adam", "adam"), ("AdamW", "adamw wd"), ("Muon", "muon wd"), ("SGD", "sgd"), ("SGD with momentum", "momentum 0.9"), ("Nesterov", "nesterov 0.9")];
 
 /// The activations offered: Net's words, the gated ones last.
 pub const ACTIVATIONS: [&str; 13] = ["relu", "tanh", "sigmoid", "gelu", "silu", "leaky", "elu", "mish", "softplus", "swiglu", "geglu", "reglu", "glu"];
 
 /// The learning rates offered.
-pub const RATES: [f64; 5] = [0.001, 0.003, 0.01, 0.03, 0.1];
+pub const RATES: [f64; 7] = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0];
 
 /// The seeds offered.
 pub const SEEDS: [u32; 3] = [1, 2, 3];
@@ -56,7 +56,8 @@ pub struct Contestant {
 pub fn presets() -> Vec<Contestant> {
     let c = |name: &str, opt, act, lr| Contestant { name: name.into(), opt, act, lr };
     vec![
-        c("Classic", 0, "tanh", 0.01),
+        c("Plain SGD and sigmoid", 3, "sigmoid", 1.0),
+        c("Classic", 4, "tanh", 0.1),
         c("Deep learning 2015", 0, "relu", 0.01),
         c("BERT era", 1, "gelu", 0.01),
         c("LLaMA style", 1, "swiglu", 0.01),

@@ -1,10 +1,10 @@
-use arena_web::micro::{block, curves_program, draw, head, points, presets, run, SETS, SIDE, SOURCE};
+use arena_web::micro::{block, curves_program, draw, head, points, presets, run, OPTIMIZERS, SETS, SIDE, SOURCE};
 
 #[test]
 fn the_program_writes_the_command_line_contestants() {
     let p = presets();
-    let a = block("a", "BERT era", &p[2], 3);
-    let b = block("b", "LLaMA style", &p[3], 3);
+    let a = block("a", "BERT era", &p[3], 3);
+    let b = block("b", "LLaMA style", &p[4], 3);
     assert!(SOURCE.contains(&a), "contestant A as the page writes it:\n{a}");
     assert!(SOURCE.contains(&b), "contestant B as the page writes it:\n{b}");
     assert!(head(&SETS[1], 2).contains("(X, L) := u:c_ircles 0.0\n") && head(&SETS[1], 2).contains("seed := 2\n") && head(&SETS[1], 2).contains("Y := 2 nn:o_neHot L\n"));
@@ -15,7 +15,7 @@ fn it_matches_the_command_line_run() {
     // The program prints, after 200 steps, loss and shares right for A then B.
     let out: Vec<&str> = include_str!("../../reg/cli-arena.out").lines().collect();
     let p = presets();
-    for (i, (key, c)) in [("a", &p[2]), ("b", &p[3])].into_iter().enumerate() {
+    for (i, (key, c)) in [("a", &p[3]), ("b", &p[4])].into_iter().enumerate() {
         let want: Vec<f64> = out[i].split_whitespace().map(|t| t.parse().unwrap()).collect();
         let a = run(&SETS[0], 1, key, c, None, 200).unwrap();
         assert!((a.loss - want[0]).abs() < 1e-4 && (a.train - want[1]).abs() < 1e-4 && (a.test - want[2]).abs() < 1e-4, "{key}: {a:?} against {want:?}");
@@ -48,6 +48,18 @@ fn every_set_has_its_points() {
 }
 
 #[test]
+fn sgd_is_slow_and_momentum_is_not() {
+    // The two gradient-descent combinations on the spiral, 300 steps:
+    // plain SGD and sigmoid stalls, momentum SGD and tanh solves it.
+    let p = presets();
+    let (plain, classic) = (&p[0], &p[1]);
+    assert_eq!((OPTIMIZERS[plain.opt].1, OPTIMIZERS[classic.opt].1), ("sgd", "momentum 0.9"));
+    let a = run(&SETS[0], 1, "a", plain, None, 300).unwrap();
+    let b = run(&SETS[0], 1, "b", classic, None, 300).unwrap();
+    assert!(a.loss > 0.5 && b.loss < 0.05 && b.test > 0.95, "plain {} {}, classic {} {}", a.loss, a.test, b.loss, b.test);
+}
+
+#[test]
 fn the_curves_draw() {
     assert!(curves_program(["A", "B"], &[vec![(0.0, 1.0)], vec![]]).is_empty());
     let src = curves_program(["BERT era", "Muon"], &[vec![(0.0, 1.1), (10.0, 0.7)], vec![(0.0, 1.1), (10.0, f64::NAN)]]);
@@ -59,7 +71,7 @@ fn the_curves_draw() {
 #[test]
 fn a_rate_too_high_is_flagged_or_survives() {
     // Every optimizer and a gated activation at the top rate still runs.
-    let mut c = presets()[5].clone();
+    let mut c = presets()[6].clone();
     c.lr = 0.1;
     let a = run(&SETS[0], 1, "b", &c, None, 10).unwrap();
     assert!(a.diverged() || a.loss.is_finite());

@@ -1,0 +1,154 @@
+#!/usr/bin/env xetal
+# Net: training by gradient descent: sgd, momentum mu and nesterov mu,
+# each step against Optim (or W - lr G) called by hand on the gradient
+# g_radient< writes; a plain and a gated network trained; checked with
+# Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"k:" u_se< "Check"
+X := 6 2 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4 -1.2 0.8 0.5 -0.3
+Y := 2 nn:o_neHot 1 2 2 1 1 2
+w1 := 3 4 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0 0.1 0.2 0.3
+w2 := 5 2 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35
+lr := 0.1
+mu := 0.9
+s0 := ((w1, w2, 0.0 * w1, 0.0 * w2, 0.0 * w1, 0.0 * w2, 0.0))
+u:g_rad := { (g1:W1, g2:W2) ->
+  g3:A0 := X
+  g4:A1 := act:t_anh g3:A0 nn:d_ense g1:W1
+  g5:A2 := nn:s_oftmax g4:A1 nn:d_ense g2:W2
+  g7:D2 := (g5:A2 - Y) / f_loat t_ally X
+  g6:D1 := (g7:D2 '+ '* i_nner o_\ -1 d_rop g2:W2) * 1.0 - g4:A1 * g4:A1
+  g8:G1 := (o_\ g3:A0 c_at_2 ((t_ally g3:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g6:D1
+  g9:G2 := (o_\ g4:A1 c_at_2 ((t_ally g4:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g7:D2
+  (g8:G1, g9:G2)
+}
+u:l_oss := { (a, b) -> Y nn:c_rossEntropy (({ g10:x -> nn:s_oftmax (act:t_anh g10:x nn:d_ense a) nn:d_ense b })) X }
+### sgd: W - lr G, M and V carried
+u:s_gd := { (g11:W1, g12:W2, g13:M1, g14:M2, g15:V1, g16:V2, g17:k) ->
+  g18:A0 := X
+  g19:A1 := act:t_anh g18:A0 nn:d_ense g11:W1
+  g20:A2 := nn:s_oftmax g19:A1 nn:d_ense g12:W2
+  g22:D2 := (g20:A2 - Y) / f_loat t_ally X
+  g21:D1 := (g22:D2 '+ '* i_nner o_\ -1 d_rop g12:W2) * 1.0 - g19:A1 * g19:A1
+  g23:G1 := (o_\ g18:A0 c_at_2 ((t_ally g18:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g21:D1
+  g24:G2 := (o_\ g19:A1 c_at_2 ((t_ally g19:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g22:D2
+  g25:n := 1.0 + g17:k
+  (g11:W1 - lr * g23:G1, g12:W2 - lr * g24:G2, g13:M1, g14:M2, g15:V1, g16:V2,
+    g25:n)
+}
+(G1, G2) := u:g_rad (w1, w2)
+(a1, a2, aM1, aM2, aV1, aV2, ak) := u:s_gd s0
+c1 := "sgd is W - lr G" k:t_est ((r_avel a1) c_at r_avel a2) k:n_ear (r_avel lr opt:s_gd (w1, G1)) c_at r_avel lr opt:s_gd (w2, G2)
+c2 := "sgd keeps M and V at zero and counts" k:t_est ((r_avel aM1) c_at (r_avel aV2) c_at ak) k:n_ear (0.0 * (r_avel w1) c_at r_avel w2) c_at 1.0
+(H1, H2) := u:g_rad (a1, a2)
+(b1, b2, _, _, _, _, _) := u:s_gd u:s_gd s0
+c3 := "two sgd steps are two by hand" k:t_est ((r_avel b1) c_at r_avel b2) k:n_ear (r_avel lr opt:s_gd (a1, H1)) c_at r_avel lr opt:s_gd (a2, H2)
+### momentum mu and nesterov mu: Optim's steps, the velocity in M
+u:m_om := { (g26:W1, g27:W2, g28:M1, g29:M2, g30:V1, g31:V2, g32:k) ->
+  g33:A0 := X
+  g34:A1 := act:t_anh g33:A0 nn:d_ense g26:W1
+  g35:A2 := nn:s_oftmax g34:A1 nn:d_ense g27:W2
+  g37:D2 := (g35:A2 - Y) / f_loat t_ally X
+  g36:D1 := (g37:D2 '+ '* i_nner o_\ -1 d_rop g27:W2) * 1.0 - g34:A1 * g34:A1
+  g38:G1 := (o_\ g33:A0 c_at_2 ((t_ally g33:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g36:D1
+  g39:G2 := (o_\ g34:A1 c_at_2 ((t_ally g34:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g37:D2
+  g40:n := 1.0 + g32:k
+  (g41:o1, g43:p1) := (lr, mu) opt:m_omentum (g26:W1, g28:M1, g38:G1)
+  (g42:o2, g44:p2) := (lr, mu) opt:m_omentum (g27:W2, g29:M2, g39:G2)
+  (g41:o1, g42:o2, g43:p1, g44:p2, g30:V1, g31:V2, g40:n)
+}
+u:n_es := { (g45:W1, g46:W2, g47:M1, g48:M2, g49:V1, g50:V2, g51:k) ->
+  g52:A0 := X
+  g53:A1 := act:t_anh g52:A0 nn:d_ense g45:W1
+  g54:A2 := nn:s_oftmax g53:A1 nn:d_ense g46:W2
+  g56:D2 := (g54:A2 - Y) / f_loat t_ally X
+  g55:D1 := (g56:D2 '+ '* i_nner o_\ -1 d_rop g46:W2) * 1.0 - g53:A1 * g53:A1
+  g57:G1 := (o_\ g52:A0 c_at_2 ((t_ally g52:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g55:D1
+  g58:G2 := (o_\ g53:A1 c_at_2 ((t_ally g53:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g56:D2
+  g59:n := 1.0 + g51:k
+  (g60:o1, g62:p1) := (lr, mu) opt:n_esterov (g45:W1, g47:M1, g57:G1)
+  (g61:o2, g63:p2) := (lr, mu) opt:n_esterov (g46:W2, g48:M2, g58:G2)
+  (g60:o1, g61:o2, g62:p1, g63:p2, g49:V1, g50:V2, g59:n)
+}
+z1 := 0.0 * w1
+z2 := 0.0 * w2
+(e1, eM1) := (lr, mu) opt:m_omentum (w1, z1, G1)
+(e2, eM2) := (lr, mu) opt:m_omentum (w2, z2, G2)
+(J1, J2) := u:g_rad (e1, e2)
+(f1, fM1) := (lr, mu) opt:m_omentum (e1, eM1, J1)
+(f2, fM2) := (lr, mu) opt:m_omentum (e2, eM2, J2)
+(m1, m2, mM1, mM2, _, _, _) := u:m_om u:m_om s0
+c4 := "two momentum steps are Optim's by hand" k:t_est ((r_avel m1) c_at (r_avel m2) c_at (r_avel mM1) c_at r_avel mM2) k:n_ear (r_avel f1) c_at (r_avel f2) c_at (r_avel fM1) c_at r_avel fM2
+(h1, hM1) := (lr, mu) opt:n_esterov (w1, z1, G1)
+(h2, hM2) := (lr, mu) opt:n_esterov (w2, z2, G2)
+(K1, K2) := u:g_rad (h1, h2)
+(j1, jM1) := (lr, mu) opt:n_esterov (h1, hM1, K1)
+(j2, jM2) := (lr, mu) opt:n_esterov (h2, hM2, K2)
+(n1, n2, nM1, nM2, _, _, _) := u:n_es u:n_es s0
+c5 := "two nesterov steps are Optim's by hand" k:t_est ((r_avel n1) c_at (r_avel n2) c_at (r_avel nM1) c_at r_avel nM2) k:n_ear (r_avel j1) c_at (r_avel j2) c_at (r_avel jM1) c_at r_avel jM2
+u:m_n := { (g64:W1, g65:W2, g66:M1, g67:M2, g68:V1, g69:V2, g70:k) ->
+  g71:A0 := X
+  g72:A1 := act:t_anh g71:A0 nn:d_ense g64:W1
+  g73:A2 := nn:s_oftmax g72:A1 nn:d_ense g65:W2
+  g75:D2 := (g73:A2 - Y) / f_loat t_ally X
+  g74:D1 := (g75:D2 '+ '* i_nner o_\ -1 d_rop g65:W2) * 1.0 - g72:A1 * g72:A1
+  g76:G1 := (o_\ g71:A0 c_at_2 ((t_ally g71:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g74:D1
+  g77:G2 := (o_\ g72:A1 c_at_2 ((t_ally g72:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g75:D2
+  g78:n := 1.0 + g70:k
+  (g79:o1, g81:p1) := (lr, 0.9) opt:m_omentum (g64:W1, g66:M1, g76:G1)
+  (g80:o2, g82:p2) := (lr, 0.9) opt:m_omentum (g65:W2, g67:M2, g77:G2)
+  (g79:o1, g80:o2, g81:p1, g82:p2, g68:V1, g69:V2, g78:n)
+}
+(q1, q2, _, _, _, _, _) := u:m_n u:m_n s0
+c6 := "mu written as a number is the same" k:t_est ((r_avel q1) c_at r_avel q2) k:n_ear (r_avel m1) c_at r_avel m2
+### Trained: each lowers the loss; a gated network too
+(t1, t2, _, _, _, _, _) := 200 'u:s_gd p_ower s0
+(u1, u2, _, _, _, _, _) := 200 'u:m_om p_ower s0
+(v1, v2, _, _, _, _, _) := 200 'u:n_es p_ower s0
+l0 := u:l_oss (w1, w2)
+c7 := "200 sgd steps lower the loss" k:t_est k:t_rue (u:l_oss (t1, t2)) < 0.5 * l0
+c8 := "momentum lowers it further than sgd" k:t_est k:t_rue (u:l_oss (u1, u2)) < u:l_oss (t1, t2)
+c9 := "nesterov lowers it too" k:t_est k:t_rue (u:l_oss (v1, v2)) < 0.5 * l0
+g1 := 3 4 r_eshape 0.3 -0.2 0.5 0.1 -0.4 0.6 0.2 -0.1 0.05 0.3 -0.5 0.2
+g2 := 5 2 r_eshape 0.4 -0.3 0.2 0.1 -0.5
+u:g_ate := { (g83:W1, g84:W1v, g85:W2, g86:M1, g87:M1v, g88:M2, g89:V1, g90:V1v,
+    g91:V2, g92:k) ->
+  g112:i := 1 + ((f_loor (f_loat g92:k) * 3.0) + o_ffsets 3) m_od t_ally X
+  g113:x := g112:i s_elect X
+  g114:y := g112:i s_elect Y
+  g93:A0 := g113:x
+  g109:Z1 := g93:A0 nn:d_ense g83:W1
+  g107:U1 := g93:A0 nn:d_ense g84:W1v
+  g105:Q1 := act:s_ilu g109:Z1
+  g94:A1 := g105:Q1 * g107:U1
+  g95:A2 := nn:s_oftmax g94:A1 nn:d_ense g85:W2
+  g97:D2 := (g95:A2 - g114:y) / f_loat t_ally g113:x
+  g103:H1 := g97:D2 '+ '* i_nner o_\ -1 d_rop g85:W2
+  g96:D1 := g103:H1 * g107:U1 * act:d_silu g109:Z1
+  g101:E1 := g103:H1 * g105:Q1
+  g98:G1 := (o_\ g93:A0 c_at_2 ((t_ally g93:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g96:D1
+  g99:G1v := (o_\ g93:A0 c_at_2 ((t_ally g93:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g101:E1
+  g100:G2 := (o_\ g94:A1 c_at_2 ((t_ally g94:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g97:D2
+  g118:gn := (('+ r_/ r_avel g98:G1 * g98:G1) + ('+ r_/ r_avel g99:G1v * g99:G1v)
+    + ('+ r_/ r_avel g100:G2 * g100:G2) + 0.0) ^ 0.5
+  g119:sc := 1.0 m_in 1.0 / 0.000000000001 + g118:gn
+  g115:K1 := g119:sc * g98:G1
+  g116:K1v := g119:sc * g99:G1v
+  g117:K2 := g119:sc * g100:G2
+  g111:n := 1.0 + g92:k
+  (g120:o1, g123:p1) := (lr, mu) opt:m_omentum (g83:W1, g86:M1, g115:K1)
+  (g121:o1v, g124:p1v) := (lr, mu) opt:m_omentum (g84:W1v, g87:M1v, g116:K1v)
+  (g122:o2, g125:p2) := (lr, mu) opt:m_omentum (g85:W2, g88:M2, g117:K2)
+  (g120:o1, g121:o1v, g122:o2, g123:p1, g124:p1v, g125:p2, g89:V1, g90:V1v,
+    g91:V2, g111:n)
+}
+u:g_loss := { (a, b, c) -> Y nn:c_rossEntropy (({ g126:x ->
+  nn:s_oftmax (({ g127:h -> (act:s_ilu g127:h nn:d_ense a) * g127:h nn:d_ense b }) g126:x) nn:d_ense c
+})) X }
+(r1, r2, r3, _, _, _, _, _, _, _) := 200 'u:g_ate p_ower ((g1, w1, g2, 0.0 * g1, 0.0 * w1, 0.0 * g2, 0.0 * g1, 0.0 * w1, 0.0 * g2, 0.0))
+c10 := "a gated network by momentum, with batch and clip, trains" k:t_est k:t_rue (u:g_loss (r1, r2, r3)) < 0.5 * u:g_loss (g1, w1, g2)
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10
+

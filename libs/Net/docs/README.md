@@ -248,7 +248,9 @@ refusals.
 ## Optimizers
 
 A word after the learning rate names the optimizer: none, or `adam`,
-for Adam as above; `adamw wd` for AdamW, its decay `wd` (a name or a
+for Adam as above; `sgd` for plain gradient descent, W - lr G, written
+out; `momentum mu` and `nesterov mu` for SGD with momentum (Optim's
+`m_omentum`, `n_esterov`, the velocity kept in M); `adamw wd` for AdamW, its decay `wd` (a name or a
 number) applied apart from Adam's step; `muon wd` for Muon as it is
 used, each hidden layer's matrix on Muon and the last layer and every
 bias row on AdamW. Adam is written out; AdamW and Muon call
@@ -283,7 +285,10 @@ Muon's matrices M holds Muon's momentum and V's rows stay zero.
 `../tests/optimizers.xtl` checks 20 written steps of each against
 Optim's functions called by hand on the spiral, and that `adam` named
 is the default; `../tests/train.xtl` that the default is written out as
-before.
+before. `../tests/sgd.xtl` checks `sgd`, `momentum` and `nesterov`, 10
+times: two steps of each against W - lr G or Optim by hand, M and V
+carried, 200 steps of each lowering the loss (momentum further than
+plain SGD), and a gated network by momentum with batch and clip.
 
 ## Schedules and options
 
@@ -347,7 +352,8 @@ Starting weights by a rule (He's, Xavier's, LeCun's) come from
   [`docs/xetal-asks.md`](../../../docs/xetal-asks.md)).
 - Dense and gated layers and the activation words only: a convolution or attention
   layer is written by hand, as the demos do. Training is with
-  cross-entropy on a softmax output, by Adam, AdamW or Muon (Muon's
+  cross-entropy on a softmax output, by SGD, momentum, Nesterov, Adam,
+  AdamW or Muon (Muon's
   coefficients, momentum and scale Optim's defaults, its rounds
   settable). No normalization or residual connections yet.
 - A one-layer network's gradient is one array, not a tuple: X_eTaL

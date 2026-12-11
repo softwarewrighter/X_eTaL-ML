@@ -1,0 +1,65 @@
+#!/usr/bin/env xetal
+# Net: training by gradient descent: sgd, momentum mu and nesterov mu,
+# each step against Optim (or W - lr G) called by hand on the gradient
+# g_radient< writes; a plain and a gated network trained; checked with
+# Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"k:" u_se< "Check"
+X := 6 2 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4 -1.2 0.8 0.5 -0.3
+Y := 2 nn:o_neHot 1 2 2 1 1 2
+w1 := 3 4 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0 0.1 0.2 0.3
+w2 := 5 2 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35
+lr := 0.1
+mu := 0.9
+s0 := @ net:s_tate< "w1 w2"
+"u:g_rad X Y" net:g_radient< "2 4 tanh 2 softmax"
+u:l_oss := { (a, b) -> Y nn:c_rossEntropy ("2 4 tanh 2 softmax" net:n_etwork< "a b") X }
+### sgd: W - lr G, M and V carried
+"u:s_gd X Y lr sgd" net:t_rain< "2 4 tanh 2 softmax"
+(G1, G2) := u:g_rad (w1, w2)
+(a1, a2, aM1, aM2, aV1, aV2, ak) := u:s_gd s0
+c1 := "sgd is W - lr G" k:t_est ((r_avel a1) c_at r_avel a2) k:n_ear (r_avel lr opt:s_gd (w1, G1)) c_at r_avel lr opt:s_gd (w2, G2)
+c2 := "sgd keeps M and V at zero and counts" k:t_est ((r_avel aM1) c_at (r_avel aV2) c_at ak) k:n_ear (0.0 * (r_avel w1) c_at r_avel w2) c_at 1.0
+(H1, H2) := u:g_rad (a1, a2)
+(b1, b2, _, _, _, _, _) := u:s_gd u:s_gd s0
+c3 := "two sgd steps are two by hand" k:t_est ((r_avel b1) c_at r_avel b2) k:n_ear (r_avel lr opt:s_gd (a1, H1)) c_at r_avel lr opt:s_gd (a2, H2)
+### momentum mu and nesterov mu: Optim's steps, the velocity in M
+"u:m_om X Y lr momentum mu" net:t_rain< "2 4 tanh 2 softmax"
+"u:n_es X Y lr nesterov mu" net:t_rain< "2 4 tanh 2 softmax"
+z1 := 0.0 * w1
+z2 := 0.0 * w2
+(e1, eM1) := (lr, mu) opt:m_omentum (w1, z1, G1)
+(e2, eM2) := (lr, mu) opt:m_omentum (w2, z2, G2)
+(J1, J2) := u:g_rad (e1, e2)
+(f1, fM1) := (lr, mu) opt:m_omentum (e1, eM1, J1)
+(f2, fM2) := (lr, mu) opt:m_omentum (e2, eM2, J2)
+(m1, m2, mM1, mM2, _, _, _) := u:m_om u:m_om s0
+c4 := "two momentum steps are Optim's by hand" k:t_est ((r_avel m1) c_at (r_avel m2) c_at (r_avel mM1) c_at r_avel mM2) k:n_ear (r_avel f1) c_at (r_avel f2) c_at (r_avel fM1) c_at r_avel fM2
+(h1, hM1) := (lr, mu) opt:n_esterov (w1, z1, G1)
+(h2, hM2) := (lr, mu) opt:n_esterov (w2, z2, G2)
+(K1, K2) := u:g_rad (h1, h2)
+(j1, jM1) := (lr, mu) opt:n_esterov (h1, hM1, K1)
+(j2, jM2) := (lr, mu) opt:n_esterov (h2, hM2, K2)
+(n1, n2, nM1, nM2, _, _, _) := u:n_es u:n_es s0
+c5 := "two nesterov steps are Optim's by hand" k:t_est ((r_avel n1) c_at (r_avel n2) c_at (r_avel nM1) c_at r_avel nM2) k:n_ear (r_avel j1) c_at (r_avel j2) c_at (r_avel jM1) c_at r_avel jM2
+"u:m_n X Y lr momentum 0.9" net:t_rain< "2 4 tanh 2 softmax"
+(q1, q2, _, _, _, _, _) := u:m_n u:m_n s0
+c6 := "mu written as a number is the same" k:t_est ((r_avel q1) c_at r_avel q2) k:n_ear (r_avel m1) c_at r_avel m2
+### Trained: each lowers the loss; a gated network too
+(t1, t2, _, _, _, _, _) := 200 'u:s_gd p_ower s0
+(u1, u2, _, _, _, _, _) := 200 'u:m_om p_ower s0
+(v1, v2, _, _, _, _, _) := 200 'u:n_es p_ower s0
+l0 := u:l_oss (w1, w2)
+c7 := "200 sgd steps lower the loss" k:t_est k:t_rue (u:l_oss (t1, t2)) < 0.5 * l0
+c8 := "momentum lowers it further than sgd" k:t_est k:t_rue (u:l_oss (u1, u2)) < u:l_oss (t1, t2)
+c9 := "nesterov lowers it too" k:t_est k:t_rue (u:l_oss (v1, v2)) < 0.5 * l0
+g1 := 3 4 r_eshape 0.3 -0.2 0.5 0.1 -0.4 0.6 0.2 -0.1 0.05 0.3 -0.5 0.2
+g2 := 5 2 r_eshape 0.4 -0.3 0.2 0.1 -0.5
+"u:g_ate X Y lr momentum mu batch 3 clip 1.0" net:t_rain< "2 4 swiglu 2 softmax"
+u:g_loss := { (a, b, c) -> Y nn:c_rossEntropy ("2 4 swiglu 2 softmax" net:n_etwork< "a b c") X }
+(r1, r2, r3, _, _, _, _, _, _, _) := 200 'u:g_ate p_ower @ net:s_tate< "g1 w1 g2"
+c10 := "a gated network by momentum, with batch and clip, trains" k:t_est k:t_rue (u:g_loss (r1, r2, r3)) < 0.5 * u:g_loss (g1, w1, g2)
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10
