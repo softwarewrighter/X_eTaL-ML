@@ -38,6 +38,41 @@ u:x_or := { o ->
   y := -1.0 + (o + 0.5 + f_loat f_loor (f_loat o_ffsets 100) / 10.0) / 5.0
   ((100 1 r_eshape x) c_at_2 100 1 r_eshape y, 1 + 0 + 0.0 > x * y)
 }
+## Two spirals (Lang and Witbrock 1988): two arms, one the other turned
+## half round, two and a half turns, 50 points each.
+u:t_wo := { o ->
+  arm := f_loor (f_loat o_ffsets 100) / 50.0
+  t := (1.0 + o + f_loat (o_ffsets 100) m_od 50) / 51.0
+  a := 5.0 * (p_i @) * t
+  r := (0.15 + 0.95 * t) * 1.0 - 2.0 * f_loat arm
+  ((100 1 r_eshape r * c_os a) c_at_2 100 1 r_eshape r * s_in a, 1 + arm)
+}
+## A 4 x 4 checkerboard: a 12 x 12 grid, the class by the square.
+u:c_hecker := { o ->
+  x := -1.0 + (o + 0.5 + f_loat (o_ffsets 144) m_od 12) / 6.0
+  y := -1.0 + (o + 0.5 + f_loat f_loor (f_loat o_ffsets 144) / 12.0) / 6.0
+  ((144 1 r_eshape x) c_at_2 144 1 r_eshape y, 1 + ((f_loor 2.0 * x + 1.0) + f_loor 2.0 * y + 1.0) m_od 2)
+}
+## Two moons, 40 points each.
+u:m_oons := { o ->
+  c := f_loor (f_loat o_ffsets 80) / 40.0
+  a := (p_i @) * (o + 0.5 + f_loat (o_ffsets 80) m_od 40) / 40.0
+  s := 1.0 - 2.0 * f_loat c
+  x := s * (0.75 * c_os a) - 0.35
+  y := s * (0.75 * s_in a) - 0.2
+  ((80 1 r_eshape x) c_at_2 80 1 r_eshape y, 1 + c)
+}
+## Two overlapping blobs, 40 points each, one training label in seven
+## flipped (the held-out ones are true).
+u:n_oisy := { o ->
+  c := f_loor (f_loat o_ffsets 80) / 40.0
+  k := f_loat (o_ffsets 80) m_od 40
+  r := 0.6 * ((k + 0.5 + o) / 40.0) ^ 0.5
+  a := 2.39996 * k + 40.0 * o
+  s := 1.0 - 2.0 * f_loat c
+  fl := (o = 0.0) & 3.0 = k - 7.0 * f_loat f_loor k / 7.0
+  ((80 1 r_eshape (r * c_os a) - s * 0.3) c_at_2 80 1 r_eshape (r * s_in a) - s * 0.15, 1 + (c + 0 + fl) m_od 2)
+}
 
 ### The match
 

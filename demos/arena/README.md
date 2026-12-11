@@ -28,9 +28,17 @@ Nesterov's momentum (0.9); relu, tanh, sigmoid, gelu,
 silu, leaky, elu, mish, softplus, or the gated swiglu, geglu, reglu and
 glu; a rate from 0.001 to 1.0 (SGD wants large ones: plain SGD and
 sigmoid at 1.0 is still at a loss of 0.64 after 300 steps on the
-spiral, where momentum SGD and tanh at 0.1 reaches 0.03). The sets: three spiral arms, two rings
-(the inner one wavy) and XOR, each with held-out points between the
-training ones. See the [ML timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2020-02)
+spiral, where momentum SGD and tanh at 0.1 reaches 0.03). The sets, each with held-out points between the training ones:
+
+| Set | What it shows |
+| --- | ------------- |
+| three spiral arms | a curved boundary in three classes |
+| two rings | one class inside the other, the inner ring wavy |
+| XOR | four quadrants, no straight line separates them |
+| two spirals | the 1988 benchmark (Wieland; Lang and Witbrock): two interleaved arms, two and a half turns; hard for plain SGD |
+| checkerboard | 16 squares: many sharp edges, straight-edged cells from ReLU, smeared ones from smooth activations |
+| two moons | the gentle standard: every contestant gets there |
+| noisy labels | two overlapping blobs with one training label in seven flipped (the held-out labels are true): the training loss keeps falling while the held-out share stops, overfitting in view | See the [ML timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2020-02)
 beside Shazeer's GLU variants, and the other combinations nearby.
 
 ## What the page shows

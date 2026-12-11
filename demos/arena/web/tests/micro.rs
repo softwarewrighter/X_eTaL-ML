@@ -60,6 +60,31 @@ fn sgd_is_slow_and_momentum_is_not() {
 }
 
 #[test]
+fn the_noisy_set_flips_training_labels_only() {
+    // The same blobs: the held-out points are labeled by their blob, the
+    // training ones with one in seven of each blob flipped.
+    let s = SETS.iter().find(|s| s.fun == "u:n_oisy").unwrap();
+    let (t, h) = points(s).unwrap();
+    let by_blob = |p: &[(f64, f64, usize)]| p.iter().enumerate().filter(|(i, q)| q.2 != 1 + i / 40).count();
+    assert_eq!(by_blob(&h), 0, "held-out labels are true");
+    assert_eq!(by_blob(&t), 12, "6 flipped in each blob of 40");
+}
+
+#[test]
+fn the_new_sets_are_shaped_as_named() {
+    let pts = |f: &str| points(SETS.iter().find(|s| s.fun == f).unwrap()).unwrap().0;
+    // Two spirals: each point's mirror through the center is the other class.
+    let two = pts("u:t_wo");
+    assert!(two[..50].iter().zip(&two[50..]).all(|(a, b)| (a.0 + b.0).abs() < 1e-12 && (a.1 + b.1).abs() < 1e-12 && a.2 != b.2));
+    // Checkerboard: neighbors across a line at 0.5 differ.
+    let ch = pts("u:c_hecker");
+    let at = |x: f64, y: f64| ch.iter().min_by(|a, b| ((a.0 - x).hypot(a.1 - y)).total_cmp(&(b.0 - x).hypot(b.1 - y))).unwrap().2;
+    assert_ne!(at(0.3, 0.3), at(0.7, 0.3));
+    assert_ne!(at(0.3, 0.3), at(0.3, 0.7));
+    assert_eq!(at(0.3, 0.3), at(0.7, 0.7));
+}
+
+#[test]
 fn the_curves_draw() {
     assert!(curves_program(["A", "B"], &[vec![(0.0, 1.0)], vec![]]).is_empty());
     let src = curves_program(["BERT era", "Muon"], &[vec![(0.0, 1.1), (10.0, 0.7)], vec![(0.0, 1.1), (10.0, f64::NAN)]]);

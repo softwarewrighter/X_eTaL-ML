@@ -21,10 +21,14 @@ pub struct Set {
     pub classes: usize,
 }
 
-pub const SETS: [Set; 3] = [
+pub const SETS: [Set; 7] = [
     Set { name: "three spiral arms", fun: "u:s_piral", classes: 3 },
     Set { name: "two rings", fun: "u:c_ircles", classes: 2 },
     Set { name: "XOR", fun: "u:x_or", classes: 2 },
+    Set { name: "two spirals (Lang and Witbrock)", fun: "u:t_wo", classes: 2 },
+    Set { name: "checkerboard", fun: "u:c_hecker", classes: 2 },
+    Set { name: "two moons", fun: "u:m_oons", classes: 2 },
+    Set { name: "noisy labels", fun: "u:n_oisy", classes: 2 },
 ];
 
 /// The optimizers Net's training step takes.

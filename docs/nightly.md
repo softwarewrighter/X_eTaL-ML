@@ -11,5 +11,8 @@ and leaves the result in work/nightly/RED. The next session files it
 cursor, which that session then runs first. The fix goes forward, in a
 new commit; nothing is reverted. Logs stay in work/nightly/.
 
+It is run by hand after each push to main, not on a schedule (the
+user, 2026-12-11).
+
 | Date | Tested | First failing | Checks | From step | Fix step | Fixed in |
 | ---- | ------ | ------------- | ------ | --------- | -------- | -------- |
