@@ -1,0 +1,1 @@
+SGD: Net's t_rain< takes sgd, momentum mu, nesterov mu (Optim's new m_omentum, n_esterov), 10 checks by hand; the arena gains SGD, momentum, Nesterov, rates 0.3 and 1.0, Plain SGD and sigmoid, Classic as momentum SGD and tanh, a page test
