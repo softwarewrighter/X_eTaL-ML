@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-11
 
+- 12:24 `chore` agentrail complete step 12 (arena-sets)
 - 11:32 `demo` the arena gains four sets: two spirals (Wieland's 1988 benchmark, on the timeline with its source), a checkerboard, two moons and noisy labels (one training label in seven flipped); page tests pin their shapes and the flips
 - 11:02 `plan` the arena-sets step inserted after sgd (the user: more toy sets, go); agentrail begin step 12 (arena-sets)
 - 10:54 `chore` agentrail complete step 11 (sgd)

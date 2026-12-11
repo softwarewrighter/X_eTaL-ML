@@ -1,0 +1,1 @@
+The arena gains two spirals (Wieland 1988, on the timeline), checkerboard, two moons and noisy labels; page tests for their shapes and flips; nightly by hand noted
