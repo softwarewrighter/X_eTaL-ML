@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-11
 
+- 13:22 `fix` scripts/xetal.sh and xetal-libraries.sh fetch the pinned commit by name when a plain fetch does not bring it: the nightly worktree's clones fetch from work/, which holds the pin only as a detached HEAD, so the nightly stopped at its first step after the last pin move
 - 12:24 `chore` agentrail complete step 12 (arena-sets)
 - 11:32 `demo` the arena gains four sets: two spirals (Wieland's 1988 benchmark, on the timeline with its source), a checkerboard, two moons and noisy labels (one training label in seven flipped); page tests pin their shapes and the flips
 - 11:02 `plan` the arena-sets step inserted after sgd (the user: more toy sets, go); agentrail begin step 12 (arena-sets)

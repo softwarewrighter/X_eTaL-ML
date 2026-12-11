@@ -33,6 +33,11 @@ fi
 if ! git -C "$clone" cat-file -e "$commit^{commit}" 2>/dev/null; then
     git -C "$clone" fetch --quiet origin
 fi
+# A source that holds the pin only as a detached HEAD (another clone,
+# as the nightly worktree's is of work/) gives it only when asked by name.
+if ! git -C "$clone" cat-file -e "$commit^{commit}" 2>/dev/null; then
+    git -C "$clone" fetch --quiet origin "$commit"
+fi
 if [ "$(git -C "$clone" rev-parse HEAD)" != "$commit" ]; then
     git -C "$clone" checkout --quiet --detach "$commit"
 fi
