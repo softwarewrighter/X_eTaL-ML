@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>libs/Optim/src/Optim.xtl - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+if (typeof katex === 'undefined') return;
+document.querySelectorAll('.c-notation').forEach(function (el) {
+var tex = el.textContent; if (!tex) return;
+try { katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+});
+});</script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>demos/activations/</h3>
+<ul>
+<li><a href="demos-activations-activations.xtl.html">activations.xtl</a></li>
+</ul>
+<h3>demos/arena/</h3>
+<ul>
+<li><a href="demos-arena-arena.xtl.html">arena.xtl</a></li>
+</ul>
+<h3>demos/attention/</h3>
+<ul>
+<li><a href="demos-attention-attention.xtl.html">attention.xtl</a></li>
+</ul>
+<h3>demos/backprop/</h3>
+<ul>
+<li><a href="demos-backprop-backprop.xtl.html">backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-backprop/</h3>
+<ul>
+<li><a href="demos-cnn-backprop-cnn-backprop.xtl.html">cnn-backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-digits/</h3>
+<ul>
+<li><a href="demos-cnn-digits-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-cnn-digits-cnn-digits.xtl.html">cnn-digits.xtl</a></li>
+</ul>
+<h3>demos/diffusion/</h3>
+<ul>
+<li><a href="demos-diffusion-diffusion.xtl.html">diffusion.xtl</a></li>
+</ul>
+<h3>demos/embedding-explorer/</h3>
+<ul>
+<li><a href="demos-embedding-explorer-embedding-explorer.xtl.html">embedding-explorer.xtl</a></li>
+</ul>
+<h3>demos/icl-circuit/</h3>
+<ul>
+<li><a href="demos-icl-circuit-icl-circuit.xtl.html">icl-circuit.xtl</a></li>
+</ul>
+<h3>demos/icl-trained/</h3>
+<ul>
+<li><a href="demos-icl-trained-icl-trained.xtl.html">icl-trained.xtl</a></li>
+</ul>
+<h3>demos/icl-vs-finetune/</h3>
+<ul>
+<li><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html">icl-vs-finetune.xtl</a></li>
+</ul>
+<h3>demos/k-means/</h3>
+<ul>
+<li><a href="demos-k-means-k-means.xtl.html">k-means.xtl</a></li>
+</ul>
+<h3>demos/lora-explorer/</h3>
+<ul>
+<li><a href="demos-lora-explorer-lora-explorer.xtl.html">lora-explorer.xtl</a></li>
+</ul>
+<h3>demos/micro-bert/</h3>
+<ul>
+<li><a href="demos-micro-bert-micro-bert.xtl.html">micro-bert.xtl</a></li>
+</ul>
+<h3>demos/micro-gpt/</h3>
+<ul>
+<li><a href="demos-micro-gpt-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-micro-gpt-micro-gpt.xtl.html">micro-gpt.xtl</a></li>
+</ul>
+<h3>demos/moe-finetune/</h3>
+<ul>
+<li><a href="demos-moe-finetune-base.xtl.html">base.xtl</a></li>
+<li><a href="demos-moe-finetune-moe-finetune.xtl.html">moe-finetune.xtl</a></li>
+</ul>
+<h3>demos/moe-router/</h3>
+<ul>
+<li><a href="demos-moe-router-moe-router.xtl.html">moe-router.xtl</a></li>
+</ul>
+<h3>demos/muon-vs-adamw/</h3>
+<ul>
+<li><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html">muon-vs-adamw.xtl</a></li>
+</ul>
+<h3>demos/net-macro/</h3>
+<ul>
+<li><a href="demos-net-macro-net-macro.xtl.html">net-macro.xtl</a></li>
+<li><a href="demos-net-macro-train-it.xtl.html">train-it.xtl</a></li>
+</ul>
+<h3>demos/pipelines/</h3>
+<ul>
+<li><a href="demos-pipelines-diffusion.xtl.html">diffusion.xtl</a></li>
+<li><a href="demos-pipelines-equations.xtl.html">equations.xtl</a></li>
+<li><a href="demos-pipelines-pipelines.xtl.html">pipelines.xtl</a></li>
+<li><a href="demos-pipelines-rosetta.xtl.html">rosetta.xtl</a></li>
+</ul>
+<h3>demos/ternary-net/</h3>
+<ul>
+<li><a href="demos-ternary-net-ternary-net.xtl.html">ternary-net.xtl</a></li>
+</ul>
+<h3>demos/train-live/</h3>
+<ul>
+<li><a href="demos-train-live-train-live.xtl.html">train-live.xtl</a></li>
+</ul>
+<h3>demos/world-model/</h3>
+<ul>
+<li><a href="demos-world-model-world-model.xtl.html">world-model.xtl</a></li>
+</ul>
+<h3>libs/Activations/demos/</h3>
+<ul>
+<li><a href="libs-Activations-demos-curves.xtl.html">curves.xtl</a></li>
+</ul>
+<h3>libs/Activations/src/</h3>
+<ul>
+<li><a href="libs-Activations-src-Activations.xtl.html">Activations.xtl</a></li>
+</ul>
+<h3>libs/Attention/demos/</h3>
+<ul>
+<li><a href="libs-Attention-demos-previous.xtl.html">previous.xtl</a></li>
+</ul>
+<h3>libs/Attention/src/</h3>
+<ul>
+<li><a href="libs-Attention-src-Attention.xtl.html">Attention.xtl</a></li>
+</ul>
+<h3>libs/Conv/demos/</h3>
+<ul>
+<li><a href="libs-Conv-demos-edges.xtl.html">edges.xtl</a></li>
+</ul>
+<h3>libs/Conv/src/</h3>
+<ul>
+<li><a href="libs-Conv-src-Conv.xtl.html">Conv.xtl</a></li>
+</ul>
+<h3>libs/Embed/demos/</h3>
+<ul>
+<li><a href="libs-Embed-demos-pets.xtl.html">pets.xtl</a></li>
+</ul>
+<h3>libs/Embed/src/</h3>
+<ul>
+<li><a href="libs-Embed-src-Embed.xtl.html">Embed.xtl</a></li>
+</ul>
+<h3>libs/Flow/demos/</h3>
+<ul>
+<li><a href="libs-Flow-demos-mlp.xtl.html">mlp.xtl</a></li>
+</ul>
+<h3>libs/Flow/src/</h3>
+<ul>
+<li><a href="libs-Flow-src-Flow.xtlm.html">Flow.xtlm</a></li>
+</ul>
+<h3>libs/HC/demos/</h3>
+<ul>
+<li><a href="libs-HC-demos-depth.xtl.html">depth.xtl</a></li>
+</ul>
+<h3>libs/HC/src/</h3>
+<ul>
+<li><a href="libs-HC-src-HC.xtl.html">HC.xtl</a></li>
+</ul>
+<h3>libs/Init/demos/</h3>
+<ul>
+<li><a href="libs-Init-demos-start.xtl.html">start.xtl</a></li>
+</ul>
+<h3>libs/Init/src/</h3>
+<ul>
+<li><a href="libs-Init-src-Init.xtl.html">Init.xtl</a></li>
+</ul>
+<h3>libs/Integrals/demos/</h3>
+<ul>
+<li><a href="libs-Integrals-demos-convolution.xtl.html">convolution.xtl</a></li>
+<li><a href="libs-Integrals-demos-gelu.xtl.html">gelu.xtl</a></li>
+</ul>
+<h3>libs/Integrals/src/</h3>
+<ul>
+<li><a href="libs-Integrals-src-Integrals.xtlm.html">Integrals.xtlm</a></li>
+</ul>
+<h3>libs/Learn/demos/</h3>
+<ul>
+<li><a href="libs-Learn-demos-blobs.xtl.html">blobs.xtl</a></li>
+</ul>
+<h3>libs/Learn/src/</h3>
+<ul>
+<li><a href="libs-Learn-src-Learn.xtl.html">Learn.xtl</a></li>
+</ul>
+<h3>libs/LoRA/demos/</h3>
+<ul>
+<li><a href="libs-LoRA-demos-sizes.xtl.html">sizes.xtl</a></li>
+</ul>
+<h3>libs/LoRA/src/</h3>
+<ul>
+<li><a href="libs-LoRA-src-LoRA.xtl.html">LoRA.xtl</a></li>
+<li><a href="libs-LoRA-src-LoRA.xtlm.html">LoRA.xtlm</a></li>
+</ul>
+<h3>libs/MoE/demos/</h3>
+<ul>
+<li><a href="libs-MoE-demos-routing.xtl.html">routing.xtl</a></li>
+</ul>
+<h3>libs/MoE/src/</h3>
+<ul>
+<li><a href="libs-MoE-src-MoE.xtl.html">MoE.xtl</a></li>
+</ul>
+<h3>libs/Net/demos/</h3>
+<ul>
+<li><a href="libs-Net-demos-train-xor.xtl.html">train-xor.xtl</a></li>
+<li><a href="libs-Net-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/Net/src/</h3>
+<ul>
+<li><a href="libs-Net-src-Net.xtlm.html">Net.xtlm</a></li>
+</ul>
+<h3>libs/NN/demos/</h3>
+<ul>
+<li><a href="libs-NN-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/NN/src/</h3>
+<ul>
+<li><a href="libs-NN-src-NN.xtl.html">NN.xtl</a></li>
+</ul>
+<h3>libs/Norm/demos/</h3>
+<ul>
+<li><a href="libs-Norm-demos-rows.xtl.html">rows.xtl</a></li>
+</ul>
+<h3>libs/Norm/src/</h3>
+<ul>
+<li><a href="libs-Norm-src-Norm.xtl.html">Norm.xtl</a></li>
+</ul>
+<h3>libs/Optim/demos/</h3>
+<ul>
+<li><a href="libs-Optim-demos-bowl.xtl.html">bowl.xtl</a></li>
+<li><a href="libs-Optim-demos-decay.xtl.html">decay.xtl</a></li>
+<li><a href="libs-Optim-demos-muon.xtl.html">muon.xtl</a></li>
+<li><a href="libs-Optim-demos-newton-schulz.xtl.html">newton-schulz.xtl</a></li>
+</ul>
+<h3>libs/Optim/src/</h3>
+<ul>
+<li><a href="libs-Optim-src-Optim.xtl.html">Optim.xtl</a></li>
+</ul>
+<h3>libs/Quant/demos/</h3>
+<ul>
+<li><a href="libs-Quant-demos-formats.xtl.html">formats.xtl</a></li>
+</ul>
+<h3>libs/Quant/src/</h3>
+<ul>
+<li><a href="libs-Quant-src-Quant.xtl.html">Quant.xtl</a></li>
+</ul>
+<h3>libs/Sample/demos/</h3>
+<ul>
+<li><a href="libs-Sample-demos-next.xtl.html">next.xtl</a></li>
+</ul>
+<h3>libs/Sample/src/</h3>
+<ul>
+<li><a href="libs-Sample-src-Sample.xtl.html">Sample.xtl</a></li>
+</ul>
+<h3>std/</h3>
+<ul>
+<li><a href="std-Svg.xtl.html">Svg.xtl</a></li>
+<li><a href="std-System.xtlm.html">System.xtlm</a></li>
+</ul>
+<h3>work/libs/Bits/src/</h3>
+<ul>
+<li><a href="work-libs-Bits-src-Bits.xtl.html">Bits.xtl</a></li>
+<li><a href="work-libs-Bits-src-Bits.xtlm.html">Bits.xtlm</a></li>
+</ul>
+<h3>work/libs/Check/src/</h3>
+<ul>
+<li><a href="work-libs-Check-src-Check.xtl.html">Check.xtl</a></li>
+<li><a href="work-libs-Check-src-Check.xtlm.html">Check.xtlm</a></li>
+</ul>
+<h3>work/libs/Equations/src/</h3>
+<ul>
+<li><a href="work-libs-Equations-src-Equations.xtl.html">Equations.xtl</a></li>
+<li><a href="work-libs-Equations-src-Equations.xtlm.html">Equations.xtlm</a></li>
+</ul>
+<h3>work/libs/Format/src/</h3>
+<ul>
+<li><a href="work-libs-Format-src-Format.xtl.html">Format.xtl</a></li>
+</ul>
+<h3>work/libs/Lists/src/</h3>
+<ul>
+<li><a href="work-libs-Lists-src-Lists.xtl.html">Lists.xtl</a></li>
+</ul>
+<h3>work/libs/Matrix/src/</h3>
+<ul>
+<li><a href="work-libs-Matrix-src-Matrix.xtl.html">Matrix.xtl</a></li>
+</ul>
+<h3>work/libs/Plot/src/</h3>
+<ul>
+<li><a href="work-libs-Plot-src-Plot.xtl.html">Plot.xtl</a></li>
+</ul>
+<h3>work/libs/Random/src/</h3>
+<ul>
+<li><a href="work-libs-Random-src-Random.xtl.html">Random.xtl</a></li>
+</ul>
+<h3>work/libs/Strings/src/</h3>
+<ul>
+<li><a href="work-libs-Strings-src-Strings.xtl.html">Strings.xtl</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+<h2>On this page</h2>
+<ul>
+<li><a href="#section-1">Gradient descent</a></li>
+<li class="item"><a href="#l.s_gd"><span class="c-libfunc">ˡs̲gd</span></a></li>
+<li class="item"><a href="#l.m_omentum"><span class="c-libfunc">ˡm̲omentum</span></a></li>
+<li class="item"><a href="#l.n_esterov"><span class="c-libfunc">ˡn̲esterov</span></a></li>
+<li><a href="#section-2">Adam</a></li>
+<li class="item"><a href="#l.a_damWith"><span class="c-libfunc">ˡa̲damWith</span></a></li>
+<li class="item"><a href="#l.a_dam"><span class="c-libfunc">ˡa̲dam</span></a></li>
+<li><a href="#section-3">AdamW</a></li>
+<li class="item"><a href="#l.a_damWWith"><span class="c-libfunc">ˡa̲damWWith</span></a></li>
+<li class="item"><a href="#l.a_damW"><span class="c-libfunc">ˡa̲damW</span></a></li>
+<li><a href="#section-4">Learning-rate schedules</a></li>
+<li class="item"><a href="#l.w_armup"><span class="c-libfunc">ˡw̲armup</span></a></li>
+<li class="item"><a href="#l.c_osine"><span class="c-libfunc">ˡc̲osine</span></a></li>
+<li class="item"><a href="#l.w_armupCosine"><span class="c-libfunc">ˡw̲armupCosine</span></a></li>
+<li><a href="#section-5">Muon</a></li>
+<li class="item"><a href="#h.w_ide"><span class="c-libfunc">ʰw̲ide</span></a></li>
+<li class="item"><a href="#l.o_rthoWith"><span class="c-libfunc">ˡo̲rthoWith</span></a></li>
+<li class="item"><a href="#l.o_rtho"><span class="c-libfunc">ˡo̲rtho</span></a></li>
+<li class="item"><a href="#l.s_caleMoonshot"><span class="c-libfunc">ˡs̲caleMoonshot</span></a></li>
+<li class="item"><a href="#l.s_caleJordan"><span class="c-libfunc">ˡs̲caleJordan</span></a></li>
+<li class="item"><a href="#l.m_uonWith"><span class="c-libfunc">ˡm̲uonWith</span></a></li>
+<li class="item"><a href="#l.m_uon"><span class="c-libfunc">ˡm̲uon</span></a></li>
+<li class="item"><a href="#l.m_uonRounds"><span class="c-libfunc">ˡm̲uonRounds</span></a></li>
+<li class="item"><a href="#l.s_vdEntropy"><span class="c-libfunc">ˡs̲vdEntropy</span></a></li>
+<li class="item"><a href="#l.n_sFlops"><span class="c-libfunc">ˡn̲sFlops</span></a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1><span class="kind">library</span>libs/Optim/src/Optim.xtl</h1>
+<div class="doc">
+<p>Optim: optimizers as steps: gradient descent, Adam, AdamW and Muon on a weight array and its averages</p>
+<p>Import it with an alias of your choice: &quot;op:&quot; u_se&lt; &quot;Optim&quot;.
+Put libs/Optim/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Optim/docs.
+Names with l: are exported; h: names are private to this file.</p>
+<p>An optimizer is a step: it takes a weight array (of any shape), its
+gradient and whatever the optimizer keeps (Adam's two running
+averages), and gives them back moved, as a tuple. A network's
+training step calls it once per weight array, and p_ower repeats the
+whole step. Settings come first, as a tuple: (lr, t) for Adam at step
+t (from 1), (lr, wd, t) for AdamW with weight decay wd.</p>
+</div>
+<p class="meta"><a href="libs-Optim-src-Optim.xtl.src.html">source</a></p>
+<h2 class="section" id="section-1">Gradient descent</h2>
+<div class="item" id="l.s_gd">
+<h3><a href="#l.s_gd"><span class="c-libfunc">ˡs̲gd</span></a> <span class="type">: Num a =&gt; a -&gt; (a, a) -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L20">line 20</a></div>
+<div class="doc">
+<p><code>lr <span class="c-builtin">s̲gd</span> <span class="c-depth0">(</span>w, g<span class="c-depth0">)</span></code>: the weights moved against their gradient by the rate lr.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-number">0.5</span> <a href="libs-Optim-src-Optim.xtl.html#l.s_gd" class="c-libfunc">ᵒᵖs̲gd</a> <span class="c-depth0">(</span><span class="c-number">1.0</span> <span class="c-number">2.0</span>, <span class="c-number">0.2</span> <span class="c-number">-0.4</span><span class="c-depth0">)</span>
+0.9 2.2</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲gd</span> ← <span class="c-depth0">{</span> lr <span class="c-depth1">(</span>w, g<span class="c-depth1">)</span> → w <a href="builtins.html#-2d" class="c-symbol">−</a> lr <a href="builtins.html#-2a" class="c-symbol">×</a> g <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-LoRA-src-LoRA.xtl.html#l.s_gd"><span class="c-libfunc">ˡs̲gd</span></a>, <a href="libs-LoRA-src-LoRA.xtl.html#l.s_gdFA"><span class="c-libfunc">ˡs̲gdFA</span></a>, <a href="libs-LoRA-src-LoRA.xtl.html#l.s_gdV"><span class="c-libfunc">ˡs̲gdV</span></a>, <a href="libs-Optim-demos-bowl.xtl.html#sg">sg</a></div>
+</div>
+<div class="item" id="l.m_omentum">
+<h3><a href="#l.m_omentum"><span class="c-libfunc">ˡm̲omentum</span></a> <span class="type">: Num a =&gt; (a, a) -&gt; (a, a, a) -&gt; (a, a)</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L29">line 29</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>lr, mu<span class="c-depth0">)</span> <span class="c-builtin">m̲omentum</span> <span class="c-depth0">(</span>w, m, g<span class="c-depth0">)</span></code>: SGD with momentum (heavy ball, as
+PyTorch writes it): the velocity m becomes mu m + g and the weights
+move against it by lr; gives (w, m).</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span>w, m<span class="c-depth0">)</span> ← <span class="c-depth0">(</span><span class="c-number">0.5</span>, <span class="c-number">0.9</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.m_omentum" class="c-libfunc">ᵒᵖm̲omentum</a> <span class="c-depth0">(</span><span class="c-number">1.0</span> <span class="c-number">2.0</span>, <span class="c-number">0.2</span> <span class="c-number">-0.4</span>, <span class="c-number">0.2</span> <span class="c-number">-0.4</span><span class="c-depth0">)</span></pre>
+<pre class="example"><span class="prompt">      </span>w
+0.81 2.38</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡm̲omentum</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lr, mu<span class="c-depth1">)</span> <span class="c-depth1">(</span>w, m, g<span class="c-depth1">)</span> →
+  m2 ← <span class="c-depth1">(</span>mu <a href="builtins.html#-2a" class="c-symbol">×</a> m<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> g
+  <span class="c-depth1">(</span>w <a href="builtins.html#-2d" class="c-symbol">−</a> lr <a href="builtins.html#-2a" class="c-symbol">×</a> m2, m2<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="l.n_esterov">
+<h3><a href="#l.n_esterov"><span class="c-libfunc">ˡn̲esterov</span></a> <span class="type">: Num a =&gt; (a, a) -&gt; (a, a, a) -&gt; (a, a)</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L41">line 41</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>lr, mu<span class="c-depth0">)</span> <span class="c-builtin">n̲esterov</span> <span class="c-depth0">(</span>w, m, g<span class="c-depth0">)</span></code>: Nesterov's momentum (Sutskever et
+al. 2013's form): the velocity as m_omentum's, the weights moved
+against g + mu m, a look ahead along it; gives (w, m).</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span>w, m<span class="c-depth0">)</span> ← <span class="c-depth0">(</span><span class="c-number">0.5</span>, <span class="c-number">0.9</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.n_esterov" class="c-libfunc">ᵒᵖn̲esterov</a> <span class="c-depth0">(</span><span class="c-number">1.0</span> <span class="c-number">2.0</span>, <span class="c-number">0.2</span> <span class="c-number">-0.4</span>, <span class="c-number">0.2</span> <span class="c-number">-0.4</span><span class="c-depth0">)</span></pre>
+<pre class="example"><span class="prompt">      </span>w
+0.729 2.542</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡn̲esterov</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lr, mu<span class="c-depth1">)</span> <span class="c-depth1">(</span>w, m, g<span class="c-depth1">)</span> →
+  m2 ← <span class="c-depth1">(</span>mu <a href="builtins.html#-2a" class="c-symbol">×</a> m<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> g
+  <span class="c-depth1">(</span>w <a href="builtins.html#-2d" class="c-symbol">−</a> lr <a href="builtins.html#-2a" class="c-symbol">×</a> g <a href="builtins.html#-2b" class="c-symbol">+</a> mu <a href="builtins.html#-2a" class="c-symbol">×</a> m2, m2<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+</div>
+<h2 class="section" id="section-2">Adam</h2>
+<div class="item" id="l.a_damWith">
+<h3><a href="#l.a_damWith"><span class="c-libfunc">ˡa̲damWith</span></a> <span class="type">: (Float, Float, Float, Float) -&gt; (Float, Float, Float, Float) -&gt; (Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L53">line 53</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>lr, b1, b2, t<span class="c-depth0">)</span> <span class="c-builtin">a̲damWith</span> <span class="c-depth0">(</span>w, m, v, g<span class="c-depth0">)</span></code>: Adam's step t (from 1)
+with decay rates b1 and b2: the running averages of the gradients
+(m) and of their squares (v) brought up to date, then the weights
+moved by the first over the square root of the second, each
+corrected for starting at 0 (eps 1e-8): (w, m, v) after the step.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡa̲damWith</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lr, b1, b2, t<span class="c-depth1">)</span> <span class="c-depth1">(</span>w, m, v, g<span class="c-depth1">)</span> →
+  m2 ← <span class="c-depth1">(</span>b1 <a href="builtins.html#-2a" class="c-symbol">×</a> m<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> b1<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> g
+  v2 ← <span class="c-depth1">(</span>b2 <a href="builtins.html#-2a" class="c-symbol">×</a> v<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> b2<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> g <a href="builtins.html#-2a" class="c-symbol">×</a> g
+  <span class="c-depth1">(</span>w <a href="builtins.html#-2d" class="c-symbol">−</a> lr <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth2">(</span>m2 <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> b1 <a href="builtins.html#-5e" class="c-symbol">^</a> t<span class="c-depth2">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">0.00000001</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth2">(</span>v2 <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> b2 <a href="builtins.html#-5e" class="c-symbol">^</a> t<span class="c-depth2">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span>, m2, v2<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-src-Optim.xtl.html#l.a_damWWith"><span class="c-libfunc">ˡa̲damWWith</span></a></div>
+</div>
+<div class="item" id="l.a_dam">
+<h3><a href="#l.a_dam"><span class="c-libfunc">ˡa̲dam</span></a> <span class="type">: (Float, Float) -&gt; (Float, Float, Float, Float) -&gt; (Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L67">line 67</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>lr, t<span class="c-depth0">)</span> <span class="c-builtin">a̲dam</span> <span class="c-depth0">(</span>w, m, v, g<span class="c-depth0">)</span></code>: Adam's step with the usual decay
+rates, 0.9 and 0.999. Its first step moves every weight by the rate
+against its gradient's sign, whatever the gradient's size (eps makes
+it a hair less):</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span>w, m, v<span class="c-depth0">)</span> ← <span class="c-depth0">(</span><span class="c-number">0.1</span>, <span class="c-number">1.0</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_dam" class="c-libfunc">ᵒᵖa̲dam</a> <span class="c-depth0">(</span><span class="c-number">1.0</span> <span class="c-number">1.0</span>, <span class="c-number">0.0</span> <span class="c-number">0.0</span>, <span class="c-number">0.0</span> <span class="c-number">0.0</span>, <span class="c-number">0.5</span> <span class="c-number">-2.0</span><span class="c-depth0">)</span></pre>
+<pre class="example"><span class="prompt">      </span>w
+0.9000000019999999 1.0999999995</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡa̲dam</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lr, t<span class="c-depth1">)</span> <span class="c-depth1">(</span>w, m, v, g<span class="c-depth1">)</span> →
+  m2 ← <span class="c-depth1">(</span><span class="c-number">0.9</span> <a href="builtins.html#-2a" class="c-symbol">×</a> m<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.1</span> <a href="builtins.html#-2a" class="c-symbol">×</a> g
+  v2 ← <span class="c-depth1">(</span><span class="c-number">0.999</span> <a href="builtins.html#-2a" class="c-symbol">×</a> v<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.001</span> <a href="builtins.html#-2a" class="c-symbol">×</a> g <a href="builtins.html#-2a" class="c-symbol">×</a> g
+  <span class="c-depth1">(</span>w <a href="builtins.html#-2d" class="c-symbol">−</a> lr <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth2">(</span>m2 <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">0.9</span> <a href="builtins.html#-5e" class="c-symbol">^</a> t<span class="c-depth2">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">0.00000001</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth2">(</span>v2 <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">0.999</span> <a href="builtins.html#-5e" class="c-symbol">^</a> t<span class="c-depth2">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span>, m2, v2<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-LoRA-src-LoRA.xtl.html#l.a_dam"><span class="c-libfunc">ˡa̲dam</span></a>, <a href="libs-LoRA-src-LoRA.xtl.html#l.a_damFA"><span class="c-libfunc">ˡa̲damFA</span></a>, <a href="libs-LoRA-src-LoRA.xtl.html#l.a_damV"><span class="c-libfunc">ˡa̲damV</span></a>, <a href="libs-Optim-demos-bowl.xtl.html#ad">ad</a>, <a href="libs-Optim-demos-decay.xtl.src.html#L19">libs/Optim/demos/decay.xtl:19</a>, <a href="libs-Optim-demos-decay.xtl.src.html#L25">libs/Optim/demos/decay.xtl:25</a>, <a href="demos-cnn-backprop-cnn-backprop.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a>, <a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a>, <a href="demos-moe-finetune-moe-finetune.xtl.html#u.a_dam6"><span class="c-userfunc">ᵘa̲dam6</span></a>, <a href="demos-moe-finetune-moe-finetune.xtl.html#u.s_tepC"><span class="c-userfunc">ᵘs̲tepC</span></a></div>
+</div>
+<h2 class="section" id="section-3">AdamW</h2>
+<div class="item" id="l.a_damWWith">
+<h3><a href="#l.a_damWWith"><span class="c-libfunc">ˡa̲damWWith</span></a> <span class="type">: (Float, Float, Float, Float, Float) -&gt; (Float, Float, Float, Float) -&gt; (Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L86">line 86</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>lr, b1, b2, wd, t<span class="c-depth0">)</span> <span class="c-builtin">a̲damWWith</span> <span class="c-depth0">(</span>w, m, v, g<span class="c-depth0">)</span></code>: AdamW's step t:
+Adam's step with decay rates b1 and b2, and the weights decayed
+apart from it, by lr * wd * w (Loshchilov and Hutter's decoupled
+weight decay, as PyTorch's AdamW writes it): (w, m, v) after the
+step. The decay is not in the gradient, so Adam's denominator does
+not divide it: an unused weight (its gradient 0) shrinks by the
+factor 1 - lr * wd a step.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span>w, m, v<span class="c-depth0">)</span> ← <span class="c-depth0">(</span><span class="c-number">0.1</span>, <span class="c-number">0.9</span>, <span class="c-number">0.95</span>, <span class="c-number">0.5</span>, <span class="c-number">1.0</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damWWith" class="c-libfunc">ᵒᵖa̲damWWith</a> <span class="c-depth0">(</span><span class="c-number">2.0</span> <span class="c-number">2.0</span>, <span class="c-number">0.0</span> <span class="c-number">0.0</span>, <span class="c-number">0.0</span> <span class="c-number">0.0</span>, <span class="c-number">0.5</span> <span class="c-number">0.0</span><span class="c-depth0">)</span></pre>
+<pre class="example"><span class="prompt">      </span>w
+1.800000002 1.9</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡa̲damWWith</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lr, b1, b2, wd, t<span class="c-depth1">)</span> <span class="c-depth1">(</span>w, m, v, g<span class="c-depth1">)</span> →
+  <span class="c-depth1">(</span>w2, m2, v2<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>lr, b1, b2, t<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damWith" class="c-libfunc">ˡa̲damWith</a> <span class="c-depth1">(</span>w, m, v, g<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>w2 <a href="builtins.html#-2d" class="c-symbol">−</a> lr <a href="builtins.html#-2a" class="c-symbol">×</a> wd <a href="builtins.html#-2a" class="c-symbol">×</a> w, m2, v2<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-src-Optim.xtl.html#l.a_damW"><span class="c-libfunc">ˡa̲damW</span></a></div>
+</div>
+<div class="item" id="l.a_damW">
+<h3><a href="#l.a_damW"><span class="c-libfunc">ˡa̲damW</span></a> <span class="type">: (Float, Float, Float) -&gt; (Float, Float, Float, Float) -&gt; (Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L97">line 97</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>lr, wd, t<span class="c-depth0">)</span> <span class="c-builtin">a̲damW</span> <span class="c-depth0">(</span>w, m, v, g<span class="c-depth0">)</span></code>: AdamW with Adam's usual decay
+rates, 0.9 and 0.999; at wd 0 it is a_dam.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span>w, m, v<span class="c-depth0">)</span> ← <span class="c-depth0">(</span><span class="c-number">0.1</span>, <span class="c-number">0.5</span>, <span class="c-number">1.0</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖa̲damW</a> <span class="c-depth0">(</span><span class="c-number">2.0</span> <span class="c-number">2.0</span>, <span class="c-number">0.0</span> <span class="c-number">0.0</span>, <span class="c-number">0.0</span> <span class="c-number">0.0</span>, <span class="c-number">0.5</span> <span class="c-number">0.0</span><span class="c-depth0">)</span></pre>
+<pre class="example"><span class="prompt">      </span>w
+1.800000002 1.9</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡa̲damW</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lr, wd, t<span class="c-depth1">)</span> <span class="c-depth1">(</span>w, m, v, g<span class="c-depth1">)</span> → <span class="c-depth1">(</span>lr, <span class="c-number">0.9</span>, <span class="c-number">0.999</span>, wd, t<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damWWith" class="c-libfunc">ˡa̲damWWith</a> <span class="c-depth1">(</span>w, m, v, g<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Net-demos-train-xor.xtl.html#u.a_damW"><span class="c-userfunc">ᵘa̲damW</span></a>, <a href="libs-Net-demos-train-xor.xtl.html#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a>, <a href="libs-Optim-demos-decay.xtl.src.html#L30">libs/Optim/demos/decay.xtl:30</a>, <a href="demos-arena-arena.xtl.html#u.a_step"><span class="c-userfunc">ᵘa̲step</span></a>, <a href="demos-arena-arena.xtl.html#u.b_step"><span class="c-userfunc">ᵘb̲step</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW"><span class="c-userfunc">ᵘa̲damW</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a></div>
+</div>
+<h2 class="section" id="section-4">Learning-rate schedules</h2>
+<div class="item" id="l.w_armup">
+<h3><a href="#l.w_armup"><span class="c-libfunc">ˡw̲armup</span></a> <span class="type">: Num a =&gt; (Float, a) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L107">line 107</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>peak, warm<span class="c-depth0">)</span> <span class="c-builtin">w̲armup</span> n</code>: the rate at step n (1, 2, ...): rising
+in a line from peak / warm to peak over the first warm steps, then
+peak.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span><span class="c-number">0.1</span>, <span class="c-number">4</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.w_armup" class="c-libfunc">ᵒᵖw̲armup</a> <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">8.0</span>
+0.025 0.05 0.1</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡw̲armup</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>peak, warm<span class="c-depth1">)</span> n → peak <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1.0</span> <a href="builtins.html#m_in" class="c-builtin">m̲in</a> n <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> warm <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-src-Optim.xtl.html#l.w_armupCosine"><span class="c-libfunc">ˡw̲armupCosine</span></a></div>
+</div>
+<div class="item" id="l.c_osine">
+<h3><a href="#l.c_osine"><span class="c-libfunc">ˡc̲osine</span></a> <span class="type">: Num a =&gt; (Float, a) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L115">line 115</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>peak, total<span class="c-depth0">)</span> <span class="c-builtin">c̲osine</span> n</code>: the rate at step n falling from peak to 0
+at step total along half a cosine (Loshchilov and Hutter 2017,
+without restarts), 0 after.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span><span class="c-number">0.1</span>, <span class="c-number">10</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.c_osine" class="c-libfunc">ᵒᵖc̲osine</a> <span class="c-number">0.0</span> <span class="c-number">5.0</span> <span class="c-number">10.0</span>
+0.1 0.05 0.0</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡc̲osine</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>peak, total<span class="c-depth1">)</span> n → peak <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">0.5</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#c_os" class="c-builtin">c̲os</a> <span class="c-depth1">(</span><a href="builtins.html#p_i" class="c-builtin">p̲i</a> @<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1.0</span> <a href="builtins.html#m_in" class="c-builtin">m̲in</a> n <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> total <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-src-Optim.xtl.html#l.w_armupCosine"><span class="c-libfunc">ˡw̲armupCosine</span></a></div>
+</div>
+<div class="item" id="l.w_armupCosine">
+<h3><a href="#l.w_armupCosine"><span class="c-libfunc">ˡw̲armupCosine</span></a> <span class="type">: Num a =&gt; (Float, a, a) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L123">line 123</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>peak, warm, total<span class="c-depth0">)</span> <span class="c-builtin">w̲armupCosine</span> n</code>: warm-up to peak over the
+first warm steps, then the cosine down to 0 at step total: the
+schedule most language models train with.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span><span class="c-number">0.1</span>, <span class="c-number">2</span>, <span class="c-number">12</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.w_armupCosine" class="c-libfunc">ᵒᵖw̲armupCosine</a> <span class="c-number">1.0</span> <span class="c-number">2.0</span> <span class="c-number">7.0</span> <span class="c-number">12.0</span>
+0.05 0.1 0.05 0.0</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡw̲armupCosine</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>peak, warm, total<span class="c-depth1">)</span> n →
+  up ← <span class="c-depth1">(</span>peak, warm<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.w_armup" class="c-libfunc">ˡw̲armup</a> n
+  down ← <span class="c-depth1">(</span>peak, total <a href="builtins.html#-2d" class="c-symbol">−</a> warm<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.c_osine" class="c-libfunc">ˡc̲osine</a> <span class="c-number">0.0</span> <a href="builtins.html#m_ax" class="c-builtin">m̲ax</a> n <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> warm
+  early ← <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> n <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> warm
+  <span class="c-depth1">(</span>early <a href="builtins.html#-2a" class="c-symbol">×</a> up<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> early<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> down
+<span class="c-depth0">}</span></pre>
+</div>
+<h2 class="section" id="section-5">Muon</h2>
+<div class="item" id="h.w_ide">
+<h3><a href="#h.w_ide"><span class="c-libfunc">ʰw̲ide</span></a> <span class="type">: a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L140">line 140</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>a, b, c, n<span class="c-depth0">)</span> <span class="c-builtin">o̲rthoWith</span> D</code>: n quintic Newton-Schulz steps toward the
+nearest semi-orthogonal matrix to D (U V' of D's SVD U S V', every
+singular value set to 1), by matrix products alone (Jordan's Muon).
+D is first divided by its Frobenius norm (plus 1e-7), so every
+singular value starts at most 1; a tall matrix is turned first and
+back after, so X X' is the small side's square; then n times A = X
+X', X = a X + (b A + c A A) X. Each step maps every singular value s
+to a s + b s^3 + c s^5 and keeps the singular vectors.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰw̲ide</span> ← <span class="c-depth0">{</span> D → <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> D<span class="c-depth2">)</span> <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> D<span class="c-depth1">)</span> ? <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> D◆ D <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-src-Optim.xtl.html#l.o_rthoWith"><span class="c-libfunc">ˡo̲rthoWith</span></a></div>
+</div>
+<div class="item" id="l.o_rthoWith">
+<h3><a href="#l.o_rthoWith"><span class="c-libfunc">ˡo̲rthoWith</span></a> <span class="type">: (Float, Float, Float, Int) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L141">line 141</a></div>
+<pre class="code"><span class="c-libfunc">ˡo̲rthoWith</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>a, b, c, n<span class="c-depth1">)</span> D →
+  E ← <a href="libs-Optim-src-Optim.xtl.html#h.w_ide" class="c-libfunc">ʰw̲ide</a> D
+  X0 ← E <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">0.0000001</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> E <a href="builtins.html#-2a" class="c-symbol">×</a> E<span class="c-depth1">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span>
+  Xn ← n <span class="c-quote">'</span><span class="c-depth1">{</span> X →
+    A ← X <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> X
+    <span class="c-depth2">(</span>a <a href="builtins.html#-2a" class="c-symbol">×</a> X<span class="c-depth2">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth2">(</span><span class="c-depth3">(</span>b <a href="builtins.html#-2a" class="c-symbol">×</a> A<span class="c-depth3">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> c <a href="builtins.html#-2a" class="c-symbol">×</a> A <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> A<span class="c-depth2">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> X
+  <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> X0
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> D<span class="c-depth2">)</span> <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> D<span class="c-depth1">)</span> ? <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Xn
+  Xn
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-src-Optim.xtl.html#l.o_rtho"><span class="c-libfunc">ˡo̲rtho</span></a>, <a href="libs-Optim-src-Optim.xtl.html#l.m_uonRounds"><span class="c-libfunc">ˡm̲uonRounds</span></a>, <a href="libs-Optim-demos-newton-schulz.xtl.html#u.a_fter"><span class="c-userfunc">ᵘa̲fter</span></a></div>
+</div>
+<div class="item" id="l.o_rtho">
+<h3><a href="#l.o_rtho"><span class="c-libfunc">ˡo̲rtho</span></a> <span class="type">: Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L165">line 165</a></div>
+<div class="doc">
+<p><code><span class="c-builtin">o̲rtho</span> D</code>: five steps with Jordan's coefficients (3.4445, -4.775,
+2.0315), chosen for the steepest slope at 0, so small singular values
+grow fast. They do not converge to U V': the singular values end
+roughly between 0.7 and 1.2, which trains as well (Jordan).
+(2.0, -1.5, 0.5) converges, slowly at first.
+The singular values 3 and 1 both end near 1; 3 and 0.001 leave the
+small one at 0.16 (a 3,000 times smaller direction is raised 500
+times, but not all the way):</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <a href="libs-Optim-src-Optim.xtl.html#l.o_rtho" class="c-libfunc">ᵒᵖo̲rtho</a> <span class="c-number">2</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">3.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span>
+0.7530334507754892 0.0 0.0 1.133706222657961</pre>
+<pre class="example"><span class="prompt">      </span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <a href="libs-Optim-src-Optim.xtl.html#l.o_rtho" class="c-libfunc">ᵒᵖo̲rtho</a> <span class="c-number">2</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">3.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.001</span>
+0.6964365009248863 0.0 0.0 0.16108758013994254</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡo̲rtho</span> ← <span class="c-depth0">{</span> D → <span class="c-depth1">(</span><span class="c-number">3.4445</span>, <span class="c-number">-4.775</span>, <span class="c-number">2.0315</span>, <span class="c-number">5</span><span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.o_rthoWith" class="c-libfunc">ˡo̲rthoWith</a> D <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-src-Optim.xtl.html#l.m_uonWith"><span class="c-libfunc">ˡm̲uonWith</span></a>, <a href="libs-Optim-demos-muon.xtl.src.html#L22">libs/Optim/demos/muon.xtl:22</a>, <a href="libs-Optim-demos-muon.xtl.src.html#L25">libs/Optim/demos/muon.xtl:25</a>, <a href="libs-Optim-demos-muon.xtl.html#_">_</a></div>
+</div>
+<div class="item" id="l.s_caleMoonshot">
+<h3><a href="#l.s_caleMoonshot"><span class="c-libfunc">ˡs̲caleMoonshot</span></a> <span class="type">: a -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L171">line 171</a></div>
+<div class="doc">
+<p><code><span class="c-builtin">s̲caleMoonshot</span> W</code>: Moonshot's scale of an orthogonalized update for
+an A x B matrix, 0.2 sqrt(max(A, B)). An exactly orthogonal update's
+entries have RMS sqrt(1 / max(A, B)), so the scaled update's RMS is
+0.2, about AdamW's, and AdamW's rate and decay carry over.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲caleMoonshot</span> ← <span class="c-depth0">{</span> W → <span class="c-number">0.2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-builtin">'</span><a href="builtins.html#m_ax" class="c-builtin">m̲ax</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> W<span class="c-depth1">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-src-Optim.xtl.html#l.m_uon"><span class="c-libfunc">ˡm̲uon</span></a>, <a href="libs-Optim-src-Optim.xtl.html#l.m_uonRounds"><span class="c-libfunc">ˡm̲uonRounds</span></a></div>
+</div>
+<div class="item" id="l.s_caleJordan">
+<h3><a href="#l.s_caleJordan"><span class="c-libfunc">ˡs̲caleJordan</span></a> <span class="type">: a -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L174">line 174</a></div>
+<div class="doc">
+<p><code><span class="c-builtin">s̲caleJordan</span> W</code>: Jordan's scale, max(1, rows / columns)^0.5.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲caleJordan</span> ← <span class="c-depth0">{</span> W → <span class="c-depth1">(</span><span class="c-number">1.0</span> <a href="builtins.html#m_ax" class="c-builtin">m̲ax</a> <span class="c-depth2">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> W<span class="c-depth2">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> W<span class="c-depth1">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span> <span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="l.m_uonWith">
+<h3><a href="#l.m_uonWith"><span class="c-libfunc">ˡm̲uonWith</span></a> <span class="type">: (Float, Float, Float, Float) -&gt; (Float, Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L181">line 181</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>lr, mu, wd, s<span class="c-depth0">)</span> <span class="c-builtin">m̲uonWith</span> <span class="c-depth0">(</span>W, M, G<span class="c-depth0">)</span></code>: Muon's step for one weight
+matrix W with gradient G and momentum M: M2 = mu M + G, the direction
+G + mu M2 (Nesterov), orthogonalized by o_rtho, scaled by s, and the
+weights decayed apart as AdamW does: W - lr (s O + wd W). Gives (W,
+M) after the step.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡm̲uonWith</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lr, mu, wd, s<span class="c-depth1">)</span> <span class="c-depth1">(</span>W, M, G<span class="c-depth1">)</span> →
+  M2 ← <span class="c-depth1">(</span>mu <a href="builtins.html#-2a" class="c-symbol">×</a> M<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> G
+  O ← <a href="libs-Optim-src-Optim.xtl.html#l.o_rtho" class="c-libfunc">ˡo̲rtho</a> G <a href="builtins.html#-2b" class="c-symbol">+</a> mu <a href="builtins.html#-2a" class="c-symbol">×</a> M2
+  <span class="c-depth1">(</span>W <a href="builtins.html#-2d" class="c-symbol">−</a> lr <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth2">(</span>s <a href="builtins.html#-2a" class="c-symbol">×</a> O<span class="c-depth2">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> wd <a href="builtins.html#-2a" class="c-symbol">×</a> W, M2<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-src-Optim.xtl.html#l.m_uon"><span class="c-libfunc">ˡm̲uon</span></a></div>
+</div>
+<div class="item" id="l.m_uon">
+<h3><a href="#l.m_uon"><span class="c-libfunc">ˡm̲uon</span></a> <span class="type">: (Float, Float) -&gt; (Float, Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L195">line 195</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>lr, wd<span class="c-depth0">)</span> <span class="c-builtin">m̲uon</span> <span class="c-depth0">(</span>W, M, G<span class="c-depth0">)</span></code>: Muon as Moonshot runs it: momentum 0.95,
+Nesterov, Moonshot's scale (so lr and wd are AdamW's), decoupled decay.
+Only for hidden weight matrices; embeddings, the output layer, biases
+and gains stay on AdamW.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span>W, M<span class="c-depth0">)</span> ← <span class="c-depth0">(</span><span class="c-number">0.1</span>, <span class="c-number">0.0</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.m_uon" class="c-libfunc">ᵒᵖm̲uon</a> <span class="c-depth0">(</span><span class="c-number">2</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span>, <span class="c-number">2</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span>, <span class="c-number">2</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span><span class="c-depth0">)</span></pre>
+<pre class="example"><span class="prompt">      </span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> W
+0.980301802195599 0.0 0.0 1.0</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡm̲uon</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lr, wd<span class="c-depth1">)</span> <span class="c-depth1">(</span>W, M, G<span class="c-depth1">)</span> → <span class="c-depth1">(</span>lr, <span class="c-number">0.95</span>, wd, <a href="libs-Optim-src-Optim.xtl.html#l.s_caleMoonshot" class="c-libfunc">ˡs̲caleMoonshot</a> W<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.m_uonWith" class="c-libfunc">ˡm̲uonWith</a> <span class="c-depth1">(</span>W, M, G<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Net-demos-train-xor.xtl.html#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a>, <a href="libs-Optim-demos-muon.xtl.html#W">W</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.e_very"><span class="c-userfunc">ᵘe̲very</span></a></div>
+</div>
+<div class="item" id="l.m_uonRounds">
+<h3><a href="#l.m_uonRounds"><span class="c-libfunc">ˡm̲uonRounds</span></a> <span class="type">: (Float, Float, Int) -&gt; (Float, Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L205">line 205</a></div>
+<div class="doc">
+<p><code><span class="c-depth0">(</span>lr, wd, r<span class="c-depth0">)</span> <span class="c-builtin">m̲uonRounds</span> <span class="c-depth0">(</span>W, M, G<span class="c-depth0">)</span></code>: m_uon with r Newton-Schulz
+rounds in place of 5: fewer is cheaper and less even; 0 leaves the
+update only divided by its size (normalized momentum, Muon without
+its orthogonalization, the control for what the evening out does).</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-depth0">(</span>W, M<span class="c-depth0">)</span> ← <span class="c-depth0">(</span><span class="c-number">0.1</span>, <span class="c-number">0.0</span>, <span class="c-number">0</span><span class="c-depth0">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.m_uonRounds" class="c-libfunc">ᵒᵖm̲uonRounds</a> <span class="c-depth0">(</span><span class="c-number">2</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">1.0</span>, <span class="c-number">2</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span>, <span class="c-number">2</span> <span class="c-number">2</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span> <span class="c-number">0.0</span><span class="c-depth0">)</span></pre>
+<pre class="example"><span class="prompt">      </span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> W
+0.9717157302030135 0.0 0.0 1.0</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡm̲uonRounds</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>lr, wd, r<span class="c-depth1">)</span> <span class="c-depth1">(</span>W, M, G<span class="c-depth1">)</span> →
+  M2 ← <span class="c-depth1">(</span><span class="c-number">0.95</span> <a href="builtins.html#-2a" class="c-symbol">×</a> M<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> G
+  O ← <span class="c-depth1">(</span><span class="c-number">3.4445</span>, <span class="c-number">-4.775</span>, <span class="c-number">2.0315</span>, r<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.o_rthoWith" class="c-libfunc">ˡo̲rthoWith</a> G <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.95</span> <a href="builtins.html#-2a" class="c-symbol">×</a> M2
+  <span class="c-depth1">(</span>W <a href="builtins.html#-2d" class="c-symbol">−</a> lr <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="libs-Optim-src-Optim.xtl.html#l.s_caleMoonshot" class="c-libfunc">ˡs̲caleMoonshot</a> W<span class="c-depth3">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> O<span class="c-depth2">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> wd <a href="builtins.html#-2a" class="c-symbol">×</a> W, M2<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="l.s_vdEntropy">
+<h3><a href="#l.s_vdEntropy"><span class="c-libfunc">ˡs̲vdEntropy</span></a> <span class="type">: Num a =&gt; a -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L220">line 220</a></div>
+<div class="doc">
+<p><code><span class="c-builtin">s̲vdEntropy</span> s</code>: of a matrix's singular values s, -(1 / log n) sum p
+log p with p = s^2 / sum s^2: 1 when every singular value is equal,
+near 0 when one dominates. Moonshot finds Muon's trained weights
+higher by it than AdamW's.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Optim-src-Optim.xtl.html#l.s_vdEntropy" class="c-libfunc">ᵒᵖs̲vdEntropy</a> <span class="c-number">1.0</span> <span class="c-number">1.0</span>
+1.0</pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Optim-src-Optim.xtl.html#l.s_vdEntropy" class="c-libfunc">ᵒᵖs̲vdEntropy</a> <span class="c-number">3.0</span> <span class="c-number">1.0</span>
+0.46899559358928117</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲vdEntropy</span> ← <span class="c-depth0">{</span> s →
+  p ← <span class="c-depth1">(</span>s <a href="builtins.html#-2a" class="c-symbol">×</a> s<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> s <a href="builtins.html#-2a" class="c-symbol">×</a> s
+  <span class="c-depth1">(</span><a href="builtins.html#n_eg" class="c-builtin">n̲eg</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> p <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#l_og" class="c-builtin">l̲og</a> p <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> p <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">0.0</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#l_og" class="c-builtin">l̲og</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> s
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Optim-demos-muon.xtl.src.html#L25">libs/Optim/demos/muon.xtl:25</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L96">demos/muon-vs-adamw/muon-vs-adamw.xtl:96</a></div>
+</div>
+<div class="item" id="l.n_sFlops">
+<h3><a href="#l.n_sFlops"><span class="c-libfunc">ˡn̲sFlops</span></a> <span class="type">: Num a =&gt; a -&gt; (a, a) -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="libs-Optim-src-Optim.xtl.src.html#L230">line 230</a></div>
+<div class="doc">
+<p><code>n <span class="c-builtin">n̲sFlops</span> <span class="c-depth0">(</span>r, c<span class="c-depth0">)</span></code>: the floating-point operations of n Newton-Schulz
+steps on an r x c matrix, 2 (2 big small^2 + small^3) a step (Jordan).</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;op:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Optim-src-Optim.xtl.html" class="c-string">&quot;Optim&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><span class="c-number">5</span> <a href="libs-Optim-src-Optim.xtl.html#l.n_sFlops" class="c-libfunc">ᵒᵖn̲sFlops</a> <span class="c-depth0">(</span><span class="c-number">64</span>, <span class="c-number">64</span><span class="c-depth0">)</span>
+7864320</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡn̲sFlops</span> ← <span class="c-depth0">{</span> n <span class="c-depth1">(</span>r, c<span class="c-depth1">)</span> → n <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth2">(</span>r <a href="builtins.html#m_ax" class="c-builtin">m̲ax</a> c<span class="c-depth2">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth2">(</span>r <a href="builtins.html#m_in" class="c-builtin">m̲in</a> c<span class="c-depth2">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> r <a href="builtins.html#m_in" class="c-builtin">m̲in</a> c<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>r <a href="builtins.html#m_in" class="c-builtin">m̲in</a> c<span class="c-depth1">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">3</span> <span class="c-depth0">}</span></pre>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>demos/muon-vs-adamw/muon-vs-adamw.xtl - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+if (typeof katex === 'undefined') return;
+document.querySelectorAll('.c-notation').forEach(function (el) {
+var tex = el.textContent; if (!tex) return;
+try { katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+});
+});</script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>demos/activations/</h3>
+<ul>
+<li><a href="demos-activations-activations.xtl.html">activations.xtl</a></li>
+</ul>
+<h3>demos/arena/</h3>
+<ul>
+<li><a href="demos-arena-arena.xtl.html">arena.xtl</a></li>
+</ul>
+<h3>demos/attention/</h3>
+<ul>
+<li><a href="demos-attention-attention.xtl.html">attention.xtl</a></li>
+</ul>
+<h3>demos/backprop/</h3>
+<ul>
+<li><a href="demos-backprop-backprop.xtl.html">backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-backprop/</h3>
+<ul>
+<li><a href="demos-cnn-backprop-cnn-backprop.xtl.html">cnn-backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-digits/</h3>
+<ul>
+<li><a href="demos-cnn-digits-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-cnn-digits-cnn-digits.xtl.html">cnn-digits.xtl</a></li>
+</ul>
+<h3>demos/diffusion/</h3>
+<ul>
+<li><a href="demos-diffusion-diffusion.xtl.html">diffusion.xtl</a></li>
+</ul>
+<h3>demos/embedding-explorer/</h3>
+<ul>
+<li><a href="demos-embedding-explorer-embedding-explorer.xtl.html">embedding-explorer.xtl</a></li>
+</ul>
+<h3>demos/icl-circuit/</h3>
+<ul>
+<li><a href="demos-icl-circuit-icl-circuit.xtl.html">icl-circuit.xtl</a></li>
+</ul>
+<h3>demos/icl-trained/</h3>
+<ul>
+<li><a href="demos-icl-trained-icl-trained.xtl.html">icl-trained.xtl</a></li>
+</ul>
+<h3>demos/icl-vs-finetune/</h3>
+<ul>
+<li><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html">icl-vs-finetune.xtl</a></li>
+</ul>
+<h3>demos/k-means/</h3>
+<ul>
+<li><a href="demos-k-means-k-means.xtl.html">k-means.xtl</a></li>
+</ul>
+<h3>demos/lora-explorer/</h3>
+<ul>
+<li><a href="demos-lora-explorer-lora-explorer.xtl.html">lora-explorer.xtl</a></li>
+</ul>
+<h3>demos/micro-bert/</h3>
+<ul>
+<li><a href="demos-micro-bert-micro-bert.xtl.html">micro-bert.xtl</a></li>
+</ul>
+<h3>demos/micro-gpt/</h3>
+<ul>
+<li><a href="demos-micro-gpt-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-micro-gpt-micro-gpt.xtl.html">micro-gpt.xtl</a></li>
+</ul>
+<h3>demos/moe-finetune/</h3>
+<ul>
+<li><a href="demos-moe-finetune-base.xtl.html">base.xtl</a></li>
+<li><a href="demos-moe-finetune-moe-finetune.xtl.html">moe-finetune.xtl</a></li>
+</ul>
+<h3>demos/moe-router/</h3>
+<ul>
+<li><a href="demos-moe-router-moe-router.xtl.html">moe-router.xtl</a></li>
+</ul>
+<h3>demos/muon-vs-adamw/</h3>
+<ul>
+<li><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html">muon-vs-adamw.xtl</a></li>
+</ul>
+<h3>demos/net-macro/</h3>
+<ul>
+<li><a href="demos-net-macro-net-macro.xtl.html">net-macro.xtl</a></li>
+<li><a href="demos-net-macro-train-it.xtl.html">train-it.xtl</a></li>
+</ul>
+<h3>demos/pipelines/</h3>
+<ul>
+<li><a href="demos-pipelines-diffusion.xtl.html">diffusion.xtl</a></li>
+<li><a href="demos-pipelines-equations.xtl.html">equations.xtl</a></li>
+<li><a href="demos-pipelines-pipelines.xtl.html">pipelines.xtl</a></li>
+<li><a href="demos-pipelines-rosetta.xtl.html">rosetta.xtl</a></li>
+</ul>
+<h3>demos/ternary-net/</h3>
+<ul>
+<li><a href="demos-ternary-net-ternary-net.xtl.html">ternary-net.xtl</a></li>
+</ul>
+<h3>demos/train-live/</h3>
+<ul>
+<li><a href="demos-train-live-train-live.xtl.html">train-live.xtl</a></li>
+</ul>
+<h3>demos/world-model/</h3>
+<ul>
+<li><a href="demos-world-model-world-model.xtl.html">world-model.xtl</a></li>
+</ul>
+<h3>libs/Activations/demos/</h3>
+<ul>
+<li><a href="libs-Activations-demos-curves.xtl.html">curves.xtl</a></li>
+</ul>
+<h3>libs/Activations/src/</h3>
+<ul>
+<li><a href="libs-Activations-src-Activations.xtl.html">Activations.xtl</a></li>
+</ul>
+<h3>libs/Attention/demos/</h3>
+<ul>
+<li><a href="libs-Attention-demos-previous.xtl.html">previous.xtl</a></li>
+</ul>
+<h3>libs/Attention/src/</h3>
+<ul>
+<li><a href="libs-Attention-src-Attention.xtl.html">Attention.xtl</a></li>
+</ul>
+<h3>libs/Conv/demos/</h3>
+<ul>
+<li><a href="libs-Conv-demos-edges.xtl.html">edges.xtl</a></li>
+</ul>
+<h3>libs/Conv/src/</h3>
+<ul>
+<li><a href="libs-Conv-src-Conv.xtl.html">Conv.xtl</a></li>
+</ul>
+<h3>libs/Embed/demos/</h3>
+<ul>
+<li><a href="libs-Embed-demos-pets.xtl.html">pets.xtl</a></li>
+</ul>
+<h3>libs/Embed/src/</h3>
+<ul>
+<li><a href="libs-Embed-src-Embed.xtl.html">Embed.xtl</a></li>
+</ul>
+<h3>libs/Flow/demos/</h3>
+<ul>
+<li><a href="libs-Flow-demos-mlp.xtl.html">mlp.xtl</a></li>
+</ul>
+<h3>libs/Flow/src/</h3>
+<ul>
+<li><a href="libs-Flow-src-Flow.xtlm.html">Flow.xtlm</a></li>
+</ul>
+<h3>libs/HC/demos/</h3>
+<ul>
+<li><a href="libs-HC-demos-depth.xtl.html">depth.xtl</a></li>
+</ul>
+<h3>libs/HC/src/</h3>
+<ul>
+<li><a href="libs-HC-src-HC.xtl.html">HC.xtl</a></li>
+</ul>
+<h3>libs/Init/demos/</h3>
+<ul>
+<li><a href="libs-Init-demos-start.xtl.html">start.xtl</a></li>
+</ul>
+<h3>libs/Init/src/</h3>
+<ul>
+<li><a href="libs-Init-src-Init.xtl.html">Init.xtl</a></li>
+</ul>
+<h3>libs/Integrals/demos/</h3>
+<ul>
+<li><a href="libs-Integrals-demos-convolution.xtl.html">convolution.xtl</a></li>
+<li><a href="libs-Integrals-demos-gelu.xtl.html">gelu.xtl</a></li>
+</ul>
+<h3>libs/Integrals/src/</h3>
+<ul>
+<li><a href="libs-Integrals-src-Integrals.xtlm.html">Integrals.xtlm</a></li>
+</ul>
+<h3>libs/Learn/demos/</h3>
+<ul>
+<li><a href="libs-Learn-demos-blobs.xtl.html">blobs.xtl</a></li>
+</ul>
+<h3>libs/Learn/src/</h3>
+<ul>
+<li><a href="libs-Learn-src-Learn.xtl.html">Learn.xtl</a></li>
+</ul>
+<h3>libs/LoRA/demos/</h3>
+<ul>
+<li><a href="libs-LoRA-demos-sizes.xtl.html">sizes.xtl</a></li>
+</ul>
+<h3>libs/LoRA/src/</h3>
+<ul>
+<li><a href="libs-LoRA-src-LoRA.xtl.html">LoRA.xtl</a></li>
+<li><a href="libs-LoRA-src-LoRA.xtlm.html">LoRA.xtlm</a></li>
+</ul>
+<h3>libs/MoE/demos/</h3>
+<ul>
+<li><a href="libs-MoE-demos-routing.xtl.html">routing.xtl</a></li>
+</ul>
+<h3>libs/MoE/src/</h3>
+<ul>
+<li><a href="libs-MoE-src-MoE.xtl.html">MoE.xtl</a></li>
+</ul>
+<h3>libs/Net/demos/</h3>
+<ul>
+<li><a href="libs-Net-demos-train-xor.xtl.html">train-xor.xtl</a></li>
+<li><a href="libs-Net-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/Net/src/</h3>
+<ul>
+<li><a href="libs-Net-src-Net.xtlm.html">Net.xtlm</a></li>
+</ul>
+<h3>libs/NN/demos/</h3>
+<ul>
+<li><a href="libs-NN-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/NN/src/</h3>
+<ul>
+<li><a href="libs-NN-src-NN.xtl.html">NN.xtl</a></li>
+</ul>
+<h3>libs/Norm/demos/</h3>
+<ul>
+<li><a href="libs-Norm-demos-rows.xtl.html">rows.xtl</a></li>
+</ul>
+<h3>libs/Norm/src/</h3>
+<ul>
+<li><a href="libs-Norm-src-Norm.xtl.html">Norm.xtl</a></li>
+</ul>
+<h3>libs/Optim/demos/</h3>
+<ul>
+<li><a href="libs-Optim-demos-bowl.xtl.html">bowl.xtl</a></li>
+<li><a href="libs-Optim-demos-decay.xtl.html">decay.xtl</a></li>
+<li><a href="libs-Optim-demos-muon.xtl.html">muon.xtl</a></li>
+<li><a href="libs-Optim-demos-newton-schulz.xtl.html">newton-schulz.xtl</a></li>
+</ul>
+<h3>libs/Optim/src/</h3>
+<ul>
+<li><a href="libs-Optim-src-Optim.xtl.html">Optim.xtl</a></li>
+</ul>
+<h3>libs/Quant/demos/</h3>
+<ul>
+<li><a href="libs-Quant-demos-formats.xtl.html">formats.xtl</a></li>
+</ul>
+<h3>libs/Quant/src/</h3>
+<ul>
+<li><a href="libs-Quant-src-Quant.xtl.html">Quant.xtl</a></li>
+</ul>
+<h3>libs/Sample/demos/</h3>
+<ul>
+<li><a href="libs-Sample-demos-next.xtl.html">next.xtl</a></li>
+</ul>
+<h3>libs/Sample/src/</h3>
+<ul>
+<li><a href="libs-Sample-src-Sample.xtl.html">Sample.xtl</a></li>
+</ul>
+<h3>std/</h3>
+<ul>
+<li><a href="std-Svg.xtl.html">Svg.xtl</a></li>
+<li><a href="std-System.xtlm.html">System.xtlm</a></li>
+</ul>
+<h3>work/libs/Bits/src/</h3>
+<ul>
+<li><a href="work-libs-Bits-src-Bits.xtl.html">Bits.xtl</a></li>
+<li><a href="work-libs-Bits-src-Bits.xtlm.html">Bits.xtlm</a></li>
+</ul>
+<h3>work/libs/Check/src/</h3>
+<ul>
+<li><a href="work-libs-Check-src-Check.xtl.html">Check.xtl</a></li>
+<li><a href="work-libs-Check-src-Check.xtlm.html">Check.xtlm</a></li>
+</ul>
+<h3>work/libs/Equations/src/</h3>
+<ul>
+<li><a href="work-libs-Equations-src-Equations.xtl.html">Equations.xtl</a></li>
+<li><a href="work-libs-Equations-src-Equations.xtlm.html">Equations.xtlm</a></li>
+</ul>
+<h3>work/libs/Format/src/</h3>
+<ul>
+<li><a href="work-libs-Format-src-Format.xtl.html">Format.xtl</a></li>
+</ul>
+<h3>work/libs/Lists/src/</h3>
+<ul>
+<li><a href="work-libs-Lists-src-Lists.xtl.html">Lists.xtl</a></li>
+</ul>
+<h3>work/libs/Matrix/src/</h3>
+<ul>
+<li><a href="work-libs-Matrix-src-Matrix.xtl.html">Matrix.xtl</a></li>
+</ul>
+<h3>work/libs/Plot/src/</h3>
+<ul>
+<li><a href="work-libs-Plot-src-Plot.xtl.html">Plot.xtl</a></li>
+</ul>
+<h3>work/libs/Random/src/</h3>
+<ul>
+<li><a href="work-libs-Random-src-Random.xtl.html">Random.xtl</a></li>
+</ul>
+<h3>work/libs/Strings/src/</h3>
+<ul>
+<li><a href="work-libs-Strings-src-Strings.xtl.html">Strings.xtl</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+<h2>On this page</h2>
+<ul>
+<li><a href="#section-1">The digits: 14 x 14, a label then 196 pixels a line (just muon-vs-adamw-data)</a></li>
+<li class="item"><a href="#tr">tr</a></li>
+<li class="item"><a href="#te">te</a></li>
+<li class="item"><a href="#X">X</a></li>
+<li class="item"><a href="#Y">Y</a></li>
+<li class="item"><a href="#TX">TX</a></li>
+<li class="item"><a href="#TL">TL</a></li>
+<li><a href="#section-2">The three ways to train, each at its best rate from the sweep (data/sweep.txt)</a></li>
+<li class="item"><a href="#lrA">lrA</a></li>
+<li class="item"><a href="#lrM">lrM</a></li>
+<li class="item"><a href="#lrE">lrE</a></li>
+<li class="item"><a href="#wd">wd</a></li>
+<li class="item"><a href="#u.a_damW"><span class="c-userfunc">ᵘa̲damW</span></a></li>
+<li class="item"><a href="#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a></li>
+<li class="item"><a href="#u.g_rad"><span class="c-userfunc">ᵘg̲rad</span></a></li>
+<li class="item"><a href="#u.e_very"><span class="c-userfunc">ᵘe̲very</span></a></li>
+<li><a href="#section-3">The starting weights, the same for all three, from a seed</a></li>
+<li class="item"><a href="#seed">seed</a></li>
+<li class="item"><a href="#u.i_nit"><span class="c-userfunc">ᵘi̲nit</span></a></li>
+<li class="item"><a href="#w1">w1</a></li>
+<li class="item"><a href="#w2">w2</a></li>
+<li class="item"><a href="#w3">w3</a></li>
+<li class="item"><a href="#a0">a0</a></li>
+<li class="item"><a href="#m0">m0</a></li>
+<li class="item"><a href="#e0">e0</a></li>
+<li class="item"><a href="#u.l_oss"><span class="c-userfunc">ᵘl̲oss</span></a></li>
+<li class="item"><a href="#u.r_ight"><span class="c-userfunc">ᵘr̲ight</span></a></li>
+<li class="item"><a href="#u.r_ound"><span class="c-userfunc">ᵘr̲ound</span></a></li>
+<li><a href="#section-4">Forty steps each, the loss after 10 and 40 (AdamW, Muon, Muon everywhere)</a></li>
+<li class="item"><a href="#a10">a10</a></li>
+<li class="item"><a href="#m10">m10</a></li>
+<li class="item"><a href="#e10">e10</a></li>
+<li class="item"><a href="#a1">a1</a></li>
+<li class="item"><a href="#a2">a2</a></li>
+<li class="item"><a href="#a3">a3</a></li>
+<li class="item"><a href="#b1">b1</a></li>
+<li class="item"><a href="#b2">b2</a></li>
+<li class="item"><a href="#b3">b3</a></li>
+<li class="item"><a href="#c1">c1</a></li>
+<li class="item"><a href="#c2">c2</a></li>
+<li class="item"><a href="#c3">c3</a></li>
+<li class="item"><a href="#d1">d1</a></li>
+<li class="item"><a href="#d2">d2</a></li>
+<li class="item"><a href="#d3">d3</a></li>
+<li class="item"><a href="#e1">e1</a></li>
+<li class="item"><a href="#e2">e2</a></li>
+<li class="item"><a href="#e3">e3</a></li>
+<li class="item"><a href="#f1">f1</a></li>
+<li class="item"><a href="#f2">f2</a></li>
+<li class="item"><a href="#f3">f3</a></li>
+<li><a href="#section-5">What one step does to the hidden matrix (32 x 32, its bias row left out)</a></li>
+<li class="item"><a href="#g1">g1</a></li>
+<li class="item"><a href="#g2">g2</a></li>
+<li class="item"><a href="#h1">h1</a></li>
+<li class="item"><a href="#h2">h2</a></li>
+<li class="item"><a href="#sA">sA</a></li>
+<li class="item"><a href="#sM">sM</a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1><span class="kind">program</span>demos/muon-vs-adamw/muon-vs-adamw.xtl</h1>
+<div class="doc">
+<p>Muon against AdamW on handwritten digits: one network (196 inputs,
+two hidden layers of 32, 10 outputs), the same starting weights,
+trained three ways by Net's training step: AdamW on every weight
+array; Muon on the hidden layers' matrices with AdamW on their bias
+rows and the output layer (the split Jordan and Moonshot use); and
+Muon on every array, biases and output included (the wrong split),
+written out from Net's gradient and Optim's m_uon. Then what Muon
+does to an update: one step's singular values from each, and their
+SVD entropy.</p>
+</div>
+<p class="meta"><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html">source</a> &middot; imports <code><span class="c-error">nn:</span></code> <a href="libs-NN-src-NN.xtl.html">libs/NN/src/NN.xtl</a>; <code><span class="c-error">act:</span></code> <a href="libs-Activations-src-Activations.xtl.html">libs/Activations/src/Activations.xtl</a>; <code><span class="c-error">net:</span></code> <a href="libs-Net-src-Net.xtlm.html">libs/Net/src/Net.xtlm</a>; <code><span class="c-error">opt:</span></code> <a href="libs-Optim-src-Optim.xtl.html">libs/Optim/src/Optim.xtl</a>; <code><span class="c-error">mx:</span></code> <a href="work-libs-Matrix-src-Matrix.xtl.html">work/libs/Matrix/src/Matrix.xtl</a>; <code><span class="c-error">r:</span></code> <a href="work-libs-Random-src-Random.xtl.html">work/libs/Random/src/Random.xtl</a></p>
+<h2 class="section" id="section-1">The digits: 14 x 14, a label then 196 pixels a line (just muon-vs-adamw-data)</h2>
+<div class="item" id="tr">
+<h3><a href="#tr">tr</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L20">line 20</a></div>
+<pre class="code">tr ← <span class="c-number">100</span> <span class="c-number">197</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="builtins.html#n_umbers" class="c-builtin">n̲umbers</a> <a href="builtins.html#-5b-5dN_GET" class="c-builtin">⎕N̲GET</a> <span class="c-string">&quot;data/train.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#X">X</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#Y">Y</a></div>
+</div>
+<div class="item" id="te">
+<h3><a href="#te">te</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L21">line 21</a></div>
+<pre class="code">te ← <span class="c-number">200</span> <span class="c-number">197</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="builtins.html#n_umbers" class="c-builtin">n̲umbers</a> <a href="builtins.html#-5b-5dN_GET" class="c-builtin">⎕N̲GET</a> <span class="c-string">&quot;data/test.txt&quot;</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#TX">TX</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#TL">TL</a></div>
+</div>
+<div class="item" id="X">
+<h3><a href="#X">X</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L22">line 22</a></div>
+<pre class="code">X ← <span class="c-depth0">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop₂</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#tr">tr</a><span class="c-depth0">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">255.0</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW"><span class="c-userfunc">ᵘa̲damW</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.g_rad"><span class="c-userfunc">ᵘg̲rad</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.l_oss"><span class="c-userfunc">ᵘl̲oss</span></a></div>
+</div>
+<div class="item" id="Y">
+<h3><a href="#Y">Y</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L23">line 23</a></div>
+<pre class="code">Y ← <span class="c-number">10</span> <a href="libs-NN-src-NN.xtl.html#l.o_neHot" class="c-libfunc">ⁿⁿo̲neHot</a> <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-number">100</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake₂</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#tr">tr</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW"><span class="c-userfunc">ᵘa̲damW</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.g_rad"><span class="c-userfunc">ᵘg̲rad</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.l_oss"><span class="c-userfunc">ᵘl̲oss</span></a></div>
+</div>
+<div class="item" id="TX">
+<h3><a href="#TX">TX</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L24">line 24</a></div>
+<pre class="code">TX ← <span class="c-depth0">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop₂</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#te">te</a><span class="c-depth0">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">255.0</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.r_ight"><span class="c-userfunc">ᵘr̲ight</span></a></div>
+</div>
+<div class="item" id="TL">
+<h3><a href="#TL">TL</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L25">line 25</a></div>
+<pre class="code">TL ← <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-number">200</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake₂</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#te">te</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.r_ight"><span class="c-userfunc">ᵘr̲ight</span></a></div>
+</div>
+<h2 class="section" id="section-2">The three ways to train, each at its best rate from the sweep (data/sweep.txt)</h2>
+<div class="item" id="lrA">
+<h3><a href="#lrA">lrA</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L28">line 28</a></div>
+<pre class="code">lrA ← <span class="c-number">0.03</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW"><span class="c-userfunc">ᵘa̲damW</span></a></div>
+</div>
+<div class="item" id="lrM">
+<h3><a href="#lrM">lrM</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L29">line 29</a></div>
+<pre class="code">lrM ← <span class="c-number">0.03</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a></div>
+</div>
+<div class="item" id="lrE">
+<h3><a href="#lrE">lrE</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L30">line 30</a></div>
+<pre class="code">lrE ← <span class="c-number">0.03</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.e_very"><span class="c-userfunc">ᵘe̲very</span></a></div>
+</div>
+<div class="item" id="wd">
+<h3><a href="#wd">wd</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L31">line 31</a></div>
+<pre class="code">wd ← <span class="c-number">0.01</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW"><span class="c-userfunc">ᵘa̲damW</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.e_very"><span class="c-userfunc">ᵘe̲very</span></a></div>
+</div>
+<div class="item" id="u.a_damW">
+<h3><a href="#u.a_damW"><span class="c-userfunc">ᵘa̲damW</span></a> <span class="type">: (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -&gt; (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L32">line 32</a></div>
+<pre class="code"><span class="c-string">&quot;u:a_damW X Y lrA adamw wd&quot;</span> <a href="libs-Net-src-Net.xtlm.html#m.t_rain-3c" class="c-macro">ⁿᵉᵗt̲rain&lt;</a> <span class="c-string">&quot;196 32 relu 32 relu 10 softmax&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.t_rain-3c" class="c-macro">ⁿᵉᵗt̲rain&lt;</a></code> expands to</summary><pre class="code"><span class="c-userfunc">ᵘa̲damW</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>g1:W1, g2:W2, g3:W3, g4:M1, g5:M2, g6:M3, g7:V1, g8:V2, g9:V3, g10:k<span class="c-depth1">)</span> →
+  g11:A0 ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#X">X</a>
+  g12:A1 ← <a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> g11:A0 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g1:W1
+  g13:A2 ← <a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> g12:A1 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g2:W2
+  g14:A3 ← <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> g13:A2 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g3:W3
+  g17:D3 ← <span class="c-depth1">(</span>g14:A3 <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#Y">Y</a><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#X">X</a>
+  g16:D2 ← <span class="c-depth1">(</span>g17:D3 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g3:W3<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> g13:A2 <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">0.0</span>
+  g15:D1 ← <span class="c-depth1">(</span>g16:D2 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g2:W2<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> g12:A1 <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">0.0</span>
+  g18:G1 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g11:A0 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g11:A0<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g15:D1
+  g19:G2 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g12:A1 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g12:A1<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g16:D2
+  g20:G3 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g13:A2 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g13:A2<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g17:D3
+  g21:n ← <span class="c-number">1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> g10:k
+  <span class="c-depth1">(</span>g22:o1, g25:p1, g28:q1<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrA">lrA</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a>, g21:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g1:W1, g4:M1, g7:V1, g18:G1<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g23:o2, g26:p2, g29:q2<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrA">lrA</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a>, g21:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g2:W2, g5:M2, g8:V2, g19:G2<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g24:o3, g27:p3, g30:q3<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrA">lrA</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a>, g21:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g3:W3, g6:M3, g9:V3, g20:G3<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g22:o1, g23:o2, g24:o3, g25:p1, g26:p2, g27:p3, g28:q1, g29:q2, g30:q3, g21:n<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre></details>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a10">a10</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b1">b1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#g1">g1</a></div>
+</div>
+<div class="item" id="u.m_uon">
+<h3><a href="#u.m_uon"><span class="c-userfunc">ᵘm̲uon</span></a> <span class="type">: (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -&gt; (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L33">line 33</a></div>
+<pre class="code"><span class="c-string">&quot;u:m_uon X Y lrM muon wd&quot;</span> <a href="libs-Net-src-Net.xtlm.html#m.t_rain-3c" class="c-macro">ⁿᵉᵗt̲rain&lt;</a> <span class="c-string">&quot;196 32 relu 32 relu 10 softmax&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.t_rain-3c" class="c-macro">ⁿᵉᵗt̲rain&lt;</a></code> expands to</summary><pre class="code"><span class="c-userfunc">ᵘm̲uon</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>g40:W1, g41:W2, g42:W3, g43:M1, g44:M2, g45:M3, g46:V1, g47:V2, g48:V3, g49:k<span class="c-depth1">)</span> →
+  g50:A0 ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#X">X</a>
+  g51:A1 ← <a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> g50:A0 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g40:W1
+  g52:A2 ← <a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> g51:A1 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g41:W2
+  g53:A3 ← <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> g52:A2 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g42:W3
+  g56:D3 ← <span class="c-depth1">(</span>g53:A3 <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#Y">Y</a><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#X">X</a>
+  g55:D2 ← <span class="c-depth1">(</span>g56:D3 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g42:W3<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> g52:A2 <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">0.0</span>
+  g54:D1 ← <span class="c-depth1">(</span>g55:D2 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g41:W2<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> g51:A1 <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">0.0</span>
+  g57:G1 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g50:A0 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g50:A0<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g54:D1
+  g58:G2 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g51:A1 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g51:A1<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g55:D2
+  g59:G3 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g52:A2 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g52:A2<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g56:D3
+  g60:n ← <span class="c-number">1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> g49:k
+  <span class="c-depth1">(</span>g61:o1, g64:p1<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrM">lrM</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a><span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.m_uon" class="c-libfunc">ᵒᵖᵗm̲uon</a> <span class="c-depth1">(</span><span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g40:W1, <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g43:M1, <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g57:G1<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g70:b1, g73:c1, g76:e1<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrM">lrM</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a>, g60:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span><span class="c-number">-1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> g40:W1, <span class="c-number">-1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> g43:M1, <span class="c-number">-1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> g46:V1, <span class="c-number">-1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> g57:G1<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g62:o2, g65:p2<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrM">lrM</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a><span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.m_uon" class="c-libfunc">ᵒᵖᵗm̲uon</a> <span class="c-depth1">(</span><span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g41:W2, <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g44:M2, <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g58:G2<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g71:b2, g74:c2, g77:e2<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrM">lrM</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a>, g60:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span><span class="c-number">-1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> g41:W2, <span class="c-number">-1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> g44:M2, <span class="c-number">-1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> g47:V2, <span class="c-number">-1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> g58:G2<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g63:o3, g66:p3, g69:q3<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrM">lrM</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a>, g60:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g42:W3, g45:M3, g48:V3, g59:G3<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g61:o1 <a href="builtins.html#c_at" class="c-builtin">c̲at</a> g70:b1, g62:o2 <a href="builtins.html#c_at" class="c-builtin">c̲at</a> g71:b2, g63:o3, g64:p1 <a href="builtins.html#c_at" class="c-builtin">c̲at</a> g73:c1, g65:p2 <a href="builtins.html#c_at" class="c-builtin">c̲at</a> g74:c2, g66:p3, <span class="c-depth2">(</span><span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g46:V1<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> g76:e1, <span class="c-depth2">(</span><span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g47:V2<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> g77:e2, g69:q3, g60:n<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre></details>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m10">m10</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d1">d1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#h1">h1</a></div>
+</div>
+<div class="item" id="u.g_rad">
+<h3><a href="#u.g_rad"><span class="c-userfunc">ᵘg̲rad</span></a> <span class="type">: (Float, Float, Float) -&gt; (Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L35">line 35</a></div>
+<div class="doc">
+<p>Muon on every array: Net's gradient, then Optim's m_uon on each.</p>
+</div>
+<pre class="code"><span class="c-string">&quot;u:g_rad X Y&quot;</span> <a href="libs-Net-src-Net.xtlm.html#m.g_radient-3c" class="c-macro">ⁿᵉᵗg̲radient&lt;</a> <span class="c-string">&quot;196 32 relu 32 relu 10 softmax&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.g_radient-3c" class="c-macro">ⁿᵉᵗg̲radient&lt;</a></code> expands to</summary><pre class="code"><span class="c-userfunc">ᵘg̲rad</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>g79:W1, g80:W2, g81:W3<span class="c-depth1">)</span> →
+  g82:A0 ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#X">X</a>
+  g83:A1 ← <a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> g82:A0 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g79:W1
+  g84:A2 ← <a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> g83:A1 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g80:W2
+  g85:A3 ← <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> g84:A2 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g81:W3
+  g88:D3 ← <span class="c-depth1">(</span>g85:A3 <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#Y">Y</a><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#X">X</a>
+  g87:D2 ← <span class="c-depth1">(</span>g88:D3 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g81:W3<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> g84:A2 <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">0.0</span>
+  g86:D1 ← <span class="c-depth1">(</span>g87:D2 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g80:W2<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> g83:A1 <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">0.0</span>
+  g89:G1 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g82:A0 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g82:A0<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g86:D1
+  g90:G2 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g83:A1 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g83:A1<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g87:D2
+  g91:G3 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g84:A2 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g84:A2<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g88:D3
+  <span class="c-depth1">(</span>g89:G1, g90:G2, g91:G3<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre></details>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.e_very"><span class="c-userfunc">ᵘe̲very</span></a></div>
+</div>
+<div class="item" id="u.e_very">
+<h3><a href="#u.e_very"><span class="c-userfunc">ᵘe̲very</span></a> <span class="type">: Num a =&gt; (Float, Float, Float, Float, Float, Float, a) -&gt; (Float, Float, Float, Float, Float, Float, a)</span></h3>
+<div class="meta">function &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L36">line 36</a></div>
+<pre class="code"><span class="c-userfunc">ᵘe̲very</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>W1, W2, W3, M1, M2, M3, k<span class="c-depth1">)</span> →
+  <span class="c-depth1">(</span>G1, G2, G3<span class="c-depth1">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.g_rad" class="c-userfunc">ᵘg̲rad</a> <span class="c-depth1">(</span>W1, W2, W3<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>V1, N1<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrE">lrE</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a><span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.m_uon" class="c-libfunc">ᵒᵖᵗm̲uon</a> <span class="c-depth1">(</span>W1, M1, G1<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>V2, N2<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrE">lrE</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a><span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.m_uon" class="c-libfunc">ᵒᵖᵗm̲uon</a> <span class="c-depth1">(</span>W2, M2, G2<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>V3, N3<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#lrE">lrE</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#wd">wd</a><span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.m_uon" class="c-libfunc">ᵒᵖᵗm̲uon</a> <span class="c-depth1">(</span>W3, M3, G3<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>V1, V2, V3, N1, N2, N3, k <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span><span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e10">e10</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f1">f1</a></div>
+</div>
+<h2 class="section" id="section-3">The starting weights, the same for all three, from a seed</h2>
+<div class="item" id="seed">
+<h3><a href="#seed">seed</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L49">line 49</a></div>
+<div class="doc">
+<p>Each layer's (inputs + 1) x outputs, uniform within +-sqrt(6 /
+inputs) (He's, for ReLU), drawn by Random's counter generator
+(Philox): number k of layer l is the identity [k, l, 0, 0], so a
+seed gives the same weights wherever and in whatever order.</p>
+</div>
+<pre class="code">seed ← <span class="c-number">1</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.i_nit"><span class="c-userfunc">ᵘi̲nit</span></a></div>
+</div>
+<div class="item" id="u.i_nit">
+<h3><a href="#u.i_nit"><span class="c-userfunc">ᵘi̲nit</span></a> <span class="type">: (Int, Int, Int) -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L50">line 50</a></div>
+<pre class="code"><span class="c-userfunc">ᵘi̲nit</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>l, i, o<span class="c-depth1">)</span> →
+  n ← <span class="c-depth1">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> o
+  ids ← <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> n<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span>n <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> l<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> n<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0</span>
+  <span class="c-depth1">(</span><span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> o<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">6.0</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> i<span class="c-depth2">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span><span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#seed">seed</a> <a href="work-libs-Random-src-Random.xtl.html#l.s_amples" class="c-libfunc">ʳs̲amples</a> ids<span class="c-depth1">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1.0</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w1">w1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w3">w3</a></div>
+</div>
+<div class="item" id="w1">
+<h3><a href="#w1">w1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L55">line 55</a></div>
+<pre class="code">w1 ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.i_nit" class="c-userfunc">ᵘi̲nit</a> <span class="c-depth0">(</span><span class="c-number">1</span>, <span class="c-number">196</span>, <span class="c-number">32</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a0">a0</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m0">m0</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e0">e0</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a></div>
+</div>
+<div class="item" id="w2">
+<h3><a href="#w2">w2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L56">line 56</a></div>
+<pre class="code">w2 ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.i_nit" class="c-userfunc">ᵘi̲nit</a> <span class="c-depth0">(</span><span class="c-number">2</span>, <span class="c-number">32</span>, <span class="c-number">32</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a0">a0</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m0">m0</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e0">e0</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#sA">sA</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#sM">sM</a></div>
+</div>
+<div class="item" id="w3">
+<h3><a href="#w3">w3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L57">line 57</a></div>
+<pre class="code">w3 ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.i_nit" class="c-userfunc">ᵘi̲nit</a> <span class="c-depth0">(</span><span class="c-number">3</span>, <span class="c-number">32</span>, <span class="c-number">10</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a0">a0</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m0">m0</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e0">e0</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a></div>
+</div>
+<div class="item" id="a0">
+<h3><a href="#a0">a0</a> <span class="type">: (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L58">line 58</a></div>
+<pre class="code">a0 ← @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;w1 w2 w3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w1">w1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w3">w3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w1">w1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w3">w3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w1">w1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w3">w3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a10">a10</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#g1">g1</a></div>
+</div>
+<div class="item" id="m0">
+<h3><a href="#m0">m0</a> <span class="type">: (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L59">line 59</a></div>
+<pre class="code">m0 ← @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;w1 w2 w3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w1">w1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w3">w3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w1">w1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w3">w3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w1">w1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w3">w3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m10">m10</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#h1">h1</a></div>
+</div>
+<div class="item" id="e0">
+<h3><a href="#e0">e0</a> <span class="type">: (Float, Float, Float, Float, Float, Float, Int)</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L60">line 60</a></div>
+<pre class="code">e0 ← <span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w1">w1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w3">w3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w1">w1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w3">w3</a>, <span class="c-number">0</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e10">e10</a></div>
+</div>
+<div class="item" id="u.l_oss">
+<h3><a href="#u.l_oss"><span class="c-userfunc">ᵘl̲oss</span></a> <span class="type">: (Float, Float, Float) -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L63">line 63</a></div>
+<div class="doc">
+<p>The training loss and the share of the 200 test digits read right,
+from a state's first three arrays.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘl̲oss</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>p1, p2, p3<span class="c-depth1">)</span> → <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#Y">Y</a> <a href="libs-NN-src-NN.xtl.html#l.c_rossEntropy" class="c-libfunc">ⁿⁿc̲rossEntropy</a> <span class="c-depth1">(</span><span class="c-string">&quot;196 32 relu 32 relu 10 softmax&quot;</span> <a href="libs-Net-src-Net.xtlm.html#m.n_etwork-3c" class="c-macro">ⁿᵉᵗn̲etwork&lt;</a> <span class="c-string">&quot;p1 p2 p3&quot;</span><span class="c-depth1">)</span> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#X">X</a> <span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.n_etwork-3c" class="c-macro">ⁿᵉᵗn̲etwork&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">{</span> g93:x → <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> <span class="c-depth2">(</span><a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> <span class="c-depth3">(</span><a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> g93:x <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p1<span class="c-depth3">)</span> <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p2<span class="c-depth2">)</span> <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p3 <span class="c-depth1">}</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a></div>
+</div>
+<div class="item" id="u.r_ight">
+<h3><a href="#u.r_ight"><span class="c-userfunc">ᵘr̲ight</span></a> <span class="type">: (Float, Float, Float) -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L64">line 64</a></div>
+<pre class="code"><span class="c-userfunc">ᵘr̲ight</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>p1, p2, p3<span class="c-depth1">)</span> → <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#TL">TL</a> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-depth2">(</span><a href="libs-NN-src-NN.xtl.html#l.a_rgmax" class="c-libfunc">ⁿⁿa̲rgmax</a> <span class="c-depth3">(</span><span class="c-string">&quot;196 32 relu 32 relu 10 softmax&quot;</span> <a href="libs-Net-src-Net.xtlm.html#m.n_etwork-3c" class="c-macro">ⁿᵉᵗn̲etwork&lt;</a> <span class="c-string">&quot;p1 p2 p3&quot;</span><span class="c-depth3">)</span> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#TX">TX</a><span class="c-depth2">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">200.0</span> <span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.n_etwork-3c" class="c-macro">ⁿᵉᵗn̲etwork&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">{</span> g93:x → <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> <span class="c-depth2">(</span><a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> <span class="c-depth3">(</span><a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> g93:x <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p1<span class="c-depth3">)</span> <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p2<span class="c-depth2">)</span> <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p3 <span class="c-depth1">}</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<div class="item" id="u.r_ound">
+<h3><a href="#u.r_ound"><span class="c-userfunc">ᵘr̲ound</span></a> <span class="type">: Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L65">line 65</a></div>
+<pre class="code"><span class="c-userfunc">ᵘr̲ound</span> ← <span class="c-depth0">{</span> a → <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-number">0.5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">10000.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> a<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">10000.0</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L93">demos/muon-vs-adamw/muon-vs-adamw.xtl:93</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L94">demos/muon-vs-adamw/muon-vs-adamw.xtl:94</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L96">demos/muon-vs-adamw/muon-vs-adamw.xtl:96</a></div>
+</div>
+<h2 class="section" id="section-4">Forty steps each, the loss after 10 and 40 (AdamW, Muon, Muon everywhere)</h2>
+<div class="item" id="a10">
+<h3><a href="#a10">a10</a> <span class="type">: (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L70">line 70</a></div>
+<div class="doc">
+<p>Ten steps, then thirty more from there.</p>
+</div>
+<pre class="code">a10 ← <span class="c-number">10</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW" class="c-userfunc">ᵘa̲damW</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a0">a0</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a1">a1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b1">b1</a></div>
+</div>
+<div class="item" id="m10">
+<h3><a href="#m10">m10</a> <span class="type">: (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L71">line 71</a></div>
+<pre class="code">m10 ← <span class="c-number">10</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon" class="c-userfunc">ᵘm̲uon</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m0">m0</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c1">c1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d1">d1</a></div>
+</div>
+<div class="item" id="e10">
+<h3><a href="#e10">e10</a> <span class="type">: (Float, Float, Float, Float, Float, Float, Int)</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L72">line 72</a></div>
+<pre class="code">e10 ← <span class="c-number">10</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.e_very" class="c-userfunc">ᵘe̲very</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e0">e0</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e1">e1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f1">f1</a></div>
+</div>
+<div class="item" id="a1">
+<h3><a href="#a1">a1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L73">line 73</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a1">a1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a2">a2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a3">a3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a10">a10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a1">a1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a></div>
+</div>
+<div class="item" id="a2">
+<h3><a href="#a2">a2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L73">line 73</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a1">a1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a2">a2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a3">a3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a10">a10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a1">a1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a></div>
+</div>
+<div class="item" id="a3">
+<h3><a href="#a3">a3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L73">line 73</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a1">a1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a2">a2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a3">a3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a10">a10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a1">a1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a></div>
+</div>
+<div class="item" id="b1">
+<h3><a href="#b1">b1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L74">line 74</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b1">b1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b2">b2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b3">b3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">30</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW" class="c-userfunc">ᵘa̲damW</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a10">a10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b1">b1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<div class="item" id="b2">
+<h3><a href="#b2">b2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L74">line 74</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b1">b1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b2">b2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b3">b3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">30</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW" class="c-userfunc">ᵘa̲damW</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a10">a10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b1">b1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<div class="item" id="b3">
+<h3><a href="#b3">b3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L74">line 74</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b1">b1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b2">b2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b3">b3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">30</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW" class="c-userfunc">ᵘa̲damW</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a10">a10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#b1">b1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L79">demos/muon-vs-adamw/muon-vs-adamw.xtl:79</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<div class="item" id="c1">
+<h3><a href="#c1">c1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L75">line 75</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c1">c1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c2">c2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c3">c3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m10">m10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c1">c1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a></div>
+</div>
+<div class="item" id="c2">
+<h3><a href="#c2">c2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L75">line 75</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c1">c1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c2">c2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c3">c3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m10">m10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c1">c1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a></div>
+</div>
+<div class="item" id="c3">
+<h3><a href="#c3">c3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L75">line 75</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c1">c1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c2">c2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c3">c3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m10">m10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#c1">c1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a></div>
+</div>
+<div class="item" id="d1">
+<h3><a href="#d1">d1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L76">line 76</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d1">d1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d2">d2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d3">d3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">30</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon" class="c-userfunc">ᵘm̲uon</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m10">m10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d1">d1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<div class="item" id="d2">
+<h3><a href="#d2">d2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L76">line 76</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d1">d1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d2">d2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d3">d3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">30</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon" class="c-userfunc">ᵘm̲uon</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m10">m10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d1">d1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<div class="item" id="d3">
+<h3><a href="#d3">d3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L76">line 76</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d1">d1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d2">d2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d3">d3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">30</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon" class="c-userfunc">ᵘm̲uon</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m10">m10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#d1">d1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L80">demos/muon-vs-adamw/muon-vs-adamw.xtl:80</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<div class="item" id="e1">
+<h3><a href="#e1">e1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L77">line 77</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e1">e1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e2">e2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e3">e3</a>, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e10">e10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e1">e1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a></div>
+</div>
+<div class="item" id="e2">
+<h3><a href="#e2">e2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L77">line 77</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e1">e1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e2">e2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e3">e3</a>, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e10">e10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e1">e1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a></div>
+</div>
+<div class="item" id="e3">
+<h3><a href="#e3">e3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L77">line 77</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e1">e1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e2">e2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e3">e3</a>, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e10">e10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e1">e1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a></div>
+</div>
+<div class="item" id="f1">
+<h3><a href="#f1">f1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L78">line 78</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f1">f1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f2">f2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f3">f3</a>, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">30</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.e_very" class="c-userfunc">ᵘe̲very</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e10">e10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f1">f1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<div class="item" id="f2">
+<h3><a href="#f2">f2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L78">line 78</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f1">f1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f2">f2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f3">f3</a>, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">30</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.e_very" class="c-userfunc">ᵘe̲very</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e10">e10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f1">f1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<div class="item" id="f3">
+<h3><a href="#f3">f3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L78">line 78</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f1">f1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f2">f2</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f3">f3</a>, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">30</span> <span class="c-userfunc">'</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.e_very" class="c-userfunc">ᵘe̲very</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#e10">e10</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#f1">f1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L81">demos/muon-vs-adamw/muon-vs-adamw.xtl:81</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L83">demos/muon-vs-adamw/muon-vs-adamw.xtl:83</a></div>
+</div>
+<h2 class="section" id="section-5">What one step does to the hidden matrix (32 x 32, its bias row left out)</h2>
+<div class="item" id="g1">
+<h3><a href="#g1">g1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L86">line 86</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#g1">g1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#g2">g2</a>, _, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW" class="c-userfunc">ᵘa̲damW</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a0">a0</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#g1">g1</a></div>
+</div>
+<div class="item" id="g2">
+<h3><a href="#g2">g2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L86">line 86</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#g1">g1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#g2">g2</a>, _, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.a_damW" class="c-userfunc">ᵘa̲damW</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#a0">a0</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#g1">g1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#sA">sA</a></div>
+</div>
+<div class="item" id="h1">
+<h3><a href="#h1">h1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L87">line 87</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#h1">h1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#h2">h2</a>, _, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon" class="c-userfunc">ᵘm̲uon</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m0">m0</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#h1">h1</a></div>
+</div>
+<div class="item" id="h2">
+<h3><a href="#h2">h2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L87">line 87</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#h1">h1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#h2">h2</a>, _, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.m_uon" class="c-userfunc">ᵘm̲uon</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#m0">m0</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#h1">h1</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#sM">sM</a></div>
+</div>
+<div class="item" id="sA">
+<h3><a href="#sA">sA</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L91">line 91</a></div>
+<div class="doc">
+<p>The first step's update to it: AdamW's singular values fall away
+from the first; Muon's are nearly level. (Each SVD of a 32 x 32
+matrix takes about 45 seconds here, so there are two: ask E14.)</p>
+</div>
+<pre class="code">sA ← <a href="work-libs-Matrix-src-Matrix.xtl.html#l.s_ingular" class="c-libfunc">ᵐˣs̲ingular</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#g2">g2</a> <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L93">demos/muon-vs-adamw/muon-vs-adamw.xtl:93</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L96">demos/muon-vs-adamw/muon-vs-adamw.xtl:96</a></div>
+</div>
+<div class="item" id="sM">
+<h3><a href="#sM">sM</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L92">line 92</a></div>
+<pre class="code">sM ← <a href="work-libs-Matrix-src-Matrix.xtl.html#l.s_ingular" class="c-libfunc">ᵐˣs̲ingular</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#h2">h2</a> <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#w2">w2</a></pre>
+<div class="uses">Used in: <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L94">demos/muon-vs-adamw/muon-vs-adamw.xtl:94</a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.src.html#L96">demos/muon-vs-adamw/muon-vs-adamw.xtl:96</a></div>
+</div>
+</main>
+</body>
+</html>

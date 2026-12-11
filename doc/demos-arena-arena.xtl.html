@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>demos/arena/arena.xtl - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+if (typeof katex === 'undefined') return;
+document.querySelectorAll('.c-notation').forEach(function (el) {
+var tex = el.textContent; if (!tex) return;
+try { katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+});
+});</script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>demos/activations/</h3>
+<ul>
+<li><a href="demos-activations-activations.xtl.html">activations.xtl</a></li>
+</ul>
+<h3>demos/arena/</h3>
+<ul>
+<li><a href="demos-arena-arena.xtl.html">arena.xtl</a></li>
+</ul>
+<h3>demos/attention/</h3>
+<ul>
+<li><a href="demos-attention-attention.xtl.html">attention.xtl</a></li>
+</ul>
+<h3>demos/backprop/</h3>
+<ul>
+<li><a href="demos-backprop-backprop.xtl.html">backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-backprop/</h3>
+<ul>
+<li><a href="demos-cnn-backprop-cnn-backprop.xtl.html">cnn-backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-digits/</h3>
+<ul>
+<li><a href="demos-cnn-digits-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-cnn-digits-cnn-digits.xtl.html">cnn-digits.xtl</a></li>
+</ul>
+<h3>demos/diffusion/</h3>
+<ul>
+<li><a href="demos-diffusion-diffusion.xtl.html">diffusion.xtl</a></li>
+</ul>
+<h3>demos/embedding-explorer/</h3>
+<ul>
+<li><a href="demos-embedding-explorer-embedding-explorer.xtl.html">embedding-explorer.xtl</a></li>
+</ul>
+<h3>demos/icl-circuit/</h3>
+<ul>
+<li><a href="demos-icl-circuit-icl-circuit.xtl.html">icl-circuit.xtl</a></li>
+</ul>
+<h3>demos/icl-trained/</h3>
+<ul>
+<li><a href="demos-icl-trained-icl-trained.xtl.html">icl-trained.xtl</a></li>
+</ul>
+<h3>demos/icl-vs-finetune/</h3>
+<ul>
+<li><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html">icl-vs-finetune.xtl</a></li>
+</ul>
+<h3>demos/k-means/</h3>
+<ul>
+<li><a href="demos-k-means-k-means.xtl.html">k-means.xtl</a></li>
+</ul>
+<h3>demos/lora-explorer/</h3>
+<ul>
+<li><a href="demos-lora-explorer-lora-explorer.xtl.html">lora-explorer.xtl</a></li>
+</ul>
+<h3>demos/micro-bert/</h3>
+<ul>
+<li><a href="demos-micro-bert-micro-bert.xtl.html">micro-bert.xtl</a></li>
+</ul>
+<h3>demos/micro-gpt/</h3>
+<ul>
+<li><a href="demos-micro-gpt-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-micro-gpt-micro-gpt.xtl.html">micro-gpt.xtl</a></li>
+</ul>
+<h3>demos/moe-finetune/</h3>
+<ul>
+<li><a href="demos-moe-finetune-base.xtl.html">base.xtl</a></li>
+<li><a href="demos-moe-finetune-moe-finetune.xtl.html">moe-finetune.xtl</a></li>
+</ul>
+<h3>demos/moe-router/</h3>
+<ul>
+<li><a href="demos-moe-router-moe-router.xtl.html">moe-router.xtl</a></li>
+</ul>
+<h3>demos/muon-vs-adamw/</h3>
+<ul>
+<li><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html">muon-vs-adamw.xtl</a></li>
+</ul>
+<h3>demos/net-macro/</h3>
+<ul>
+<li><a href="demos-net-macro-net-macro.xtl.html">net-macro.xtl</a></li>
+<li><a href="demos-net-macro-train-it.xtl.html">train-it.xtl</a></li>
+</ul>
+<h3>demos/pipelines/</h3>
+<ul>
+<li><a href="demos-pipelines-diffusion.xtl.html">diffusion.xtl</a></li>
+<li><a href="demos-pipelines-equations.xtl.html">equations.xtl</a></li>
+<li><a href="demos-pipelines-pipelines.xtl.html">pipelines.xtl</a></li>
+<li><a href="demos-pipelines-rosetta.xtl.html">rosetta.xtl</a></li>
+</ul>
+<h3>demos/ternary-net/</h3>
+<ul>
+<li><a href="demos-ternary-net-ternary-net.xtl.html">ternary-net.xtl</a></li>
+</ul>
+<h3>demos/train-live/</h3>
+<ul>
+<li><a href="demos-train-live-train-live.xtl.html">train-live.xtl</a></li>
+</ul>
+<h3>demos/world-model/</h3>
+<ul>
+<li><a href="demos-world-model-world-model.xtl.html">world-model.xtl</a></li>
+</ul>
+<h3>libs/Activations/demos/</h3>
+<ul>
+<li><a href="libs-Activations-demos-curves.xtl.html">curves.xtl</a></li>
+</ul>
+<h3>libs/Activations/src/</h3>
+<ul>
+<li><a href="libs-Activations-src-Activations.xtl.html">Activations.xtl</a></li>
+</ul>
+<h3>libs/Attention/demos/</h3>
+<ul>
+<li><a href="libs-Attention-demos-previous.xtl.html">previous.xtl</a></li>
+</ul>
+<h3>libs/Attention/src/</h3>
+<ul>
+<li><a href="libs-Attention-src-Attention.xtl.html">Attention.xtl</a></li>
+</ul>
+<h3>libs/Conv/demos/</h3>
+<ul>
+<li><a href="libs-Conv-demos-edges.xtl.html">edges.xtl</a></li>
+</ul>
+<h3>libs/Conv/src/</h3>
+<ul>
+<li><a href="libs-Conv-src-Conv.xtl.html">Conv.xtl</a></li>
+</ul>
+<h3>libs/Embed/demos/</h3>
+<ul>
+<li><a href="libs-Embed-demos-pets.xtl.html">pets.xtl</a></li>
+</ul>
+<h3>libs/Embed/src/</h3>
+<ul>
+<li><a href="libs-Embed-src-Embed.xtl.html">Embed.xtl</a></li>
+</ul>
+<h3>libs/Flow/demos/</h3>
+<ul>
+<li><a href="libs-Flow-demos-mlp.xtl.html">mlp.xtl</a></li>
+</ul>
+<h3>libs/Flow/src/</h3>
+<ul>
+<li><a href="libs-Flow-src-Flow.xtlm.html">Flow.xtlm</a></li>
+</ul>
+<h3>libs/HC/demos/</h3>
+<ul>
+<li><a href="libs-HC-demos-depth.xtl.html">depth.xtl</a></li>
+</ul>
+<h3>libs/HC/src/</h3>
+<ul>
+<li><a href="libs-HC-src-HC.xtl.html">HC.xtl</a></li>
+</ul>
+<h3>libs/Init/demos/</h3>
+<ul>
+<li><a href="libs-Init-demos-start.xtl.html">start.xtl</a></li>
+</ul>
+<h3>libs/Init/src/</h3>
+<ul>
+<li><a href="libs-Init-src-Init.xtl.html">Init.xtl</a></li>
+</ul>
+<h3>libs/Integrals/demos/</h3>
+<ul>
+<li><a href="libs-Integrals-demos-convolution.xtl.html">convolution.xtl</a></li>
+<li><a href="libs-Integrals-demos-gelu.xtl.html">gelu.xtl</a></li>
+</ul>
+<h3>libs/Integrals/src/</h3>
+<ul>
+<li><a href="libs-Integrals-src-Integrals.xtlm.html">Integrals.xtlm</a></li>
+</ul>
+<h3>libs/Learn/demos/</h3>
+<ul>
+<li><a href="libs-Learn-demos-blobs.xtl.html">blobs.xtl</a></li>
+</ul>
+<h3>libs/Learn/src/</h3>
+<ul>
+<li><a href="libs-Learn-src-Learn.xtl.html">Learn.xtl</a></li>
+</ul>
+<h3>libs/LoRA/demos/</h3>
+<ul>
+<li><a href="libs-LoRA-demos-sizes.xtl.html">sizes.xtl</a></li>
+</ul>
+<h3>libs/LoRA/src/</h3>
+<ul>
+<li><a href="libs-LoRA-src-LoRA.xtl.html">LoRA.xtl</a></li>
+<li><a href="libs-LoRA-src-LoRA.xtlm.html">LoRA.xtlm</a></li>
+</ul>
+<h3>libs/MoE/demos/</h3>
+<ul>
+<li><a href="libs-MoE-demos-routing.xtl.html">routing.xtl</a></li>
+</ul>
+<h3>libs/MoE/src/</h3>
+<ul>
+<li><a href="libs-MoE-src-MoE.xtl.html">MoE.xtl</a></li>
+</ul>
+<h3>libs/Net/demos/</h3>
+<ul>
+<li><a href="libs-Net-demos-train-xor.xtl.html">train-xor.xtl</a></li>
+<li><a href="libs-Net-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/Net/src/</h3>
+<ul>
+<li><a href="libs-Net-src-Net.xtlm.html">Net.xtlm</a></li>
+</ul>
+<h3>libs/NN/demos/</h3>
+<ul>
+<li><a href="libs-NN-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/NN/src/</h3>
+<ul>
+<li><a href="libs-NN-src-NN.xtl.html">NN.xtl</a></li>
+</ul>
+<h3>libs/Norm/demos/</h3>
+<ul>
+<li><a href="libs-Norm-demos-rows.xtl.html">rows.xtl</a></li>
+</ul>
+<h3>libs/Norm/src/</h3>
+<ul>
+<li><a href="libs-Norm-src-Norm.xtl.html">Norm.xtl</a></li>
+</ul>
+<h3>libs/Optim/demos/</h3>
+<ul>
+<li><a href="libs-Optim-demos-bowl.xtl.html">bowl.xtl</a></li>
+<li><a href="libs-Optim-demos-decay.xtl.html">decay.xtl</a></li>
+<li><a href="libs-Optim-demos-muon.xtl.html">muon.xtl</a></li>
+<li><a href="libs-Optim-demos-newton-schulz.xtl.html">newton-schulz.xtl</a></li>
+</ul>
+<h3>libs/Optim/src/</h3>
+<ul>
+<li><a href="libs-Optim-src-Optim.xtl.html">Optim.xtl</a></li>
+</ul>
+<h3>libs/Quant/demos/</h3>
+<ul>
+<li><a href="libs-Quant-demos-formats.xtl.html">formats.xtl</a></li>
+</ul>
+<h3>libs/Quant/src/</h3>
+<ul>
+<li><a href="libs-Quant-src-Quant.xtl.html">Quant.xtl</a></li>
+</ul>
+<h3>libs/Sample/demos/</h3>
+<ul>
+<li><a href="libs-Sample-demos-next.xtl.html">next.xtl</a></li>
+</ul>
+<h3>libs/Sample/src/</h3>
+<ul>
+<li><a href="libs-Sample-src-Sample.xtl.html">Sample.xtl</a></li>
+</ul>
+<h3>std/</h3>
+<ul>
+<li><a href="std-Svg.xtl.html">Svg.xtl</a></li>
+<li><a href="std-System.xtlm.html">System.xtlm</a></li>
+</ul>
+<h3>work/libs/Bits/src/</h3>
+<ul>
+<li><a href="work-libs-Bits-src-Bits.xtl.html">Bits.xtl</a></li>
+<li><a href="work-libs-Bits-src-Bits.xtlm.html">Bits.xtlm</a></li>
+</ul>
+<h3>work/libs/Check/src/</h3>
+<ul>
+<li><a href="work-libs-Check-src-Check.xtl.html">Check.xtl</a></li>
+<li><a href="work-libs-Check-src-Check.xtlm.html">Check.xtlm</a></li>
+</ul>
+<h3>work/libs/Equations/src/</h3>
+<ul>
+<li><a href="work-libs-Equations-src-Equations.xtl.html">Equations.xtl</a></li>
+<li><a href="work-libs-Equations-src-Equations.xtlm.html">Equations.xtlm</a></li>
+</ul>
+<h3>work/libs/Format/src/</h3>
+<ul>
+<li><a href="work-libs-Format-src-Format.xtl.html">Format.xtl</a></li>
+</ul>
+<h3>work/libs/Lists/src/</h3>
+<ul>
+<li><a href="work-libs-Lists-src-Lists.xtl.html">Lists.xtl</a></li>
+</ul>
+<h3>work/libs/Matrix/src/</h3>
+<ul>
+<li><a href="work-libs-Matrix-src-Matrix.xtl.html">Matrix.xtl</a></li>
+</ul>
+<h3>work/libs/Plot/src/</h3>
+<ul>
+<li><a href="work-libs-Plot-src-Plot.xtl.html">Plot.xtl</a></li>
+</ul>
+<h3>work/libs/Random/src/</h3>
+<ul>
+<li><a href="work-libs-Random-src-Random.xtl.html">Random.xtl</a></li>
+</ul>
+<h3>work/libs/Strings/src/</h3>
+<ul>
+<li><a href="work-libs-Strings-src-Strings.xtl.html">Strings.xtl</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+<h2>On this page</h2>
+<ul>
+<li><a href="#section-1">The toy sets</a></li>
+<li class="item"><a href="#u.s_piral"><span class="c-userfunc">ᵘs̲piral</span></a></li>
+<li class="item"><a href="#u.c_ircles"><span class="c-userfunc">ᵘc̲ircles</span></a></li>
+<li class="item"><a href="#u.x_or"><span class="c-userfunc">ᵘx̲or</span></a></li>
+<li class="item"><a href="#u.t_wo"><span class="c-userfunc">ᵘt̲wo</span></a></li>
+<li class="item"><a href="#u.c_hecker"><span class="c-userfunc">ᵘc̲hecker</span></a></li>
+<li class="item"><a href="#u.m_oons"><span class="c-userfunc">ᵘm̲oons</span></a></li>
+<li class="item"><a href="#u.n_oisy"><span class="c-userfunc">ᵘn̲oisy</span></a></li>
+<li><a href="#section-2">The match</a></li>
+<li class="item"><a href="#X">X</a></li>
+<li class="item"><a href="#L">L</a></li>
+<li class="item"><a href="#Xt">Xt</a></li>
+<li class="item"><a href="#Lt">Lt</a></li>
+<li class="item"><a href="#Y">Y</a></li>
+<li class="item"><a href="#seed">seed</a></li>
+<li class="item"><a href="#wd">wd</a></li>
+<li class="item"><a href="#lrA">lrA</a></li>
+<li class="item"><a href="#a1">a1</a></li>
+<li class="item"><a href="#a2">a2</a></li>
+<li class="item"><a href="#a3">a3</a></li>
+<li class="item"><a href="#u.a_step"><span class="c-userfunc">ᵘa̲step</span></a></li>
+<li class="item"><a href="#u.a_net"><span class="c-userfunc">ᵘa̲net</span></a></li>
+<li class="item"><a href="#lrB">lrB</a></li>
+<li class="item"><a href="#b1">b1</a></li>
+<li class="item"><a href="#bv1">bv1</a></li>
+<li class="item"><a href="#b2">b2</a></li>
+<li class="item"><a href="#bv2">bv2</a></li>
+<li class="item"><a href="#b3">b3</a></li>
+<li class="item"><a href="#u.b_step"><span class="c-userfunc">ᵘb̲step</span></a></li>
+<li class="item"><a href="#u.b_net"><span class="c-userfunc">ᵘb̲net</span></a></li>
+<li class="item"><a href="#x1">x1</a></li>
+<li class="item"><a href="#x2">x2</a></li>
+<li class="item"><a href="#x3">x3</a></li>
+<li class="item"><a href="#y1">y1</a></li>
+<li class="item"><a href="#y2">y2</a></li>
+<li class="item"><a href="#y3">y3</a></li>
+<li class="item"><a href="#y4">y4</a></li>
+<li class="item"><a href="#y5">y5</a></li>
+<li class="item"><a href="#u.r_ound"><span class="c-userfunc">ᵘr̲ound</span></a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1><span class="kind">program</span>demos/arena/arena.xtl</h1>
+<div class="doc">
+<p>The arena: two contestants, each a network and a way of training it
+(an optimizer, an activation, a learning rate), race on the same toy
+set from weights drawn from the same seed. Here &quot;BERT era&quot; (AdamW and
+GELU) meets &quot;LLaMA style&quot; (AdamW and SwiGLU) on three spiral arms,
+200 steps each; the page races any two, live. Run with &quot;just run
+arena&quot;.</p>
+</div>
+<p class="meta"><a href="demos-arena-arena.xtl.src.html">source</a> &middot; imports <code><span class="c-error">nn:</span></code> <a href="libs-NN-src-NN.xtl.html">libs/NN/src/NN.xtl</a>; <code><span class="c-error">act:</span></code> <a href="libs-Activations-src-Activations.xtl.html">libs/Activations/src/Activations.xtl</a>; <code><span class="c-error">opt:</span></code> <a href="libs-Optim-src-Optim.xtl.html">libs/Optim/src/Optim.xtl</a>; <code><span class="c-error">net:</span></code> <a href="libs-Net-src-Net.xtlm.html">libs/Net/src/Net.xtlm</a>; <code><span class="c-error">in:</span></code> <a href="libs-Init-src-Init.xtl.html">libs/Init/src/Init.xtl</a></p>
+<h2 class="section" id="section-1">The toy sets</h2>
+<div class="item" id="u.s_piral">
+<h3><a href="#u.s_piral"><span class="c-userfunc">ᵘs̲piral</span></a> <span class="type">: Float -&gt; (Float, Int)</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L22">line 22</a></div>
+<div class="doc">
+<p>Three spiral arms, 30 points an arm.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘs̲piral</span> ← <span class="c-depth0">{</span> o →
+  arm ← <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">90</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">30.0</span>
+  t ← <span class="c-depth1">(</span><span class="c-number">1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> o <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth2">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">90</span><span class="c-depth2">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">30</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">31.0</span>
+  a ← <span class="c-depth1">(</span><span class="c-number">4.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> t<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">2.0944</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> arm
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">90</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> t <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#c_os" class="c-builtin">c̲os</a> a<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-number">90</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> t <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#s_in" class="c-builtin">s̲in</a> a, <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> arm<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#X">X</a>, <a href="demos-arena-arena.xtl.html#Xt">Xt</a></div>
+</div>
+<div class="item" id="u.c_ircles">
+<h3><a href="#u.c_ircles"><span class="c-userfunc">ᵘc̲ircles</span></a> <span class="type">: Float -&gt; (Float, Int)</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L29">line 29</a></div>
+<div class="doc">
+<p>Two rings, the inner one wavy, 40 points each.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘc̲ircles</span> ← <span class="c-depth0">{</span> o →
+  c ← <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">80</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">40.0</span>
+  a ← <span class="c-depth1">(</span><span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#p_i" class="c-builtin">p̲i</a> @<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span>o <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth2">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">80</span><span class="c-depth2">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">40</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">40.0</span>
+  r ← <span class="c-depth1">(</span><span class="c-number">0.4</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.5</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> c<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.1</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#s_in" class="c-builtin">s̲in</a> <span class="c-number">5.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> a
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">80</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> r <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#c_os" class="c-builtin">c̲os</a> a<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-number">80</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> r <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#s_in" class="c-builtin">s̲in</a> a, <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> c<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="u.x_or">
+<h3><a href="#u.x_or"><span class="c-userfunc">ᵘx̲or</span></a> <span class="type">: Float -&gt; (Float, Int)</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L36">line 36</a></div>
+<div class="doc">
+<p>XOR: a 10 x 10 grid, the class by the signs of x and y.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘx̲or</span> ← <span class="c-depth0">{</span> o →
+  x ← <span class="c-number">-1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>o <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth2">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">100</span><span class="c-depth2">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">10</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">5.0</span>
+  y ← <span class="c-number">-1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>o <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-depth2">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">100</span><span class="c-depth2">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">10.0</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">5.0</span>
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">100</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> x<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-number">100</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> y, <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.0</span> <a href="builtins.html#-3e" class="c-symbol">&gt;</a> x <a href="builtins.html#-2a" class="c-symbol">×</a> y<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="u.t_wo">
+<h3><a href="#u.t_wo"><span class="c-userfunc">ᵘt̲wo</span></a> <span class="type">: Float -&gt; (Float, Int)</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L43">line 43</a></div>
+<div class="doc">
+<p>Two spirals (Lang and Witbrock 1988): two arms, one the other turned
+half round, two and a half turns, 50 points each.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘt̲wo</span> ← <span class="c-depth0">{</span> o →
+  arm ← <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">100</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">50.0</span>
+  t ← <span class="c-depth1">(</span><span class="c-number">1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> o <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth2">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">100</span><span class="c-depth2">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">50</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">51.0</span>
+  a ← <span class="c-number">5.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><a href="builtins.html#p_i" class="c-builtin">p̲i</a> @<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> t
+  r ← <span class="c-depth1">(</span><span class="c-number">0.15</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.95</span> <a href="builtins.html#-2a" class="c-symbol">×</a> t<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> arm
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">100</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> r <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#c_os" class="c-builtin">c̲os</a> a<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-number">100</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> r <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#s_in" class="c-builtin">s̲in</a> a, <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> arm<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="u.c_hecker">
+<h3><a href="#u.c_hecker"><span class="c-userfunc">ᵘc̲hecker</span></a> <span class="type">: Float -&gt; (Float, Int)</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L51">line 51</a></div>
+<div class="doc">
+<p>A 4 x 4 checkerboard: a 12 x 12 grid, the class by the square.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘc̲hecker</span> ← <span class="c-depth0">{</span> o →
+  x ← <span class="c-number">-1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>o <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth2">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">144</span><span class="c-depth2">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">12</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">6.0</span>
+  y ← <span class="c-number">-1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>o <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-depth2">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">144</span><span class="c-depth2">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">12.0</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">6.0</span>
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">144</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> x<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-number">144</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> y, <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> x <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1.0</span><span class="c-depth3">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> y <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1.0</span><span class="c-depth2">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">2</span><span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="u.m_oons">
+<h3><a href="#u.m_oons"><span class="c-userfunc">ᵘm̲oons</span></a> <span class="type">: Float -&gt; (Float, Int)</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L57">line 57</a></div>
+<div class="doc">
+<p>Two moons, 40 points each.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘm̲oons</span> ← <span class="c-depth0">{</span> o →
+  c ← <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">80</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">40.0</span>
+  a ← <span class="c-depth1">(</span><a href="builtins.html#p_i" class="c-builtin">p̲i</a> @<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span>o <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth2">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">80</span><span class="c-depth2">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">40</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">40.0</span>
+  s ← <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> c
+  x ← s <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><span class="c-number">0.75</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#c_os" class="c-builtin">c̲os</a> a<span class="c-depth1">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">0.35</span>
+  y ← s <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><span class="c-number">0.75</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#s_in" class="c-builtin">s̲in</a> a<span class="c-depth1">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">0.2</span>
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">80</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> x<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-number">80</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> y, <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> c<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="u.n_oisy">
+<h3><a href="#u.n_oisy"><span class="c-userfunc">ᵘn̲oisy</span></a> <span class="type">: Float -&gt; (Float, Int)</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L67">line 67</a></div>
+<div class="doc">
+<p>Two overlapping blobs, 40 points each, one training label in seven
+flipped (the held-out ones are true).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘn̲oisy</span> ← <span class="c-depth0">{</span> o →
+  c ← <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">80</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">40.0</span>
+  k ← <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth1">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">80</span><span class="c-depth1">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">40</span>
+  r ← <span class="c-number">0.6</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><span class="c-depth2">(</span>k <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> o<span class="c-depth2">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">40.0</span><span class="c-depth1">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span>
+  a ← <span class="c-number">2.39996</span> <a href="builtins.html#-2a" class="c-symbol">×</a> k <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">40.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> o
+  s ← <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> c
+  fl ← <span class="c-depth1">(</span>o <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">0.0</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> <span class="c-number">3.0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> k <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">7.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> k <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">7.0</span>
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">80</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth3">(</span>r <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#c_os" class="c-builtin">c̲os</a> a<span class="c-depth3">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> s <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">0.3</span><span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-number">80</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth2">(</span>r <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#s_in" class="c-builtin">s̲in</a> a<span class="c-depth2">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> s <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">0.15</span>, <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth2">(</span>c <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> fl<span class="c-depth2">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">2</span><span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+</div>
+<h2 class="section" id="section-2">The match</h2>
+<div class="item" id="X">
+<h3><a href="#X">X</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L79">line 79</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#X">X</a>, <a href="demos-arena-arena.xtl.html#L">L</a><span class="c-depth0">)</span> ← <a href="demos-arena-arena.xtl.html#u.s_piral" class="c-userfunc">ᵘs̲piral</a> <span class="c-number">0.0</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#X">X</a>, <a href="demos-arena-arena.xtl.html#u.a_step"><span class="c-userfunc">ᵘa̲step</span></a>, <a href="demos-arena-arena.xtl.html#u.b_step"><span class="c-userfunc">ᵘb̲step</span></a>, <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="L">
+<h3><a href="#L">L</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L79">line 79</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#X">X</a>, <a href="demos-arena-arena.xtl.html#L">L</a><span class="c-depth0">)</span> ← <a href="demos-arena-arena.xtl.html#u.s_piral" class="c-userfunc">ᵘs̲piral</a> <span class="c-number">0.0</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#X">X</a>, <a href="demos-arena-arena.xtl.html#Y">Y</a>, <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="Xt">
+<h3><a href="#Xt">Xt</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L80">line 80</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#Xt">Xt</a>, <a href="demos-arena-arena.xtl.html#Lt">Lt</a><span class="c-depth0">)</span> ← <a href="demos-arena-arena.xtl.html#u.s_piral" class="c-userfunc">ᵘs̲piral</a> <span class="c-number">0.5</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#Xt">Xt</a>, <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="Lt">
+<h3><a href="#Lt">Lt</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L80">line 80</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#Xt">Xt</a>, <a href="demos-arena-arena.xtl.html#Lt">Lt</a><span class="c-depth0">)</span> ← <a href="demos-arena-arena.xtl.html#u.s_piral" class="c-userfunc">ᵘs̲piral</a> <span class="c-number">0.5</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#Xt">Xt</a>, <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="Y">
+<h3><a href="#Y">Y</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L81">line 81</a></div>
+<pre class="code">Y ← <span class="c-number">3</span> <a href="libs-NN-src-NN.xtl.html#l.o_neHot" class="c-libfunc">ⁿⁿo̲neHot</a> <a href="demos-arena-arena.xtl.html#L">L</a></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#u.a_step"><span class="c-userfunc">ᵘa̲step</span></a>, <a href="demos-arena-arena.xtl.html#u.b_step"><span class="c-userfunc">ᵘb̲step</span></a>, <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="seed">
+<h3><a href="#seed">seed</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L82">line 82</a></div>
+<pre class="code">seed ← <span class="c-number">1</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#a1">a1</a>, <a href="demos-arena-arena.xtl.html#a2">a2</a>, <a href="demos-arena-arena.xtl.html#a3">a3</a>, <a href="demos-arena-arena.xtl.html#b1">b1</a>, <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <a href="demos-arena-arena.xtl.html#b2">b2</a>, <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <a href="demos-arena-arena.xtl.html#b3">b3</a></div>
+</div>
+<div class="item" id="wd">
+<h3><a href="#wd">wd</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L83">line 83</a></div>
+<pre class="code">wd ← <span class="c-number">0.01</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#u.a_step"><span class="c-userfunc">ᵘa̲step</span></a>, <a href="demos-arena-arena.xtl.html#u.b_step"><span class="c-userfunc">ᵘb̲step</span></a></div>
+</div>
+<div class="item" id="lrA">
+<h3><a href="#lrA">lrA</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L87">line 87</a></div>
+<div class="doc">
+<p>Contestant A: BERT era, AdamW and gelu.</p>
+</div>
+<pre class="code">lrA ← <span class="c-number">0.01</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#u.a_step"><span class="c-userfunc">ᵘa̲step</span></a></div>
+</div>
+<div class="item" id="a1">
+<h3><a href="#a1">a1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L88">line 88</a></div>
+<pre class="code">a1 ← <span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#seed">seed</a>, <span class="c-number">1</span><span class="c-depth0">)</span> <a href="libs-Init-src-Init.xtl.html#l.h_e" class="c-libfunc">ⁱⁿh̲e</a> <span class="c-depth0">(</span><span class="c-number">2</span>, <span class="c-number">16</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#x1">x1</a></div>
+</div>
+<div class="item" id="a2">
+<h3><a href="#a2">a2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L89">line 89</a></div>
+<pre class="code">a2 ← <span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#seed">seed</a>, <span class="c-number">2</span><span class="c-depth0">)</span> <a href="libs-Init-src-Init.xtl.html#l.h_e" class="c-libfunc">ⁱⁿh̲e</a> <span class="c-depth0">(</span><span class="c-number">16</span>, <span class="c-number">16</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#x1">x1</a></div>
+</div>
+<div class="item" id="a3">
+<h3><a href="#a3">a3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L90">line 90</a></div>
+<pre class="code">a3 ← <span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#seed">seed</a>, <span class="c-number">3</span><span class="c-depth0">)</span> <a href="libs-Init-src-Init.xtl.html#l.x_avier" class="c-libfunc">ⁱⁿx̲avier</a> <span class="c-depth0">(</span><span class="c-number">16</span>, <span class="c-number">3</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#x1">x1</a></div>
+</div>
+<div class="item" id="u.a_step">
+<h3><a href="#u.a_step"><span class="c-userfunc">ᵘa̲step</span></a> <span class="type">: (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -&gt; (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L91">line 91</a></div>
+<pre class="code"><span class="c-string">&quot;u:a_step X Y lrA adamw wd&quot;</span> <a href="libs-Net-src-Net.xtlm.html#m.t_rain-3c" class="c-macro">ⁿᵉᵗt̲rain&lt;</a> <span class="c-string">&quot;2 16 gelu 16 gelu 3 softmax&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.t_rain-3c" class="c-macro">ⁿᵉᵗt̲rain&lt;</a></code> expands to</summary><pre class="code"><span class="c-userfunc">ᵘa̲step</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>g1:W1, g2:W2, g3:W3, g4:M1, g5:M2, g6:M3, g7:V1, g8:V2, g9:V3, g10:k<span class="c-depth1">)</span> →
+  g11:A0 ← <a href="demos-arena-arena.xtl.html#X">X</a>
+  g12:A1 ← <a href="libs-Activations-src-Activations.xtl.html#l.g_elu" class="c-libfunc">ᵃᶜᵗg̲elu</a> g11:A0 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g1:W1
+  g13:A2 ← <a href="libs-Activations-src-Activations.xtl.html#l.g_elu" class="c-libfunc">ᵃᶜᵗg̲elu</a> g12:A1 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g2:W2
+  g14:A3 ← <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> g13:A2 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g3:W3
+  g17:D3 ← <span class="c-depth1">(</span>g14:A3 <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="demos-arena-arena.xtl.html#Y">Y</a><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="demos-arena-arena.xtl.html#X">X</a>
+  g16:D2 ← <span class="c-depth1">(</span>g17:D3 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g3:W3<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="libs-Activations-src-Activations.xtl.html#l.d_gelu" class="c-libfunc">ᵃᶜᵗd̲gelu</a> g12:A1 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g2:W2
+  g15:D1 ← <span class="c-depth1">(</span>g16:D2 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g2:W2<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="libs-Activations-src-Activations.xtl.html#l.d_gelu" class="c-libfunc">ᵃᶜᵗd̲gelu</a> g11:A0 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g1:W1
+  g18:G1 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g11:A0 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g11:A0<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g15:D1
+  g19:G2 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g12:A1 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g12:A1<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g16:D2
+  g20:G3 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g13:A2 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g13:A2<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g17:D3
+  g21:n ← <span class="c-number">1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> g10:k
+  <span class="c-depth1">(</span>g22:o1, g25:p1, g28:q1<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#lrA">lrA</a>, <a href="demos-arena-arena.xtl.html#wd">wd</a>, g21:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g1:W1, g4:M1, g7:V1, g18:G1<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g23:o2, g26:p2, g29:q2<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#lrA">lrA</a>, <a href="demos-arena-arena.xtl.html#wd">wd</a>, g21:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g2:W2, g5:M2, g8:V2, g19:G2<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g24:o3, g27:p3, g30:q3<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#lrA">lrA</a>, <a href="demos-arena-arena.xtl.html#wd">wd</a>, g21:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g3:W3, g6:M3, g9:V3, g20:G3<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g22:o1, g23:o2, g24:o3, g25:p1, g26:p2, g27:p3, g28:q1, g29:q2, g30:q3, g21:n<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#x1">x1</a></div>
+</div>
+<div class="item" id="u.a_net">
+<h3><a href="#u.a_net"><span class="c-userfunc">ᵘa̲net</span></a> <span class="type">: (Float, Float, Float) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L92">line 92</a></div>
+<pre class="code"><span class="c-userfunc">ᵘa̲net</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>p1, p2, p3<span class="c-depth1">)</span> Z → <span class="c-depth1">(</span><span class="c-string">&quot;2 16 gelu 16 gelu 3 softmax&quot;</span> <a href="libs-Net-src-Net.xtlm.html#m.n_etwork-3c" class="c-macro">ⁿᵉᵗn̲etwork&lt;</a> <span class="c-string">&quot;p1 p2 p3&quot;</span><span class="c-depth1">)</span> Z <span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.n_etwork-3c" class="c-macro">ⁿᵉᵗn̲etwork&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">{</span> g40:x → <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> <span class="c-depth2">(</span><a href="libs-Activations-src-Activations.xtl.html#l.g_elu" class="c-libfunc">ᵃᶜᵗg̲elu</a> <span class="c-depth3">(</span><a href="libs-Activations-src-Activations.xtl.html#l.g_elu" class="c-libfunc">ᵃᶜᵗg̲elu</a> g40:x <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p1<span class="c-depth3">)</span> <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p2<span class="c-depth2">)</span> <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p3 <span class="c-depth1">}</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a></div>
+</div>
+<div class="item" id="lrB">
+<h3><a href="#lrB">lrB</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L96">line 96</a></div>
+<div class="doc">
+<p>Contestant B: LLaMA style, AdamW and swiglu.</p>
+</div>
+<pre class="code">lrB ← <span class="c-number">0.01</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#u.b_step"><span class="c-userfunc">ᵘb̲step</span></a></div>
+</div>
+<div class="item" id="b1">
+<h3><a href="#b1">b1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L97">line 97</a></div>
+<pre class="code">b1 ← <span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#seed">seed</a>, <span class="c-number">1</span><span class="c-depth0">)</span> <a href="libs-Init-src-Init.xtl.html#l.h_e" class="c-libfunc">ⁱⁿh̲e</a> <span class="c-depth0">(</span><span class="c-number">2</span>, <span class="c-number">16</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a></div>
+</div>
+<div class="item" id="bv1">
+<h3><a href="#bv1">bv1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L98">line 98</a></div>
+<pre class="code">bv1 ← <span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#seed">seed</a>, <span class="c-number">11</span><span class="c-depth0">)</span> <a href="libs-Init-src-Init.xtl.html#l.h_e" class="c-libfunc">ⁱⁿh̲e</a> <span class="c-depth0">(</span><span class="c-number">2</span>, <span class="c-number">16</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a></div>
+</div>
+<div class="item" id="b2">
+<h3><a href="#b2">b2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L99">line 99</a></div>
+<pre class="code">b2 ← <span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#seed">seed</a>, <span class="c-number">2</span><span class="c-depth0">)</span> <a href="libs-Init-src-Init.xtl.html#l.h_e" class="c-libfunc">ⁱⁿh̲e</a> <span class="c-depth0">(</span><span class="c-number">16</span>, <span class="c-number">16</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a></div>
+</div>
+<div class="item" id="bv2">
+<h3><a href="#bv2">bv2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L100">line 100</a></div>
+<pre class="code">bv2 ← <span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#seed">seed</a>, <span class="c-number">12</span><span class="c-depth0">)</span> <a href="libs-Init-src-Init.xtl.html#l.h_e" class="c-libfunc">ⁱⁿh̲e</a> <span class="c-depth0">(</span><span class="c-number">16</span>, <span class="c-number">16</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a></div>
+</div>
+<div class="item" id="b3">
+<h3><a href="#b3">b3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L101">line 101</a></div>
+<pre class="code">b3 ← <span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#seed">seed</a>, <span class="c-number">3</span><span class="c-depth0">)</span> <a href="libs-Init-src-Init.xtl.html#l.x_avier" class="c-libfunc">ⁱⁿx̲avier</a> <span class="c-depth0">(</span><span class="c-number">16</span>, <span class="c-number">3</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a></div>
+</div>
+<div class="item" id="u.b_step">
+<h3><a href="#u.b_step"><span class="c-userfunc">ᵘb̲step</span></a> <span class="type">: (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float) -&gt; (Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L102">line 102</a></div>
+<pre class="code"><span class="c-string">&quot;u:b_step X Y lrB adamw wd&quot;</span> <a href="libs-Net-src-Net.xtlm.html#m.t_rain-3c" class="c-macro">ⁿᵉᵗt̲rain&lt;</a> <span class="c-string">&quot;2 16 swiglu 16 swiglu 3 softmax&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.t_rain-3c" class="c-macro">ⁿᵉᵗt̲rain&lt;</a></code> expands to</summary><pre class="code"><span class="c-userfunc">ᵘb̲step</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>g41:W1, g42:W1v, g43:W2, g44:W2v, g45:W3, g46:M1, g47:M1v, g48:M2, g49:M2v, g50:M3, g51:V1, g52:V1v, g53:V2, g54:V2v, g55:V3, g56:k<span class="c-depth1">)</span> →
+  g57:A0 ← <a href="demos-arena-arena.xtl.html#X">X</a>
+  g81:Z1 ← g57:A0 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g41:W1
+  g78:U1 ← g57:A0 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g42:W1v
+  g75:Q1 ← <a href="libs-Activations-src-Activations.xtl.html#l.s_ilu" class="c-libfunc">ᵃᶜᵗs̲ilu</a> g81:Z1
+  g58:A1 ← g75:Q1 <a href="builtins.html#-2a" class="c-symbol">×</a> g78:U1
+  g82:Z2 ← g58:A1 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g43:W2
+  g79:U2 ← g58:A1 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g44:W2v
+  g76:Q2 ← <a href="libs-Activations-src-Activations.xtl.html#l.s_ilu" class="c-libfunc">ᵃᶜᵗs̲ilu</a> g82:Z2
+  g59:A2 ← g76:Q2 <a href="builtins.html#-2a" class="c-symbol">×</a> g79:U2
+  g60:A3 ← <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> g59:A2 <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> g45:W3
+  g63:D3 ← <span class="c-depth1">(</span>g60:A3 <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="demos-arena-arena.xtl.html#Y">Y</a><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="demos-arena-arena.xtl.html#X">X</a>
+  g73:H2 ← g63:D3 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g45:W3
+  g62:D2 ← g73:H2 <a href="builtins.html#-2a" class="c-symbol">×</a> g79:U2 <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="libs-Activations-src-Activations.xtl.html#l.d_silu" class="c-libfunc">ᵃᶜᵗd̲silu</a> g82:Z2
+  g70:E2 ← g73:H2 <a href="builtins.html#-2a" class="c-symbol">×</a> g76:Q2
+  g72:H1 ← <span class="c-depth1">(</span>g62:D2 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g43:W2<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> g70:E2 <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> g44:W2v
+  g61:D1 ← g72:H1 <a href="builtins.html#-2a" class="c-symbol">×</a> g78:U1 <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="libs-Activations-src-Activations.xtl.html#l.d_silu" class="c-libfunc">ᵃᶜᵗd̲silu</a> g81:Z1
+  g69:E1 ← g72:H1 <a href="builtins.html#-2a" class="c-symbol">×</a> g75:Q1
+  g64:G1 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g57:A0 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g57:A0<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g61:D1
+  g65:G1v ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g57:A0 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g57:A0<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g69:E1
+  g66:G2 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g58:A1 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g58:A1<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g62:D2
+  g67:G2v ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g58:A1 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g58:A1<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g70:E2
+  g68:G3 ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> g59:A2 <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> g59:A2<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> g63:D3
+  g84:n ← <span class="c-number">1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> g56:k
+  <span class="c-depth1">(</span>g85:o1, g90:p1, g95:q1<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#lrB">lrB</a>, <a href="demos-arena-arena.xtl.html#wd">wd</a>, g84:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g41:W1, g46:M1, g51:V1, g64:G1<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g86:o1v, g91:p1v, g96:q1v<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#lrB">lrB</a>, <a href="demos-arena-arena.xtl.html#wd">wd</a>, g84:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g42:W1v, g47:M1v, g52:V1v, g65:G1v<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g87:o2, g92:p2, g97:q2<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#lrB">lrB</a>, <a href="demos-arena-arena.xtl.html#wd">wd</a>, g84:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g43:W2, g48:M2, g53:V2, g66:G2<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g88:o2v, g93:p2v, g98:q2v<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#lrB">lrB</a>, <a href="demos-arena-arena.xtl.html#wd">wd</a>, g84:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g44:W2v, g49:M2v, g54:V2v, g67:G2v<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g89:o3, g94:p3, g99:q3<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#lrB">lrB</a>, <a href="demos-arena-arena.xtl.html#wd">wd</a>, g84:n<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_damW" class="c-libfunc">ᵒᵖᵗa̲damW</a> <span class="c-depth1">(</span>g45:W3, g50:M3, g55:V3, g68:G3<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>g85:o1, g86:o1v, g87:o2, g88:o2v, g89:o3, g90:p1, g91:p1v, g92:p2, g93:p2v, g94:p3, g95:q1, g96:q1v, g97:q2, g98:q2v, g99:q3, g84:n<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a></div>
+</div>
+<div class="item" id="u.b_net">
+<h3><a href="#u.b_net"><span class="c-userfunc">ᵘb̲net</span></a> <span class="type">: (Float, Float, Float, Float, Float) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L103">line 103</a></div>
+<pre class="code"><span class="c-userfunc">ᵘb̲net</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>p1, p2, p3, p4, p5<span class="c-depth1">)</span> Z → <span class="c-depth1">(</span><span class="c-string">&quot;2 16 swiglu 16 swiglu 3 softmax&quot;</span> <a href="libs-Net-src-Net.xtlm.html#m.n_etwork-3c" class="c-macro">ⁿᵉᵗn̲etwork&lt;</a> <span class="c-string">&quot;p1 p2 p3 p4 p5&quot;</span><span class="c-depth1">)</span> Z <span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.n_etwork-3c" class="c-macro">ⁿᵉᵗn̲etwork&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">{</span> g115:x → <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> <span class="c-depth2">(</span><span class="c-depth3">(</span><span class="c-depth0">{</span> g117:h → <span class="c-depth1">(</span><a href="libs-Activations-src-Activations.xtl.html#l.s_ilu" class="c-libfunc">ᵃᶜᵗs̲ilu</a> g117:h <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p3<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> g117:h <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p4 <span class="c-depth0">}</span><span class="c-depth3">)</span> <span class="c-depth3">(</span><span class="c-depth0">{</span> g116:h → <span class="c-depth1">(</span><a href="libs-Activations-src-Activations.xtl.html#l.s_ilu" class="c-libfunc">ᵃᶜᵗs̲ilu</a> g116:h <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p1<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> g116:h <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p2 <span class="c-depth0">}</span><span class="c-depth3">)</span> g115:x<span class="c-depth2">)</span> <a href="libs-NN-src-NN.xtl.html#l.d_ense" class="c-libfunc">ⁿⁿd̲ense</a> p5 <span class="c-depth1">}</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="x1">
+<h3><a href="#x1">x1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L108">line 108</a></div>
+<div class="doc">
+<p>200 steps each; then each one's training loss, its share of the
+training points right and of the held-out ones, A then B.</p>
+</div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#x1">x1</a>, <a href="demos-arena-arena.xtl.html#x2">x2</a>, <a href="demos-arena-arena.xtl.html#x3">x3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">200</span> <span class="c-userfunc">'</span><a href="demos-arena-arena.xtl.html#u.a_step" class="c-userfunc">ᵘa̲step</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;a1 a2 a3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#a1">a1</a>, <a href="demos-arena-arena.xtl.html#a2">a2</a>, <a href="demos-arena-arena.xtl.html#a3">a3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a1">a1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a2">a2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a3">a3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a1">a1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a2">a2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a3">a3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#x1">x1</a>, <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a></div>
+</div>
+<div class="item" id="x2">
+<h3><a href="#x2">x2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L108">line 108</a></div>
+<div class="doc">
+<p>200 steps each; then each one's training loss, its share of the
+training points right and of the held-out ones, A then B.</p>
+</div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#x1">x1</a>, <a href="demos-arena-arena.xtl.html#x2">x2</a>, <a href="demos-arena-arena.xtl.html#x3">x3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">200</span> <span class="c-userfunc">'</span><a href="demos-arena-arena.xtl.html#u.a_step" class="c-userfunc">ᵘa̲step</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;a1 a2 a3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#a1">a1</a>, <a href="demos-arena-arena.xtl.html#a2">a2</a>, <a href="demos-arena-arena.xtl.html#a3">a3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a1">a1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a2">a2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a3">a3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a1">a1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a2">a2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a3">a3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#x1">x1</a>, <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a></div>
+</div>
+<div class="item" id="x3">
+<h3><a href="#x3">x3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L108">line 108</a></div>
+<div class="doc">
+<p>200 steps each; then each one's training loss, its share of the
+training points right and of the held-out ones, A then B.</p>
+</div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#x1">x1</a>, <a href="demos-arena-arena.xtl.html#x2">x2</a>, <a href="demos-arena-arena.xtl.html#x3">x3</a>, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">200</span> <span class="c-userfunc">'</span><a href="demos-arena-arena.xtl.html#u.a_step" class="c-userfunc">ᵘa̲step</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;a1 a2 a3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#a1">a1</a>, <a href="demos-arena-arena.xtl.html#a2">a2</a>, <a href="demos-arena-arena.xtl.html#a3">a3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a1">a1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a2">a2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a3">a3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a1">a1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a2">a2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#a3">a3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#x1">x1</a>, <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a></div>
+</div>
+<div class="item" id="y1">
+<h3><a href="#y1">y1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L109">line 109</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.html#y2">y2</a>, <a href="demos-arena-arena.xtl.html#y3">y3</a>, <a href="demos-arena-arena.xtl.html#y4">y4</a>, <a href="demos-arena-arena.xtl.html#y5">y5</a>, _, _, _, _, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">200</span> <span class="c-userfunc">'</span><a href="demos-arena-arena.xtl.html#u.b_step" class="c-userfunc">ᵘb̲step</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;b1 bv1 b2 bv2 b3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#b1">b1</a>, <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <a href="demos-arena-arena.xtl.html#b2">b2</a>, <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="y2">
+<h3><a href="#y2">y2</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L109">line 109</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.html#y2">y2</a>, <a href="demos-arena-arena.xtl.html#y3">y3</a>, <a href="demos-arena-arena.xtl.html#y4">y4</a>, <a href="demos-arena-arena.xtl.html#y5">y5</a>, _, _, _, _, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">200</span> <span class="c-userfunc">'</span><a href="demos-arena-arena.xtl.html#u.b_step" class="c-userfunc">ᵘb̲step</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;b1 bv1 b2 bv2 b3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#b1">b1</a>, <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <a href="demos-arena-arena.xtl.html#b2">b2</a>, <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="y3">
+<h3><a href="#y3">y3</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L109">line 109</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.html#y2">y2</a>, <a href="demos-arena-arena.xtl.html#y3">y3</a>, <a href="demos-arena-arena.xtl.html#y4">y4</a>, <a href="demos-arena-arena.xtl.html#y5">y5</a>, _, _, _, _, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">200</span> <span class="c-userfunc">'</span><a href="demos-arena-arena.xtl.html#u.b_step" class="c-userfunc">ᵘb̲step</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;b1 bv1 b2 bv2 b3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#b1">b1</a>, <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <a href="demos-arena-arena.xtl.html#b2">b2</a>, <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="y4">
+<h3><a href="#y4">y4</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L109">line 109</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.html#y2">y2</a>, <a href="demos-arena-arena.xtl.html#y3">y3</a>, <a href="demos-arena-arena.xtl.html#y4">y4</a>, <a href="demos-arena-arena.xtl.html#y5">y5</a>, _, _, _, _, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">200</span> <span class="c-userfunc">'</span><a href="demos-arena-arena.xtl.html#u.b_step" class="c-userfunc">ᵘb̲step</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;b1 bv1 b2 bv2 b3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#b1">b1</a>, <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <a href="demos-arena-arena.xtl.html#b2">b2</a>, <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="y5">
+<h3><a href="#y5">y5</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-arena-arena.xtl.src.html#L109">line 109</a></div>
+<pre class="code"><span class="c-depth0">(</span><a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.html#y2">y2</a>, <a href="demos-arena-arena.xtl.html#y3">y3</a>, <a href="demos-arena-arena.xtl.html#y4">y4</a>, <a href="demos-arena-arena.xtl.html#y5">y5</a>, _, _, _, _, _, _, _, _, _, _, _<span class="c-depth0">)</span> ← <span class="c-number">200</span> <span class="c-userfunc">'</span><a href="demos-arena-arena.xtl.html#u.b_step" class="c-userfunc">ᵘb̲step</a> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> @ <a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a> <span class="c-string">&quot;b1 bv1 b2 bv2 b3&quot;</span></pre>
+<details class="expansion"><summary><code><a href="libs-Net-src-Net.xtlm.html#m.s_tate-3c" class="c-macro">ⁿᵉᵗs̲tate&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><span class="c-depth1">(</span><a href="demos-arena-arena.xtl.html#b1">b1</a>, <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <a href="demos-arena-arena.xtl.html#b2">b2</a>, <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b1">b1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv1">bv1</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b2">b2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#bv2">bv2</a>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-arena-arena.xtl.html#b3">b3</a>, <span class="c-number">0.0</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.html#y1">y1</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+<div class="item" id="u.r_ound">
+<h3><a href="#u.r_ound"><span class="c-userfunc">ᵘr̲ound</span></a> <span class="type">: Float -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-arena-arena.xtl.src.html#L110">line 110</a></div>
+<pre class="code"><span class="c-userfunc">ᵘr̲ound</span> ← <span class="c-depth0">{</span> v → <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#f_loor" class="c-builtin">f̲loor</a> <span class="c-number">0.5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">10000.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> v<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">10000.0</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-arena-arena.xtl.src.html#L111">demos/arena/arena.xtl:111</a>, <a href="demos-arena-arena.xtl.src.html#L112">demos/arena/arena.xtl:112</a></div>
+</div>
+</main>
+</body>
+</html>

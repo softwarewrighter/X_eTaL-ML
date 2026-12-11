@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>work/libs/Random/src/Random.xtl - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+if (typeof katex === 'undefined') return;
+document.querySelectorAll('.c-notation').forEach(function (el) {
+var tex = el.textContent; if (!tex) return;
+try { katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+});
+});</script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>demos/activations/</h3>
+<ul>
+<li><a href="demos-activations-activations.xtl.html">activations.xtl</a></li>
+</ul>
+<h3>demos/arena/</h3>
+<ul>
+<li><a href="demos-arena-arena.xtl.html">arena.xtl</a></li>
+</ul>
+<h3>demos/attention/</h3>
+<ul>
+<li><a href="demos-attention-attention.xtl.html">attention.xtl</a></li>
+</ul>
+<h3>demos/backprop/</h3>
+<ul>
+<li><a href="demos-backprop-backprop.xtl.html">backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-backprop/</h3>
+<ul>
+<li><a href="demos-cnn-backprop-cnn-backprop.xtl.html">cnn-backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-digits/</h3>
+<ul>
+<li><a href="demos-cnn-digits-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-cnn-digits-cnn-digits.xtl.html">cnn-digits.xtl</a></li>
+</ul>
+<h3>demos/diffusion/</h3>
+<ul>
+<li><a href="demos-diffusion-diffusion.xtl.html">diffusion.xtl</a></li>
+</ul>
+<h3>demos/embedding-explorer/</h3>
+<ul>
+<li><a href="demos-embedding-explorer-embedding-explorer.xtl.html">embedding-explorer.xtl</a></li>
+</ul>
+<h3>demos/icl-circuit/</h3>
+<ul>
+<li><a href="demos-icl-circuit-icl-circuit.xtl.html">icl-circuit.xtl</a></li>
+</ul>
+<h3>demos/icl-trained/</h3>
+<ul>
+<li><a href="demos-icl-trained-icl-trained.xtl.html">icl-trained.xtl</a></li>
+</ul>
+<h3>demos/icl-vs-finetune/</h3>
+<ul>
+<li><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html">icl-vs-finetune.xtl</a></li>
+</ul>
+<h3>demos/k-means/</h3>
+<ul>
+<li><a href="demos-k-means-k-means.xtl.html">k-means.xtl</a></li>
+</ul>
+<h3>demos/lora-explorer/</h3>
+<ul>
+<li><a href="demos-lora-explorer-lora-explorer.xtl.html">lora-explorer.xtl</a></li>
+</ul>
+<h3>demos/micro-bert/</h3>
+<ul>
+<li><a href="demos-micro-bert-micro-bert.xtl.html">micro-bert.xtl</a></li>
+</ul>
+<h3>demos/micro-gpt/</h3>
+<ul>
+<li><a href="demos-micro-gpt-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-micro-gpt-micro-gpt.xtl.html">micro-gpt.xtl</a></li>
+</ul>
+<h3>demos/moe-finetune/</h3>
+<ul>
+<li><a href="demos-moe-finetune-base.xtl.html">base.xtl</a></li>
+<li><a href="demos-moe-finetune-moe-finetune.xtl.html">moe-finetune.xtl</a></li>
+</ul>
+<h3>demos/moe-router/</h3>
+<ul>
+<li><a href="demos-moe-router-moe-router.xtl.html">moe-router.xtl</a></li>
+</ul>
+<h3>demos/muon-vs-adamw/</h3>
+<ul>
+<li><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html">muon-vs-adamw.xtl</a></li>
+</ul>
+<h3>demos/net-macro/</h3>
+<ul>
+<li><a href="demos-net-macro-net-macro.xtl.html">net-macro.xtl</a></li>
+<li><a href="demos-net-macro-train-it.xtl.html">train-it.xtl</a></li>
+</ul>
+<h3>demos/pipelines/</h3>
+<ul>
+<li><a href="demos-pipelines-diffusion.xtl.html">diffusion.xtl</a></li>
+<li><a href="demos-pipelines-equations.xtl.html">equations.xtl</a></li>
+<li><a href="demos-pipelines-pipelines.xtl.html">pipelines.xtl</a></li>
+<li><a href="demos-pipelines-rosetta.xtl.html">rosetta.xtl</a></li>
+</ul>
+<h3>demos/ternary-net/</h3>
+<ul>
+<li><a href="demos-ternary-net-ternary-net.xtl.html">ternary-net.xtl</a></li>
+</ul>
+<h3>demos/train-live/</h3>
+<ul>
+<li><a href="demos-train-live-train-live.xtl.html">train-live.xtl</a></li>
+</ul>
+<h3>demos/world-model/</h3>
+<ul>
+<li><a href="demos-world-model-world-model.xtl.html">world-model.xtl</a></li>
+</ul>
+<h3>libs/Activations/demos/</h3>
+<ul>
+<li><a href="libs-Activations-demos-curves.xtl.html">curves.xtl</a></li>
+</ul>
+<h3>libs/Activations/src/</h3>
+<ul>
+<li><a href="libs-Activations-src-Activations.xtl.html">Activations.xtl</a></li>
+</ul>
+<h3>libs/Attention/demos/</h3>
+<ul>
+<li><a href="libs-Attention-demos-previous.xtl.html">previous.xtl</a></li>
+</ul>
+<h3>libs/Attention/src/</h3>
+<ul>
+<li><a href="libs-Attention-src-Attention.xtl.html">Attention.xtl</a></li>
+</ul>
+<h3>libs/Conv/demos/</h3>
+<ul>
+<li><a href="libs-Conv-demos-edges.xtl.html">edges.xtl</a></li>
+</ul>
+<h3>libs/Conv/src/</h3>
+<ul>
+<li><a href="libs-Conv-src-Conv.xtl.html">Conv.xtl</a></li>
+</ul>
+<h3>libs/Embed/demos/</h3>
+<ul>
+<li><a href="libs-Embed-demos-pets.xtl.html">pets.xtl</a></li>
+</ul>
+<h3>libs/Embed/src/</h3>
+<ul>
+<li><a href="libs-Embed-src-Embed.xtl.html">Embed.xtl</a></li>
+</ul>
+<h3>libs/Flow/demos/</h3>
+<ul>
+<li><a href="libs-Flow-demos-mlp.xtl.html">mlp.xtl</a></li>
+</ul>
+<h3>libs/Flow/src/</h3>
+<ul>
+<li><a href="libs-Flow-src-Flow.xtlm.html">Flow.xtlm</a></li>
+</ul>
+<h3>libs/HC/demos/</h3>
+<ul>
+<li><a href="libs-HC-demos-depth.xtl.html">depth.xtl</a></li>
+</ul>
+<h3>libs/HC/src/</h3>
+<ul>
+<li><a href="libs-HC-src-HC.xtl.html">HC.xtl</a></li>
+</ul>
+<h3>libs/Init/demos/</h3>
+<ul>
+<li><a href="libs-Init-demos-start.xtl.html">start.xtl</a></li>
+</ul>
+<h3>libs/Init/src/</h3>
+<ul>
+<li><a href="libs-Init-src-Init.xtl.html">Init.xtl</a></li>
+</ul>
+<h3>libs/Integrals/demos/</h3>
+<ul>
+<li><a href="libs-Integrals-demos-convolution.xtl.html">convolution.xtl</a></li>
+<li><a href="libs-Integrals-demos-gelu.xtl.html">gelu.xtl</a></li>
+</ul>
+<h3>libs/Integrals/src/</h3>
+<ul>
+<li><a href="libs-Integrals-src-Integrals.xtlm.html">Integrals.xtlm</a></li>
+</ul>
+<h3>libs/Learn/demos/</h3>
+<ul>
+<li><a href="libs-Learn-demos-blobs.xtl.html">blobs.xtl</a></li>
+</ul>
+<h3>libs/Learn/src/</h3>
+<ul>
+<li><a href="libs-Learn-src-Learn.xtl.html">Learn.xtl</a></li>
+</ul>
+<h3>libs/LoRA/demos/</h3>
+<ul>
+<li><a href="libs-LoRA-demos-sizes.xtl.html">sizes.xtl</a></li>
+</ul>
+<h3>libs/LoRA/src/</h3>
+<ul>
+<li><a href="libs-LoRA-src-LoRA.xtl.html">LoRA.xtl</a></li>
+<li><a href="libs-LoRA-src-LoRA.xtlm.html">LoRA.xtlm</a></li>
+</ul>
+<h3>libs/MoE/demos/</h3>
+<ul>
+<li><a href="libs-MoE-demos-routing.xtl.html">routing.xtl</a></li>
+</ul>
+<h3>libs/MoE/src/</h3>
+<ul>
+<li><a href="libs-MoE-src-MoE.xtl.html">MoE.xtl</a></li>
+</ul>
+<h3>libs/Net/demos/</h3>
+<ul>
+<li><a href="libs-Net-demos-train-xor.xtl.html">train-xor.xtl</a></li>
+<li><a href="libs-Net-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/Net/src/</h3>
+<ul>
+<li><a href="libs-Net-src-Net.xtlm.html">Net.xtlm</a></li>
+</ul>
+<h3>libs/NN/demos/</h3>
+<ul>
+<li><a href="libs-NN-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/NN/src/</h3>
+<ul>
+<li><a href="libs-NN-src-NN.xtl.html">NN.xtl</a></li>
+</ul>
+<h3>libs/Norm/demos/</h3>
+<ul>
+<li><a href="libs-Norm-demos-rows.xtl.html">rows.xtl</a></li>
+</ul>
+<h3>libs/Norm/src/</h3>
+<ul>
+<li><a href="libs-Norm-src-Norm.xtl.html">Norm.xtl</a></li>
+</ul>
+<h3>libs/Optim/demos/</h3>
+<ul>
+<li><a href="libs-Optim-demos-bowl.xtl.html">bowl.xtl</a></li>
+<li><a href="libs-Optim-demos-decay.xtl.html">decay.xtl</a></li>
+<li><a href="libs-Optim-demos-muon.xtl.html">muon.xtl</a></li>
+<li><a href="libs-Optim-demos-newton-schulz.xtl.html">newton-schulz.xtl</a></li>
+</ul>
+<h3>libs/Optim/src/</h3>
+<ul>
+<li><a href="libs-Optim-src-Optim.xtl.html">Optim.xtl</a></li>
+</ul>
+<h3>libs/Quant/demos/</h3>
+<ul>
+<li><a href="libs-Quant-demos-formats.xtl.html">formats.xtl</a></li>
+</ul>
+<h3>libs/Quant/src/</h3>
+<ul>
+<li><a href="libs-Quant-src-Quant.xtl.html">Quant.xtl</a></li>
+</ul>
+<h3>libs/Sample/demos/</h3>
+<ul>
+<li><a href="libs-Sample-demos-next.xtl.html">next.xtl</a></li>
+</ul>
+<h3>libs/Sample/src/</h3>
+<ul>
+<li><a href="libs-Sample-src-Sample.xtl.html">Sample.xtl</a></li>
+</ul>
+<h3>std/</h3>
+<ul>
+<li><a href="std-Svg.xtl.html">Svg.xtl</a></li>
+<li><a href="std-System.xtlm.html">System.xtlm</a></li>
+</ul>
+<h3>work/libs/Bits/src/</h3>
+<ul>
+<li><a href="work-libs-Bits-src-Bits.xtl.html">Bits.xtl</a></li>
+<li><a href="work-libs-Bits-src-Bits.xtlm.html">Bits.xtlm</a></li>
+</ul>
+<h3>work/libs/Check/src/</h3>
+<ul>
+<li><a href="work-libs-Check-src-Check.xtl.html">Check.xtl</a></li>
+<li><a href="work-libs-Check-src-Check.xtlm.html">Check.xtlm</a></li>
+</ul>
+<h3>work/libs/Equations/src/</h3>
+<ul>
+<li><a href="work-libs-Equations-src-Equations.xtl.html">Equations.xtl</a></li>
+<li><a href="work-libs-Equations-src-Equations.xtlm.html">Equations.xtlm</a></li>
+</ul>
+<h3>work/libs/Format/src/</h3>
+<ul>
+<li><a href="work-libs-Format-src-Format.xtl.html">Format.xtl</a></li>
+</ul>
+<h3>work/libs/Lists/src/</h3>
+<ul>
+<li><a href="work-libs-Lists-src-Lists.xtl.html">Lists.xtl</a></li>
+</ul>
+<h3>work/libs/Matrix/src/</h3>
+<ul>
+<li><a href="work-libs-Matrix-src-Matrix.xtl.html">Matrix.xtl</a></li>
+</ul>
+<h3>work/libs/Plot/src/</h3>
+<ul>
+<li><a href="work-libs-Plot-src-Plot.xtl.html">Plot.xtl</a></li>
+</ul>
+<h3>work/libs/Random/src/</h3>
+<ul>
+<li><a href="work-libs-Random-src-Random.xtl.html">Random.xtl</a></li>
+</ul>
+<h3>work/libs/Strings/src/</h3>
+<ul>
+<li><a href="work-libs-Strings-src-Strings.xtl.html">Strings.xtl</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+<h2>On this page</h2>
+<ul>
+<li class="item"><a href="#big">big</a></li>
+<li><a href="#section-1">Shuffling</a></li>
+<li class="item"><a href="#h.k_eys-21"><span class="c-libfunc">ʰk̲eys!</span></a></li>
+<li class="item"><a href="#l.s_huffle-21"><span class="c-libfunc">ˡs̲huffle!</span></a></li>
+<li class="item"><a href="#l.d_eal-21"><span class="c-libfunc">ˡd̲eal!</span></a></li>
+<li class="item"><a href="#l.c_hoice-21"><span class="c-libfunc">ˡc̲hoice!</span></a></li>
+<li class="item"><a href="#l.s_ample-21"><span class="c-libfunc">ˡs̲ample!</span></a></li>
+<li><a href="#section-2">Sampling distributions</a></li>
+<li class="item"><a href="#l.u_niform-21"><span class="c-libfunc">ˡu̲niform!</span></a></li>
+<li class="item"><a href="#l.n_ormal-21"><span class="c-libfunc">ˡn̲ormal!</span></a></li>
+<li class="item"><a href="#l.w_eighted-21"><span class="c-libfunc">ˡw̲eighted!</span></a></li>
+<li class="item"><a href="#h.u_int32"><span class="c-libfunc">ʰu̲int32</span></a></li>
+<li class="item"><a href="#h.m_ul32"><span class="c-libfunc">ʰm̲ul32</span></a></li>
+<li class="item"><a href="#h.c_olumns"><span class="c-libfunc">ʰc̲olumns</span></a></li>
+<li class="item"><a href="#l.p_hilox"><span class="c-libfunc">ˡp̲hilox</span></a></li>
+<li class="item"><a href="#l.s_ampleKeys"><span class="c-libfunc">ˡs̲ampleKeys</span></a></li>
+<li class="item"><a href="#l.s_amples"><span class="c-libfunc">ˡs̲amples</span></a></li>
+<li class="item"><a href="#l.d_isk"><span class="c-libfunc">ˡd̲isk</span></a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1><span class="kind">library</span>work/libs/Random/src/Random.xtl</h1>
+<div class="doc">
+<p>Random: effectful draws and distributions, plus pure Philox counter
+sampling and uniform-disk arrays.
+Import it with an alias of your choice: &quot;r:&quot; u_se&lt; &quot;Random&quot;.
+Put libs/Random/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Random/docs.
+Names with l: are exported; those under h: are private to this file.</p>
+<p>Legacy draws use r_oll!, so &quot;xetal run --seed N&quot; makes them repeatable.
+Their ! suffix denotes effect order. Pure counter sampling below uses
+explicit seed/identity arrays and is independent of those effects.</p>
+</div>
+<p class="meta"><a href="work-libs-Random-src-Random.xtl.src.html">source</a> &middot; imports <code><span class="c-error">b:</span></code> <a href="work-libs-Bits-src-Bits.xtl.html">work/libs/Bits/src/Bits.xtl</a> <a href="work-libs-Bits-src-Bits.xtlm.html">work/libs/Bits/src/Bits.xtlm</a></p>
+<div class="item" id="big">
+<h3><a href="#big">big</a> <span class="type">: Int</span></h3>
+<div class="meta">value <span class="private">(private)</span> &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L11">line 11</a></div>
+<pre class="code">big ← <span class="c-number">1000000000</span>                             <span class="c-comment">⍝</span><span class="c-comment"> the resolution of a draw</span></pre>
+<div class="uses">Used in: <a href="work-libs-Random-src-Random.xtl.html#h.k_eys-21"><span class="c-libfunc">ʰk̲eys!</span></a>, <a href="work-libs-Random-src-Random.xtl.html#l.u_niform-21"><span class="c-libfunc">ˡu̲niform!</span></a></div>
+</div>
+<h2 class="section" id="section-1">Shuffling</h2>
+<div class="item" id="h.k_eys-21">
+<h3><a href="#h.k_eys-21"><span class="c-libfunc">ʰk̲eys!</span></a> <span class="type">: Int -&gt; Int</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L16">line 16</a></div>
+<div class="doc">
+<p>k random keys, 1..big.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰk̲eys!</span> ← <span class="c-depth0">{</span> k → <a href="builtins.html#r_oll-21" class="c-builtin">r̲oll!</a> k <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="work-libs-Random-src-Random.xtl.html#big">big</a> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="work-libs-Random-src-Random.xtl.html#l.s_huffle-21"><span class="c-libfunc">ˡs̲huffle!</span></a>, <a href="work-libs-Random-src-Random.xtl.html#l.u_niform-21"><span class="c-libfunc">ˡu̲niform!</span></a></div>
+</div>
+<div class="item" id="l.s_huffle-21">
+<h3><a href="#l.s_huffle-21"><span class="c-libfunc">ˡs̲huffle!</span></a> <span class="type">: a -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L19">line 19</a></div>
+<div class="doc">
+<p>s_huffle! v: the items of v in a random order (sorting random keys).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲huffle!</span> ← <span class="c-depth0">{</span> v → <span class="c-depth1">(</span><a href="builtins.html#g_rade" class="c-builtin">g̲rade</a> <a href="work-libs-Random-src-Random.xtl.html#h.k_eys-21" class="c-libfunc">ʰk̲eys!</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> v<span class="c-depth1">)</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> v <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="work-libs-Random-src-Random.xtl.html#l.d_eal-21"><span class="c-libfunc">ˡd̲eal!</span></a></div>
+</div>
+<div class="item" id="l.d_eal-21">
+<h3><a href="#l.d_eal-21"><span class="c-libfunc">ˡd̲eal!</span></a> <span class="type">: Int -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L22">line 22</a></div>
+<div class="doc">
+<p>k d_eal! n: k different numbers from 1..n, in random order (APL's deal).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡd̲eal!</span> ← <span class="c-depth0">{</span> k n →
+  <span class="c-depth1">(</span>k <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">0</span><span class="c-depth1">)</span> <a href="builtins.html#-7c" class="c-symbol">∨</a> k <a href="builtins.html#-3e" class="c-symbol">&gt;</a> n ? @ <a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a> <span class="c-string">&quot;cannot deal {k} different numbers from 1 to {n}&quot;</span>
+  k <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <a href="work-libs-Random-src-Random.xtl.html#l.s_huffle-21" class="c-libfunc">ˡs̲huffle!</a> <a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> n
+<span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><a href="builtins.html#-5b-5dP_ANIC" class="c-builtin">⎕P̲ANIC</a> <span class="c-depth1">(</span><span class="c-string">&quot;cannot deal &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> <span class="c-depth3">(</span>k<span class="c-depth3">)</span><span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot; different numbers from 1 to &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> <span class="c-depth3">(</span>n<span class="c-depth3">)</span><span class="c-depth2">)</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+</div>
+<div class="item" id="l.c_hoice-21">
+<h3><a href="#l.c_hoice-21"><span class="c-libfunc">ˡc̲hoice!</span></a> <span class="type">: a -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L28">line 28</a></div>
+<div class="doc">
+<p>c_hoice! v: one item of v, each as likely.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡc̲hoice!</span> ← <span class="c-depth0">{</span> v →
+  <span class="c-number">0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> v ? @ <a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a> <span class="c-string">&quot;there is nothing to choose from: the list is empty&quot;</span>
+  <span class="c-depth1">(</span><a href="builtins.html#r_oll-21" class="c-builtin">r̲oll!</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> v<span class="c-depth1">)</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> v
+<span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><a href="builtins.html#-5b-5dP_ANIC" class="c-builtin">⎕P̲ANIC</a> <span class="c-depth1">(</span><span class="c-string">&quot;there is nothing to choose from: the list is empty&quot;</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+</div>
+<div class="item" id="l.s_ample-21">
+<h3><a href="#l.s_ample-21"><span class="c-libfunc">ˡs̲ample!</span></a> <span class="type">: Int -&gt; a -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L34">line 34</a></div>
+<div class="doc">
+<p>k s_ample! v: k items of v, each drawn afresh (with replacement).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲ample!</span> ← <span class="c-depth0">{</span> k v →
+  <span class="c-depth1">(</span><span class="c-number">0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> v<span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> k <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">0</span> ? @ <a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a> <span class="c-string">&quot;there is nothing to sample from: the list is empty&quot;</span>
+  <span class="c-depth1">(</span><a href="builtins.html#r_oll-21" class="c-builtin">r̲oll!</a> k <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> v<span class="c-depth1">)</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> v
+<span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><a href="builtins.html#-5b-5dP_ANIC" class="c-builtin">⎕P̲ANIC</a> <span class="c-depth1">(</span><span class="c-string">&quot;there is nothing to sample from: the list is empty&quot;</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+</div>
+<h2 class="section" id="section-2">Sampling distributions</h2>
+<div class="item" id="l.u_niform-21">
+<h3><a href="#l.u_niform-21"><span class="c-libfunc">ˡu̲niform!</span></a> <span class="type">: Int -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L42">line 42</a></div>
+<div class="doc">
+<p>u_niform! n: n Floats, each as likely anywhere in [0, 1).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡu̲niform!</span> ← <span class="c-depth0">{</span> n → <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth2">(</span><a href="work-libs-Random-src-Random.xtl.html#h.k_eys-21" class="c-libfunc">ʰk̲eys!</a> n<span class="c-depth2">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="work-libs-Random-src-Random.xtl.html#big">big</a> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="work-libs-Random-src-Random.xtl.html#l.n_ormal-21"><span class="c-libfunc">ˡn̲ormal!</span></a>, <a href="work-libs-Random-src-Random.xtl.html#l.w_eighted-21"><span class="c-libfunc">ˡw̲eighted!</span></a></div>
+</div>
+<div class="item" id="l.n_ormal-21">
+<h3><a href="#l.n_ormal-21"><span class="c-libfunc">ˡn̲ormal!</span></a> <span class="type">: Int -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L46">line 46</a></div>
+<div class="doc">
+<p>n_ormal! n: n Floats from the standard normal distribution (mean 0,
+standard deviation 1), by the Box-Muller transform.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡn̲ormal!</span> ← <span class="c-depth0">{</span> n →
+  a ← <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <a href="work-libs-Random-src-Random.xtl.html#l.u_niform-21" class="c-libfunc">ˡu̲niform!</a> n                      <span class="c-comment">⍝</span><span class="c-comment"> in (0, 1], so l_og is finite</span>
+  b ← <a href="work-libs-Random-src-Random.xtl.html#l.u_niform-21" class="c-libfunc">ˡu̲niform!</a> n
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">-2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#l_og" class="c-builtin">l̲og</a> a<span class="c-depth2">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span><span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#c_os" class="c-builtin">c̲os</a> <span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> b <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#p_i" class="c-builtin">p̲i</a> @
+<span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="l.w_eighted-21">
+<h3><a href="#l.w_eighted-21"><span class="c-libfunc">ˡw̲eighted!</span></a> <span class="type">: Num a =&gt; a -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L54">line 54</a></div>
+<div class="doc">
+<p>w w_eighted! k: k positions of w, each drawn with probability
+proportional to its weight (weights &gt;= 0, not all 0).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡw̲eighted!</span> ← <span class="c-depth0">{</span> w k →
+  c ← <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#s_-5c" class="c-builtin">s̲\</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> w
+  u ← <span class="c-depth1">(</span><a href="builtins.html#f_irst" class="c-builtin">f̲irst</a> <span class="c-number">-1</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> c<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="work-libs-Random-src-Random.xtl.html#l.u_niform-21" class="c-libfunc">ˡu̲niform!</a> k
+  <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-quote">'</span><span class="c-depth1">{</span> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="builtins.html#w_here" class="c-builtin">w̲here</a> c <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <span class="c-lambdaarg">⍵</span> <span class="c-depth1">}</span> <a href="builtins.html#e_ach" class="c-builtin">e̲ach</a> u
+<span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="h.u_int32">
+<h3><a href="#h.u_int32"><span class="c-libfunc">ʰu̲int32</span></a> <span class="type">: Int -&gt; Int</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L63">line 63</a></div>
+<div class="doc">
+<p>Unsigned 32-bit Int values, represented exactly in the language's Int64.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰu̲int32</span> ← <span class="c-depth0">{</span> data →
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <span class="c-symbol">'</span><a href="builtins.html#-26" class="c-symbol">∧</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth1">(</span>data <a href="builtins.html#-3e-3d" class="c-symbol">≥</a> <span class="c-number">0</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> data <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <span class="c-number">4294967295</span> ? @ <a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a> <span class="c-string">&quot;Random keyed coordinates must be unsigned 32-bit integers&quot;</span>
+  data <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> data <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">1</span>
+<span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><a href="builtins.html#-5b-5dP_ANIC" class="c-builtin">⎕P̲ANIC</a> <span class="c-depth1">(</span><span class="c-string">&quot;Random keyed coordinates must be unsigned 32-bit integers&quot;</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="work-libs-Random-src-Random.xtl.html#l.p_hilox"><span class="c-libfunc">ˡp̲hilox</span></a>, <a href="work-libs-Random-src-Random.xtl.html#l.s_ampleKeys"><span class="c-libfunc">ˡs̲ampleKeys</span></a></div>
+</div>
+<div class="item" id="h.m_ul32">
+<h3><a href="#h.m_ul32"><span class="c-libfunc">ʰm̲ul32</span></a> <span class="type">: Int -&gt; Int -&gt; (Int, Int)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L69">line 69</a></div>
+<div class="doc">
+<p>Exact high/low 32-bit product via 16-bit limbs; no Int64 overflow.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰm̲ul32</span> ← <span class="c-depth0">{</span> multiplier values →
+  al ← values <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">65536</span>
+  ah ← values <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> <span class="c-number">65536</span>
+  bl ← multiplier <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">65536</span>
+  bh ← multiplier <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> <span class="c-number">65536</span>
+  low ← al <a href="builtins.html#-2a" class="c-symbol">×</a> bl
+  middle ← <span class="c-depth1">(</span>ah <a href="builtins.html#-2a" class="c-symbol">×</a> bl<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>al <a href="builtins.html#-2a" class="c-symbol">×</a> bh<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> low <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> <span class="c-number">65536</span>
+  hi ← <span class="c-depth1">(</span>ah <a href="builtins.html#-2a" class="c-symbol">×</a> bh<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> middle <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> <span class="c-number">65536</span>
+  lo ← <span class="c-depth1">(</span>low <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">65536</span><span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">65536</span> <a href="builtins.html#-2a" class="c-symbol">×</a> middle <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">65536</span>
+  <span class="c-depth1">(</span>hi, lo<span class="c-depth1">)</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="work-libs-Random-src-Random.xtl.html#l.p_hilox"><span class="c-libfunc">ˡp̲hilox</span></a></div>
+</div>
+<div class="item" id="h.c_olumns">
+<h3><a href="#h.c_olumns"><span class="c-libfunc">ʰc̲olumns</span></a> <span class="type">: a -&gt; a -&gt; a -&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L82">line 82</a></div>
+<div class="doc">
+<p>Four Int column vectors to an N by 4 matrix, including an empty batch.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰc̲olumns</span> ← <span class="c-depth0">{</span> a b c d →
+  n ← <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> a
+  <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> a<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> b<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> c<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> d
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="work-libs-Random-src-Random.xtl.html#l.p_hilox"><span class="c-libfunc">ˡp̲hilox</span></a></div>
+</div>
+<div class="item" id="l.p_hilox">
+<h3><a href="#l.p_hilox"><span class="c-libfunc">ˡp̲hilox</span></a> <span class="type">: Int -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L90">line 90</a></div>
+<div class="doc">
+<p>key p_hilox counters: Philox4x32-10, key length 2 Int, counters N by 4
+Int, all uint32. Returns N by 4 exact unsigned words in Int64 arrays.
+Original arithmetic implementation of the published Philox equations.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡp̲hilox</span> ← <span class="c-depth0">{</span> key counters →
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">2</span><span class="c-depth1">)</span> <a href="builtins.html#m_atch" class="c-builtin">m̲atch</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> key ? @ <a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a> <span class="c-string">&quot;Random Philox key requires two words&quot;</span>
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> counters<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">4</span><span class="c-depth1">)</span> <a href="builtins.html#m_atch" class="c-builtin">m̲atch</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> counters ? @ <a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a> <span class="c-string">&quot;Random Philox counters require N by 4 words&quot;</span>
+  k ← <a href="work-libs-Random-src-Random.xtl.html#h.u_int32" class="c-libfunc">ʰu̲int32</a> key
+  ctr ← <a href="work-libs-Random-src-Random.xtl.html#h.u_int32" class="c-libfunc">ʰu̲int32</a> counters
+  <span class="c-builtin">round̲</span> ← <span class="c-depth1">{</span> state →
+    <span class="c-depth2">(</span>c, keys<span class="c-depth2">)</span> ← state
+    <span class="c-depth2">(</span>hi0, lo0<span class="c-depth2">)</span> ← <span class="c-number">3528531795</span> <a href="work-libs-Random-src-Random.xtl.html#h.m_ul32" class="c-libfunc">ʰm̲ul32</a> <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect₂</a> c
+    <span class="c-depth2">(</span>hi1, lo1<span class="c-depth2">)</span> ← <span class="c-number">3449720151</span> <a href="work-libs-Random-src-Random.xtl.html#h.m_ul32" class="c-libfunc">ʰm̲ul32</a> <span class="c-number">3</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect₂</a> c
+    a ← hi1 <a href="work-libs-Bits-src-Bits.xtl.html#l.x_or" class="c-libfunc">ᵇx̲or</a> <span class="c-depth2">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect₂</a> c<span class="c-depth2">)</span> <a href="work-libs-Bits-src-Bits.xtl.html#l.x_or" class="c-libfunc">ᵇx̲or</a> <a href="builtins.html#f_irst" class="c-builtin">f̲irst</a> keys
+    cc ← hi0 <a href="work-libs-Bits-src-Bits.xtl.html#l.x_or" class="c-libfunc">ᵇx̲or</a> <span class="c-depth2">(</span><span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect₂</a> c<span class="c-depth2">)</span> <a href="work-libs-Bits-src-Bits.xtl.html#l.x_or" class="c-libfunc">ᵇx̲or</a> <a href="builtins.html#f_irst" class="c-builtin">f̲irst</a> <span class="c-number">1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> keys
+    next ← <span class="c-depth2">(</span><span class="c-applied c-depth3">(</span><span class="c-applied c-depth0">(</span>a <a href="work-libs-Random-src-Random.xtl.html#h.c_olumns" class="c-libfunc">ʰc̲olumns</a> lo1<span class="c-applied c-depth0">)</span> cc<span class="c-applied c-depth3">)</span> lo0<span class="c-depth2">)</span>
+    <span class="c-depth2">(</span>next, <span class="c-depth3">(</span>keys <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">2654435769</span> <span class="c-number">3144134277</span><span class="c-depth3">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">4294967296</span><span class="c-depth2">)</span>
+  <span class="c-depth1">}</span>
+  <span class="c-depth1">(</span>result, _<span class="c-depth1">)</span> ← <span class="c-number">10</span> <span class="c-builtin">'</span><span class="c-builtin">round̲</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span>ctr, k<span class="c-depth1">)</span>
+  result
+<span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><a href="builtins.html#-5b-5dP_ANIC" class="c-builtin">⎕P̲ANIC</a> <span class="c-depth1">(</span><span class="c-string">&quot;Random Philox key requires two words&quot;</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<details class="expansion"><summary><code><a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><a href="builtins.html#-5b-5dP_ANIC" class="c-builtin">⎕P̲ANIC</a> <span class="c-depth1">(</span><span class="c-string">&quot;Random Philox counters require N by 4 words&quot;</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="work-libs-Random-src-Random.xtl.html#l.s_ampleKeys"><span class="c-libfunc">ˡs̲ampleKeys</span></a></div>
+</div>
+<div class="item" id="l.s_ampleKeys">
+<h3><a href="#l.s_ampleKeys"><span class="c-libfunc">ˡs̲ampleKeys</span></a> <span class="type">: Int -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L111">line 111</a></div>
+<div class="doc">
+<p>seed s_ampleKeys identities: scalar uint32 seed and N by 4 uint32
+[pixel,sample,interaction,dimension] to N exact Int words. Seed maps to
+Philox key [seed,0]; the result is counter output word 1.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲ampleKeys</span> ← <span class="c-depth0">{</span> seed identities →
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <span class="c-number">0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> seed ? @ <a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a> <span class="c-string">&quot;Random sampling seed must be scalar&quot;</span>
+  checked ← <a href="work-libs-Random-src-Random.xtl.html#h.u_int32" class="c-libfunc">ʰu̲int32</a> seed
+  <a href="builtins.html#f_irst" class="c-builtin">f̲irst₂</a> <span class="c-depth1">(</span>checked <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">0</span><span class="c-depth1">)</span> <a href="work-libs-Random-src-Random.xtl.html#l.p_hilox" class="c-libfunc">ˡp̲hilox</a> identities
+<span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><a href="builtins.html#-5b-5dP_ANIC" class="c-builtin">⎕P̲ANIC</a> <span class="c-depth1">(</span><span class="c-string">&quot;Random sampling seed must be scalar&quot;</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<div class="uses">Used in: <a href="work-libs-Random-src-Random.xtl.html#l.s_amples"><span class="c-libfunc">ˡs̲amples</span></a></div>
+</div>
+<div class="item" id="l.s_amples">
+<h3><a href="#l.s_amples"><span class="c-libfunc">ˡs̲amples</span></a> <span class="type">: Int -&gt; Int -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L120">line 120</a></div>
+<div class="doc">
+<p>seed s_amples identities: same counter identity, Float midpoints from
+the high 23 bits: (floor(word/512)+0.5)/8388608. Exactly representable
+in Float32 and Float64, strictly in (0,1), no dependence on effect order.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲amples</span> ← <span class="c-depth0">{</span> seed identities →
+  words ← seed <a href="work-libs-Random-src-Random.xtl.html#l.s_ampleKeys" class="c-libfunc">ˡs̲ampleKeys</a> identities
+  <span class="c-depth1">(</span><span class="c-depth2">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> words <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> <span class="c-number">512</span><span class="c-depth2">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">0.5</span><span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">8388608.0</span>
+<span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Init-src-Init.xtl.html#h.u_nit"><span class="c-libfunc">ʰu̲nit</span></a>, <a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html#u.i_nit"><span class="c-userfunc">ᵘi̲nit</span></a></div>
+</div>
+<div class="item" id="l.d_isk">
+<h3><a href="#l.d_isk"><span class="c-libfunc">ˡd̲isk</span></a> <span class="type">: Num a =&gt; a -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="work-libs-Random-src-Random.xtl.src.html#L127">line 127</a></div>
+<div class="doc">
+<p>d_isk square: N by 2 finite unit-square samples to N by 2 uniform-disk
+coordinates using radius sqrt(u), azimuth 2*pi*v; endpoints are valid.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡd̲isk</span> ← <span class="c-depth0">{</span> square →
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> square<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span><span class="c-depth1">)</span> <a href="builtins.html#m_atch" class="c-builtin">m̲atch</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> square ? @ <a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a> <span class="c-string">&quot;Random disk sampling requires N by 2 square samples&quot;</span>
+  a ← <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> square
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <span class="c-symbol">'</span><a href="builtins.html#-26" class="c-symbol">∧</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth1">(</span>a <a href="builtins.html#-3e-3d" class="c-symbol">≥</a> <span class="c-number">0.0</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> <span class="c-depth1">(</span>a <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <span class="c-number">1.0</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> <span class="c-depth1">(</span>a <a href="builtins.html#-2d" class="c-symbol">−</a> a<span class="c-depth1">)</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">0.0</span> ? @ <a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a> <span class="c-string">&quot;Random disk square samples must be finite in 0..1&quot;</span>
+  radius ← <a href="builtins.html#s_qrt" class="c-builtin">s̲qrt</a> <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect₂</a> a
+  angle ← <span class="c-depth1">(</span><span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#p_i" class="c-builtin">p̲i</a> @<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect₂</a> a
+  x ← radius <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#c_os" class="c-builtin">c̲os</a> angle
+  y ← radius <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#s_in" class="c-builtin">s̲in</a> angle
+  n ← <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> a
+  <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> x<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> y
+<span class="c-depth0">}</span></pre>
+<details class="expansion"><summary><code><a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><a href="builtins.html#-5b-5dP_ANIC" class="c-builtin">⎕P̲ANIC</a> <span class="c-depth1">(</span><span class="c-string">&quot;Random disk sampling requires N by 2 square samples&quot;</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+<details class="expansion"><summary><code><a href="std-System.xtlm.html#s.p_anic-3c" class="c-macro">p̲anic&lt;</a></code> expands to</summary><pre class="code"><span class="c-depth0">(</span><a href="builtins.html#-5b-5dP_ANIC" class="c-builtin">⎕P̲ANIC</a> <span class="c-depth1">(</span><span class="c-string">&quot;Random disk square samples must be finite in 0..1&quot;</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre></details>
+</div>
+</main>
+</body>
+</html>
