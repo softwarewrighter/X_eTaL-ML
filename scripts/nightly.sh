@@ -130,7 +130,9 @@ if (cd "$tree" && scripts/gate.sh --full) > "$log" 2>&1; then
 fi
 
 # Red: which demos and libraries failed, and the first commit that fails them.
-checks="$(grep '^FAIL' "$log" | head -5 | sed 's/^FAIL: //' | paste -sd ';' - | sed 's/;/; /g')"
+# (|| true: a failure with no FAIL: lines, a cargo test's or a setup
+# step's, must still be recorded, not end the script under set -e.)
+checks="$(grep '^FAIL' "$log" | head -5 | sed 's/^FAIL: //' | paste -sd ';' - | sed 's/;/; /g' || true)"
 [ -n "$checks" ] || checks="$(tail -3 "$log" | paste -sd ' ' -)"
 units_d=(); units_l=()
 while read -r name; do

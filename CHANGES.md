@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-11
 
+- 14:30 `fix` the nightly's failure filed and fixed (step 13): microscope's refused-macro test used swish, a Net word since step 8 (now prelu); nightly.sh records a failure with no FAIL: lines instead of stopping before work/nightly/RED
 - 13:22 `fix` scripts/xetal.sh and xetal-libraries.sh fetch the pinned commit by name when a plain fetch does not bring it: the nightly worktree's clones fetch from work/, which holds the pin only as a detached HEAD, so the nightly stopped at its first step after the last pin move
 - 12:24 `chore` agentrail complete step 12 (arena-sets)
 - 11:32 `demo` the arena gains four sets: two spirals (Wieland's 1988 benchmark, on the timeline with its source), a checkerboard, two moons and noisy labels (one training label in seven flipped); page tests pin their shapes and the flips

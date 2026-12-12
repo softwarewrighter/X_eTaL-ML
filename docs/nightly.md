@@ -16,3 +16,4 @@ user, 2026-12-11).
 
 | Date | Tested | First failing | Checks | From step | Fix step | Fixed in |
 | ---- | ------ | ------------- | ------ | --------- | -------- | -------- |
+| 2026-12-11 | a65509a | 4d6c5a1 (feat: Net's specs take leaky, elu, swish, ...) | shared/microscope tests/run.rs: a refused macro call used swish, now a Net word (filed by hand: nightly.sh had stopped before writing RED) | 8 (glu-family) | 13 (nightly-microscope) | the commit after a65509a, "fix: the nightly failure of 2026-12-11" |
