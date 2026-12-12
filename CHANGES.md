@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-11
 
+- 19:08 `chore` agentrail begin step 15 (norm-res); the nightly green at b36826c
 - 16:56 `chore` agentrail complete step 14 (gate-shells)
 - 16:56 `build` the cause of the 2026-12-11 nightly failure: a change to a library's source now runs the page shells' tests (shared/microscope, shared/lesson, which embed every library) in the fast and the affected gate (affected.py plans "shells"); replaying step 8's change with the old test fails the fast gate as it should; agentrail step 14 (gate-shells)
 - 16:34 `chore` agentrail complete step 13 (nightly-microscope)
