@@ -1,0 +1,1 @@
+Nightly failure fixed forward: microscope's refused-macro test used swish (a Net word since step 8), now prelu; nightly.sh records failures without FAIL: lines instead of stopping before RED; filed by hand in docs/nightly.md
