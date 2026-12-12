@@ -11,6 +11,10 @@ one line per thing the gate should test:
   lib NAME     a library whose own files changed, or that imports a
                changed one: its baselines, pinned types and expansions,
                its doc examples
+  shells       the shared page shells (shared/microscope, shared/lesson):
+               their tests, when a library's source changed, since both
+               embed every library and run it (in the fast plan too:
+               they take seconds)
   pages        the libraries' site (site/) and the pages of the demos
                above are built; the libs site runs in the browser
   timeline     the ML timeline (timeline/, and a demo's demo.toml or
@@ -26,7 +30,7 @@ plans nothing else.
 The fast plan (--fast, for `just gate` before a commit) is what can be
 checked in about two minutes: the demos and libraries whose own files
 changed (a demo's command-line baselines only, a library's baselines
-and doc examples), and "rust DIR" for each directory holding a changed
+and doc examples), "shells" when a library's source changed, and "rust DIR" for each directory holding a changed
 Rust workspace (its build and clippy, never deferred). What importers,
 pages, the browser and the tooling's self-tests would add is left to
 `just nightly` (scripts/nightly.sh), which runs the full gate after the
@@ -109,6 +113,8 @@ def plan(files, demo_names, lib_names, demo_imports, lib_imports):
         affected_libs |= more
     affected_demos = set(touched_demos) | {d for d in demo_names if demo_imports[d] & affected_libs}
     lines = [f"demo {d}" for d in sorted(affected_demos)] + [f"lib {l}" for l in sorted(affected_libs)]
+    if lib_source(files):
+        lines.append("shells")
     if affected_demos or affected_libs or site:
         lines.append("pages")
     if timeline:
@@ -117,6 +123,11 @@ def plan(files, demo_names, lib_names, demo_imports, lib_imports):
 
 
 RUST = (".rs", "Cargo.toml", "Cargo.lock", "build.rs", "Trunk.toml")
+
+
+def lib_source(files):
+    """Whether a library's source changed: what the page shells embed."""
+    return any(f.startswith("libs/") and "/src/" in f for f in files)
 
 
 def rust_dir(f):
@@ -133,7 +144,8 @@ def fast_plan(files, demo_names, lib_names):
     touched_demos = sorted({f.split("/")[1] for f in files if f.startswith("demos/") and f.count("/") >= 2} & set(demo_names))
     touched_libs = sorted({f.split("/")[1] for f in files if f.startswith("libs/") and f.count("/") >= 2} & set(lib_names))
     rust = sorted({d for d in map(rust_dir, files) if d})
-    return [f"demo {d}" for d in touched_demos] + [f"lib {l}" for l in touched_libs] + [f"rust {r}" for r in rust]
+    shells = ["shells"] if lib_source(files) else []
+    return [f"demo {d}" for d in touched_demos] + [f"lib {l}" for l in touched_libs] + shells + [f"rust {r}" for r in rust]
 
 
 def present():
@@ -152,9 +164,10 @@ def self_test():
         ([], []),
         (["README.md", "docs/plan.md", "CHANGES.md"], []),
         (["demos/diffusion/diffusion.xtl"], ["demo diffusion", "pages"]),
-        (["libs/Flow/src/Flow.xtlm", "libs/Flow/docs/README.md"], ["lib Flow", "pages"]),
-        (["libs/Conv/src/Conv.xtl"], ["demo cnn-digits", "demo diffusion", "lib Conv", "pages"]),
-        (["libs/NN/src/NN.xtl"], ["demo cnn-digits", "demo diffusion", "demo net-macro", "lib NN", "lib Net", "pages"]),
+        (["libs/Flow/src/Flow.xtlm", "libs/Flow/docs/README.md"], ["lib Flow", "shells", "pages"]),
+        (["libs/Flow/tests/run.xtl"], ["lib Flow", "pages"]),  # the shells embed src/ only
+        (["libs/Conv/src/Conv.xtl"], ["demo cnn-digits", "demo diffusion", "lib Conv", "shells", "pages"]),
+        (["libs/NN/src/NN.xtl"], ["demo cnn-digits", "demo diffusion", "demo net-macro", "lib NN", "lib Net", "shells", "pages"]),
         (["site/src/lib.rs"], ["pages"]),
         (["shared/microscope/src/run.rs"], ["all"]),
         (["shared/microscope/microscope.css", "site/style.css"], ["pages"]),
@@ -171,7 +184,8 @@ def self_test():
             sys.exit(f"affected: self-test failed for {files}: planned {got}, expected {want}")
     fast_cases = [
         (["README.md", "docs/plan.md"], []),
-        (["libs/NN/src/NN.xtl"], ["lib NN"]),  # its importers wait for the nightly run
+        (["libs/NN/src/NN.xtl"], ["lib NN", "shells"]),  # its importers wait for the nightly run; the shells do not
+        (["libs/Net/tests/sgd.xtl"], ["lib Net"]),
         (["demos/diffusion/diffusion.xtl", "demos/diffusion/web/src/app.rs"], ["demo diffusion", "rust demos/diffusion"]),
         (["shared/microscope/src/run.rs", "scripts/gate.sh"], ["rust shared/microscope"]),
         (["site/Cargo.toml", "timeline/crates/ml-timeline-web/src/lib.rs"], ["rust site", "rust timeline"]),

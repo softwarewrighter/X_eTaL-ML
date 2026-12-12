@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-11
 
+- 16:56 `build` the cause of the 2026-12-11 nightly failure: a change to a library's source now runs the page shells' tests (shared/microscope, shared/lesson, which embed every library) in the fast and the affected gate (affected.py plans "shells"); replaying step 8's change with the old test fails the fast gate as it should; agentrail step 14 (gate-shells)
 - 16:34 `chore` agentrail complete step 13 (nightly-microscope)
 - 14:30 `fix` the nightly's failure filed and fixed (step 13): microscope's refused-macro test used swish, a Net word since step 8 (now prelu); nightly.sh records a failure with no FAIL: lines instead of stopping before work/nightly/RED
 - 13:22 `fix` scripts/xetal.sh and xetal-libraries.sh fetch the pinned commit by name when a plain fetch does not bring it: the nightly worktree's clones fetch from work/, which holds the pin only as a detached HEAD, so the nightly stopped at its first step after the last pin move

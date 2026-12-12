@@ -7,7 +7,8 @@
 #                            chains, the examples, markdown), the build and clippy of every Rust
 #                            workspace changed (never deferred), the
 #                            libraries changed (their baselines and doc
-#                            examples) and the demos changed (their
+#                            examples, and the page shells' tests, which
+#                            embed every library) and the demos changed (their
 #                            command-line baselines, the long programs
 #                            left). scripts/affected.py --fast plans it.
 #                            It ends by naming what it left to the nightly
@@ -83,6 +84,19 @@ finish() {
   echo "gate: ok"
 }
 
+# The shared page shells (shared/microscope, and shared/lesson on it):
+# both embed every library and run its programs and macros, so a
+# library's change is tested through them too (planned as "shells").
+shells() {
+  local s
+  for s in microscope lesson; do
+    step "shared/$s"
+    (cd "$root/shared/$s" && cargo test -q >/dev/null 2>&1 && cargo check -q --target wasm32-unknown-unknown) \
+      || { (cd "$root/shared/$s" && cargo test -q); echo "FAIL: shared/$s"; exit 1; }
+    echo "ok: shared/$s"
+  done
+}
+
 if [ "$mode" = fast ]; then
   "$root/scripts/py" "$root/scripts/affected.py" --self-test
   fplan="$("$root/scripts/py" "$root/scripts/affected.py" --fast)"
@@ -110,6 +124,7 @@ if [ "$mode" = fast ]; then
     step "their doc examples"
     "$root/scripts/doc-test.sh" "${libs[@]}"
   fi
+  grep -qx shells <<< "$fplan" && shells
   step "the nightly run's self-test"
   "$root/scripts/nightly.sh" --self-test
   cheap
@@ -149,17 +164,9 @@ if [ "$mode" = full ]; then
   "$root/scripts/selftest-demos.sh"
   step "the library tooling's self-test"
   "$root/scripts/selftest-libs.sh"
-  # The shared shell of the demo pages (shared/microscope).
-  step "shared/microscope"
-  (cd "$root/shared/microscope" && cargo test -q >/dev/null 2>&1 && cargo check -q --target wasm32-unknown-unknown) \
-    || { (cd "$root/shared/microscope" && cargo test -q); echo "FAIL: shared/microscope"; exit 1; }
-  echo "ok: shared/microscope"
-  # The teaching shell on it (shared/lesson), built for this repository.
-  step "shared/lesson"
-  (cd "$root/shared/lesson" && cargo test -q >/dev/null 2>&1 && cargo check -q --target wasm32-unknown-unknown) \
-    || { (cd "$root/shared/lesson" && cargo test -q); echo "FAIL: shared/lesson"; exit 1; }
-  echo "ok: shared/lesson"
+  shells
 fi
+[ "$mode" = affected ] && grep -qx shells <<< "$plan" && shells
 if [ $pages = 1 ]; then
   # The libraries' site (site/): every library demo runs as its baseline recorded.
   step "the libraries' site"
