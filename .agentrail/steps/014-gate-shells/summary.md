@@ -1,0 +1,1 @@
+The cause of the nightly failure fixed: a library's source change plans 'shells' (shared/microscope and shared/lesson tests) in the fast and affected gates; self-test cases; proven by replaying step 8's change against the old test (the fast gate fails at shared/microscope)
