@@ -39,6 +39,9 @@ h:a_ct? := { w -> '| r_/ '{ a -> (h:b_ase w) m_atch d_isclose a } e_ach h:w_ords
 actWords := "relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish softmax logSoftmax"
 ## The gate words: a size followed by one is a gated layer.
 gateWords := "swiglu geglu reglu glu bilinear"
+## The words that follow a layer's activation or gate: a norm of its
+## output (rms, ln) and a residual connection around it (res).
+modWords := "rms ln res"
 ## Whether the text w names a gate.
 h:g_ate? := { w -> '| r_/ '{ a -> (h:b_ase w) m_atch d_isclose a } e_ach h:w_ords gateWords }
 ## The words that take a parameter after a colon, leaky:0.2: leaky
@@ -46,6 +49,7 @@ h:g_ate? := { w -> '| r_/ '{ a -> (h:b_ase w) m_atch d_isclose a } e_ach h:w_ord
 ## swish:b in place of silu).
 paramWords := "leaky elu swish swiglu"
 ## Whether the text w has a parameter, leaky:0.2.
+h:m_od? := { w -> '| r_/ '{ a -> w m_atch d_isclose a } e_ach h:w_ords modWords }
 h:c_olon? := { w -> '| r_/ w m_ember? ":" }
 ## The word w without its parameter: leaky:0.2 -> leaky.
 h:b_ase := { w -> n_ot h:c_olon? w ? w; ((f_irst w_here w m_ember? ":") - 1) t_ake w }
@@ -103,13 +107,57 @@ specShape := "a spec is sizes and activations, the input's size first: \"784 128
 h:w_rong := { ws ->
   2 > t_ally ws ? specShape
   n_ot h:s_ize? d_isclose f_irst ws ? specShape
-  bad := '{ w -> n_ot (h:s_ize? d_isclose w) | (h:a_ct? d_isclose w) | h:g_ate? d_isclose w } e_ach ws
-  0 < '+ r_/ 0 + bad ? "not a size, an activation (" c_at actWords c_at ") or a gate (" c_at gateWords c_at "): " c_at d_isclose f_irst (w_here bad) s_elect ws
+  bad := '{ w -> n_ot (h:s_ize? d_isclose w) | (h:a_ct? d_isclose w) | (h:g_ate? d_isclose w) | h:m_od? d_isclose w } e_ach ws
+  0 < '+ r_/ 0 + bad ? "not a size, an activation (" c_at actWords c_at "), a gate (" c_at gateWords c_at ") or a norm or residual (" c_at modWords c_at "): " c_at d_isclose f_irst (w_here bad) s_elect ws
+  0 < t_ally h:m_odWrong ws ? h:m_odWrong ws
   badp := '{ w -> (h:c_olon? d_isclose w) & n_ot (h:p_aramed? d_isclose w) & h:n_um? h:p_aram d_isclose w } e_ach ws
   0 < '+ r_/ 0 + badp ? "a parameter is one number after a colon, and only " c_at paramWords c_at " take one: " c_at d_isclose f_irst (w_here badp) s_elect ws
   gate := '{ w -> h:g_ate? d_isclose w } e_ach ws
   prev := 0 c_at -1 d_rop '{ w -> h:s_ize? d_isclose w } e_ach ws
   0 < '+ r_/ 0 + gate & (n_ot prev) | (r_ange t_ally ws) = 2 ? "a gate (" c_at gateWords c_at ") comes right after a layer's size: " c_at d_isclose f_irst (w_here gate & (n_ot prev) | (r_ange t_ally ws) = 2) s_elect ws
+  ""
+}
+
+### Norms and residual connections (private)
+
+## The words after layer l's size up to the next size, boxed: its
+## activation or gate, then its norm and res words.
+h:s_eg := { ws l ->
+  size := '{ w -> h:s_ize? d_isclose w } e_ach ws
+  at := 1 d_rop w_here size
+  ends := (1 d_rop at) c_at 1 + t_ally ws
+  a := l s_elect at
+  (a + r_ange 0 m_ax ((l s_elect ends) - a) - 1) s_elect ws
+}
+## Layer l's norm word, "rms" or "ln", or "".
+h:n_orm := { ws l ->
+  seg := ws h:s_eg l
+  0 < '+ r_/ 0 + '{ w -> (d_isclose w) m_atch "rms" } e_ach seg ? "rms"
+  0 < '+ r_/ 0 + '{ w -> (d_isclose w) m_atch "ln" } e_ach seg ? "ln"
+  ""
+}
+## Whether layer l has a residual connection (res).
+h:r_es? := { ws l -> 0 < '+ r_/ 0 + '{ w -> (d_isclose w) m_atch "res" } e_ach ws h:s_eg l }
+## Whether the spec's words ws use a norm or res anywhere (a spec
+## without them is written exactly as before).
+h:m_odded? := { ws -> 0 < '+ r_/ 0 + '{ w -> h:m_od? d_isclose w } e_ach ws }
+## What is wrong with where the spec's norm and res words are, or "".
+h:m_odWrong := { ws ->
+  n_ot h:m_odded? ws ? ""
+  mod := '{ w -> h:m_od? d_isclose w } e_ach ws
+  size := '{ w -> h:s_ize? d_isclose w } e_ach ws
+  prev := 1 c_at -1 d_rop size
+  first := mod & prev
+  0 < '+ r_/ 0 + first ? "a norm or res (" c_at modWords c_at ") comes after a layer's activation or gate: " c_at d_isclose f_irst (w_here first) s_elect ws
+  L := t_ally 1 d_rop w_here size
+  sizes := h:s_izes ws
+  segs := '{ l -> ws h:s_eg l } m_ap r_ange L
+  twice := '{ l -> (0 < t_ally ws h:n_orm l) & 1 < '+ r_/ 0 + '{ w -> ((d_isclose w) m_atch "rms") | (d_isclose w) m_atch "ln" } e_ach ws h:s_eg l } e_ach r_ange L
+  0 < '+ r_/ 0 + twice ? "one norm (rms or ln) a layer, at layer " c_at f_ormat f_irst w_here twice
+  last := L s_elect segs
+  0 < '+ r_/ 0 + '{ w -> h:m_od? d_isclose w } e_ach d_isclose last ? "the last layer takes no norm or res: its output is the network's"
+  wide := '{ l -> (ws h:r_es? l) & (l s_elect sizes) != (l + 1) s_elect sizes } e_ach r_ange L
+  0 < '+ r_/ 0 + wide ? "res adds a layer's input to its output, so they must be as wide: layer " c_at (f_ormat f_irst w_here wide) c_at " goes from " c_at (f_ormat (f_irst w_here wide) s_elect sizes) c_at " to " c_at f_ormat (1 + f_irst w_here wide) s_elect sizes
   ""
 }
 
@@ -160,6 +208,7 @@ h:g_ateFn := { w (W, V) ->
 ## X_eTaL MC30): a name the macro writes stays as written, so a caller's
 ## weight named x would otherwise be captured by the parameter.
 h:f_unction := { ws ns ->
+  h:m_odded? ws ? ws h:f_unctionMod ns
   x := []G_ENSYM "x"
   size := '{ w -> h:s_ize? d_isclose w } e_ach ws
   k := '+ s_\ 0 + size
@@ -180,6 +229,21 @@ h:f_unction := { ws ns ->
     ")" c_at d
   } m_ap 1 d_rop r_ange t_ally ws
   "{ " c_at x c_at " -> " c_at (h:j_oin r_ev pre) c_at x c_at (h:j_oin post) c_at " }"
+}
+## The forward function for a spec with norms or res: a lambda of
+## statements, the forward pass as backpropagation writes it (fresh
+## names for its input and every layer's values), the last layer's
+## output its value.
+h:f_unctionMod := { ws ns ->
+  L := t_ally h:a_cts ws
+  r := r_ange L
+  An := "A" h:n_ames -1 + r_ange 1 + L
+  (Zn, Un, Qn, _, _) := h:g_ateNames ws
+  Pn := "P" h:n_ames r
+  Rn := "R" h:n_ames r
+  Cn := "C" h:n_ames r
+  Nn := "N" h:n_ames r
+  "{ " c_at (An h:n_th 1) c_at " ->\n" c_at ((ns, An, Zn, Un, Qn, Pn, Rn, Cn, Nn) h:f_wdLines ws) c_at "  " c_at (An h:n_th L + 1) c_at "\n}"
 }
 ## What is wrong with the weight names ns for the spec's words ws, or "".
 h:c_ount := { ws ns ->
@@ -299,6 +363,79 @@ h:g_radLine := { (G, A, D) ->
   "  " c_at G c_at " := (o_\\ " c_at A c_at " c_at_2 ((t_ally " c_at A c_at ") c_at 1) r_eshape 1.0) '+ '* i_nner " c_at D c_at "\n"
 }
 
+## Each row of P's per-row values v spread across P's columns (text).
+h:s_pread := { v P -> "((" c_at v c_at ") 'l_eft t_able o_ffsets 2 s_elect s_hape " c_at P c_at ")" }
+## The lines of layer l's forward pass when the spec uses norms or res:
+## its output before the norm under P, then the norm (R the rows' RMS
+## or standard deviation, C the centered rows for ln, N the normed
+## output), then the output A, plus the input when res. pre is the
+## text of P: the activation of the dense layer, or a gate's Q * U.
+h:m_odFwd := { (ws, l, pre) (A0, A1, P, R, C, N) ->
+  nm := ws h:n_orm l
+  cols := "f_loat 2 s_elect s_hape " c_at P
+  rms := "  " c_at R c_at " := (0.00001 + ('+ r_/_2 " c_at P c_at " * " c_at P c_at ") / " c_at cols c_at ") ^ 0.5\n  " c_at N c_at " := " c_at P c_at " / " c_at (R h:s_pread P) c_at "\n"
+  ln := "  " c_at C c_at " := " c_at P c_at " - " c_at (("('+ r_/_2 " c_at P c_at ") / " c_at cols) h:s_pread P) c_at "\n  " c_at R c_at " := (0.00001 + ('+ r_/_2 " c_at C c_at " * " c_at C c_at ") / " c_at cols c_at ") ^ 0.5\n  " c_at N c_at " := " c_at C c_at " / " c_at (R h:s_pread P) c_at "\n"
+  norm := (nm m_atch "rms") h:p_ickText (rms, (nm m_atch "ln") h:p_ickText (ln, ""))
+  out := (0 < t_ally nm) h:p_ickText (N, P)
+  sum := (ws h:r_es? l) h:p_ickText (out c_at " + " c_at A0, out)
+  "  " c_at P c_at " := " c_at pre c_at "\n" c_at norm c_at "  " c_at A1 c_at " := " c_at sum c_at "\n"
+}
+## The error at layer l's P from O, the error at its output: through
+## the norm (the rows' gradient: rms (O - N mean(O N)) / R, ln also
+## less mean(O)), or O itself without one.
+h:m_odBack := { (ws, l) (P, R, N, O) ->
+  nm := ws h:n_orm l
+  cols := "f_loat 2 s_elect s_hape " c_at P
+  on := (("('+ r_/_2 " c_at O c_at " * " c_at N c_at ") / " c_at cols) h:s_pread P)
+  mo := (("('+ r_/_2 " c_at O c_at ") / " c_at cols) h:s_pread P)
+  nm m_atch "rms" ? "(" c_at O c_at " - " c_at N c_at " * " c_at on c_at ") / " c_at R h:s_pread P
+  nm m_atch "ln" ? "((" c_at O c_at " - " c_at mo c_at ") - " c_at N c_at " * " c_at on c_at ") / " c_at R h:s_pread P
+  O
+}
+
+## A gated layer l's x W, x V and gate lines (Z, U, Q), before its output.
+h:g_atePre := { (Wn, An, Zn, Un, Qn, wp, acts) l ->
+  W := Wn h:n_th l s_elect wp
+  "  " c_at (Zn h:n_th l) c_at " := " c_at (An h:n_th l) c_at " nn:d_ense " c_at W c_at "\n  " c_at (Un h:n_th l) c_at " := " c_at (An h:n_th l) c_at " nn:d_ense " c_at (Wn h:n_th 1 + l s_elect wp) c_at "\n  " c_at (Qn h:n_th l) c_at " := " c_at (h:a_ct h:g_ateAct d_isclose l s_elect acts) c_at " " c_at (Zn h:n_th l) c_at "\n"
+}
+## With norms or res (On not empty): the line binding layer l's
+## output error O (the next layer's error back through it, plus the
+## next layer's O when that one has res); else "".
+h:o_Line := { (ws, On, into0) l ->
+  0 = t_ally On ? ""
+  more := (ws h:r_es? l + 1) h:p_ickText (" + " c_at On h:n_th l + 1, "")
+  "  " c_at (On h:n_th l) c_at " := (" c_at into0 c_at ")" c_at more c_at "\n"
+}
+## The error at layer l's P (through its norm), or into0 without norms or res.
+h:i_nto := { (ws, Pn, Rn, Nn, On, into0) l ->
+  0 = t_ally On ? into0
+  (ws, l) h:m_odBack (Pn h:n_th l, Rn h:n_th l, Nn h:n_th l, On h:n_th l)
+}
+## The name an activation's slope is taken at: P with norms or res, else the output.
+h:a_Out := { (Pn, An) l ->
+  0 = t_ally Pn ? An h:n_th l + 1
+  Pn h:n_th l
+}
+## The lines of the spec's forward pass from An's first name (the
+## inputs) through each layer, binding each layer's output under An;
+## a gated layer's x W, x V and gate under Zn, Un, Qn; with norms or
+## res, each layer's P, R, C, N (h:m_odFwd). Wn: the weight arrays.
+h:f_wdLines := { (Wn, An, Zn, Un, Qn, Pn, Rn, Cn, Nn) ws ->
+  acts := h:a_cts ws
+  g := h:g_ated ws
+  wp := h:w_pos g
+  mdb := h:m_odded? ws
+  md := 0 + mdb
+  r := r_ange t_ally acts
+  h:j_oin '{ l ->
+    W := Wn h:n_th l s_elect wp
+    0 < md * l s_elect g ? ((Wn, An, Zn, Un, Qn, wp, acts) h:g_atePre l) c_at (ws, l, (Qn h:n_th l) c_at " * " c_at Un h:n_th l) h:m_odFwd (An h:n_th l, An h:n_th l + 1, Pn h:n_th l, Rn h:n_th l, Cn h:n_th l, Nn h:n_th l)
+    mdb ? (ws, l, (h:a_ctFn d_isclose l s_elect acts) c_at (An h:n_th l) c_at " nn:d_ense " c_at W) h:m_odFwd (An h:n_th l, An h:n_th l + 1, Pn h:n_th l, Rn h:n_th l, Cn h:n_th l, Nn h:n_th l)
+    l s_elect g ? "  " c_at (Zn h:n_th l) c_at " := " c_at (An h:n_th l) c_at " nn:d_ense " c_at W c_at "\n  " c_at (Un h:n_th l) c_at " := " c_at (An h:n_th l) c_at " nn:d_ense " c_at (Wn h:n_th 1 + l s_elect wp) c_at "\n  " c_at (Qn h:n_th l) c_at " := " c_at (h:a_ct h:g_ateAct d_isclose l s_elect acts) c_at " " c_at (Zn h:n_th l) c_at "\n  " c_at (An h:n_th l + 1) c_at " := " c_at (Qn h:n_th l) c_at " * " c_at (Un h:n_th l) c_at "\n"
+    "  " c_at (An h:n_th l + 1) c_at " := " c_at (h:a_ctFn d_isclose l s_elect acts) c_at (An h:n_th l) c_at " nn:d_ense " c_at W c_at "\n"
+  } m_ap r
+}
+
 ## The lines that run the spec's network forward from the inputs (the
 ## weights bound by the caller under the names Wn, one per weight
 ## array) and back from the targets, and bind each array's gradient
@@ -316,16 +453,23 @@ h:b_ackprop := { (Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) (ws, xy) ->
   isV := 0 c_at 0 + (1 d_rop lay) = -1 d_rop lay
   L := t_ally acts
   r := r_ange L
-  fwd := h:j_oin '{ l ->
-    W := Wn h:n_th l s_elect wp
-    l s_elect g ? "  " c_at (Zn h:n_th l) c_at " := " c_at (An h:n_th l) c_at " nn:d_ense " c_at W c_at "\n  " c_at (Un h:n_th l) c_at " := " c_at (An h:n_th l) c_at " nn:d_ense " c_at (Wn h:n_th 1 + l s_elect wp) c_at "\n  " c_at (Qn h:n_th l) c_at " := " c_at (h:a_ct h:g_ateAct d_isclose l s_elect acts) c_at " " c_at (Zn h:n_th l) c_at "\n  " c_at (An h:n_th l + 1) c_at " := " c_at (Qn h:n_th l) c_at " * " c_at (Un h:n_th l) c_at "\n"
-    "  " c_at (An h:n_th l + 1) c_at " := " c_at (h:a_ctFn d_isclose l s_elect acts) c_at (An h:n_th l) c_at " nn:d_ense " c_at W c_at "\n"
-  } m_ap r
+  mdb := h:m_odded? ws
+  md := 0 + mdb
+  mr := (md * L) t_ake r
+  Pn := "P" h:n_ames mr
+  Rn := "R" h:n_ames mr
+  Cn := "C" h:n_ames mr
+  Nn := "N" h:n_ames mr
+  On := "O" h:n_ames mr
+  fwd := (Wn, An, Zn, Un, Qn, Pn, Rn, Cn, Nn) h:f_wdLines ws
   dL := "  " c_at (Dn h:n_th L) c_at " := (" c_at (An h:n_th L + 1) c_at " - " c_at y c_at ") / f_loat t_ally " c_at x c_at "\n"
   back := h:j_oin '{ l ->
-    into := (Dn, Wn, En, wp, g) h:b_ackInto l + 1
-    l s_elect g ? "  " c_at (Hn h:n_th l) c_at " := " c_at into c_at "\n  " c_at (Dn h:n_th l) c_at " := " c_at (Hn h:n_th l) c_at " * " c_at (Un h:n_th l) c_at ((h:g_ateAct d_isclose l s_elect acts) h:g_ateSlope Zn h:n_th l) c_at "\n  " c_at (En h:n_th l) c_at " := " c_at (Hn h:n_th l) c_at " * " c_at (Qn h:n_th l) c_at "\n"
-    "  " c_at (Dn h:n_th l) c_at " := (" c_at into c_at ")" c_at ((d_isclose l s_elect acts) h:s_lope (An h:n_th l + 1, (An h:n_th l) c_at " nn:d_ense " c_at Wn h:n_th l s_elect wp)) c_at "\n"
+    into0 := (Dn, Wn, En, wp, g) h:b_ackInto l + 1
+    pre := (ws, On, into0) h:o_Line l
+    into := (ws, Pn, Rn, Nn, On, into0) h:i_nto l
+    aout := (Pn, An) h:a_Out l
+    l s_elect g ? pre c_at "  " c_at (Hn h:n_th l) c_at " := " c_at into c_at "\n  " c_at (Dn h:n_th l) c_at " := " c_at (Hn h:n_th l) c_at " * " c_at (Un h:n_th l) c_at ((h:g_ateAct d_isclose l s_elect acts) h:g_ateSlope Zn h:n_th l) c_at "\n  " c_at (En h:n_th l) c_at " := " c_at (Hn h:n_th l) c_at " * " c_at (Qn h:n_th l) c_at "\n"
+    pre c_at "  " c_at (Dn h:n_th l) c_at " := (" c_at into c_at ")" c_at ((d_isclose l s_elect acts) h:s_lope (aout, (An h:n_th l) c_at " nn:d_ense " c_at Wn h:n_th l s_elect wp)) c_at "\n"
   } m_ap r_ev -1 d_rop r
   grads := h:j_oin '{ j ->
     l := j s_elect lay

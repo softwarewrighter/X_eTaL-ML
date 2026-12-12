@@ -1,0 +1,6 @@
+ok: relu ln, then tanh rms res, as Norm by hand
+ok: A: every gradient against central differences
+ok: B (gated, both norms, res): every gradient against central differences
+ok: C (res twice): every gradient against central differences
+ok: 200 AdamW steps through norms and res lower the loss by half
+5 checks, all passed

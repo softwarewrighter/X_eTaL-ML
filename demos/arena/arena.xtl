@@ -1,8 +1,9 @@
 #!/usr/bin/env xetal
 ## The arena: two contestants, each a network and a way of training it
 ## (an optimizer, an activation, a learning rate), race on the same toy
-## set from weights drawn from the same seed. Here "BERT era" (AdamW and
-## GELU) meets "LLaMA style" (AdamW and SwiGLU) on three spiral arms,
+## set from weights drawn from the same seed. Here "BERT era" (AdamW,
+## GELU, LayerNorm) meets "LLaMA style" (AdamW, SwiGLU, RMSNorm), both
+## with a residual connection, on three spiral arms,
 ## 200 steps each; the page races any two, live. Run with "just run
 ## arena".
 
@@ -83,24 +84,24 @@ seed := 1
 wd := 0.01
 # -- end of the head
 
-## Contestant A: BERT era, AdamW and gelu.
+## Contestant A: BERT era, AdamW and gelu, LayerNorm, res.
 lrA := 0.01
 a1 := (seed, 1) in:h_e (2, 16)
 a2 := (seed, 2) in:h_e (16, 16)
 a3 := (seed, 3) in:x_avier (16, 3)
-"u:a_step X Y lrA adamw wd" net:t_rain< "2 16 gelu 16 gelu 3 softmax"
-u:a_net := { (p1, p2, p3) Z -> ("2 16 gelu 16 gelu 3 softmax" net:n_etwork< "p1 p2 p3") Z }
+"u:a_step X Y lrA adamw wd" net:t_rain< "2 16 gelu ln 16 gelu ln res 3 softmax"
+u:a_net := { (p1, p2, p3) Z -> ("2 16 gelu ln 16 gelu ln res 3 softmax" net:n_etwork< "p1 p2 p3") Z }
 # -- end of contestant A
 
-## Contestant B: LLaMA style, AdamW and swiglu.
+## Contestant B: LLaMA style, AdamW and swiglu, RMSNorm, res.
 lrB := 0.01
 b1 := (seed, 1) in:h_e (2, 16)
 bv1 := (seed, 11) in:h_e (2, 16)
 b2 := (seed, 2) in:h_e (16, 16)
 bv2 := (seed, 12) in:h_e (16, 16)
 b3 := (seed, 3) in:x_avier (16, 3)
-"u:b_step X Y lrB adamw wd" net:t_rain< "2 16 swiglu 16 swiglu 3 softmax"
-u:b_net := { (p1, p2, p3, p4, p5) Z -> ("2 16 swiglu 16 swiglu 3 softmax" net:n_etwork< "p1 p2 p3 p4 p5") Z }
+"u:b_step X Y lrB adamw wd" net:t_rain< "2 16 swiglu rms 16 swiglu rms res 3 softmax"
+u:b_net := { (p1, p2, p3, p4, p5) Z -> ("2 16 swiglu rms 16 swiglu rms res 3 softmax" net:n_etwork< "p1 p2 p3 p4 p5") Z }
 # -- end of contestant B
 
 ## 200 steps each; then each one's training loss, its share of the

@@ -1,0 +1,283 @@
+#!/usr/bin/env xetal
+# Net: norms (rms, ln) and residual connections (res) after a layer's
+# activation or gate: the forward pass against Norm's functions by hand,
+# every weight array's written gradient against central differences
+# (to 1e-7, as tests/gradients.xtl) for three mixes, and a network trained; checked with Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"nm:" u_se< "Norm"
+"k:" u_se< "Check"
+X := 5 2 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4 -1.2 0.8
+Y := 2 nn:o_neHot 1 2 2 1 1
+w1 := 3 3 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0
+w2 := 4 3 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35 -0.2 0.4 0.7 -0.6 0.15
+v2 := 4 3 r_eshape -0.4 0.2 0.6 0.3 -0.1 0.5 -0.7 0.25 0.1 0.45 -0.3 0.2
+w3 := 4 2 r_eshape 0.2 -0.6 0.9 -0.1 0.4 0.3 -0.5 0.25
+h := 0.000001
+one := 3 r_eshape 1.0
+zero := 3 r_eshape 0.0
+### The forward pass: ln is Norm's standard rows, rms Norm's RMS with gain 1
+u:f_a := ({ g1:A0 ->
+  g5:P1 := act:r_elu g1:A0 nn:d_ense w1
+  g11:C1 := g5:P1 - ((('+ r_/_2 g5:P1) / f_loat 2 s_elect s_hape g5:P1) 'l_eft
+    t_able o_ffsets 2 s_elect s_hape g5:P1)
+  g8:R1 := (0.00001 + ('+ r_/_2 g11:C1 * g11:C1) / f_loat 2 s_elect s_hape g5:P1) ^ 0.5
+  g14:N1 := g11:C1 / ((g8:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g5:P1)
+  g2:A1 := g14:N1
+  g6:P2 := act:t_anh g2:A1 nn:d_ense w2
+  g9:R2 := (0.00001 + ('+ r_/_2 g6:P2 * g6:P2) / f_loat 2 s_elect s_hape g6:P2) ^ 0.5
+  g15:N2 := g6:P2 / ((g9:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g6:P2)
+  g3:A2 := g15:N2 + g2:A1
+  g7:P3 := nn:s_oftmax g3:A2 nn:d_ense w3
+  g4:A3 := g7:P3
+  g4:A3
+})
+a1 := nm:s_tandard act:r_elu X nn:d_ense w1
+a2 := (one nm:r_ms act:t_anh a1 nn:d_ense w2) + a1
+c1 := "relu ln, then tanh rms res, as Norm by hand" k:t_est (r_avel u:f_a X) k:n_ear r_avel nn:s_oftmax a2 nn:d_ense w3
+### Spec A: ln, then rms with res
+u:l_a := { (a, b, c) -> Y nn:c_rossEntropy (({ g17:A0 ->
+  g21:P1 := act:r_elu g17:A0 nn:d_ense a
+  g27:C1 := g21:P1 - ((('+ r_/_2 g21:P1) / f_loat 2 s_elect s_hape g21:P1) 'l_eft
+    t_able o_ffsets 2 s_elect s_hape g21:P1)
+  g24:R1 := (0.00001 + ('+ r_/_2 g27:C1 * g27:C1) / f_loat 2 s_elect s_hape g21:P1) ^ 0.5
+  g30:N1 := g27:C1 / ((g24:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g21:P1)
+  g18:A1 := g30:N1
+  g22:P2 := act:t_anh g18:A1 nn:d_ense b
+  g25:R2 := (0.00001 + ('+ r_/_2 g22:P2 * g22:P2) / f_loat 2 s_elect s_hape g22:P2) ^ 0.5
+  g31:N2 := g22:P2 / ((g25:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g22:P2)
+  g19:A2 := g31:N2 + g18:A1
+  g23:P3 := nn:s_oftmax g19:A2 nn:d_ense c
+  g20:A3 := g23:P3
+  g20:A3
+})) X }
+u:g_a := { (g33:W1, g34:W2, g35:W3) ->
+  g36:A0 := X
+  g46:P1 := act:r_elu g36:A0 nn:d_ense g33:W1
+  g52:C1 := g46:P1 - ((('+ r_/_2 g46:P1) / f_loat 2 s_elect s_hape g46:P1) 'l_eft
+    t_able o_ffsets 2 s_elect s_hape g46:P1)
+  g49:R1 := (0.00001 + ('+ r_/_2 g52:C1 * g52:C1) / f_loat 2 s_elect s_hape g46:P1) ^ 0.5
+  g55:N1 := g52:C1 / ((g49:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g46:P1)
+  g37:A1 := g55:N1
+  g47:P2 := act:t_anh g37:A1 nn:d_ense g34:W2
+  g50:R2 := (0.00001 + ('+ r_/_2 g47:P2 * g47:P2) / f_loat 2 s_elect s_hape g47:P2) ^ 0.5
+  g56:N2 := g47:P2 / ((g50:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g47:P2)
+  g38:A2 := g56:N2 + g37:A1
+  g48:P3 := nn:s_oftmax g38:A2 nn:d_ense g35:W3
+  g39:A3 := g48:P3
+  g42:D3 := (g39:A3 - Y) / f_loat t_ally X
+  g59:O2 := (g42:D3 '+ '* i_nner o_\ -1 d_rop g35:W3)
+  g41:D2 := ((g59:O2 - g56:N2 * ((('+ r_/_2 g59:O2 * g56:N2) / f_loat 2 s_elect s_hape g47:P2)
+        'l_eft t_able o_ffsets 2 s_elect s_hape g47:P2)) / ((g50:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g47:P2)) * 1.0 - g47:P2 * g47:P2
+  g58:O1 := (g41:D2 '+ '* i_nner o_\ -1 d_rop g34:W2) + g59:O2
+  g40:D1 := (((g58:O1 - ((('+ r_/_2 g58:O1) / f_loat 2 s_elect s_hape g46:P1) 'l_eft
+          t_able o_ffsets 2 s_elect s_hape g46:P1)) - g55:N1 * ((('+ r_/_2 g58:O1 * g55:N1) / f_loat 2 s_elect s_hape g46:P1)
+        'l_eft t_able o_ffsets 2 s_elect s_hape g46:P1)) / ((g49:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g46:P1)) * f_loat g46:P1 > 0.0
+  g43:G1 := (o_\ g36:A0 c_at_2 ((t_ally g36:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g40:D1
+  g44:G2 := (o_\ g37:A1 c_at_2 ((t_ally g37:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g41:D2
+  g45:G3 := (o_\ g38:A2 c_at_2 ((t_ally g38:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g42:D3
+  (g43:G1, g44:G2, g45:G3)
+}
+(A1, A2, A3) := u:g_a (w1, w2, w3)
+u:u_nit := { (i, n) -> h * f_loat i = r_ange n }
+u:a_w := { i -> E := 3 3 r_eshape u:u_nit (i, 9)
+  ((u:l_a (w1 + E, w2, w3)) - u:l_a (w1 - E, w2, w3)) / 2.0 * h }
+u:a_x := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_a (w1, w2 + E, w3)) - u:l_a (w1, w2 - E, w3)) / 2.0 * h }
+u:a_y := { i -> E := 4 2 r_eshape u:u_nit (i, 8)
+  ((u:l_a (w1, w2, w3 + E)) - u:l_a (w1, w2, w3 - E)) / 2.0 * h }
+c2 := "A: every gradient against central differences" k:t_est k:t_rue 0.0000001 > 'm_ax r_/ a_bs ((r_avel A1) c_at (r_avel A2) c_at r_avel A3) - ('u:a_w e_ach r_ange 9) c_at ('u:a_x e_ach r_ange 12) c_at 'u:a_y e_ach r_ange 8
+### Spec B: gelu rms, then a SwiGLU layer with ln and res
+u:l_b := { (a, b, c, d) -> Y nn:c_rossEntropy (({ g61:A0 ->
+  g80:P1 := act:g_elu g61:A0 nn:d_ense a
+  g83:R1 := (0.00001 + ('+ r_/_2 g80:P1 * g80:P1) / f_loat 2 s_elect s_hape g80:P1) ^ 0.5
+  g89:N1 := g80:P1 / ((g83:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g80:P1)
+  g62:A1 := g89:N1
+  g78:Z2 := g62:A1 nn:d_ense b
+  g75:U2 := g62:A1 nn:d_ense c
+  g72:Q2 := act:s_ilu g78:Z2
+  g81:P2 := g72:Q2 * g75:U2
+  g87:C2 := g81:P2 - ((('+ r_/_2 g81:P2) / f_loat 2 s_elect s_hape g81:P2) 'l_eft
+    t_able o_ffsets 2 s_elect s_hape g81:P2)
+  g84:R2 := (0.00001 + ('+ r_/_2 g87:C2 * g87:C2) / f_loat 2 s_elect s_hape g81:P2) ^ 0.5
+  g90:N2 := g87:C2 / ((g84:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g81:P2)
+  g63:A2 := g90:N2 + g62:A1
+  g82:P3 := nn:s_oftmax g63:A2 nn:d_ense d
+  g64:A3 := g82:P3
+  g64:A3
+})) X }
+u:g_b := { (g92:W1, g93:W2, g94:W2v, g95:W3) ->
+  g96:A0 := X
+  g122:P1 := act:g_elu g96:A0 nn:d_ense g92:W1
+  g125:R1 := (0.00001 + ('+ r_/_2 g122:P1 * g122:P1) / f_loat 2 s_elect s_hape g122:P1) ^ 0.5
+  g131:N1 := g122:P1 / ((g125:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g122:P1)
+  g97:A1 := g131:N1
+  g120:Z2 := g97:A1 nn:d_ense g93:W2
+  g117:U2 := g97:A1 nn:d_ense g94:W2v
+  g114:Q2 := act:s_ilu g120:Z2
+  g123:P2 := g114:Q2 * g117:U2
+  g129:C2 := g123:P2 - ((('+ r_/_2 g123:P2) / f_loat 2 s_elect s_hape g123:P2) 'l_eft
+    t_able o_ffsets 2 s_elect s_hape g123:P2)
+  g126:R2 := (0.00001 + ('+ r_/_2 g129:C2 * g129:C2) / f_loat 2 s_elect s_hape g123:P2) ^ 0.5
+  g132:N2 := g129:C2 / ((g126:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g123:P2)
+  g98:A2 := g132:N2 + g97:A1
+  g124:P3 := nn:s_oftmax g98:A2 nn:d_ense g95:W3
+  g99:A3 := g124:P3
+  g102:D3 := (g99:A3 - Y) / f_loat t_ally X
+  g135:O2 := (g102:D3 '+ '* i_nner o_\ -1 d_rop g95:W3)
+  g111:H2 := ((g135:O2 - ((('+ r_/_2 g135:O2) / f_loat 2 s_elect s_hape g123:P2)
+        'l_eft t_able o_ffsets 2 s_elect s_hape g123:P2)) - g132:N2 * ((('+ r_/_2 g135:O2 * g132:N2) / f_loat 2 s_elect s_hape g123:P2)
+      'l_eft t_able o_ffsets 2 s_elect s_hape g123:P2)) / ((g126:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g123:P2)
+  g101:D2 := g111:H2 * g117:U2 * act:d_silu g120:Z2
+  g108:E2 := g111:H2 * g114:Q2
+  g134:O1 := ((g101:D2 '+ '* i_nner o_\ -1 d_rop g93:W2) + g108:E2 '+ '* i_nner
+    o_\ -1 d_rop g94:W2v) + g135:O2
+  g100:D1 := ((g134:O1 - g131:N1 * ((('+ r_/_2 g134:O1 * g131:N1) / f_loat 2 s_elect s_hape g122:P1)
+        'l_eft t_able o_ffsets 2 s_elect s_hape g122:P1)) / ((g125:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g122:P1)) * act:d_gelu g96:A0 nn:d_ense g92:W1
+  g103:G1 := (o_\ g96:A0 c_at_2 ((t_ally g96:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g100:D1
+  g104:G2 := (o_\ g97:A1 c_at_2 ((t_ally g97:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g101:D2
+  g105:G2v := (o_\ g97:A1 c_at_2 ((t_ally g97:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g108:E2
+  g106:G3 := (o_\ g98:A2 c_at_2 ((t_ally g98:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g102:D3
+  (g103:G1, g104:G2, g105:G2v, g106:G3)
+}
+(B1, B2, B3, B4) := u:g_b (w1, w2, v2, w3)
+u:b_w := { i -> E := 3 3 r_eshape u:u_nit (i, 9)
+  ((u:l_b (w1 + E, w2, v2, w3)) - u:l_b (w1 - E, w2, v2, w3)) / 2.0 * h }
+u:b_x := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_b (w1, w2 + E, v2, w3)) - u:l_b (w1, w2 - E, v2, w3)) / 2.0 * h }
+u:b_y := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_b (w1, w2, v2 + E, w3)) - u:l_b (w1, w2, v2 - E, w3)) / 2.0 * h }
+u:b_z := { i -> E := 4 2 r_eshape u:u_nit (i, 8)
+  ((u:l_b (w1, w2, v2, w3 + E)) - u:l_b (w1, w2, v2, w3 - E)) / 2.0 * h }
+c3 := "B (gated, both norms, res): every gradient against central differences" k:t_est k:t_rue 0.0000001 > 'm_ax r_/ a_bs ((r_avel B1) c_at (r_avel B2) c_at (r_avel B3) c_at r_avel B4) - ('u:b_w e_ach r_ange 9) c_at ('u:b_x e_ach r_ange 12) c_at ('u:b_y e_ach r_ange 12) c_at 'u:b_z e_ach r_ange 8
+### Spec C: two residual layers in a row, no norm
+u:l_c := { (a, b, c, d) -> Y nn:c_rossEntropy (({ g137:A0 ->
+  g142:P1 := act:t_anh g137:A0 nn:d_ense a
+  g138:A1 := g142:P1
+  g143:P2 := act:r_elu g138:A1 nn:d_ense b
+  g139:A2 := g143:P2 + g138:A1
+  g144:P3 := act:s_igmoid g139:A2 nn:d_ense c
+  g140:A3 := g144:P3 + g139:A2
+  g145:P4 := nn:s_oftmax g140:A3 nn:d_ense d
+  g141:A4 := g145:P4
+  g141:A4
+})) X }
+u:g_c := { (g158:W1, g159:W2, g160:W3, g161:W4) ->
+  g162:A0 := X
+  g175:P1 := act:t_anh g162:A0 nn:d_ense g158:W1
+  g163:A1 := g175:P1
+  g176:P2 := act:r_elu g163:A1 nn:d_ense g159:W2
+  g164:A2 := g176:P2 + g163:A1
+  g177:P3 := act:s_igmoid g164:A2 nn:d_ense g160:W3
+  g165:A3 := g177:P3 + g164:A2
+  g178:P4 := nn:s_oftmax g165:A3 nn:d_ense g161:W4
+  g166:A4 := g178:P4
+  g170:D4 := (g166:A4 - Y) / f_loat t_ally X
+  g193:O3 := (g170:D4 '+ '* i_nner o_\ -1 d_rop g161:W4)
+  g169:D3 := (g193:O3) * g177:P3 * 1.0 - g177:P3
+  g192:O2 := (g169:D3 '+ '* i_nner o_\ -1 d_rop g160:W3) + g193:O3
+  g168:D2 := (g192:O2) * f_loat g176:P2 > 0.0
+  g191:O1 := (g168:D2 '+ '* i_nner o_\ -1 d_rop g159:W2) + g192:O2
+  g167:D1 := (g191:O1) * 1.0 - g175:P1 * g175:P1
+  g171:G1 := (o_\ g162:A0 c_at_2 ((t_ally g162:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g167:D1
+  g172:G2 := (o_\ g163:A1 c_at_2 ((t_ally g163:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g168:D2
+  g173:G3 := (o_\ g164:A2 c_at_2 ((t_ally g164:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g169:D3
+  g174:G4 := (o_\ g165:A3 c_at_2 ((t_ally g165:A3) c_at 1) r_eshape 1.0) '+ '* i_nner g170:D4
+  (g171:G1, g172:G2, g173:G3, g174:G4)
+}
+(C1, C2, C3, C4) := u:g_c (w1, w2, v2, w3)
+u:c_w := { i -> E := 3 3 r_eshape u:u_nit (i, 9)
+  ((u:l_c (w1 + E, w2, v2, w3)) - u:l_c (w1 - E, w2, v2, w3)) / 2.0 * h }
+u:c_x := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_c (w1, w2 + E, v2, w3)) - u:l_c (w1, w2 - E, v2, w3)) / 2.0 * h }
+u:c_y := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_c (w1, w2, v2 + E, w3)) - u:l_c (w1, w2, v2 - E, w3)) / 2.0 * h }
+u:c_z := { i -> E := 4 2 r_eshape u:u_nit (i, 8)
+  ((u:l_c (w1, w2, v2, w3 + E)) - u:l_c (w1, w2, v2, w3 - E)) / 2.0 * h }
+c4 := "C (res twice): every gradient against central differences" k:t_est k:t_rue 0.0000001 > 'm_ax r_/ a_bs ((r_avel C1) c_at (r_avel C2) c_at (r_avel C3) c_at r_avel C4) - ('u:c_w e_ach r_ange 9) c_at ('u:c_x e_ach r_ange 12) c_at ('u:c_y e_ach r_ange 12) c_at 'u:c_z e_ach r_ange 8
+### Trained: a deeper normed residual network, by AdamW
+u:s_tep := { (g195:W1, g196:W2, g197:W3, g198:W3v, g199:W4, g200:M1, g201:M2,
+    g202:M3, g203:M3v, g204:M4, g205:V1, g206:V2, g207:V3, g208:V3v, g209:V4,
+    g210:k) ->
+  g211:A0 := X
+  g276:P1 := act:r_elu g211:A0 nn:d_ense g195:W1
+  g284:C1 := g276:P1 - ((('+ r_/_2 g276:P1) / f_loat 2 s_elect s_hape g276:P1) 'l_eft
+    t_able o_ffsets 2 s_elect s_hape g276:P1)
+  g280:R1 := (0.00001 + ('+ r_/_2 g284:C1 * g284:C1) / f_loat 2 s_elect s_hape g276:P1) ^ 0.5
+  g288:N1 := g284:C1 / ((g280:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g276:P1)
+  g212:A1 := g288:N1
+  g277:P2 := act:g_elu g212:A1 nn:d_ense g196:W2
+  g281:R2 := (0.00001 + ('+ r_/_2 g277:P2 * g277:P2) / f_loat 2 s_elect s_hape g277:P2) ^ 0.5
+  g289:N2 := g277:P2 / ((g281:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g277:P2)
+  g213:A2 := g289:N2 + g212:A1
+  g243:Z3 := g213:A2 nn:d_ense g197:W3
+  g239:U3 := g213:A2 nn:d_ense g198:W3v
+  g235:Q3 := act:s_ilu g243:Z3
+  g278:P3 := g235:Q3 * g239:U3
+  g286:C3 := g278:P3 - ((('+ r_/_2 g278:P3) / f_loat 2 s_elect s_hape g278:P3) 'l_eft
+    t_able o_ffsets 2 s_elect s_hape g278:P3)
+  g282:R3 := (0.00001 + ('+ r_/_2 g286:C3 * g286:C3) / f_loat 2 s_elect s_hape g278:P3) ^ 0.5
+  g290:N3 := g286:C3 / ((g282:R3) 'l_eft t_able o_ffsets 2 s_elect s_hape g278:P3)
+  g214:A3 := g290:N3 + g213:A2
+  g279:P4 := nn:s_oftmax g214:A3 nn:d_ense g199:W4
+  g215:A4 := g279:P4
+  g219:D4 := (g215:A4 - Y) / f_loat t_ally X
+  g294:O3 := (g219:D4 '+ '* i_nner o_\ -1 d_rop g199:W4)
+  g231:H3 := ((g294:O3 - ((('+ r_/_2 g294:O3) / f_loat 2 s_elect s_hape g278:P3)
+        'l_eft t_able o_ffsets 2 s_elect s_hape g278:P3)) - g290:N3 * ((('+ r_/_2 g294:O3 * g290:N3) / f_loat 2 s_elect s_hape g278:P3)
+      'l_eft t_able o_ffsets 2 s_elect s_hape g278:P3)) / ((g282:R3) 'l_eft t_able o_ffsets 2 s_elect s_hape g278:P3)
+  g218:D3 := g231:H3 * g239:U3 * act:d_silu g243:Z3
+  g227:E3 := g231:H3 * g235:Q3
+  g293:O2 := ((g218:D3 '+ '* i_nner o_\ -1 d_rop g197:W3) + g227:E3 '+ '* i_nner
+    o_\ -1 d_rop g198:W3v) + g294:O3
+  g217:D2 := ((g293:O2 - g289:N2 * ((('+ r_/_2 g293:O2 * g289:N2) / f_loat 2 s_elect s_hape g277:P2)
+        'l_eft t_able o_ffsets 2 s_elect s_hape g277:P2)) / ((g281:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g277:P2)) * act:d_gelu g212:A1 nn:d_ense g196:W2
+  g292:O1 := (g217:D2 '+ '* i_nner o_\ -1 d_rop g196:W2) + g293:O2
+  g216:D1 := (((g292:O1 - ((('+ r_/_2 g292:O1) / f_loat 2 s_elect s_hape g276:P1)
+          'l_eft t_able o_ffsets 2 s_elect s_hape g276:P1)) - g288:N1 * ((('+ r_/_2 g292:O1 * g288:N1) / f_loat 2 s_elect s_hape g276:P1)
+        'l_eft t_able o_ffsets 2 s_elect s_hape g276:P1)) / ((g280:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g276:P1)) * f_loat g276:P1 > 0.0
+  g220:G1 := (o_\ g211:A0 c_at_2 ((t_ally g211:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g216:D1
+  g221:G2 := (o_\ g212:A1 c_at_2 ((t_ally g212:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g217:D2
+  g222:G3 := (o_\ g213:A2 c_at_2 ((t_ally g213:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g218:D3
+  g223:G3v := (o_\ g213:A2 c_at_2 ((t_ally g213:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g227:E3
+  g224:G4 := (o_\ g214:A3 c_at_2 ((t_ally g214:A3) c_at 1) r_eshape 1.0) '+ '* i_nner g219:D4
+  g245:n := 1.0 + g210:k
+  (g246:o1, g251:p1, g256:q1) := (0.02, 0.01, g245:n) opt:a_damW (g195:W1, g200:M1, g205:V1, g220:G1)
+  (g247:o2, g252:p2, g257:q2) := (0.02, 0.01, g245:n) opt:a_damW (g196:W2, g201:M2, g206:V2, g221:G2)
+  (g248:o3, g253:p3, g258:q3) := (0.02, 0.01, g245:n) opt:a_damW (g197:W3, g202:M3, g207:V3, g222:G3)
+  (g249:o3v, g254:p3v, g259:q3v) := (0.02, 0.01, g245:n) opt:a_damW (g198:W3v, g203:M3v, g208:V3v, g223:G3v)
+  (g250:o4, g255:p4, g260:q4) := (0.02, 0.01, g245:n) opt:a_damW (g199:W4, g204:M4, g209:V4, g224:G4)
+  (g246:o1, g247:o2, g248:o3, g249:o3v, g250:o4, g251:p1, g252:p2, g253:p3,
+    g254:p3v, g255:p4, g256:q1, g257:q2, g258:q3, g259:q3v, g260:q4, g245:n)
+}
+u:l_d := { (a, b, c, d, e) -> Y nn:c_rossEntropy (({ g296:A0 ->
+  g321:P1 := act:r_elu g296:A0 nn:d_ense a
+  g329:C1 := g321:P1 - ((('+ r_/_2 g321:P1) / f_loat 2 s_elect s_hape g321:P1) 'l_eft
+    t_able o_ffsets 2 s_elect s_hape g321:P1)
+  g325:R1 := (0.00001 + ('+ r_/_2 g329:C1 * g329:C1) / f_loat 2 s_elect s_hape g321:P1) ^ 0.5
+  g333:N1 := g329:C1 / ((g325:R1) 'l_eft t_able o_ffsets 2 s_elect s_hape g321:P1)
+  g297:A1 := g333:N1
+  g322:P2 := act:g_elu g297:A1 nn:d_ense b
+  g326:R2 := (0.00001 + ('+ r_/_2 g322:P2 * g322:P2) / f_loat 2 s_elect s_hape g322:P2) ^ 0.5
+  g334:N2 := g322:P2 / ((g326:R2) 'l_eft t_able o_ffsets 2 s_elect s_hape g322:P2)
+  g298:A2 := g334:N2 + g297:A1
+  g319:Z3 := g298:A2 nn:d_ense c
+  g315:U3 := g298:A2 nn:d_ense d
+  g311:Q3 := act:s_ilu g319:Z3
+  g323:P3 := g311:Q3 * g315:U3
+  g331:C3 := g323:P3 - ((('+ r_/_2 g323:P3) / f_loat 2 s_elect s_hape g323:P3) 'l_eft
+    t_able o_ffsets 2 s_elect s_hape g323:P3)
+  g327:R3 := (0.00001 + ('+ r_/_2 g331:C3 * g331:C3) / f_loat 2 s_elect s_hape g323:P3) ^ 0.5
+  g335:N3 := g331:C3 / ((g327:R3) 'l_eft t_able o_ffsets 2 s_elect s_hape g323:P3)
+  g299:A3 := g335:N3 + g298:A2
+  g324:P4 := nn:s_oftmax g299:A3 nn:d_ense e
+  g300:A4 := g324:P4
+  g300:A4
+})) X }
+(t1, t2, t3, t4, t5, _, _, _, _, _, _, _, _, _, _, _) := 200 'u:s_tep p_ower ((w1, w2, w2, v2, w3, 0.0 * w1, 0.0 * w2, 0.0 * w2, 0.0 * v2, 0.0 * w3, 0.0 * w1,
+    0.0 * w2, 0.0 * w2, 0.0 * v2, 0.0 * w3, 0.0))
+c5 := "200 AdamW steps through norms and res lower the loss by half" k:t_est k:t_rue (u:l_d (t1, t2, t3, t4, t5)) < 0.5 * u:l_d (w1, w2, w2, v2, w3)
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5
+

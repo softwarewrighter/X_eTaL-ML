@@ -54,17 +54,25 @@ pub struct Contestant {
     pub opt: usize,
     pub act: &'static str,
     pub lr: f64,
+    /// A norm after each hidden layer: "" (none), "ln" or "rms".
+    pub norm: &'static str,
+    /// A residual connection around the second hidden layer (16 to 16).
+    pub res: bool,
 }
+
+/// The norms offered: none, LayerNorm, RMSNorm (Net's words).
+pub const NORMS: [(&str, &str); 3] = [("none", ""), ("LayerNorm", "ln"), ("RMSNorm", "rms")];
 
 /// Representative combinations, roughly in the order they arrived.
 pub fn presets() -> Vec<Contestant> {
-    let c = |name: &str, opt, act, lr| Contestant { name: name.into(), opt, act, lr };
+    let c = |name: &str, opt, act, lr| Contestant { name: name.into(), opt, act, lr, norm: "", res: false };
+    let n = |name: &str, opt, act, lr, norm| Contestant { name: name.into(), opt, act, lr, norm, res: true };
     vec![
         c("Plain SGD and sigmoid", 3, "sigmoid", 1.0),
         c("Classic", 4, "tanh", 0.1),
         c("Deep learning 2015", 0, "relu", 0.01),
-        c("BERT era", 1, "gelu", 0.01),
-        c("LLaMA style", 1, "swiglu", 0.01),
+        n("BERT era", 1, "gelu", 0.01, "ln"),
+        n("LLaMA style", 1, "swiglu", 0.01, "rms"),
         c("Muon and ReLU", 2, "relu", 0.01),
         c("Muon and SwiGLU", 2, "swiglu", 0.01),
     ]
@@ -77,7 +85,9 @@ impl Contestant {
 
     /// The spec Net reads.
     pub fn spec(&self, k: usize) -> String {
-        format!("2 {WIDTH} {a} {WIDTH} {a} {k} softmax", a = self.act)
+        let n = if self.norm.is_empty() { String::new() } else { format!(" {}", self.norm) };
+        let r = if self.res { " res" } else { "" };
+        format!("2 {WIDTH} {a}{n} {WIDTH} {a}{n}{r} {k} softmax", a = self.act)
     }
 
     /// The weight arrays: W1 (V1) W2 (V2) W3.
@@ -117,7 +127,14 @@ impl Contestant {
 
     /// What it is, in words: "AdamW and GELU at 0.01".
     pub fn describe(&self) -> String {
-        format!("{} and {} at {}", OPTIMIZERS[self.opt].0, self.act, lit(self.lr))
+        let norm = NORMS.iter().find(|n| n.1 == self.norm).map_or("", |n| n.0);
+        let extra = match (self.norm.is_empty(), self.res) {
+            (true, false) => String::new(),
+            (true, true) => ", res".into(),
+            (false, false) => format!(", {norm}"),
+            (false, true) => format!(", {norm}, res"),
+        };
+        format!("{} and {}{extra} at {}", OPTIMIZERS[self.opt].0, self.act, lit(self.lr))
     }
 }
 

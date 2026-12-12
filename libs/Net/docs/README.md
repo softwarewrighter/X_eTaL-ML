@@ -31,6 +31,8 @@ A spec is a list of words, the input's size first:
 | `swiglu`, `geglu`, `reglu`, `glu`, `bilinear` right after a later number | that layer gated: two weight arrays, W then V, and silu, gelu, relu, sigmoid or nothing of x W times x V (see Gated layers) |
 | `relu`, `sigmoid`, `tanh`, `softplus`, `silu`, `gelu`, `geluErf`, `mish`, `selu`, `leaky`, `elu`, `swish`, `hardSigmoid`, `hardSwish` | that function of Activations (`act:r_elu`, `act:g_elu`, ...), applied to the layer before |
 | `softmax`, `logSoftmax` | that function of NN, along each row |
+| `rms`, `ln` after a layer's activation or gate | that layer's output normed along each row: RMSNorm or LayerNorm, without a gain or bias (see Norms and residual connections) |
+| `res` after a layer's activation or gate (and norm) | the layer's input added to its output (the two as wide) |
 
 Four words take a setting after a colon, one number: `leaky:0.2`
 (leaky ReLU's slope below 0, `0.2 act:l_eaky`), `elu:0.5` (ELU's
@@ -136,7 +138,7 @@ the macro's function gives the same numbers as the hand-written one.
 A wrong spec is refused when the program is compiled, at the call:
 
 ```
-error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish softmax logSoftmax) or a gate (swiglu geglu reglu glu bilinear): prelu
+error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish softmax logSoftmax), a gate (swiglu geglu reglu glu bilinear) or a norm or residual (rms ln res): prelu
 error[bad-macro-argument]: name one weight array per dense layer, two (W, then V) per gated one: 2 for this spec, 1 given
 error[bad-macro-argument]: a gate (swiglu geglu reglu glu bilinear) comes right after a layer's size: swiglu
 error[bad-macro-argument]: a parameter is one number after a colon, and only leaky elu swish swiglu take one: relu:0.3
@@ -244,6 +246,45 @@ swiglu:1.5 then geluErf, and elu:0.5 then leaky; a bilinear and a
 swiglu:1.5 network trained by Adam, the loss halved in 100 steps.
 `../tests/bad-param.xtl` and `../tests/bad-number.xtl` are the
 refusals.
+
+## Norms and residual connections
+
+`rms`, `ln` and `res` follow a layer's activation or gate, as a
+transformer's sublayer has them (a post-norm block):
+
+```
+"2 16 gelu ln 16 gelu ln res 3 softmax"      # BERT's LayerNorm
+"2 16 swiglu rms 16 swiglu rms res 3 softmax" # LLaMA's RMSNorm
+```
+
+With P the layer's output (its activation, or a gate's Q * U), `rms`
+gives P / r, r each row's root mean square, and `ln` (P - m) / s, m the
+row's mean and s its standard deviation (0.00001 is added to the mean
+square, as Norm's functions do); `res` then adds the layer's input.
+Neither takes weights: no gain or bias, so the weight arrays are the
+spec's as before. The forward pass is the network's
+[Norm](../../Norm/docs/README.md) functions with a gain of 1 and a bias
+of 0 (`nm:s_tandard`, `ones nm:r_ms`), which the test checks.
+
+A spec with any of them is written as a block of statements, every
+layer's P, its row statistic and its normed output bound under fresh
+names; a spec without them is written exactly as before. The gradient
+goes back through each norm by its rows' formula (for rms
+(O - N mean(O N)) / r, for ln also less mean(O); O the error at the
+output, N the normed output), and a res layer's error joins the error
+of the layer below it. Slopes are taken at P.
+
+Refused: a norm or res right after a size (`2 3 rms 2 softmax`), res
+across layers of different widths, two norms on one layer, and either
+on the last layer, whose output is the network's.
+
+`../tests/norm-res.xtl` checks: the forward pass against Norm by hand,
+every written gradient against central differences (to 1e-7) for three
+mixes (relu ln then tanh rms res; gelu rms then a SwiGLU layer with ln
+and res; two res layers in a row), and a deeper normed residual
+network trained by AdamW, its loss halved in 200 steps.
+`../tests/bad-norm-place.xtl`, `bad-res-width.xtl`, `bad-norm-twice.xtl`
+and `bad-norm-last.xtl` are the refusals.
 
 ## Optimizers
 

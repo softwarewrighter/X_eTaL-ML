@@ -101,3 +101,17 @@ fn a_rate_too_high_is_flagged_or_survives() {
     let a = run(&SETS[0], 1, "b", &c, None, 10).unwrap();
     assert!(a.diverged() || a.loss.is_finite());
 }
+
+#[test]
+fn a_custom_norm_and_residual_reach_the_spec_and_train() {
+    let mut c = presets()[0].clone();
+    c.norm = "rms";
+    c.res = true;
+    assert_eq!(c.spec(3), "2 16 sigmoid rms 16 sigmoid rms res 3 softmax");
+    assert!(c.describe().ends_with(", RMSNorm, res at 1.0"), "{}", c.describe());
+    c.norm = "ln";
+    c.res = false;
+    assert_eq!(c.spec(2), "2 16 sigmoid ln 16 sigmoid ln 2 softmax");
+    let a = run(&SETS[0], 1, "a", &c, None, 10).unwrap();
+    assert!(a.loss.is_finite(), "{a:?}");
+}

@@ -28,7 +28,11 @@ Nesterov's momentum (0.9); relu, tanh, sigmoid, gelu,
 silu, leaky, elu, mish, softplus, or the gated swiglu, geglu, reglu and
 glu; a rate from 0.001 to 1.0 (SGD wants large ones: plain SGD and
 sigmoid at 1.0 is still at a loss of 0.64 after 300 steps on the
-spiral, where momentum SGD and tanh at 0.1 reaches 0.03). The sets, each with held-out points between the training ones:
+spiral, where momentum SGD and tanh at 0.1 reaches 0.03); a norm
+after each hidden layer (none, LayerNorm or RMSNorm) and a residual
+connection around the second (on or off): BERT era takes LayerNorm and
+LLaMA style RMSNorm, both with the residual, as the models they are
+named for do. The sets, each with held-out points between the training ones:
 
 | Set | What it shows |
 | --- | ------------- |
@@ -38,7 +42,9 @@ spiral, where momentum SGD and tanh at 0.1 reaches 0.03). The sets, each with he
 | two spirals | the 1988 benchmark (Wieland; Lang and Witbrock): two interleaved arms, two and a half turns; hard for plain SGD |
 | checkerboard | 16 squares: many sharp edges, straight-edged cells from ReLU, smeared ones from smooth activations |
 | two moons | the gentle standard: every contestant gets there |
-| noisy labels | two overlapping blobs with one training label in seven flipped (the held-out labels are true): the training loss keeps falling while the held-out share stops, overfitting in view | See the [ML timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2020-02)
+| noisy labels | two overlapping blobs with one training label in seven flipped (the held-out labels are true): the training loss keeps falling while the held-out share stops, overfitting in view |
+
+See the [ML timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2020-02)
 beside Shazeer's GLU variants, and the other combinations nearby.
 
 ## What the page shows
@@ -62,19 +68,19 @@ training step with one line of the [Net](../../libs/Net/docs/README.md)
 macro library and its network with another:
 
 ```
-"u:b_step X Y lrB adamw wd" net:t_rain< "2 16 swiglu 16 swiglu 3 softmax"
+"u:b_step X Y lrB adamw wd" net:t_rain< "2 16 swiglu rms 16 swiglu rms res 3 softmax"
 ```
 
 The page writes the same blocks for whichever contestants are picked
 (a test checks it writes the command-line ones), runs them a few steps
 at a time from the state it keeps in files, and asks each network for
 its answer over a 26 x 26 grid for the regions. From seed 1 on the
-spiral, 200 steps: BERT era reaches a loss of 0.016 and all 90
-held-out points, LLaMA style 0.0008 and 87 of 90 (one seed of a toy:
+spiral, 200 steps: BERT era reaches a loss of 0.0023 and LLaMA
+style 0.0012, both all 90 held-out points (without their norms and
+residual connections: 0.016 and 90, 0.0008 and 87; one seed of a toy:
 a race, not a verdict).
 
 ## Coming
 
-Normalization and residual connections as contestant choices, a 3-D
-bench (the network as slabs with data flowing, the loss landscape,
+A 3-D bench (the network as slabs with data flowing, the loss landscape,
 weights as heights) and a fuller custom builder.

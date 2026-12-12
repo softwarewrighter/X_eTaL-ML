@@ -1,0 +1,8 @@
+#!/usr/bin/env xetal
+# Net: a norm or res right after a size, with no activation is refused.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"net:" u_se< "Net"
+w1 := 3 3 r_eshape 0.1
+w2 := 4 2 r_eshape 0.1
+u:f_ := "2 3 rms 2 softmax" net:n_etwork< "w1 w2"

@@ -1,4 +1,4 @@
-error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish softmax logSoftmax) or a gate (swiglu geglu reglu glu bilinear): prelu
+error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish softmax logSoftmax), a gate (swiglu geglu reglu glu bilinear) or a norm or residual (rms ln res): prelu
  --> bad-activation.xtl:7:11
   |
 7 | u:f_wd := "2 2 prelu" net:n_etwork< "w"

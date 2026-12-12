@@ -10,7 +10,7 @@ use yew::prelude::*;
 use microscope::chrome::{footer, header, notice, panel, picture};
 use microscope::run::lit;
 
-use crate::micro::{presets, Contestant, ACTIVATIONS, OPTIMIZERS, RATES, SEEDS, SETS, SIDE};
+use crate::micro::{presets, Contestant, ACTIVATIONS, NORMS, OPTIMIZERS, RATES, SEEDS, SETS, SIDE};
 use crate::model::{Action, Model, Side, CHUNK, LIMIT, TARGET};
 use crate::view::source;
 
@@ -47,6 +47,8 @@ fn card(m: &UseReducerHandle<Model>, i: usize) -> Html {
     let opt = pick(Box::new(|w, v| v.parse().ok().map(|o| Contestant { name: "Custom".into(), opt: o, ..w.clone() })));
     let actw = pick(Box::new(|w, v| ACTIVATIONS.iter().find(|&&a| a == v).map(|&a| Contestant { name: "Custom".into(), act: a, ..w.clone() })));
     let rate = pick(Box::new(|w, v| v.parse().ok().map(|r| Contestant { name: "Custom".into(), lr: r, ..w.clone() })));
+    let norm = pick(Box::new(|w, v| NORMS.iter().find(|n| n.1 == v).map(|n| Contestant { name: "Custom".into(), norm: n.1, ..w.clone() })));
+    let res = pick(Box::new(|w, v| Some(Contestant { name: "Custom".into(), res: v == "on", ..w.clone() })));
     let is_preset = presets().contains(&who);
     html! {
         <div class="panel" style={format!("border-top: 4px solid {}", SIDE_COLOR[i])}>
@@ -66,6 +68,15 @@ fn card(m: &UseReducerHandle<Model>, i: usize) -> Html {
                 </select></label>
                 <label>{" rate "}<select onchange={rate} disabled={locked}>
                     { for RATES.iter().map(|&r| html! { <option value={lit(r)} selected={r == who.lr}>{lit(r)}</option> }) }
+                </select></label>
+            </div>
+            <div class="controls">
+                <label>{"norm "}<select onchange={norm} disabled={locked}>
+                    { for NORMS.iter().map(|&(n, w)| html! { <option value={w} selected={w == who.norm}>{n}</option> }) }
+                </select></label>
+                <label>{" residual "}<select onchange={res} disabled={locked}>
+                    <option value="off" selected={!who.res}>{"off"}</option>
+                    <option value="on" selected={who.res}>{"on"}</option>
                 </select></label>
             </div>
             <p class="note"><code>{format!("\"{}\"", who.spec(SETS[m.set].classes))}</code>{format!(" — {} weights{}", params(&who, SETS[m.set].classes), if who.gated() { ", gated: two arrays a hidden layer" } else { "" })}</p>

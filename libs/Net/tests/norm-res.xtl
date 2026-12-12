@@ -1,0 +1,69 @@
+#!/usr/bin/env xetal
+# Net: norms (rms, ln) and residual connections (res) after a layer's
+# activation or gate: the forward pass against Norm's functions by hand,
+# every weight array's written gradient against central differences
+# (to 1e-7, as tests/gradients.xtl) for three mixes, and a network trained; checked with Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"net:" u_se< "Net"
+"nm:" u_se< "Norm"
+"k:" u_se< "Check"
+X := 5 2 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4 -1.2 0.8
+Y := 2 nn:o_neHot 1 2 2 1 1
+w1 := 3 3 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0
+w2 := 4 3 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35 -0.2 0.4 0.7 -0.6 0.15
+v2 := 4 3 r_eshape -0.4 0.2 0.6 0.3 -0.1 0.5 -0.7 0.25 0.1 0.45 -0.3 0.2
+w3 := 4 2 r_eshape 0.2 -0.6 0.9 -0.1 0.4 0.3 -0.5 0.25
+h := 0.000001
+one := 3 r_eshape 1.0
+zero := 3 r_eshape 0.0
+### The forward pass: ln is Norm's standard rows, rms Norm's RMS with gain 1
+u:f_a := "2 3 relu ln 3 tanh rms res 2 softmax" net:n_etwork< "w1 w2 w3"
+a1 := nm:s_tandard act:r_elu X nn:d_ense w1
+a2 := (one nm:r_ms act:t_anh a1 nn:d_ense w2) + a1
+c1 := "relu ln, then tanh rms res, as Norm by hand" k:t_est (r_avel u:f_a X) k:n_ear r_avel nn:s_oftmax a2 nn:d_ense w3
+### Spec A: ln, then rms with res
+u:l_a := { (a, b, c) -> Y nn:c_rossEntropy ("2 3 relu ln 3 tanh rms res 2 softmax" net:n_etwork< "a b c") X }
+"u:g_a X Y" net:g_radient< "2 3 relu ln 3 tanh rms res 2 softmax"
+(A1, A2, A3) := u:g_a (w1, w2, w3)
+u:u_nit := { (i, n) -> h * f_loat i = r_ange n }
+u:a_w := { i -> E := 3 3 r_eshape u:u_nit (i, 9)
+  ((u:l_a (w1 + E, w2, w3)) - u:l_a (w1 - E, w2, w3)) / 2.0 * h }
+u:a_x := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_a (w1, w2 + E, w3)) - u:l_a (w1, w2 - E, w3)) / 2.0 * h }
+u:a_y := { i -> E := 4 2 r_eshape u:u_nit (i, 8)
+  ((u:l_a (w1, w2, w3 + E)) - u:l_a (w1, w2, w3 - E)) / 2.0 * h }
+c2 := "A: every gradient against central differences" k:t_est k:t_rue 0.0000001 > 'm_ax r_/ a_bs ((r_avel A1) c_at (r_avel A2) c_at r_avel A3) - ('u:a_w e_ach r_ange 9) c_at ('u:a_x e_ach r_ange 12) c_at 'u:a_y e_ach r_ange 8
+### Spec B: gelu rms, then a SwiGLU layer with ln and res
+u:l_b := { (a, b, c, d) -> Y nn:c_rossEntropy ("2 3 gelu rms 3 swiglu ln res 2 softmax" net:n_etwork< "a b c d") X }
+"u:g_b X Y" net:g_radient< "2 3 gelu rms 3 swiglu ln res 2 softmax"
+(B1, B2, B3, B4) := u:g_b (w1, w2, v2, w3)
+u:b_w := { i -> E := 3 3 r_eshape u:u_nit (i, 9)
+  ((u:l_b (w1 + E, w2, v2, w3)) - u:l_b (w1 - E, w2, v2, w3)) / 2.0 * h }
+u:b_x := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_b (w1, w2 + E, v2, w3)) - u:l_b (w1, w2 - E, v2, w3)) / 2.0 * h }
+u:b_y := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_b (w1, w2, v2 + E, w3)) - u:l_b (w1, w2, v2 - E, w3)) / 2.0 * h }
+u:b_z := { i -> E := 4 2 r_eshape u:u_nit (i, 8)
+  ((u:l_b (w1, w2, v2, w3 + E)) - u:l_b (w1, w2, v2, w3 - E)) / 2.0 * h }
+c3 := "B (gated, both norms, res): every gradient against central differences" k:t_est k:t_rue 0.0000001 > 'm_ax r_/ a_bs ((r_avel B1) c_at (r_avel B2) c_at (r_avel B3) c_at r_avel B4) - ('u:b_w e_ach r_ange 9) c_at ('u:b_x e_ach r_ange 12) c_at ('u:b_y e_ach r_ange 12) c_at 'u:b_z e_ach r_ange 8
+### Spec C: two residual layers in a row, no norm
+u:l_c := { (a, b, c, d) -> Y nn:c_rossEntropy ("2 3 tanh 3 relu res 3 sigmoid res 2 softmax" net:n_etwork< "a b c d") X }
+"u:g_c X Y" net:g_radient< "2 3 tanh 3 relu res 3 sigmoid res 2 softmax"
+(C1, C2, C3, C4) := u:g_c (w1, w2, v2, w3)
+u:c_w := { i -> E := 3 3 r_eshape u:u_nit (i, 9)
+  ((u:l_c (w1 + E, w2, v2, w3)) - u:l_c (w1 - E, w2, v2, w3)) / 2.0 * h }
+u:c_x := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_c (w1, w2 + E, v2, w3)) - u:l_c (w1, w2 - E, v2, w3)) / 2.0 * h }
+u:c_y := { i -> E := 4 3 r_eshape u:u_nit (i, 12)
+  ((u:l_c (w1, w2, v2 + E, w3)) - u:l_c (w1, w2, v2 - E, w3)) / 2.0 * h }
+u:c_z := { i -> E := 4 2 r_eshape u:u_nit (i, 8)
+  ((u:l_c (w1, w2, v2, w3 + E)) - u:l_c (w1, w2, v2, w3 - E)) / 2.0 * h }
+c4 := "C (res twice): every gradient against central differences" k:t_est k:t_rue 0.0000001 > 'm_ax r_/ a_bs ((r_avel C1) c_at (r_avel C2) c_at (r_avel C3) c_at r_avel C4) - ('u:c_w e_ach r_ange 9) c_at ('u:c_x e_ach r_ange 12) c_at ('u:c_y e_ach r_ange 12) c_at 'u:c_z e_ach r_ange 8
+### Trained: a deeper normed residual network, by AdamW
+"u:s_tep X Y 0.02 adamw 0.01" net:t_rain< "2 3 relu ln 3 gelu rms res 3 swiglu ln res 2 softmax"
+u:l_d := { (a, b, c, d, e) -> Y nn:c_rossEntropy ("2 3 relu ln 3 gelu rms res 3 swiglu ln res 2 softmax" net:n_etwork< "a b c d e") X }
+(t1, t2, t3, t4, t5, _, _, _, _, _, _, _, _, _, _, _) := 200 'u:s_tep p_ower @ net:s_tate< "w1 w2 w2 v2 w3"
+c5 := "200 AdamW steps through norms and res lower the loss by half" k:t_est k:t_rue (u:l_d (t1, t2, t3, t4, t5)) < 0.5 * u:l_d (w1, w2, w2, v2, w3)
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5
