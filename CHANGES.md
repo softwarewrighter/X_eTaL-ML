@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-13
 
+- 14:30 `chore` agentrail begin step 18 (rm-norm-sample)
 - 13:26 `chore` agentrail complete step 17 (fix-nightly-9d83cdc)
 - 13:25 `fix` the nightly failure of 2026-12-12: the library self-test's bless no longer hides a bless that stops early (it must reach "blessed: Probe" or the test stops with its output), and test-libs reports a failed reg-rs rebase
 
