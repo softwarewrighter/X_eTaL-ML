@@ -1,0 +1,1 @@
+Pinned X_eTaL b43a534 and X_eTaL-libraries 891e78b (Random's Philox on built-in b_itXor) for X_eTaL-WSP; outputs unchanged; fast gate, then full gate green (3678 s); lock files committed. Pushed e4c090c, d9a7829 and this.
