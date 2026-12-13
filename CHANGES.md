@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-12
 
+- 16:33 `chore` agentrail complete step 15 (norm-res)
 - 13:49 `feat` Net: norms (`rms`, `ln`) and residual connections (`res`) as spec words, their backward passes written out and checked against central differences; the arena's BERT era and LLaMA style gain them, and its custom controls a norm and a residual choice
 
 ## 2026-12-11

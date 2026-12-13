@@ -1,0 +1,1 @@
+Net: rms, ln, res spec words (statement-block forward, written backward through norms and residuals, slopes at P), refusals; tests/norm-res.xtl checks all gradients of three mixes against central differences to 1e-7 and trains a normed residual net; arena BERT era/LLaMA style gain ln/rms + res, custom norm and residual controls; CLI baseline reblessed (0.0023/1.0, 0.0012/1.0).
