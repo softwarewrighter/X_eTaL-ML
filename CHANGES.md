@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-12
 
+- 19:48 `chore` the nightly red at 9d83cdc (the library tooling's self-test: a blessed types baseline missing the new export) filed as step 17 and begun
 - 19:12 `chore` agentrail complete step 16 (repin-philox)
 - 19:12 `build` the 26 page crates' Cargo.locks gain the new pin's crates (xetal-bindings, xetal-bits); the full gate green at the new pins
 - 18:50 `docs` plan: reasoning-from-scratch's asks RM1 to RM6 as agentrail steps 17 to 19 (rm-norm-sample, rm-kl, rm-attention) after the re-pin; the re-pin's row
