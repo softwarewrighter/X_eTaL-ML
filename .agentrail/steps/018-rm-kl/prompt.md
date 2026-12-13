@@ -1,0 +1,1 @@
+reasoning-from-scratch's RM5: NN gains KL divergence between two distributions (rows) and the per-token log-probability of chosen ids (over log-softmax), each with its analytic gradient, checked against central differences; doc examples, checks, types.rgt, NN's page; RM5 marked landed in docs/reasoning-asks.md.
