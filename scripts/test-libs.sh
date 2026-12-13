@@ -63,7 +63,7 @@ for name in ${names[@]+"${names[@]}"}; do
   done
   if [ "$bless" = 1 ]; then
     reg-rs run -q -p .rgt >/dev/null 2>&1 || true
-    reg-rs rebase -p .rgt >/dev/null 2>&1
+    out="$(reg-rs rebase -p .rgt 2>&1)" || { echo "FAIL: $name: reg-rs rebase failed:"; echo "$out"; exit 1; }
     echo "blessed: $name"
   elif reg-rs run -q -p .rgt >/dev/null 2>&1; then
     echo "ok: $name ($(ls *.rgt | wc -l | tr -d ' ') baselines)"

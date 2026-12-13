@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-13
+
+- 13:25 `fix` the nightly failure of 2026-12-12: the library self-test's bless no longer hides a bless that stops early (it must reach "blessed: Probe" or the test stops with its output), and test-libs reports a failed reg-rs rebase
+
 ## 2026-12-12
 
 - 19:48 `chore` the nightly red at 9d83cdc (the library tooling's self-test: a blessed types baseline missing the new export) filed as step 17 and begun

@@ -17,7 +17,15 @@ expect() { # expect pass|fail DESCRIPTION
   if "$t" Probe >/dev/null 2>&1; then got=pass; else got=fail; fi
   [ "$got" = "$1" ] || { echo "selftest: $2: expected $1, got $got" >&2; "$t" Probe || true; exit 1; }
 }
-bless() { XETAL_BLESS=1 "$t" Probe >/dev/null 2>&1 || true; }
+# A bless must reach its end ("blessed: Probe"; it may still exit 1 on
+# a FAIL line, which the next expect judges): one that stops early
+# (xetal.sh, reg-rs) would leave stale baselines and show up later as
+# a wrong one, as the nightly of 2026-12-12 saw, so it stops here with
+# its own output instead.
+bless() {
+  out="$(XETAL_BLESS=1 "$t" Probe 2>&1)" || true
+  grep -q '^blessed: Probe$' <<<"$out" || { echo "selftest: a bless did not complete:" >&2; echo "$out" >&2; exit 1; }
+}
 "$root/scripts/new-lib.sh" Probe pr: "A probe & co" >/dev/null
 grep -q '^## Probe: A probe & co$' "$d/src/Probe.xtl"
 [ -f "$d/tests/basics.rgt" ] && [ -f "$d/tests/types.rgt" ] && [ -f "$d/tests/demo-example.rgt" ]
