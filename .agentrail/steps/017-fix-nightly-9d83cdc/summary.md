@@ -1,0 +1,1 @@
+Nightly red at 9d83cdc (selftest-libs: stale types after a bless) not reproducible (11 local passes, rerun in nightly tree passes); the defect that hid the cause fixed: the self-test's bless must reach 'blessed: Probe' or stops with its output; test-libs reports a failed reg-rs rebase. docs/nightly.md row updated.
