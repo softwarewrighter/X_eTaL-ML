@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-12
 
+- 18:03 `build` tools/xetal-probe's Cargo.lock gains the new pin's crates (xetal-bindings and its dependencies)
 - 18:03 `build` X_eTaL pinned at b43a534 (bitwise built-ins), X_eTaL-libraries at 891e78b (Random's Philox on built-in b_itXor, faster for X_eTaL-WSP); agentrail step 16 (repin-philox) inserted and begun
 - 16:33 `chore` agentrail complete step 15 (norm-res)
 - 13:49 `feat` Net: norms (`rms`, `ln`) and residual connections (`res`) as spec words, their backward passes written out and checked against central differences; the arena's BERT era and LLaMA style gain them, and its custom controls a norm and a residual choice
