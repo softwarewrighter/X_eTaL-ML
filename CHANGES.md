@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-12
 
+- 19:12 `build` the 26 page crates' Cargo.locks gain the new pin's crates (xetal-bindings, xetal-bits); the full gate green at the new pins
 - 18:50 `docs` plan: reasoning-from-scratch's asks RM1 to RM6 as agentrail steps 17 to 19 (rm-norm-sample, rm-kl, rm-attention) after the re-pin; the re-pin's row
 - 18:03 `build` tools/xetal-probe's Cargo.lock gains the new pin's crates (xetal-bindings and its dependencies)
 - 18:03 `build` X_eTaL pinned at b43a534 (bitwise built-ins), X_eTaL-libraries at 891e78b (Random's Philox on built-in b_itXor, faster for X_eTaL-WSP); agentrail step 16 (repin-philox) inserted and begun
