@@ -1,0 +1,1 @@
+RM6 nm:r_msWith (epsilon given; r_ms equal at 1e-5) and RM4 sm:n_ucleus (top-p, crossing token kept, ties kept, renormalized, a row sort by the rank form); 10 checks, doc examples, basics, types, Sample demo; docs/reasoning-asks.md; gate fast and --affected green
