@@ -4,4 +4,7 @@ ok: a row's scale and shift do not matter
 ok: layer norm with gain 1 and bias 0 is standardizing
 ok: RMS-normed rows have mean square 1
 ok: a constant row becomes 0, not a division by 0
-6 checks, all passed
+ok: r_ms is r_msWith at 0.00001
+ok: r_msWith at 1e-6 has mean square 1 too
+ok: a large epsilon shrinks a small row
+9 checks, all passed

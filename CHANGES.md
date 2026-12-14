@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-14
+
+- 11:55 `lib` reasoning-from-scratch's RM6 and RM4 (step rm-norm-sample): Norm's `(g, e) nm:r_msWith m`, RMS norm with its epsilon given (Qwen3's 1e-6), `r_ms` now `(g, 0.00001) r_msWith`, checked exactly equal; Sample's `p sm:n_ucleus q`, nucleus (top-p) filtering, the token crossing p kept, ties with the last kept kept, renormalized, a sort a row by the rank form `1 's_ort r_ank` (ask M4). `test` 3 Norm checks, 7 Sample checks (1.0 keeps all, a tiny p is greedy, rows sum to 1, the kept reach p and fall short without the least, ties at the crossing, top-p as top-k on one row), basics, types, Sample's demo (top-p 0.9); baselines reblessed after review (additions only). `docs` docs/reasoning-asks.md (our word on RM1 to RM6), the library pages, README (the asks row, the libraries; the doc-example count recounted as example blocks in the sources, 148: the 112 was stale, 146 before this step), the plan row 4r1
+
 ## 2026-12-13
 
 - 14:30 `chore` agentrail begin step 18 (rm-norm-sample)

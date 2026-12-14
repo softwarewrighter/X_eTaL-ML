@@ -5,4 +5,11 @@ ok: top-1 is the greedy token, for sure
 ok: top-3 keeps three a row, summing to 1
 ok: and they sum to 1
 ok: evenly spread draws give each token its share
-7 checks, all passed
+ok: top-p 1.0 keeps every token
+ok: a tiny top-p is the greedy token, for sure
+ok: top-p rows sum to 1
+ok: the kept reach p
+ok: and drop the least kept, they fall short
+ok: ties at the crossing are all kept
+ok: on one row, top-p is the top-k of as many tokens
+14 checks, all passed

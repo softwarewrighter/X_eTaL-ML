@@ -1,6 +1,6 @@
 # Sample
 
-Choosing the next token from scores: greedy, temperature, top-k, drawing by given uniform numbers
+Choosing the next token from scores: greedy, temperature, top-k, top-p, drawing by given uniform numbers
 
 ```
 "sm:" u_se< "Sample"

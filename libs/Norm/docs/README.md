@@ -21,6 +21,8 @@ the libraries without setup.
   as a pair, `(g, b) nm:l_ayer m`.
 - eps (0.00001) is added to each row's variance, so a constant row
   gives 0, not a division by 0; results are a hair from the exact ones.
+  `r_msWith` takes its epsilon with the gain, `(g, e)`, for models
+  that use another (Qwen3 1e-6).
 
 ## Functions
 
@@ -29,6 +31,7 @@ the libraries without setup.
 | `nm:s_tandard m` | `Float -> Float` | each row less its mean, over its standard deviation |
 | `(g, b) nm:l_ayer m` | `(Float, Float) -> Float -> Float` | layer norm: each row standardized, times the gain, plus the bias |
 | `g nm:r_ms m` | `Float -> Float -> Float` | RMS norm: each row over the square root of its mean square, times the gain |
+| `(g, e) nm:r_msWith m` | `(Float, Float) -> Float -> Float` | RMS norm with the epsilon e: `g nm:r_ms m` is `(g, 0.00001) nm:r_msWith m` |
 
 ## Examples
 
@@ -37,12 +40,16 @@ From the library's `## >>` examples (run by `just doc-test`):
 ```
       (2.0 2.0, 1.0 1.0) nm:l_ayer 1 2 r_eshape 3.0 5.0
 -0.9999900000749995 2.9999900000749995
+      (1.0 1.0, 0.000001) nm:r_msWith 1 2 r_eshape 3.0 4.0
+0.8485281034827336 1.1313708046436448
 ```
 
 `../tests/checks.xtl` checks the properties on five rows: standardized
 rows have mean 0 and variance 1; a row's scale and shift do not
 matter; layer norm with gain 1 and bias 0 is standardizing; RMS-normed
-rows have mean square 1; a constant row becomes 0.
+rows have mean square 1; a constant row becomes 0; `r_ms` is exactly
+`r_msWith` at 0.00001; at 1e-6 rows have mean square 1 too; a large
+epsilon shrinks a small row.
 
 ## Demos
 
@@ -52,4 +59,6 @@ rows have mean square 1; a constant row becomes 0.
 ## Provenance
 
 Written for X_eTaL-ML for the tiny GPT. Layer norm is Ba, Kiros and
-Hinton's (2016); RMS norm Zhang and Sennrich's (2019).
+Hinton's (2016); RMS norm Zhang and Sennrich's (2019). `r_msWith` was asked for by
+reasoning-from-scratch (their RM6;
+[`docs/reasoning-asks.md`](../../../docs/reasoning-asks.md)).

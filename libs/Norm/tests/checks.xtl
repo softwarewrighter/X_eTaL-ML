@@ -14,4 +14,8 @@ c4 := "layer norm with gain 1 and bias 0 is standardizing" k:t_est z u:c_lose (8
 r := (8 r_eshape 1.0) nm:r_ms m
 c5 := "RMS-normed rows have mean square 1" k:t_est (5 r_eshape 1.0) u:c_lose ('+ r_/_2 r * r) / 8.0
 c6 := "a constant row becomes 0, not a division by 0" k:t_est (4 r_eshape 0.0) u:c_lose r_avel nm:s_tandard 1 4 r_eshape 7.0
-k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6
+c7 := "r_ms is r_msWith at 0.00001" k:t_est r k:i_s (8 r_eshape 1.0, 0.00001) nm:r_msWith m
+w := (8 r_eshape 1.0, 0.000001) nm:r_msWith m
+c8 := "r_msWith at 1e-6 has mean square 1 too" k:t_est (5 r_eshape 1.0) u:c_lose ('+ r_/_2 w * w) / 8.0
+c9 := "a large epsilon shrinks a small row" k:t_est k:t_rue 0.5 > 'm_ax r_/ r_avel (2 r_eshape 1.0, 1.0) nm:r_msWith 1 2 r_eshape 0.3 0.4
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9

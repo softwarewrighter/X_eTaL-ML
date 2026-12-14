@@ -8,6 +8,7 @@
 ## numbers. A gain and a bias have one number per column and travel as
 ## a pair, (g, b); eps (0.00001) keeps a constant row from dividing by
 ## 0, so results are a hair from the exact ones (-0.99999 for -1).
+## r_msWith takes its epsilon as given.
 
 eps := 0.00001
 
@@ -36,12 +37,22 @@ l:s_tandard := { m ->
 ## -0.9999900000749995 2.9999900000749995
 l:l_ayer := { (g, b) m -> (((s_hape m) r_eshape g) * l:s_tandard m) + (s_hape m) r_eshape b }
 
-## `g r_ms m`: RMS norm: each row over the square root of its mean
-## square, times the gain g (no centering, no bias).
+## `(g, e) r_msWith m`: RMS norm with the epsilon e: each row over the
+## square root of its mean square plus e, times the gain g (no
+## centering, no bias). Models differ in e (Qwen3 uses 1e-6, LLaMA
+## 1e-5 or 1e-6).
+## >> "nm:" u_se< "Norm"
+## >> (1.0 1.0, 0.000001) nm:r_msWith 1 2 r_eshape 3.0 4.0
+## 0.8485281034827336 1.1313708046436448
+l:r_msWith := { (g, e) m ->
+  n := f_loat 2 s_elect s_hape m
+  ((s_hape m) r_eshape g) * m / ((e + ('+ r_/_2 m * m) / n) ^ 0.5) h:s_pread m
+}
+
+## `g r_ms m`: RMS norm at this library's eps (0.00001): each row over
+## the square root of its mean square, times the gain g (no centering,
+## no bias); `(g, eps) r_msWith m`.
 ## >> "nm:" u_se< "Norm"
 ## >> 1.0 1.0 nm:r_ms 1 2 r_eshape 3.0 4.0
 ## 0.8485277980128058 1.1313703973504077
-l:r_ms := { g m ->
-  n := f_loat 2 s_elect s_hape m
-  ((s_hape m) r_eshape g) * m / ((eps + ('+ r_/_2 m * m) / n) ^ 0.5) h:s_pread m
-}
+l:r_ms := { g m -> (g, eps) l:r_msWith m }

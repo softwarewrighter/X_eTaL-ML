@@ -1,4 +1,4 @@
-## Sample: choosing the next token from scores: greedy, temperature, top-k, drawing by given uniform numbers
+## Sample: choosing the next token from scores: greedy, temperature, top-k, top-p, drawing by given uniform numbers
 ##
 ## Import it with an alias of your choice: "sm:" u_se< "Sample".
 ## Put libs/Sample/src on XETAL_PATH ("just path"); the reference is libs/Sample/docs.
@@ -48,6 +48,26 @@ l:t_op := { k p ->
   } p_ower (rows, (1 t_ake m) r_eshape 0.0)
   kept := rows * f_loat rows >= kth h:s_pread rows
   (s_hape p) r_eshape kept / ('+ r_/_2 kept) h:s_pread kept
+}
+
+## `p n_ucleus q`: nucleus (top-p) filtering: each row keeps its most
+## likely tokens until their sum reaches p, the token that crosses p
+## included (the rest 0), then scaled to sum to 1 again. Tokens tied
+## with the last one kept are kept too; p 1.0 keeps them all.
+## >> "sm:" u_se< "Sample"
+## >> 0.6 sm:n_ucleus 0.1 0.5 0.15 0.25
+## 0.0 0.6666666666666666 0.0 0.3333333333333333
+l:n_ucleus := { p q ->
+  m := ((t_ally r_avel q) d_iv -1 t_ake s_hape q) c_at -1 t_ake s_hape q
+  rows := m r_eshape q
+  ## Each row sorted down (a sort per row: the rank form), and the sum
+  ## of the tokens above each; a token is kept when that sum is below
+  ## p, and the least kept is the row's threshold.
+  d := -1.0 * 1 's_ort r_ank -1.0 * rows
+  above := ('+ s_\_2 d) - d
+  least := 'm_in r_/_2 d + 2.0 * 1.0 - f_loat above < p
+  kept := rows * f_loat rows >= least h:s_pread rows
+  (s_hape q) r_eshape kept / ('+ r_/_2 kept) h:s_pread kept
 }
 
 ## `u d_raw p`: a token for each row of probabilities p, drawn by the
