@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-15
+
+- 13:31 `chore` agentrail begin step 20 (rm-attention)
+
 ## 2026-12-14
 
 - 20:32 `chore` agentrail complete step 19 (rm-kl)
