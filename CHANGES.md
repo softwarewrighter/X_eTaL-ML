@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-14
 
+- 20:32 `chore` agentrail complete step 19 (rm-kl)
 - 20:28 `lib` reasoning-from-scratch's RM5 (step rm-kl): NN's `p nn:k_l q`, the KL divergence of each row of probabilities (clamped at 1e-12 inside the logs); `zp nn:k_lBack zq`, the gradients of each row's KL of the softmaxes in both logits, (p (log p - log q - KL), q - p); `ids nn:l_ogProbOf z`, each row's log-probability of its chosen id, any rank; `ids nn:l_ogProbOfBack z`, one-hot less softmax. `test` tests/kl.xtl, 14 checks (KL by hand and its properties, the log-probability as log-softmax at the id and as cross-entropy, every gradient of a weighted sum of rows against central differences to 1e-7, gradient rows summing to 0); basics and types extended, reblessed after review (additions only). `docs` NN's page, docs/reasoning-asks.md (RM5 landed), README (NN's row, no longer listing the activations it gave to Activations; 152 doc examples), the plan row 4r2
 - 14:16 `chore` agentrail begin step 19 (rm-kl)
 - 12:05 `chore` agentrail complete step 18 (rm-norm-sample)

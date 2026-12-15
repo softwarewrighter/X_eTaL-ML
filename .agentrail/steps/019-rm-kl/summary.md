@@ -1,0 +1,1 @@
+RM5 in NN: k_l, k_lBack (both logits' gradients), l_ogProbOf, l_ogProbOfBack; tests/kl.xtl 14 checks with central differences to 1e-7; doc examples, basics, types, NN page; RM5 landed; fast gate green
