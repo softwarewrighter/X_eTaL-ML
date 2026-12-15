@@ -1,0 +1,42 @@
+#!/usr/bin/env xetal
+## NN's KL divergence and chosen-token log-probabilities, checked with
+## Check: their values by their properties, their gradients against
+## central differences (to 1e-7).
+
+"nn:" u_se< "NN"
+"k:" u_se< "Check"
+
+zp := 3 4 r_eshape 0.1 0.7 -0.3 1.2 1.0 0.0 0.5 -0.8 -0.4 0.9 0.3 0.2
+zq := 3 4 r_eshape 0.4 -0.2 0.3 0.6 0.0 0.9 -1.0 0.1 0.5 0.5 -0.6 1.1
+p := nn:s_oftmax zp
+q := nn:s_oftmax zq
+w := 0.5 -1.0 2.0
+ids := 2 4 1
+h := 0.000001
+u:s_pread := { r -> 3 4 r_eshape o_\ 4 3 r_eshape r }
+u:u_nit := { i -> 3 4 r_eshape h * f_loat i = r_ange 12 }
+
+### The values
+c1 := "KL of a row with itself is 0" k:t_est (3 r_eshape 0.0) k:n_ear p nn:k_l p
+c2 := "KL is positive between different rows" k:t_est k:t_rue '& r_/ 0.0 < p nn:k_l q
+c3 := "KL is not symmetric" k:t_est k:t_rue 0.000001 < 'm_ax r_/ a_bs (p nn:k_l q) - q nn:k_l p
+c4 := "KL is sum p log (p / q), by hand" k:t_est ('+ r_/_2 p * l_og p / q) k:n_ear p nn:k_l q
+c5 := "a 0 in p adds nothing" k:t_est (0.5 0.5 nn:k_l 0.25 0.75) k:n_ear 0.5 0.5 0.0 nn:k_l 0.25 0.75 0.0
+c6 := "a vector is one row" k:t_est (1 s_elect p nn:k_l q) k:n_ear (r_avel 1 t_ake p) nn:k_l r_avel 1 t_ake q
+c7 := "the chosen log-probability is log-softmax at the id" k:t_est (l_og 2 8 9 s_elect r_avel p) k:n_ear ids nn:l_ogProbOf zp
+c8 := "over a batch of sequences, one a token" k:t_est (2 3 r_eshape ids nn:l_ogProbOf zp) k:n_ear (2 3 r_eshape 2 4 1 2 4 1) nn:l_ogProbOf 2 3 4 r_eshape zp c_at zp
+c9 := "minus the chosen log-probability is cross-entropy" k:t_est (('+ r_/ n_eg ids nn:l_ogProbOf zp) / 3.0) k:n_ear (4 nn:o_neHot ids) nn:c_rossEntropy p
+
+### The gradients, of a weighted sum of the rows (the weights w)
+u:k_w := { (a, b) -> '+ r_/ w * (nn:s_oftmax a) nn:k_l nn:s_oftmax b }
+(dp, dq) := zp nn:k_lBack zq
+u:n_p := { i -> ((u:k_w (zp + u:u_nit i, zq)) - u:k_w (zp - u:u_nit i, zq)) / 2.0 * h }
+u:n_q := { i -> ((u:k_w (zp, zq + u:u_nit i)) - u:k_w (zp, zq - u:u_nit i)) / 2.0 * h }
+c10 := "KL's gradient in p's logits against central differences" k:t_est k:t_rue 0.0000001 > 'm_ax r_/ a_bs (r_avel dp * u:s_pread w) - 'u:n_p e_ach r_ange 12
+c11 := "KL's gradient in q's logits against central differences" k:t_est k:t_rue 0.0000001 > 'm_ax r_/ a_bs (r_avel dq * u:s_pread w) - 'u:n_q e_ach r_ange 12
+c12 := "the gradient in q's logits is q - p" k:t_est (q - p) k:n_ear dq
+u:l_w := { z -> '+ r_/ w * ids nn:l_ogProbOf z }
+u:n_l := { i -> ((u:l_w zp + u:u_nit i) - u:l_w zp - u:u_nit i) / 2.0 * h }
+c13 := "the chosen log-probability's gradient against central differences" k:t_est k:t_rue 0.0000001 > 'm_ax r_/ a_bs (r_avel (u:s_pread w) * ids nn:l_ogProbOfBack zp) - 'u:n_l e_ach r_ange 12
+c14 := "each gradient row sums to 0 (softmax ignores a shift)" k:t_est (3 r_eshape 0.0) k:n_ear '+ r_/_2 (ids nn:l_ogProbOfBack zp) + dp + dq
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10 k:a_nd c11 k:a_nd c12 k:a_nd c13 k:a_nd c14

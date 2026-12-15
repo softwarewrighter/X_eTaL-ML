@@ -14,3 +14,13 @@ nn:a_rgmax m
 (2 nn:o_neHot 1 2) nn:c_rossEntropy 2 2 r_eshape 0.9 0.1 0.2 0.8
 3 2 nn:a_ccuracy m
 (2 2 r_eshape 1.0 0.0 0.0 1.0) nn:m_se 2 2 r_eshape 0.5 0.0 0.0 1.0
+(nn:s_oftmax m) nn:k_l nn:s_oftmax 2 3 r_eshape 0.0 0.0 0.0 1.0 1.0 1.0
+m nn:k_lBack 2 3 r_eshape 0.0 0.0 0.0 1.0 1.0 1.0
+3 1 nn:l_ogProbOf m
+3 1 nn:l_ogProbOfBack m
+## The reference page's examples.
+0.5 0.5 nn:k_l 0.9 0.1
+(_, dq) := 0.0 0.0 nn:k_lBack 0.0 1.0986122886681098
+dq
+3 1 nn:l_ogProbOf 2 3 r_eshape 1.0 2.0 3.0 0.0 0.0 0.0
+2 nn:l_ogProbOfBack 0.0 0.0

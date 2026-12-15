@@ -1,4 +1,4 @@
-## NN: neural-network building blocks -- softmax by row, dense layers, one-hot, loss, accuracy
+## NN: neural-network building blocks -- softmax by row, dense layers, one-hot, loss, accuracy, KL and log-probabilities
 ##
 ## Import it with an alias of your choice: "nn:" u_se< "NN".
 ## Put libs/NN/src on XETAL_PATH ("just path"); the reference is libs/NN/docs.
@@ -150,3 +150,57 @@ l:m_se := { y p -> ('+ r_/ r_avel (y - p) ^ 2) / f_loat t_ally r_avel p }
 ## >> 3 2 nn:a_ccuracy 2 3 r_eshape 1.0 2.0 3.0 -1.0 0.0 5.0
 ## 0.5
 l:a_ccuracy := { y p -> ('+ r_/ f_loat y = l:a_rgmax p) / f_loat t_ally y }
+
+### Divergence and log-probabilities, with their gradients
+
+## `p k_l q`: the KL divergence KL(p || q) of each row: sum p (log p -
+## log q), for probability rows p and q (one number per row; a vector is
+## one row). Both are clamped at 1e-12 inside the logarithms, so a 0 in
+## p adds nothing and a 0 in q under a positive p costs 27.6 times it.
+## >> "nn:" u_se< "NN"
+## >> 0.5 0.5 nn:k_l 0.9 0.1
+## 0.5108256237659905
+l:k_l := { p q ->
+  a := h:r_ows p
+  (-1 d_rop s_hape p) r_eshape '+ r_/_2 a * (l_og a m_ax 1e-12) - l_og (h:r_ows q) m_ax 1e-12
+}
+
+## `zp k_lBack zq`: the gradients of each row's KL(softmax zp || softmax
+## zq) with respect to both rows of logits, a pair (dzp, dzq): dzq is
+## q - p (distillation's, the student q), dzp is p (log p - log q - KL)
+## (a policy's KL to a reference, the policy p). Each row's gradient is
+## of that row's KL alone; scale it by the row's weight in the loss.
+## >> "nn:" u_se< "NN"
+## >> (_, dq) := 0.0 0.0 nn:k_lBack 0.0 1.0986122886681098
+## >> dq
+## -0.25 0.2500000000000001
+l:k_lBack := { zp zq ->
+  lp := h:r_ows l:l_ogSoftmax zp
+  lq := h:r_ows l:l_ogSoftmax zq
+  p := e_xp lp
+  d := lp - lq
+  ((s_hape zp) r_eshape p * d - ('+ r_/_2 p * d) h:s_pread d, (s_hape zq) r_eshape (e_xp lq) - p)
+}
+
+## `ids l_ogProbOf z`: the log-probability of each row's chosen token
+## (ids count from 1, one per row) under the softmax of the logits z:
+## log-softmax read at the id. Summed over a sequence it is the
+## sequence's log-probability.
+## >> "nn:" u_se< "NN"
+## >> 3 1 nn:l_ogProbOf 2 3 r_eshape 1.0 2.0 3.0 0.0 0.0 0.0
+## -0.4076059644443804 -1.0986122886681098
+l:l_ogProbOf := { ids z ->
+  l := h:r_ows l:l_ogSoftmax z
+  (-1 d_rop s_hape z) r_eshape '+ r_/_2 l * (2 s_elect s_hape l) l:o_neHot r_avel ids
+}
+
+## `ids l_ogProbOfBack z`: the gradient of each row's chosen
+## log-probability with respect to its logits: the one-hot row of the id
+## less the softmax.
+## >> "nn:" u_se< "NN"
+## >> 2 nn:l_ogProbOfBack 0.0 0.0
+## -0.5 0.5
+l:l_ogProbOfBack := { ids z ->
+  l := h:r_ows l:l_ogSoftmax z
+  (s_hape z) r_eshape ((2 s_elect s_hape l) l:o_neHot r_avel ids) - e_xp l
+}
