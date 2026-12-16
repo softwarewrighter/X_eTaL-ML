@@ -1,0 +1,1 @@
+RM1-RM3 in Attention as parts: r_ope, s_plit, m_erge, h_eadNorm, g_roupAttend (rank form over groups), c_ausalAt, a_ppend, c_ached; tests/heads.xtl 17 checks incl. cached decoding = full pass; docs; reasoning asks all landed; gate and --affected green
