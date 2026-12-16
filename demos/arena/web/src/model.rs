@@ -2,13 +2,17 @@
 //! training state (None before its first run), steps, loss curve and
 //! timing, the set's points, the curves picture, playing or not. A tick
 //! trains the contestant behind, so the two stay level; one that blows
-//! up stops and is flagged.
+//! up stops and is flagged. Each side keeps its weights after every
+//! run, for the 3D bench: the height fields and the paths over the
+//! loss landscape, which X_eTaL maps when the match ends (or when
+//! asked).
 
 use std::rc::Rc;
 
 use microscope::run::now;
 use yew::Reducible;
 
+use crate::land::{planes, surface, Planes, Snapshot};
 use crate::micro::{curves_program, draw, points, presets, run, After, Contestant, Points, SETS};
 
 /// Steps per run of one contestant.
@@ -32,17 +36,40 @@ pub struct Side {
     /// The steps at which the loss first fell below TARGET.
     pub reached: Option<usize>,
     pub diverged: bool,
+    /// The weights after each run, the start first (one a point of `points`).
+    pub path: Vec<Rc<Snapshot>>,
 }
 
 impl Side {
     fn new(who: Contestant) -> Self {
-        Side { who, after: None, steps: 0, points: vec![], ms: 0.0, reached: None, diverged: false }
+        Side { who, after: None, steps: 0, points: vec![], ms: 0.0, reached: None, diverged: false, path: vec![] }
     }
 
     pub fn done(&self) -> bool {
         self.steps >= LIMIT || self.diverged
     }
+
+    /// The weights now (None before the first run).
+    pub fn weights(&self) -> Option<&Snapshot> {
+        self.path.last().map(|s| &**s)
+    }
+
+    fn record(&mut self, a: &After) {
+        self.path.push(Rc::new(a.state[..self.who.arrays()].to_vec()));
+    }
 }
+
+/// The loss landscape as mapped: the planes, each contestant's surface
+/// (None without a plane), the steps each had then.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Landscape {
+    pub planes: Planes,
+    pub surfaces: [Option<Vec<f64>>; 2],
+    pub steps: [usize; 2],
+}
+
+/// The bench's views.
+pub const VIEWS: [&str; 3] = ["the networks", "the weights", "the loss landscape"];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Model {
@@ -57,6 +84,10 @@ pub struct Model {
     pub curves: Vec<String>,
     pub playing: bool,
     pub notice: Option<String>,
+    /// The bench's view (an index into VIEWS) and the layer its weights show (1 to 3).
+    pub view: usize,
+    pub layer: usize,
+    pub land: Option<Rc<Landscape>>,
 }
 
 pub enum Action {
@@ -66,12 +97,18 @@ pub enum Action {
     Set(usize),
     Seed(u32),
     Pick(usize, Contestant),
+    /// A preset dropped on a side of the bench, by name.
+    Drop(usize, String),
+    View(usize),
+    Layer(usize),
+    /// Map the loss landscape now.
+    Map,
 }
 
 impl Model {
     pub fn new(set: usize, seed: u32, who: [Contestant; 2]) -> Self {
         let [a, b] = who;
-        let mut m = Model { set, seed, sides: [Side::new(a), Side::new(b)], train: Rc::default(), held: Rc::default(), head_ms: [0.0; 2], curves: vec![], playing: false, notice: None };
+        let mut m = Model { set, seed, sides: [Side::new(a), Side::new(b)], train: Rc::default(), held: Rc::default(), head_ms: [0.0; 2], curves: vec![], playing: false, notice: None, view: 0, layer: 1, land: None };
         match points(&SETS[set]) {
             Ok((t, h)) => {
                 m.train = Rc::new(t);
@@ -85,6 +122,7 @@ impl Model {
                 Ok(a) => {
                     m.head_ms[i] = now() - t;
                     m.sides[i].points.push((0.0, a.loss));
+                    m.sides[i].record(&a);
                     m.sides[i].after = Some(Rc::new(a));
                 }
                 Err(e) => m.notice = Some(format!("X_eTaL stopped: {e}")),
@@ -100,6 +138,31 @@ impl Model {
 
     pub fn done(&self) -> bool {
         self.sides.iter().all(Side::done)
+    }
+
+    /// The landscape over each contestant's plane, computed by X_eTaL.
+    pub fn map(&self) -> Result<Landscape, String> {
+        let paths: [Vec<Snapshot>; 2] = [0, 1].map(|i| self.sides[i].path.iter().map(|s| (**s).clone()).collect());
+        let planes = planes([&paths[0], &paths[1]]);
+        let mut surfaces = [None, None];
+        for i in 0..2 {
+            if let Some(p) = &planes.each[i] {
+                surfaces[i] = Some(surface(&SETS[self.set], self.seed, KEYS[i], &self.sides[i].who, p)?);
+            }
+        }
+        Ok(Landscape { planes, surfaces, steps: [self.sides[0].steps, self.sides[1].steps] })
+    }
+
+    fn mapped(self) -> Self {
+        match self.map() {
+            Ok(l) => Model { land: Some(Rc::new(l)), ..self },
+            Err(e) => Model { notice: Some(format!("X_eTaL stopped: {e}")), ..self },
+        }
+    }
+
+    /// A new match with the same bench view.
+    fn renew(&self, set: usize, seed: u32, who: [Contestant; 2]) -> Self {
+        Model { view: self.view, layer: self.layer, ..Model::new(set, seed, who) }
     }
 
     fn who(&self) -> [Contestant; 2] {
@@ -132,6 +195,7 @@ impl Reducible for Model {
                             s.reached = Some(s.steps);
                         }
                         s.diverged = a.diverged();
+                        s.record(&a);
                         s.after = Some(Rc::new(a));
                         let names = [m.sides[0].who.name.clone(), m.sides[1].who.name.clone()];
                         let pts = [m.sides[0].points.clone(), m.sides[1].points.clone()];
@@ -139,20 +203,33 @@ impl Reducible for Model {
                             Ok(c) => m.curves = c,
                             Err(e) => m.notice = Some(format!("X_eTaL stopped: {e}")),
                         }
-                        Model { playing: m.playing && !m.done(), ..m }
+                        let ended = m.done();
+                        let m = Model { playing: m.playing && !ended, ..m };
+                        if ended { m.mapped() } else { m }
                     }
                     Err(e) => Model { playing: false, notice: Some(format!("X_eTaL stopped: {e}")), ..m },
                 }
             }
             Action::Play(p) => Model { playing: p && !m.done(), ..m },
-            Action::Rematch => Model::new(m.set, m.seed, m.who()),
-            Action::Set(s) => Model::new(s, m.seed, m.who()),
-            Action::Seed(s) => Model::new(m.set, s, m.who()),
+            Action::Rematch => m.renew(m.set, m.seed, m.who()),
+            Action::Set(s) => m.renew(s, m.seed, m.who()),
+            Action::Seed(s) => m.renew(m.set, s, m.who()),
             Action::Pick(i, c) => {
                 let mut who = m.who();
                 who[i] = c;
-                Model::new(m.set, m.seed, who)
+                m.renew(m.set, m.seed, who)
             }
+            Action::Drop(i, name) => match presets().into_iter().find(|p| p.name == name) {
+                Some(c) if !m.playing && i < 2 => {
+                    let mut who = m.who();
+                    who[i] = c;
+                    m.renew(m.set, m.seed, who)
+                }
+                _ => m,
+            },
+            Action::View(v) => Model { view: v.min(VIEWS.len() - 1), ..m },
+            Action::Layer(l) => Model { layer: l.clamp(1, 3), ..m },
+            Action::Map => m.mapped(),
         })
     }
 }

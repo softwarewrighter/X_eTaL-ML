@@ -1,17 +1,24 @@
 //! The page: pick two contestants (a representative combination or a
 //! custom one: optimizer, activation, rate), a toy set and a seed; race
 //! them; the decision regions side by side, the loss curves, the
-//! scoreboard; the program.
+//! scoreboard; the bench in 3D (the networks, their weights, the loss
+//! landscape), presets dropped on it; the program.
 
-use gloo_timers::callback::Timeout;
-use web_sys::HtmlSelectElement;
+use std::rc::Rc;
+
+use gloo_timers::callback::{Interval, Timeout};
+use web_sys::{DragEvent, HtmlSelectElement};
 use yew::prelude::*;
 
 use microscope::chrome::{footer, header, notice, panel, picture};
 use microscope::run::lit;
 
+use crate::bench::{landscapes, networks, weights, Land};
+use crate::gl::Bench;
+use crate::land::{coords, Snapshot};
 use crate::micro::{presets, Contestant, ACTIVATIONS, NORMS, OPTIMIZERS, RATES, SEEDS, SETS, SIDE};
-use crate::model::{Action, Model, Side, CHUNK, LIMIT, TARGET};
+use crate::model::{Action, Landscape, Model, Side, CHUNK, LIMIT, TARGET, VIEWS};
+use crate::scene::Mesh;
 use crate::view::source;
 
 /// The class colors (blue, orange, green) and the contestants' (A, B).
@@ -196,6 +203,124 @@ fn controls(m: &UseReducerHandle<Model>) -> Html {
     }
 }
 
+#[derive(Properties, PartialEq)]
+struct Bench3dProps {
+    who: [Contestant; 2],
+    paths: [Vec<Rc<Snapshot>>; 2],
+    losses: [Vec<f64>; 2],
+    k: usize,
+    view: usize,
+    layer: usize,
+    land: Option<Rc<Landscape>>,
+    playing: bool,
+    on_drop: Callback<(usize, String)>,
+}
+
+/// The landscape's scene: each contestant's surface and its path's
+/// coordinates in its plane.
+fn land_mesh(p: &Bench3dProps) -> Mesh {
+    let Some(l) = &p.land else { return Mesh::default() };
+    let flat = |s: &Snapshot| s.iter().flatten().copied().collect::<Vec<f64>>();
+    let pts: Vec<Option<Vec<(f64, f64)>>> = (0..2)
+        .map(|i| {
+            let plane = l.planes.each[i].as_ref()?;
+            let w0 = flat(p.paths[i].first()?);
+            let path: Vec<Snapshot> = p.paths[i].iter().map(|s| (**s).clone()).collect();
+            Some(coords(&w0, &plane.e1.concat(), &plane.e2.concat(), &path))
+        })
+        .collect();
+    let land = |i: usize| -> Option<Land> {
+        Some(Land { plane: l.planes.each[i].as_ref()?, surface: l.surfaces[i].as_deref()?, path: pts[i].as_deref()?, losses: &p.losses[i] })
+    };
+    landscapes([land(0), land(1)])
+}
+
+#[function_component(Bench3d)]
+fn bench3d(p: &Bench3dProps) -> Html {
+    let phase = use_state(|| 0.0f32);
+    let flowing = p.playing && p.view == 0;
+    {
+        let phase = phase.clone();
+        use_effect_with(flowing, move |&on| {
+            let t = on.then(|| {
+                let mut x = 0.0f32;
+                Interval::new(60, move || {
+                    x = (x + 0.05) % 2.0;
+                    phase.set(x);
+                })
+            });
+            move || drop(t)
+        });
+    }
+    let w = |i: usize| p.paths[i].last().map(|s| &**s);
+    let mesh = match p.view {
+        0 => networks([(&p.who[0], w(0)), (&p.who[1], w(1))], p.k, flowing.then_some(*phase)),
+        1 => weights([(&p.who[0], w(0)), (&p.who[1], w(1))], p.k, p.layer),
+        _ => land_mesh(p),
+    };
+    let label = format!("the bench in 3D: {}, contestant A on the left, B on the right", VIEWS[p.view]);
+    html! { <Bench mesh={Rc::new(mesh)} label={label} on_drop={p.on_drop.clone()} /> }
+}
+
+/// What the bench's view shows, in words, under it.
+fn bench_note(m: &Model) -> String {
+    match m.view {
+        0 => "Each layer is a slab of its units, as wide as the layer (2 inputs, two hidden layers of 16, a unit a class); a unit is darker the longer its incoming weights (the bias left out), against the longest of its layer. A gated layer has two rows, W in front and V behind. While the match runs, a batch flows up through the layers (gold) and its gradients flow back down (red): the order of the work in each step.".into(),
+        1 => format!("Layer {}'s weights as height fields, a point a weight (its input back to front, the bias row last; its unit left to right), its height and color its value against the largest of both contestants' (red above 0, blue below). A gated layer shows W and then V. They move after each run.", m.layer),
+        _ => match &m.land {
+            None => "The training loss over a plane in weight space, with each contestant's path: X_eTaL maps it when the match ends, or now with the button.".into(),
+            Some(l) => format!(
+                "Each contestant's training loss over a plane through its starting weights (darker is lower; heights by the logarithm of the loss), mapped at {} and {} steps by X_eTaL, the loss at 15 x 15 points of the plane. {} The path is its weights after each run (a cross at the start), at the loss each had; the part of the move out of the plane is not shown, so away from its start and end the path may lie above or below the surface; it is drawn over it, so it shows either way.",
+                l.steps[0],
+                l.steps[1],
+                if l.planes.shared { "Both start from the same weights of the same shapes, so the plane is one, through both ends: the same weights under each network." } else { "Each plane runs toward the contestant's weights after its last run and toward the point of its path farthest from that line." }
+            ),
+        },
+    }
+}
+
+fn bench_panel(m: &UseReducerHandle<Model>) -> Html {
+    let d = m.dispatcher();
+    let on_drop = Callback::from(move |(i, name): (usize, String)| d.dispatch(Action::Drop(i, name)));
+    let d = m.dispatcher();
+    let layer = Callback::from(move |e: Event| {
+        if let Some(l) = picked(&e).and_then(|v| v.parse().ok()) {
+            d.dispatch(Action::Layer(l));
+        }
+    });
+    let chip = |p: &Contestant| {
+        let name = p.name.clone();
+        let start = Callback::from(move |e: DragEvent| {
+            if let Some(t) = e.data_transfer() {
+                let _ = t.set_data("text/plain", &name);
+            }
+        });
+        html! { <span class="chip" draggable={(!m.playing).to_string()} ondragstart={start} title={p.describe()} style="cursor: grab; border: 1px solid #bbb; border-radius: 12px; padding: 0.1em 0.6em; margin: 0 0.3em 0.3em 0; display: inline-block; background: #f7f7f7">{p.name.clone()}</span> }
+    };
+    let k = SETS[m.set].classes;
+    html! {
+        <section class="panel">
+            <h2>{"The bench in 3D"}</h2>
+            <div class="controls">
+                { for VIEWS.iter().enumerate().map(|(v, n)| html! { <button class={if v == m.view { "on" } else { "" }} onclick={act(m, move || Action::View(v))}>{*n}</button> }) }
+                if m.view == 1 {
+                    <label>{" layer "}<select onchange={layer}>
+                        { for (1..=3).map(|l| html! { <option value={l.to_string()} selected={l == m.layer}>{if l == 3 { "3 (the output)".to_string() } else { l.to_string() }}</option> }) }
+                    </select></label>
+                }
+                if m.view == 2 {
+                    <button onclick={act(m, || Action::Map)} disabled={m.playing}>{if m.land.is_some() { "Map it again" } else { "Map the landscape" }}</button>
+                }
+            </div>
+            <Bench3d who={[m.sides[0].who.clone(), m.sides[1].who.clone()]} paths={[m.sides[0].path.clone(), m.sides[1].path.clone()]}
+                losses={[0, 1].map(|i| m.sides[i].points.iter().map(|p| p.1).collect::<Vec<f64>>())} k={k} view={m.view} layer={m.layer}
+                land={m.land.clone()} playing={m.playing} on_drop={on_drop} />
+            <p class="note">{bench_note(m)}</p>
+            <p class="note">{"Drag to turn it. Drop a combination on the left half for A or the right half for B: "}{ for presets().iter().map(chip) }</p>
+        </section>
+    }
+}
+
 #[function_component(App)]
 pub fn app() -> Html {
     let model = use_reducer(Model::first);
@@ -216,6 +341,7 @@ pub fn app() -> Html {
                 { panel("The decision regions:", "nn:a_rgmax (W) u:a_net G", &format!("What each network answers over the plane, redrawn after each of its runs: the color is the class it gives a point, paler where it is less sure. Filled dots are the {} training points, rings the held-out ones it never trains on.", model.train.len()), true, html! {
                     <div class="arena-pair" style="display: flex; gap: 1em; flex-wrap: wrap">{ regions(&model, 0) }{ regions(&model, 1) }</div>
                 }) }
+                { bench_panel(&model) }
                 { panel("The scoreboard:", "", &format!("Both start from weights drawn from seed {} (Init: He's rule, Xavier's for tanh, sigmoid and the last layer; the same layer gets the same draw), full batch on {}, two hidden layers of 16. One seed and a toy set: a race, not a verdict; try the other seeds.", model.seed, set.name), true, scoreboard(&model)) }
                 { panel("The loss:", "Y nn:c_rossEntropy (W) u:a_net X", "Each contestant's training loss after every run of 10 steps, drawn by Plot (a loss that blows up is drawn at 10).", true, if model.curves.is_empty() { html! { <p class="note">{"The curves appear after each contestant's first run."}</p> } } else { html! { { for model.curves.iter().map(|svg| picture(svg, "the training loss of both contestants against steps")) } } }) }
             </div>

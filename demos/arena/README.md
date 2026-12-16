@@ -56,6 +56,24 @@ beside Shazeer's GLU variants, and the other combinations nearby.
   right, steps to a loss under 0.1, time a step, who is ahead; a
   contestant that blows up is flagged and stops;
 - both loss curves, drawn by Plot;
+- the bench in 3D (WebGL2), turned by dragging, in three views:
+  - the networks: each layer a slab of its units, as wide as the
+    layer, a unit darker the longer its incoming weights; a gated
+    layer two rows (W in front, V behind); while the match runs, a
+    batch flows up through the layers and its gradients flow back
+    down;
+  - the weights: a layer's weight arrays as height fields, both
+    contestants' on one scale, moving after each run;
+  - the loss landscape: each contestant's training loss over a plane
+    in weight space through its starting weights (toward its weights
+    at the end and toward the point of its path farthest from that
+    line; one plane for both when they start from the same weights of
+    the same shapes), mapped by X_eTaL at 15 x 15 points when the
+    match ends or on asking, with its path at the losses it had (Li et
+    al., 2018);
+  - a combination dragged from the palette under it and dropped on
+    the left half becomes A, on the right half B.
+  Without WebGL2 the page says so and the rest works;
 - the whole program it runs.
 
 ## How it works
