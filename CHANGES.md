@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-16
 
+- 13:56 `chore` agentrail complete step 21 (arena-3d)
 - 13:49 `demo` the arena's bench in 3D (step arena-3d), WebGL2 from web-sys: the networks as slabs of units sized by width, shaded by each unit's incoming weights, gated layers two rows, a batch flowing up and its gradients back while training; each layer's weights as height fields on one scale; the loss landscape, each contestant's training loss over a plane in weight space (through its start, toward its end and its path's farthest point; one plane when the starts are alike) at 15 x 15 points by X_eTaL's `e_ach`, mapped when the match ends or on asking (the program shown on the page), the paths at their losses drawn over the surface; turned by dragging; presets dropped from a palette onto a side; a note without WebGL2. `test` tests/bench.rs, 8 tests; checked in Chrome (the three views, a turn, a drop on each side, no console errors). `docs` the arena README and demo.toml, README's row, the plan row 5
 
 ## 2026-12-15

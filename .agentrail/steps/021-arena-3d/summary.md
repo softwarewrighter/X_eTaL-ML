@@ -1,0 +1,1 @@
+Arena bench in 3D (WebGL2): network slabs with flow, weight height fields, loss landscape by X_eTaL e_ach over a plane with paths, orbit drag, preset drop; tests/bench.rs 8 tests; checked in Chrome; gate --affected green
