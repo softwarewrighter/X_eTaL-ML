@@ -1,0 +1,72 @@
+#!/usr/bin/env xetal
+## Attention's rotary positions, grouped-query heads and key and value
+## cache, checked with Check by their properties, on five tokens of
+## eight features by a fixed ripple (no chance): a Qwen3-like layer
+## built from the parts, 4 query heads of width 4 over 2 key and value
+## heads, queries and keys RMS-normed, rotated, then attended.
+
+"at:" u_se< "Attention"
+"nm:" u_se< "Norm"
+"k:" u_se< "Check"
+
+u:r_ipple := { (r, c, s) -> (r c_at c) r_eshape 0.5 * s_in s * f_loat r_ange r * c }
+X := u:r_ipple (5, 8, 0.7)
+Wq := u:r_ipple (8, 16, 1.3)
+Wk := u:r_ipple (8, 8, 2.1)
+Wv := u:r_ipple (8, 8, 0.9)
+Wo := u:r_ipple (16, 8, 1.7)
+g := 1.0 1.1 0.9 1.2
+b := 10000.0
+
+### Rotary positions (RM1)
+q := 1 4 r_eshape 0.3 -0.7 0.5 0.2
+k := 1 4 r_eshape -0.4 0.1 0.6 0.8
+u:d_ot := { (i, j) -> '+ r_/ r_avel ((b, i) at:r_ope q) * (b, j) at:r_ope k }
+R := (b, r_ange 5) at:r_ope X
+c1 := "rotation keeps each row's length" k:t_est ('+ r_/_2 X * X) k:n_ear '+ r_/_2 R * R
+c2 := "a query and a key score by their distance alone" k:t_est (u:d_ot (3, 1)) k:n_ear u:d_ot (40, 38)
+c3 := "and not by their positions otherwise" k:t_est k:t_rue 0.01 < a_bs (u:d_ot (3, 1)) - u:d_ot (3, 2)
+c4 := "position 0 is no turn" k:t_est X k:n_ear (b, 5 r_eshape 0) at:r_ope X
+c5 := "the heads are rotated each as one" k:t_est ((b, r_ange 5) at:r_ope 2 s_elect 2 at:s_plit X) k:n_ear 2 s_elect (b, r_ange 5) at:r_ope 2 at:s_plit X
+
+### Heads and grouped queries (RM2)
+c6 := "merge undoes split" k:t_est X k:n_ear at:m_erge 4 at:s_plit X
+c7 := "head 2 of a split is columns 5 to 8" k:t_est (o_\ 4 t_ake 4 d_rop o_\ X) k:n_ear 2 s_elect 4 at:s_plit X
+N := (g, 0.000001) at:h_eadNorm 4 at:s_plit X
+N1 := (4 r_eshape 1.0, 0.0) at:h_eadNorm 4 at:s_plit X
+c8 := "a head norm makes each head's rows mean square 1" k:t_est (2 5 r_eshape 1.0) k:n_ear ('+ r_/_3 N1 * N1) / 4.0
+c8b := "and its gain multiplies each column (epsilon 0 here)" k:t_est (((4 r_eshape 1.0, 0.000001) at:h_eadNorm 4 at:s_plit X) * (s_hape N1) r_eshape g) k:n_ear N
+Q1 := 4 at:s_plit X '+ '* i_nner Wq
+K1 := 4 at:s_plit X '+ '* i_nner Wk
+V1 := 4 at:s_plit X '+ '* i_nner Wv
+M := at:c_ausal 5
+u:f_irst := { W -> o_\ 4 t_ake o_\ W }
+c9 := "one head over one key head is the head" k:t_est ((u:f_irst Wq, u:f_irst Wk, u:f_irst Wv) at:h_ead (X, M)) k:n_ear 1 s_elect M at:g_roupAttend (1 t_ake Q1, 1 t_ake K1, 1 t_ake V1)
+## Two query heads over one key and value head equal each over its own copy.
+KK := (1 t_ake K1) c_at 1 t_ake K1
+VV := (1 t_ake V1) c_at 1 t_ake V1
+c10 := "shared key and value heads equal copies of them" k:t_est (M at:g_roupAttend (2 t_ake Q1, KK, VV)) k:n_ear M at:g_roupAttend (2 t_ake Q1, 1 t_ake K1, 1 t_ake V1)
+c11 := "a causal mask from 0 is the causal mask" k:t_est M k:i_s 0 at:c_ausalAt (5, 5)
+c12 := "each head's first token sees only itself: its key and value head's first value" k:t_est (r_avel 1 t_ake_2 1 1 2 2 s_elect V1) k:n_ear r_avel 1 t_ake_2 M at:g_roupAttend (Q1, K1, V1)
+
+### A layer from the parts, and the cache (RM3)
+u:k_v := { (Z, pos) -> ((b, pos) at:r_ope (g, 0.000001) at:h_eadNorm 4 at:s_plit Z '+ '* i_nner Wk, 4 at:s_plit Z '+ '* i_nner Wv) }
+u:q_uery := { (Z, pos) -> (b, pos) at:r_ope (g, 0.000001) at:h_eadNorm 4 at:s_plit Z '+ '* i_nner Wq }
+u:o_ut := { Y -> (at:m_erge Y) '+ '* i_nner Wo }
+(K, V) := u:k_v (X, r_ange 5)
+full := u:o_ut M at:g_roupAttend (u:q_uery (X, r_ange 5), K, V)
+P := 3 t_ake X
+s3 := u:k_v (P, r_ange 3)
+y3 := u:o_ut s3 at:c_ached u:q_uery (P, r_ange 3)
+t4 := 1 8 r_eshape 4 s_elect X
+s4 := s3 at:a_ppend u:k_v (t4, 4)
+y4 := u:o_ut s4 at:c_ached u:q_uery (t4, 4)
+t5 := 1 8 r_eshape 5 s_elect X
+s5 := s4 at:a_ppend u:k_v (t5, 5)
+y5 := u:o_ut s5 at:c_ached u:q_uery (t5, 5)
+(K5, V5) := s5
+c13 := "prefill 3, then a token at a time, equals the full pass" k:t_est full k:n_ear y3 c_at y4 c_at y5
+c14 := "the cache holds the full pass's keys and values" k:t_est (r_avel K c_at V) k:n_ear r_avel K5 c_at V5
+c15 := "the cache holds 2 heads, 5 positions, 4 wide" k:t_est 2 5 4 k:i_s s_hape K5
+c16 := "a token's output does not depend on later tokens" k:t_est (3 t_ake full) k:n_ear y3
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c8b k:a_nd c9 k:a_nd c10 k:a_nd c11 k:a_nd c12 k:a_nd c13 k:a_nd c14 k:a_nd c15 k:a_nd c16

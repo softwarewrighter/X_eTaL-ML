@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-15
 
+- 18:55 `lib` reasoning-from-scratch's RM1 to RM3 in Attention, as separate parts (step rm-attention): `(b, pos) at:r_ope X` rotary positions (split halves, base theta given, positions as given, tokens or heads); `d at:s_plit X` and `at:m_erge Y` (heads as H x n x d); `(g, e) at:h_eadNorm Q` (Norm's `r_msWith` on each head's rows; Attention now imports Norm); `M at:g_roupAttend (Q, K, V)` grouped-query attention, each group one product applied over the groups by the rank form, nothing copied per head; `o at:c_ausalAt (q, k)`; the cache `(K, V) at:a_ppend (k, v)` and `(K, V) at:c_ached Q`. `test` tests/heads.xtl, 17 checks (rotation keeps lengths and scores by distance alone, split and merge, the head norm, one head as `at:h_ead`, shared heads as copies, a Qwen3-like layer from the parts decoding a prompt then a token at a time equal to its full pass); 8 doc examples, basics, types; baselines reblessed after review (additions only). `docs` Attention's page (a decoder layer from the parts), docs/reasoning-asks.md (RM1 to RM3 landed: all six in), README (159 doc examples), the plan row 4r3
 - 13:31 `chore` agentrail begin step 20 (rm-attention)
 
 ## 2026-12-14

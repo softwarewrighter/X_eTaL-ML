@@ -1,0 +1,18 @@
+ok: rotation keeps each row's length
+ok: a query and a key score by their distance alone
+ok: and not by their positions otherwise
+ok: position 0 is no turn
+ok: the heads are rotated each as one
+ok: merge undoes split
+ok: head 2 of a split is columns 5 to 8
+ok: a head norm makes each head's rows mean square 1
+ok: and its gain multiplies each column (epsilon 0 here)
+ok: one head over one key head is the head
+ok: shared key and value heads equal copies of them
+ok: a causal mask from 0 is the causal mask
+ok: each head's first token sees only itself: its key and value head's first value
+ok: prefill 3, then a token at a time, equals the full pass
+ok: the cache holds the full pass's keys and values
+ok: the cache holds 2 heads, 5 positions, 4 wide
+ok: a token's output does not depend on later tokens
+17 checks, all passed

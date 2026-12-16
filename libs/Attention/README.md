@@ -1,6 +1,6 @@
 # Attention
 
-Attention: scaled dot-product scores, masked softmax weights, causal masks, a head
+Attention: scaled dot-product scores, masked softmax weights, causal masks, a head; rotary positions, grouped-query heads, a key and value cache
 
 ```
 "at:" u_se< "Attention"

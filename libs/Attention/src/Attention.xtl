@@ -1,4 +1,4 @@
-## Attention: scaled dot-product scores, masked softmax weights, causal masks, a head
+## Attention: scaled dot-product scores, masked softmax weights, causal masks, a head; rotary positions, grouped-query heads, a key and value cache
 ##
 ## Import it with an alias of your choice: "at:" u_se< "Attention".
 ## Put libs/Attention/src on XETAL_PATH ("just path"); the reference is libs/Attention/docs.
@@ -10,8 +10,15 @@
 ## may look at another, 0 where not. Attention is three array
 ## expressions: S = Q K^T / sqrt d, A = softmax of each row of S,
 ## Y = A V.
+##
+## Many heads travel as one array, heads x tokens x width (H x n x d):
+## `s_plit` makes it from a projection, `m_erge` puts it back. Grouped
+## queries share key and value heads (G of them, H a multiple of G),
+## and a cache of keys and values (each G x positions x d) lets a
+## decoder add one token at a time.
 
 "nn:" u_se< "NN"
+"nm:" u_se< "Norm"
 
 ### Scores and weights
 
@@ -45,9 +52,117 @@ l:c_ausal := { n -> f_loat (r_ange n) '>= t_able r_ange n }
 ## `a_ll n`: every token sees every token.
 l:a_ll := { n -> (n c_at n) r_eshape 1.0 }
 
+## `o c_ausalAt (q, k)`: a causal mask for q queries at positions o + 1
+## to o + q over k keys at positions 1 to k (a cache's queries come
+## after o earlier positions): 1 where the key is not later.
+## >> "at:" u_se< "Attention"
+## >> 2 at:c_ausalAt (2, 4)
+## 1.0 1.0 1.0 0.0
+## 1.0 1.0 1.0 1.0
+l:c_ausalAt := { o (q, k) -> f_loat (o + r_ange q) '>= t_able r_ange k }
+
 ### A head
 
 ## `(Wq, Wk, Wv) h_ead (X, M)`: one head of attention: the weights of
 ## the scores under the mask, times the values X Wv: n x the values'
 ## width.
 l:h_ead := { (Wq, Wk, Wv) (X, M) -> (M l:w_eights (Wq, Wk) l:s_cores X) '+ '* i_nner X '+ '* i_nner Wv }
+
+### Rotary positions
+
+## `(b, pos) r_ope X`: rotary position embedding, the split-halves form
+## (as in LLaMA and Qwen3): each row of X (width d, even), at the
+## absolute position pos of its token (one per token, the second-to-last
+## axis), has its first and second halves turned as pairs (x_i, x_i+d/2)
+## by the angle pos * b ^ (-2 i / d), i from 0; b is the base theta
+## (10000, Qwen3 1000000). The rows of X may be a token's, or a head's
+## (H x n x d). A query at position i and a key at j then score by
+## i - j alone.
+## >> "at:" u_se< "Attention"
+## >> (10000.0, 1) at:r_ope 1 2 r_eshape 1.0 0.0
+## 0.5403023058681398 0.8414709848078965
+l:r_ope := { (b, pos) X ->
+  d := (t_ally s_hape X) s_elect s_hape X
+  h := d d_iv 2
+  a := (f_loat r_avel pos) '* t_able b ^ (-2.0 * f_loat o_ffsets h) / f_loat d
+  c := (s_hape X) r_eshape (c_os a) c_at_2 c_os a
+  s := (s_hape X) r_eshape (s_in a) c_at_2 s_in a
+  (X * c) + s * 1 '{ r -> (n_eg h d_rop r) c_at h t_ake r } r_ank X
+}
+
+### Heads
+
+## `d s_plit X`: the n x (H d) projection X as H heads of width d,
+## H x n x d (head 1 the first d columns).
+## >> "at:" u_se< "Attention"
+## >> s_hape 2 at:s_plit 3 4 r_eshape 0.0
+## 2 3 2
+l:s_plit := { d X ->
+  n := 1 s_elect s_hape X
+  2 1 3 t_ranspose (n c_at ((2 s_elect s_hape X) d_iv d) c_at d) r_eshape X
+}
+
+## `m_erge Y`: the heads H x n x d side by side again, n x (H d).
+## >> "at:" u_se< "Attention"
+## >> at:m_erge 2 1 2 r_eshape 1.0 2.0 3.0 4.0
+## 1.0 2.0 3.0 4.0
+l:m_erge := { Y ->
+  s := s_hape Y
+  ((2 s_elect s) c_at (1 s_elect s) * 3 s_elect s) r_eshape 2 1 3 t_ranspose Y
+}
+
+## `(g, e) h_eadNorm Q`: each head's row (H x n x d) RMS-normed with the
+## gain g (d numbers) and epsilon e, Norm's `r_msWith`: Qwen3's norm of
+## queries and keys before the rotary positions.
+## >> "at:" u_se< "Attention"
+## >> (1.0 1.0, 0.000001) at:h_eadNorm 1 1 2 r_eshape 3.0 4.0
+## 0.8485281034827336 1.1313708046436448
+l:h_eadNorm := { (g, e) Q ->
+  d := 3 s_elect s_hape Q
+  (s_hape Q) r_eshape (g, e) nm:r_msWith (('* r_/ 2 t_ake s_hape Q) c_at d) r_eshape Q
+}
+
+## `M g_roupAttend (Q, K, V)`: grouped-query attention: H query heads Q
+## (H x n x d) over G key and value heads K, V (G x m x d), each key and
+## value head shared by H / G consecutive query heads (G = H is
+## multi-head attention, G = 1 multi-query), under the mask M (n x m):
+## H x n x the values' width. The heads are batched: each group's
+## queries meet their keys in one product (the rank form over the
+## groups), the keys and values never copied per head.
+## >> "at:" u_se< "Attention"
+## >> Q := 2 1 2 r_eshape 1.0 0.0 0.0 1.0
+## >> K := 1 2 2 r_eshape 1.0 0.0 0.0 1.0
+## >> V := 1 2 1 r_eshape 10.0 20.0
+## >> r_avel (1 2 r_eshape 1.0) at:g_roupAttend (Q, K, V)
+## 13.302384506733432 16.697615493266568
+l:g_roupAttend := { M (Q, K, V) ->
+  (H, n, d) := (1 s_elect s_hape Q, 2 s_elect s_hape Q, 3 s_elect s_hape Q)
+  G := 1 s_elect s_hape K
+  rn := n * H d_iv G
+  S := (-1 '{ c -> (rn t_ake c) '+ '* i_nner o_\ rn d_rop c } r_ank ((G c_at rn c_at d) r_eshape Q) c_at_2 K) / (f_loat d) ^ 0.5
+  A := nn:s_oftmax S - 1e9 * 1.0 - (s_hape S) r_eshape M
+  Y := -1 '{ c -> (rn t_ake c) '+ '* i_nner o_\ rn d_rop c } r_ank A c_at_2 o_\_23 V
+  (H c_at n c_at -1 t_ake s_hape V) r_eshape Y
+}
+
+### A key and value cache
+
+## `(K, V) a_ppend (k, v)`: the cache (K, V), each G x m x d, with the
+## new positions' keys and values (G x 1 x d for a token) after it.
+## Prefill is the prompt's own (K, V); a token's keys are rotated at
+## their absolute position before they are appended.
+## >> "at:" u_se< "Attention"
+## >> (K, _) := (1 1 2 r_eshape 1.0 2.0, 1 1 2 r_eshape 0.0) at:a_ppend (1 1 2 r_eshape 3.0 4.0, 1 1 2 r_eshape 0.0)
+## >> s_hape K
+## 1 2 2
+l:a_ppend := { (K, V) (k, v) -> (K c_at_2 k, V c_at_2 v) }
+
+## `(K, V) c_ached Q`: the newest positions' queries Q (H x n x d, the
+## last n positions of the cache) attending over the whole cache (K, V),
+## causally: `((m - n) c_ausalAt (n, m)) g_roupAttend (Q, K, V)`, m the
+## positions cached. Decoding a token at a time this way equals the full
+## pass.
+l:c_ached := { (K, V) Q ->
+  (n, m) := (2 s_elect s_hape Q, 2 s_elect s_hape K)
+  ((m - n) l:c_ausalAt (n, m)) l:g_roupAttend (Q, K, V)
+}
