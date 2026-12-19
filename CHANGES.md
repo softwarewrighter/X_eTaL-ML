@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-18
 
+- 20:04 `chore` agentrail complete step 22 (arena-custom)
 - 15:30 `demo` the arena's custom contestant builder (step arena-custom): each card picks the optimizer, rate, schedule (constant, warm-up, cosine, both), activation, width (8, 16, 32), 1 to 3 hidden layers, norm, residual (around each hidden layer after the first), starting weights (by activation, or He, Xavier or LeCun for every layer) and precision (32-bit, 4-bit, ternary), and shows the training step as the one line of Net it is; a palette of parts under the bench, each dropped on a side to change that one choice; the bench draws any depth and width; a preset BitNet b1.58 style (AdamW 0.03, warm-up and cosine, SwiGLU, RMSNorm, res, ternary: loss 0.035 and every held-out point after 300 steps on the spiral); the time a step measured against a warm run without steps (it read 0.0 when the cold one was slower). `lib` Net's t_rain< takes `bits b` (1.58 ternary, or b-bit integers): the forward and backward passes at the quantized weights, the full-precision ones moved by those gradients (straight-through); Quant's `t_ernaryWeights`. `test` Net tests/bits.xtl (7 checks by hand) and bad-bits; Quant's basics; the arena's tests/custom.rs, 7 tests; Net's bad-option and bad-optimizer messages reblessed after review (the option list gains bits); checked in Chrome. `docs` the arena README and demo.toml, Net's and Quant's pages, README's rows, plan row 6
 
 ## 2026-12-16
