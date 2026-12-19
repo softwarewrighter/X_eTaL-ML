@@ -350,6 +350,7 @@ then a number each, in any order:
 | `clip c` | the gradients scaled together so their joint norm is at most c (and left alone below it) |
 | `batch b` | b examples a step, in turn: step k takes rows k b + 1 to k b + b, wrapping round the end |
 | `ns r` | Muon's Newton-Schulz rounds (5 without it); `ns 0` is normalized momentum, the control for what the rounds do; Muon's only |
+| `bits b` | the forward and backward passes at the weights in b bits: `1.58` ternary (Quant's `t_ernaryWeights` at 0.5), a whole number from 2 symmetric b-bit integers for each array (Quant's `i_nt`); the optimizer moves the full-precision weights the state keeps by the gradients there (the straight-through estimator, as BitNet trains); needs Quant as `qz:` |
 
 ```
 "u:a_ll X Y u:s_ched muon wd clip 1.0 batch 4 ns 3" net:t_rain< "2 4 relu 4 tanh 2 softmax"
@@ -368,6 +369,15 @@ lower the loss. An unknown word, an option without its number, `ns`
 without Muon and a batch that is not a whole number are refused with
 messages saying so (`bad-option`, `bad-ns`, `bad-batch`,
 `bad-optimizer`).
+
+With `bits`, the network the state's weights stand for is the one at
+the quantized weights: evaluate it there (`0.5 qz:t_ernaryWeights W1`,
+`4 qz:i_nt W1`). `../tests/bits.xtl` checks, 7 times, that a step
+with `bits 4` or `bits 1.58` moves the weights by the gradients taken
+at the 4-bit or ternary weights (SGD and AdamW, its averages too),
+that `bits 16` is within 0.001 of full precision after three steps,
+and that 100 ternary AdamW steps lower the loss at the ternary
+weights by a third (0.85 to 0.52); `bits 1` is refused (`bad-bits`).
 
 Starting weights by a rule (He's, Xavier's, LeCun's) come from
 [Init](../../Init/docs/README.md).

@@ -1,0 +1,162 @@
+#!/usr/bin/env xetal
+# Net: bits b, the forward and backward passes at the weights in b bits
+# (1.58 ternary, a whole number b-bit integers), the full-precision
+# weights moved by the gradients there (the straight-through
+# estimator); each against the step computed by hand; checked with
+# Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"qz:" u_se< "Quant"
+"net:" u_se< "Net"
+"k:" u_se< "Check"
+X := 6 2 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4 -1.2 0.8 0.5 -0.3
+Y := 2 nn:o_neHot 1 2 2 1 1 2
+w1 := 3 4 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0 0.1 0.2 0.3
+w2 := 5 4 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35
+w3 := 5 2 r_eshape 0.2 -0.6 0.9 -0.1 0.4
+lr := 0.05
+wd := 0.01
+s0 := ((w1, w2, w3, 0.0 * w1, 0.0 * w2, 0.0 * w3, 0.0 * w1, 0.0 * w2, 0.0 * w3, 0.0))
+u:g_rad := { (g1:W1, g2:W2, g3:W3) ->
+  g4:A0 := X
+  g5:A1 := act:r_elu g4:A0 nn:d_ense g1:W1
+  g6:A2 := act:t_anh g5:A1 nn:d_ense g2:W2
+  g7:A3 := nn:s_oftmax g6:A2 nn:d_ense g3:W3
+  g10:D3 := (g7:A3 - Y) / f_loat t_ally X
+  g9:D2 := (g10:D3 '+ '* i_nner o_\ -1 d_rop g3:W3) * 1.0 - g6:A2 * g6:A2
+  g8:D1 := (g9:D2 '+ '* i_nner o_\ -1 d_rop g2:W2) * f_loat g5:A1 > 0.0
+  g11:G1 := (o_\ g4:A0 c_at_2 ((t_ally g4:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g8:D1
+  g12:G2 := (o_\ g5:A1 c_at_2 ((t_ally g5:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g9:D2
+  g13:G3 := (o_\ g6:A2 c_at_2 ((t_ally g6:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g10:D3
+  (g11:G1, g12:G2, g13:G3)
+}
+u:f_lat := { (a, b, c) -> (r_avel a) c_at (r_avel b) c_at r_avel c }
+### SGD: W - lr G, G taken at the quantized weights
+u:s_4 := { (g14:W1, g15:W2, g16:W3, g17:M1, g18:M2, g19:M3, g20:V1, g21:V2, g22:V3, g23:k) ->
+  g35:F1 := 4 qz:i_nt g14:W1
+  g36:F2 := 4 qz:i_nt g15:W2
+  g37:F3 := 4 qz:i_nt g16:W3
+  g24:A0 := X
+  g25:A1 := act:r_elu g24:A0 nn:d_ense g35:F1
+  g26:A2 := act:t_anh g25:A1 nn:d_ense g36:F2
+  g27:A3 := nn:s_oftmax g26:A2 nn:d_ense g37:F3
+  g30:D3 := (g27:A3 - Y) / f_loat t_ally X
+  g29:D2 := (g30:D3 '+ '* i_nner o_\ -1 d_rop g37:F3) * 1.0 - g26:A2 * g26:A2
+  g28:D1 := (g29:D2 '+ '* i_nner o_\ -1 d_rop g36:F2) * f_loat g25:A1 > 0.0
+  g31:G1 := (o_\ g24:A0 c_at_2 ((t_ally g24:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g28:D1
+  g32:G2 := (o_\ g25:A1 c_at_2 ((t_ally g25:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g29:D2
+  g33:G3 := (o_\ g26:A2 c_at_2 ((t_ally g26:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g30:D3
+  g34:n := 1.0 + g23:k
+  (g14:W1 - lr * g31:G1, g15:W2 - lr * g32:G2, g16:W3 - lr * g33:G3, g17:M1,
+    g18:M2, g19:M3, g20:V1, g21:V2, g22:V3, g34:n)
+}
+u:s_t := { (g38:W1, g39:W2, g40:W3, g41:M1, g42:M2, g43:M3, g44:V1, g45:V2, g46:V3, g47:k) ->
+  g59:F1 := 0.5 qz:t_ernaryWeights g38:W1
+  g60:F2 := 0.5 qz:t_ernaryWeights g39:W2
+  g61:F3 := 0.5 qz:t_ernaryWeights g40:W3
+  g48:A0 := X
+  g49:A1 := act:r_elu g48:A0 nn:d_ense g59:F1
+  g50:A2 := act:t_anh g49:A1 nn:d_ense g60:F2
+  g51:A3 := nn:s_oftmax g50:A2 nn:d_ense g61:F3
+  g54:D3 := (g51:A3 - Y) / f_loat t_ally X
+  g53:D2 := (g54:D3 '+ '* i_nner o_\ -1 d_rop g61:F3) * 1.0 - g50:A2 * g50:A2
+  g52:D1 := (g53:D2 '+ '* i_nner o_\ -1 d_rop g60:F2) * f_loat g49:A1 > 0.0
+  g55:G1 := (o_\ g48:A0 c_at_2 ((t_ally g48:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g52:D1
+  g56:G2 := (o_\ g49:A1 c_at_2 ((t_ally g49:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g53:D2
+  g57:G3 := (o_\ g50:A2 c_at_2 ((t_ally g50:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g54:D3
+  g58:n := 1.0 + g47:k
+  (g38:W1 - lr * g55:G1, g39:W2 - lr * g56:G2, g40:W3 - lr * g57:G3, g41:M1,
+    g42:M2, g43:M3, g44:V1, g45:V2, g46:V3, g58:n)
+}
+q4 := (4 qz:i_nt w1, 4 qz:i_nt w2, 4 qz:i_nt w3)
+qt := (0.5 qz:t_ernaryWeights w1, 0.5 qz:t_ernaryWeights w2, 0.5 qz:t_ernaryWeights w3)
+(G1, G2, G3) := u:g_rad q4
+(H1, H2, H3) := u:g_rad qt
+(a1, a2, a3, _, _, _, _, _, _, _) := u:s_4 s0
+(b1, b2, b3, _, _, _, _, _, _, _) := u:s_t s0
+c1 := "bits 4: the weights moved by the gradients at 4-bit weights" k:t_est (u:f_lat (a1, a2, a3)) k:n_ear u:f_lat (w1 - lr * G1, w2 - lr * G2, w3 - lr * G3)
+c2 := "bits 1.58: the weights moved by the gradients at ternary weights" k:t_est (u:f_lat (b1, b2, b3)) k:n_ear u:f_lat (w1 - lr * H1, w2 - lr * H2, w3 - lr * H3)
+c3 := "the 4-bit and ternary gradients differ from the full ones" k:t_est k:t_rue (0.000001 < '+ r_/ a_bs (u:f_lat u:g_rad (w1, w2, w3)) - u:f_lat (G1, G2, G3)) & 0.000001 < '+ r_/ a_bs (u:f_lat (G1, G2, G3)) - u:f_lat (H1, H2, H3)
+### AdamW: its averages are of the quantized weights' gradients
+u:a_t := { (g62:W1, g63:W2, g64:W3, g65:M1, g66:M2, g67:M3, g68:V1, g69:V2, g70:V3, g71:k) ->
+  g83:F1 := 0.5 qz:t_ernaryWeights g62:W1
+  g84:F2 := 0.5 qz:t_ernaryWeights g63:W2
+  g85:F3 := 0.5 qz:t_ernaryWeights g64:W3
+  g72:A0 := X
+  g73:A1 := act:r_elu g72:A0 nn:d_ense g83:F1
+  g74:A2 := act:t_anh g73:A1 nn:d_ense g84:F2
+  g75:A3 := nn:s_oftmax g74:A2 nn:d_ense g85:F3
+  g78:D3 := (g75:A3 - Y) / f_loat t_ally X
+  g77:D2 := (g78:D3 '+ '* i_nner o_\ -1 d_rop g85:F3) * 1.0 - g74:A2 * g74:A2
+  g76:D1 := (g77:D2 '+ '* i_nner o_\ -1 d_rop g84:F2) * f_loat g73:A1 > 0.0
+  g79:G1 := (o_\ g72:A0 c_at_2 ((t_ally g72:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g76:D1
+  g80:G2 := (o_\ g73:A1 c_at_2 ((t_ally g73:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g77:D2
+  g81:G3 := (o_\ g74:A2 c_at_2 ((t_ally g74:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g78:D3
+  g82:n := 1.0 + g71:k
+  (g86:o1, g89:p1, g92:q1) := (lr, wd, g82:n) opt:a_damW (g62:W1, g65:M1, g68:V1, g79:G1)
+  (g87:o2, g90:p2, g93:q2) := (lr, wd, g82:n) opt:a_damW (g63:W2, g66:M2, g69:V2, g80:G2)
+  (g88:o3, g91:p3, g94:q3) := (lr, wd, g82:n) opt:a_damW (g64:W3, g67:M3, g70:V3, g81:G3)
+  (g86:o1, g87:o2, g88:o3, g89:p1, g90:p2, g91:p3, g92:q1, g93:q2, g94:q3, g82:n)
+}
+z1 := 0.0 * w1
+z2 := 0.0 * w2
+z3 := 0.0 * w3
+(d1, m1, v1) := (lr, wd, 1.0) opt:a_damW (w1, z1, z1, H1)
+(d2, m2, v2) := (lr, wd, 1.0) opt:a_damW (w2, z2, z2, H2)
+(d3, m3, v3) := (lr, wd, 1.0) opt:a_damW (w3, z3, z3, H3)
+(e1, e2, e3, n1, n2, n3, o1, o2, o3, _) := u:a_t s0
+c4 := "AdamW at ternary weights: the full-precision weights moved" k:t_est (u:f_lat (e1, e2, e3)) k:n_ear u:f_lat (d1, d2, d3)
+c5 := "and the averages kept" k:t_est ((u:f_lat (n1, n2, n3)) c_at u:f_lat (o1, o2, o3)) k:n_ear (u:f_lat (m1, m2, m3)) c_at u:f_lat (v1, v2, v3)
+### Many bits are the full precision; ternary still trains
+u:a_full := { (g104:W1, g105:W2, g106:W3, g107:M1, g108:M2, g109:M3, g110:V1,
+    g111:V2, g112:V3, g113:k) ->
+  g114:A0 := X
+  g115:A1 := act:r_elu g114:A0 nn:d_ense g104:W1
+  g116:A2 := act:t_anh g115:A1 nn:d_ense g105:W2
+  g117:A3 := nn:s_oftmax g116:A2 nn:d_ense g106:W3
+  g120:D3 := (g117:A3 - Y) / f_loat t_ally X
+  g119:D2 := (g120:D3 '+ '* i_nner o_\ -1 d_rop g106:W3) * 1.0 - g116:A2 * g116:A2
+  g118:D1 := (g119:D2 '+ '* i_nner o_\ -1 d_rop g105:W2) * f_loat g115:A1 > 0.0
+  g121:G1 := (o_\ g114:A0 c_at_2 ((t_ally g114:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g118:D1
+  g122:G2 := (o_\ g115:A1 c_at_2 ((t_ally g115:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g119:D2
+  g123:G3 := (o_\ g116:A2 c_at_2 ((t_ally g116:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g120:D3
+  g124:n := 1.0 + g113:k
+  (g125:o1, g128:p1, g131:q1) := (lr, wd, g124:n) opt:a_damW (g104:W1, g107:M1, g110:V1, g121:G1)
+  (g126:o2, g129:p2, g132:q2) := (lr, wd, g124:n) opt:a_damW (g105:W2, g108:M2, g111:V2, g122:G2)
+  (g127:o3, g130:p3, g133:q3) := (lr, wd, g124:n) opt:a_damW (g106:W3, g109:M3, g112:V3, g123:G3)
+  (g125:o1, g126:o2, g127:o3, g128:p1, g129:p2, g130:p3, g131:q1, g132:q2,
+    g133:q3, g124:n)
+}
+u:a_16 := { (g143:W1, g144:W2, g145:W3, g146:M1, g147:M2, g148:M3, g149:V1,
+    g150:V2, g151:V3, g152:k) ->
+  g164:F1 := 16 qz:i_nt g143:W1
+  g165:F2 := 16 qz:i_nt g144:W2
+  g166:F3 := 16 qz:i_nt g145:W3
+  g153:A0 := X
+  g154:A1 := act:r_elu g153:A0 nn:d_ense g164:F1
+  g155:A2 := act:t_anh g154:A1 nn:d_ense g165:F2
+  g156:A3 := nn:s_oftmax g155:A2 nn:d_ense g166:F3
+  g159:D3 := (g156:A3 - Y) / f_loat t_ally X
+  g158:D2 := (g159:D3 '+ '* i_nner o_\ -1 d_rop g166:F3) * 1.0 - g155:A2 * g155:A2
+  g157:D1 := (g158:D2 '+ '* i_nner o_\ -1 d_rop g165:F2) * f_loat g154:A1 > 0.0
+  g160:G1 := (o_\ g153:A0 c_at_2 ((t_ally g153:A0) c_at 1) r_eshape 1.0) '+ '* i_nner g157:D1
+  g161:G2 := (o_\ g154:A1 c_at_2 ((t_ally g154:A1) c_at 1) r_eshape 1.0) '+ '* i_nner g158:D2
+  g162:G3 := (o_\ g155:A2 c_at_2 ((t_ally g155:A2) c_at 1) r_eshape 1.0) '+ '* i_nner g159:D3
+  g163:n := 1.0 + g152:k
+  (g167:o1, g170:p1, g173:q1) := (lr, wd, g163:n) opt:a_damW (g143:W1, g146:M1, g149:V1, g160:G1)
+  (g168:o2, g171:p2, g174:q2) := (lr, wd, g163:n) opt:a_damW (g144:W2, g147:M2, g150:V2, g161:G2)
+  (g169:o3, g172:p3, g175:q3) := (lr, wd, g163:n) opt:a_damW (g145:W3, g148:M3, g151:V3, g162:G3)
+  (g167:o1, g168:o2, g169:o3, g170:p1, g171:p2, g172:p3, g173:q1, g174:q2,
+    g175:q3, g163:n)
+}
+(f1, f2, f3, _, _, _, _, _, _, _) := 3 'u:a_full p_ower s0
+(g1, g2, g3, _, _, _, _, _, _, _) := 3 'u:a_16 p_ower s0
+c6 := "bits 16 is close to the full precision" k:t_est k:t_rue 0.001 > 'm_ax r_/ a_bs (u:f_lat (f1, f2, f3)) - u:f_lat (g1, g2, g3)
+u:l_oss := { (a, b, c) -> Y nn:c_rossEntropy (({ g185:x ->
+  nn:s_oftmax (act:t_anh (act:r_elu g185:x nn:d_ense a) nn:d_ense b) nn:d_ense c
+})) X }
+(t1, t2, t3, _, _, _, _, _, _, _) := 100 'u:a_t p_ower s0
+c7 := "ternary: in 100 steps the loss at the ternary weights falls by a third (0.85 to 0.52)" k:t_est k:t_rue (u:l_oss (0.5 qz:t_ernaryWeights t1, 0.5 qz:t_ernaryWeights t2, 0.5 qz:t_ernaryWeights t3)) < 0.667 * u:l_oss qt
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7
+

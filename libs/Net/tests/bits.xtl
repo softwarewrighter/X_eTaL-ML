@@ -1,0 +1,55 @@
+#!/usr/bin/env xetal
+# Net: bits b, the forward and backward passes at the weights in b bits
+# (1.58 ternary, a whole number b-bit integers), the full-precision
+# weights moved by the gradients there (the straight-through
+# estimator); each against the step computed by hand; checked with
+# Check.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"qz:" u_se< "Quant"
+"net:" u_se< "Net"
+"k:" u_se< "Check"
+X := 6 2 r_eshape 0.3 -0.7 1.1 0.0 2.0 -1.5 0.9 0.4 -1.2 0.8 0.5 -0.3
+Y := 2 nn:o_neHot 1 2 2 1 1 2
+w1 := 3 4 r_eshape 0.5 -1.0 0.25 2.0 0.0 -0.5 1.0 1.5 -2.0 0.1 0.2 0.3
+w2 := 5 4 r_eshape 0.8 -0.3 0.5 0.1 -0.9 0.6 0.35
+w3 := 5 2 r_eshape 0.2 -0.6 0.9 -0.1 0.4
+lr := 0.05
+wd := 0.01
+s0 := @ net:s_tate< "w1 w2 w3"
+"u:g_rad X Y" net:g_radient< "2 4 relu 4 tanh 2 softmax"
+u:f_lat := { (a, b, c) -> (r_avel a) c_at (r_avel b) c_at r_avel c }
+### SGD: W - lr G, G taken at the quantized weights
+"u:s_4 X Y lr sgd bits 4" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:s_t X Y lr sgd bits 1.58" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+q4 := (4 qz:i_nt w1, 4 qz:i_nt w2, 4 qz:i_nt w3)
+qt := (0.5 qz:t_ernaryWeights w1, 0.5 qz:t_ernaryWeights w2, 0.5 qz:t_ernaryWeights w3)
+(G1, G2, G3) := u:g_rad q4
+(H1, H2, H3) := u:g_rad qt
+(a1, a2, a3, _, _, _, _, _, _, _) := u:s_4 s0
+(b1, b2, b3, _, _, _, _, _, _, _) := u:s_t s0
+c1 := "bits 4: the weights moved by the gradients at 4-bit weights" k:t_est (u:f_lat (a1, a2, a3)) k:n_ear u:f_lat (w1 - lr * G1, w2 - lr * G2, w3 - lr * G3)
+c2 := "bits 1.58: the weights moved by the gradients at ternary weights" k:t_est (u:f_lat (b1, b2, b3)) k:n_ear u:f_lat (w1 - lr * H1, w2 - lr * H2, w3 - lr * H3)
+c3 := "the 4-bit and ternary gradients differ from the full ones" k:t_est k:t_rue (0.000001 < '+ r_/ a_bs (u:f_lat u:g_rad (w1, w2, w3)) - u:f_lat (G1, G2, G3)) & 0.000001 < '+ r_/ a_bs (u:f_lat (G1, G2, G3)) - u:f_lat (H1, H2, H3)
+### AdamW: its averages are of the quantized weights' gradients
+"u:a_t X Y lr adamw wd bits 1.58" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+z1 := 0.0 * w1
+z2 := 0.0 * w2
+z3 := 0.0 * w3
+(d1, m1, v1) := (lr, wd, 1.0) opt:a_damW (w1, z1, z1, H1)
+(d2, m2, v2) := (lr, wd, 1.0) opt:a_damW (w2, z2, z2, H2)
+(d3, m3, v3) := (lr, wd, 1.0) opt:a_damW (w3, z3, z3, H3)
+(e1, e2, e3, n1, n2, n3, o1, o2, o3, _) := u:a_t s0
+c4 := "AdamW at ternary weights: the full-precision weights moved" k:t_est (u:f_lat (e1, e2, e3)) k:n_ear u:f_lat (d1, d2, d3)
+c5 := "and the averages kept" k:t_est ((u:f_lat (n1, n2, n3)) c_at u:f_lat (o1, o2, o3)) k:n_ear (u:f_lat (m1, m2, m3)) c_at u:f_lat (v1, v2, v3)
+### Many bits are the full precision; ternary still trains
+"u:a_full X Y lr adamw wd" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+"u:a_16 X Y lr adamw wd bits 16" net:t_rain< "2 4 relu 4 tanh 2 softmax"
+(f1, f2, f3, _, _, _, _, _, _, _) := 3 'u:a_full p_ower s0
+(g1, g2, g3, _, _, _, _, _, _, _) := 3 'u:a_16 p_ower s0
+c6 := "bits 16 is close to the full precision" k:t_est k:t_rue 0.001 > 'm_ax r_/ a_bs (u:f_lat (f1, f2, f3)) - u:f_lat (g1, g2, g3)
+u:l_oss := { (a, b, c) -> Y nn:c_rossEntropy ("2 4 relu 4 tanh 2 softmax" net:n_etwork< "a b c") X }
+(t1, t2, t3, _, _, _, _, _, _, _) := 100 'u:a_t p_ower s0
+c7 := "ternary: in 100 steps the loss at the ternary weights falls by a third (0.85 to 0.52)" k:t_est k:t_rue (u:l_oss (0.5 qz:t_ernaryWeights t1, 0.5 qz:t_ernaryWeights t2, 0.5 qz:t_ernaryWeights t3)) < 0.667 * u:l_oss qt
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7

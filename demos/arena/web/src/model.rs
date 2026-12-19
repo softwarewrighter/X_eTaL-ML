@@ -13,12 +13,12 @@ use microscope::run::now;
 use yew::Reducible;
 
 use crate::land::{planes, surface, Planes, Snapshot};
-use crate::micro::{curves_program, draw, points, presets, run, After, Contestant, Points, SETS};
+use crate::micro::{curves_program, draw, points, presets, run, with, After, Contestant, Points, SETS, STEPS};
 
 /// Steps per run of one contestant.
 pub const CHUNK: usize = 10;
 /// Where the match ends.
-pub const LIMIT: usize = 300;
+pub const LIMIT: usize = STEPS;
 /// The loss a contestant must reach to "finish".
 pub const TARGET: f64 = 0.1;
 
@@ -79,12 +79,12 @@ pub struct Model {
     pub train: Rc<Points>,
     pub held: Rc<Points>,
     /// Milliseconds a run takes besides its steps, each side's, from its
-    /// run of no steps.
+    /// run of no steps (measured again after its first run of steps).
     pub head_ms: [f64; 2],
     pub curves: Vec<String>,
     pub playing: bool,
     pub notice: Option<String>,
-    /// The bench's view (an index into VIEWS) and the layer its weights show (1 to 3).
+    /// The bench's view (an index into VIEWS) and the layer its weights show (1 to `layers`).
     pub view: usize,
     pub layer: usize,
     pub land: Option<Rc<Landscape>>,
@@ -97,7 +97,8 @@ pub enum Action {
     Set(usize),
     Seed(u32),
     Pick(usize, Contestant),
-    /// A preset dropped on a side of the bench, by name.
+    /// Dropped on a side of the bench: a preset by name, or a part of
+    /// the builder's palette as its choice ("width=32").
     Drop(usize, String),
     View(usize),
     Layer(usize),
@@ -162,7 +163,14 @@ impl Model {
 
     /// A new match with the same bench view.
     fn renew(&self, set: usize, seed: u32, who: [Contestant; 2]) -> Self {
-        Model { view: self.view, layer: self.layer, ..Model::new(set, seed, who) }
+        let m = Model::new(set, seed, who);
+        let layer = self.layer.min(m.layers());
+        Model { view: self.view, layer, ..m }
+    }
+
+    /// The most layers either network has (its hidden ones and the output).
+    pub fn layers(&self) -> usize {
+        self.sides.iter().map(|s| s.who.depth + 1).max().unwrap_or(3)
     }
 
     fn who(&self) -> [Contestant; 2] {
@@ -186,7 +194,16 @@ impl Reducible for Model {
                 match run(&SETS[m.set], m.seed, KEYS[i], &m.sides[i].who, state.as_deref(), CHUNK) {
                     Ok(a) => {
                         let mut m = m;
-                        let ms = ((now() - t - m.head_ms[i]) / CHUNK as f64).max(0.0);
+                        let took = now() - t;
+                        if m.sides[i].steps == 0 {
+                            // The head measured again, warm: the first one, right after
+                            // a pick, can take longer than a whole run of steps later.
+                            let t0 = now();
+                            if run(&SETS[m.set], m.seed, KEYS[i], &m.sides[i].who, Some(&a.state), 0).is_ok() {
+                                m.head_ms[i] = now() - t0;
+                            }
+                        }
+                        let ms = ((took - m.head_ms[i]) / CHUNK as f64).max(0.0);
                         let s = &mut m.sides[i];
                         s.steps += CHUNK;
                         s.ms = ms;
@@ -219,7 +236,7 @@ impl Reducible for Model {
                 who[i] = c;
                 m.renew(m.set, m.seed, who)
             }
-            Action::Drop(i, name) => match presets().into_iter().find(|p| p.name == name) {
+            Action::Drop(i, name) => match presets().into_iter().find(|p| p.name == name).or_else(|| m.sides.get(i).and_then(|s| with(&s.who, &name))) {
                 Some(c) if !m.playing && i < 2 => {
                     let mut who = m.who();
                     who[i] = c;
@@ -228,7 +245,7 @@ impl Reducible for Model {
                 _ => m,
             },
             Action::View(v) => Model { view: v.min(VIEWS.len() - 1), ..m },
-            Action::Layer(l) => Model { layer: l.clamp(1, 3), ..m },
+            Action::Layer(l) => Model { layer: l.clamp(1, m.layers()), ..m },
             Action::Map => m.mapped(),
         })
     }

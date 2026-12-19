@@ -1,0 +1,12 @@
+#!/usr/bin/env xetal
+# Net: bits takes 1.58 (ternary) or a whole number of bits from 2.
+"nn:" u_se< "NN"
+"act:" u_se< "Activations"
+"opt:" u_se< "Optim"
+"qz:" u_se< "Quant"
+"net:" u_se< "Net"
+X := 4 2 r_eshape 0.0
+Y := 4 2 r_eshape 0.0
+lr := 0.1
+wd := 0.01
+"u:s X Y lr adamw wd bits 1" net:t_rain< "2 3 relu 2 softmax"

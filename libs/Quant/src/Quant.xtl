@@ -58,6 +58,14 @@ l:t_ernary := { t x -> (t * ('+ r_/ r_avel a_bs x) / f_loat t_ally r_avel x) l:c
 ## 0.8
 l:s_cale := { x q -> ('+ r_/ r_avel (a_bs x) * a_bs q) / 1.0 m_ax '+ r_/ r_avel a_bs q }
 
+## `t t_ernaryWeights x`: the ternary weights standing for x: its codes
+## at t (t_ernary) times their scale (s_cale). At t 0.5 a number is
+## kept where it passes half the mean size, as BitNet b1.58 rounds.
+## >> "qz:" u_se< "Quant"
+## >> 0.5 qz:t_ernaryWeights 0.9 0.2 -0.7 -0.1
+## 0.8 0.0 -0.8 0.0
+l:t_ernaryWeights := { t x -> q := t l:t_ernary x; (x l:s_cale q) * q }
+
 ### Additions
 
 ## `h a_dds q`: a ternary layer without multiplying: for the input

@@ -51,6 +51,7 @@ the libraries without setup.
 | `s qz:c_ut x` | `Num a => a -> a -> Float` | -1, 0 or +1: +1 where a number passes s, -1 where it is below -s |
 | `t qz:t_ernary x` | `Float -> Float -> Float` | `c_ut` at t times the array's mean size |
 | `x qz:s_cale q` | `Float -> Float -> Float` | the mean size of the numbers the codes q keep: the one multiply a ternary layer needs |
+| `t qz:t_ernaryWeights x` | `Float -> Float -> Float` | the ternary weights standing for x: its codes at t times their scale (at 0.5, BitNet b1.58's threshold; the scale here is the kept numbers' mean size, BitNet's the mean size of all); Net's `bits 1.58` trains through them |
 | `h qz:a_dds q` | `Float -> Float -> Float` | a ternary layer without multiplying: for each column of q, the inputs under +1 summed, minus those under -1 |
 | `k qz:b_locks x` | `Int -> a -> a` | x's numbers as rows of k, a block each |
 | `k qz:a_bsmax x` | `Num a => Int -> a -> a` | each block's largest size, its scale |

@@ -16,7 +16,7 @@
 //! Contestant A on the left (x < 0), B on the right.
 
 use crate::land::{Plane, Snapshot};
-use crate::micro::{Contestant, WIDTH};
+use crate::micro::Contestant;
 use crate::scene::{diverging, field, reach, rgb, sequential, spread, Field, Mesh, V3};
 
 /// The contestants' colors, as the page's.
@@ -30,19 +30,18 @@ pub fn middle(i: usize) -> f32 {
 }
 
 /// The widths of a contestant's layers, input to output.
-pub fn widths(k: usize) -> [usize; 4] {
-    [2, WIDTH, WIDTH, k]
+pub fn widths(c: &Contestant, k: usize) -> Vec<usize> {
+    let mut w = vec![2];
+    w.extend(std::iter::repeat_n(c.width, c.depth));
+    w.push(k);
+    w
 }
 
 /// The weight arrays (indices into a snapshot) feeding layer l (1 to
-/// 3): one, or W and V for a gated hidden layer.
+/// the output's): one, or W and V for a gated hidden layer; none past
+/// the output.
 pub fn feeding(c: &Contestant, l: usize) -> Vec<usize> {
-    match (c.gated(), l) {
-        (true, 1) => vec![0, 1],
-        (true, 2) => vec![2, 3],
-        (true, _) => vec![4],
-        (false, l) => vec![l - 1],
-    }
+    c.layers().iter().enumerate().filter(|(_, p)| p.0 == l).map(|(i, _)| i).collect()
 }
 
 /// The length of each unit's incoming weights (each column of the
@@ -54,8 +53,14 @@ pub fn incoming(w: &[f64], rows: usize, cols: usize) -> Vec<f64> {
 const PITCH: f32 = 0.1;
 const CUBE: f32 = 0.07;
 
-fn level(l: usize) -> f32 {
-    -0.75 + 0.5 * l as f32
+/// The height of level l of n, the input lowest.
+fn level(l: usize, n: usize) -> f32 {
+    -0.75 + 1.5 * l as f32 / (n - 1) as f32
+}
+
+/// The spacing of a layer of n units: closer when it is wide.
+fn pitch(n: usize) -> f32 {
+    PITCH.min(1.6 / n as f32)
 }
 
 /// The networks, A's and B's, each with its weights (None before its
@@ -65,10 +70,12 @@ pub fn networks(sides: [(&Contestant, Option<&Snapshot>); 2], k: usize, phase: O
     let mut m = Mesh::default();
     for (i, (c, snap)) in sides.into_iter().enumerate() {
         let x0 = middle(i);
-        let w = widths(k);
-        let unit_x = |l: usize, u: usize| x0 + spread(u, w[l], PITCH);
+        let w = widths(c, k);
+        let levels = w.len();
+        let unit_x = |l: usize, u: usize| x0 + spread(u, w[l], pitch(w[l]));
         for (l, &n) in w.iter().enumerate() {
-            let y = level(l);
+            let y = level(l, levels);
+            let h = CUBE * pitch(n) / PITCH / 2.0;
             let arrays = if l == 0 { vec![] } else { feeding(c, l) };
             let rows = arrays.len().max(1);
             for (r, z) in (0..rows).map(|r| (r, if rows == 2 { [0.06, -0.08][r] } else { 0.0 })) {
@@ -83,12 +90,11 @@ pub fn networks(sides: [(&Contestant, Option<&Snapshot>); 2], k: usize, phase: O
                 };
                 for u in 0..n {
                     let x = unit_x(l, u);
-                    let h = CUBE / 2.0;
                     m.cuboid([x - h, y - h, z - h], [x + h, y + h, z + h], sequential(0.15 + 0.85 * *shade.get(u).unwrap_or(&0.0) as f32));
                 }
             }
             // The slab's frame, in the contestant's color.
-            let (half, y0) = (spread(n - 1, n, PITCH) + 0.06, y - 0.06);
+            let (half, y0) = (spread(n - 1, n, pitch(n)) + 0.06, y - 0.06);
             let zb = if rows == 2 { -0.15 } else { -0.06 };
             let col = side_color(i);
             let f = [[x0 - half, y0, zb], [x0 + half, y0, zb], [x0 + half, y0, 0.12], [x0 - half, y0, 0.12]];
@@ -97,24 +103,24 @@ pub fn networks(sides: [(&Contestant, Option<&Snapshot>); 2], k: usize, phase: O
             }
         }
         // Every unit joined to every unit of the next layer, faint.
-        for l in 0..3 {
+        for l in 0..levels - 1 {
             for a in 0..w[l] {
                 for b in 0..w[l + 1] {
-                    m.segment([unit_x(l, a), level(l) + CUBE / 2.0, 0.0], [unit_x(l + 1, b), level(l + 1) - CUBE / 2.0, 0.0], [0.82, 0.84, 0.88]);
+                    m.segment([unit_x(l, a), level(l, levels) + CUBE / 2.0, 0.0], [unit_x(l + 1, b), level(l + 1, levels) - CUBE / 2.0, 0.0], [0.82, 0.84, 0.88]);
                 }
             }
         }
         if let Some(t) = phase {
             // The flow: forward up the stack in gold, then back down in red.
             let (up, s) = if t < 1.0 { (true, t) } else { (false, 2.0 - t) };
-            let pos = s * 3.0;
-            let l = (pos.floor() as usize).min(2);
+            let pos = s * (levels - 1) as f32;
+            let l = (pos.floor() as usize).min(levels - 2);
             let f = pos - l as f32;
             let color = if up { [1.0, 0.75, 0.1] } else { [0.85, 0.15, 0.15] };
             for a in 0..w[l] {
                 let b = a * w[l + 1] / w[l];
-                let p0 = [unit_x(l, a), level(l), 0.0];
-                let p1 = [unit_x(l + 1, b.min(w[l + 1] - 1)), level(l + 1), 0.0];
+                let p0 = [unit_x(l, a), level(l, levels), 0.0];
+                let p1 = [unit_x(l + 1, b.min(w[l + 1] - 1)), level(l + 1, levels), 0.0];
                 let p = [p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f, 0.02];
                 m.cuboid([p[0] - 0.02, p[1] - 0.02, p[2] - 0.02], [p[0] + 0.02, p[1] + 0.02, p[2] + 0.02], color);
             }
@@ -123,7 +129,7 @@ pub fn networks(sides: [(&Contestant, Option<&Snapshot>); 2], k: usize, phase: O
     m
 }
 
-/// The weights of layer l (1 to 3) of both contestants as height
+/// The weights of layer l (1 to the output's) of both contestants as height
 /// fields on a common scale.
 pub fn weights(sides: [(&Contestant, Option<&Snapshot>); 2], k: usize, l: usize) -> Mesh {
     let mut m = Mesh::default();

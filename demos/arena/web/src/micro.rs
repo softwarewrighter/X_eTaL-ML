@@ -1,5 +1,6 @@
 //! The model: two contestants, each a network and a way of training it
-//! (an optimizer, an activation, a learning rate), and the X_eTaL each
+//! (an optimizer and its rate and schedule, an activation, the layers,
+//! the starting weights, the precision), and the X_eTaL each
 //! run executes: the arena program's head (the toy sets, the chosen
 //! one, the seed), the contestant's block (its starting weights from
 //! Init, its training step written by Net's macro, its network), and a
@@ -43,11 +44,27 @@ pub const RATES: [f64; 7] = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1.0];
 /// The seeds offered.
 pub const SEEDS: [u32; 3] = [1, 2, 3];
 
-/// The hidden layers' width; two of them.
-pub const WIDTH: usize = 16;
+/// The hidden layers' widths and counts offered; the presets' are 16 and 2.
+pub const WIDTHS: [usize; 3] = [8, 16, 32];
+pub const DEPTHS: [usize; 3] = [1, 2, 3];
+
+/// The steps a match takes, and a schedule's warm-up.
+pub const STEPS: usize = 300;
+pub const WARM: usize = 30;
+
+/// The schedules offered: a name, Optim's function ("" the constant rate).
+pub const SCHEDS: [(&str, &str); 4] = [("constant", ""), ("warm-up", "w_armup"), ("cosine", "c_osine"), ("warm-up and cosine", "w_armupCosine")];
+
+/// The starting weights offered: a name, Init's rule ("" by activation:
+/// He's, Xavier's for tanh, sigmoid, glu and the last layer).
+pub const INITS: [(&str, &str); 4] = [("by activation", ""), ("He", "in:h_e"), ("Xavier", "in:x_avier"), ("LeCun", "in:l_eCun")];
+
+/// The precisions offered: a name, Net's bits ("" full precision).
+pub const BITS: [(&str, &str); 3] = [("32-bit float", ""), ("4-bit integers", "4"), ("ternary (1.58 bits)", "1.58")];
 
 /// A contestant: a name, an optimizer (an index into OPTIMIZERS), an
-/// activation word, a learning rate.
+/// activation word, a learning rate, and the rest of the builder's
+/// choices.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Contestant {
     pub name: String,
@@ -56,17 +73,32 @@ pub struct Contestant {
     pub lr: f64,
     /// A norm after each hidden layer: "" (none), "ln" or "rms".
     pub norm: &'static str,
-    /// A residual connection around the second hidden layer (16 to 16).
+    /// A residual connection around each hidden layer after the first
+    /// (all are as wide), when there are two or more.
     pub res: bool,
+    /// The hidden layers' width and count.
+    pub width: usize,
+    pub depth: usize,
+    /// The schedule (Optim's function, "" constant), the starting
+    /// weights' rule (Init's, "" by activation), the bits (Net's, "" full).
+    pub sched: &'static str,
+    pub init: &'static str,
+    pub bits: &'static str,
 }
 
 /// The norms offered: none, LayerNorm, RMSNorm (Net's words).
 pub const NORMS: [(&str, &str); 3] = [("none", ""), ("LayerNorm", "ln"), ("RMSNorm", "rms")];
 
+impl Default for Contestant {
+    fn default() -> Self {
+        Contestant { name: "Custom".into(), opt: 1, act: "relu", lr: 0.01, norm: "", res: false, width: 16, depth: 2, sched: "", init: "", bits: "" }
+    }
+}
+
 /// Representative combinations, roughly in the order they arrived.
 pub fn presets() -> Vec<Contestant> {
-    let c = |name: &str, opt, act, lr| Contestant { name: name.into(), opt, act, lr, norm: "", res: false };
-    let n = |name: &str, opt, act, lr, norm| Contestant { name: name.into(), opt, act, lr, norm, res: true };
+    let c = |name: &str, opt, act, lr| Contestant { name: name.into(), opt, act, lr, ..Contestant::default() };
+    let n = |name: &str, opt, act, lr, norm| Contestant { norm, res: true, ..c(name, opt, act, lr) };
     vec![
         c("Plain SGD and sigmoid", 3, "sigmoid", 1.0),
         c("Classic", 4, "tanh", 0.1),
@@ -75,7 +107,13 @@ pub fn presets() -> Vec<Contestant> {
         n("LLaMA style", 1, "swiglu", 0.01, "rms"),
         c("Muon and ReLU", 2, "relu", 0.01),
         c("Muon and SwiGLU", 2, "swiglu", 0.01),
+        Contestant { bits: "1.58", sched: "w_armupCosine", ..n("BitNet b1.58 style", 1, "swiglu", 0.03, "rms") },
     ]
+}
+
+/// The name of a choice's value in a (name, value) list.
+fn named(list: &[(&'static str, &'static str)], v: &str) -> &'static str {
+    list.iter().find(|p| p.1 == v).map_or("", |p| p.0)
 }
 
 impl Contestant {
@@ -83,20 +121,33 @@ impl Contestant {
         matches!(self.act, "swiglu" | "geglu" | "reglu" | "glu" | "bilinear")
     }
 
-    /// The spec Net reads.
+    /// The spec Net reads: each hidden layer its width, activation and
+    /// norm, a residual connection on each after the first.
     pub fn spec(&self, k: usize) -> String {
         let n = if self.norm.is_empty() { String::new() } else { format!(" {}", self.norm) };
-        let r = if self.res { " res" } else { "" };
-        format!("2 {WIDTH} {a}{n} {WIDTH} {a}{n}{r} {k} softmax", a = self.act)
+        let layers: Vec<String> = (1..=self.depth).map(|l| format!("{} {}{n}{}", self.width, self.act, if self.res && l > 1 { " res" } else { "" })).collect();
+        format!("2 {} {k} softmax", layers.join(" "))
     }
 
-    /// The weight arrays: W1 (V1) W2 (V2) W3.
-    pub fn arrays(&self) -> usize {
-        if self.gated() {
-            5
+    /// The learning rate's word in the training step: the rate's name,
+    /// or the schedule's.
+    pub fn rate_word(&self, key: &str) -> String {
+        if self.sched.is_empty() {
+            format!("lr{}", key.to_uppercase())
         } else {
-            3
+            format!("u:{key}_sched")
         }
+    }
+
+    /// The training step Net's macro writes, as one line.
+    pub fn step_line(&self, key: &str, k: usize) -> String {
+        let bits = if self.bits.is_empty() { String::new() } else { format!(" bits {}", self.bits) };
+        format!("\"u:{key}_step X Y {} {}{bits}\" net:t_rain< \"{}\"", self.rate_word(key), OPTIMIZERS[self.opt].1, self.spec(k))
+    }
+
+    /// The weight arrays: each hidden layer's W (and V), the last layer's.
+    pub fn arrays(&self) -> usize {
+        self.depth * if self.gated() { 2 } else { 1 } + 1
     }
 
     /// The state's parts: weights, two averages each, the count.
@@ -104,16 +155,24 @@ impl Contestant {
         3 * self.arrays() + 1
     }
 
+    /// Each weight array's layer (1, 2, ...) and whether it is a gate's V.
+    pub fn layers(&self) -> Vec<(usize, bool)> {
+        let mut v = vec![];
+        for l in 1..=self.depth {
+            v.push((l, false));
+            if self.gated() {
+                v.push((l, true));
+            }
+        }
+        v.push((self.depth + 1, false));
+        v
+    }
+
     /// Weight array i's shape (rows, columns), the bias row last.
     pub fn shape(&self, i: usize, k: usize) -> (usize, usize) {
-        let w = WIDTH;
-        let plain = [(3, w), (w + 1, w), (w + 1, k)];
-        let gated = [(3, w), (3, w), (w + 1, w), (w + 1, w), (w + 1, k)];
-        if self.gated() {
-            gated[i]
-        } else {
-            plain[i]
-        }
+        let (l, _) = self.layers()[i];
+        let rows = if l == 1 { 3 } else { self.width + 1 };
+        (rows, if l > self.depth { k } else { self.width })
     }
 
     /// State part i's shape: its weights' shape, the count one number.
@@ -125,26 +184,76 @@ impl Contestant {
         }
     }
 
-    /// What it is, in words: "AdamW and GELU at 0.01".
+    /// What it is, in words: "AdamW and GELU, LayerNorm, res at 0.01".
     pub fn describe(&self) -> String {
-        let norm = NORMS.iter().find(|n| n.1 == self.norm).map_or("", |n| n.0);
-        let extra = match (self.norm.is_empty(), self.res) {
-            (true, false) => String::new(),
-            (true, true) => ", res".into(),
-            (false, false) => format!(", {norm}"),
-            (false, true) => format!(", {norm}, res"),
-        };
+        let mut extra = String::new();
+        if !self.norm.is_empty() {
+            extra.push_str(&format!(", {}", named(&NORMS, self.norm)));
+        }
+        if self.res && self.depth > 1 {
+            extra.push_str(", res");
+        }
+        if (self.width, self.depth) != (16, 2) {
+            extra.push_str(&format!(", {} x {}", self.depth, self.width));
+        }
+        if !self.sched.is_empty() {
+            extra.push_str(&format!(", {}", named(&SCHEDS, self.sched)));
+        }
+        if !self.init.is_empty() {
+            extra.push_str(&format!(", {} init", named(&INITS, self.init)));
+        }
+        if !self.bits.is_empty() {
+            extra.push_str(&format!(", {}", named(&BITS, self.bits)));
+        }
         format!("{} and {}{extra} at {}", OPTIMIZERS[self.opt].0, self.act, lit(self.lr))
     }
 }
 
+/// The contestant with one choice changed, written "key=value" (opt,
+/// act, lr, width, depth, norm, res, sched, init, bits), now Custom;
+/// None for a choice not offered. One hidden layer has no residual.
+pub fn with(c: &Contestant, choice: &str) -> Option<Contestant> {
+    let (key, v) = choice.split_once('=')?;
+    let pick = |list: &[(&'static str, &'static str)]| list.iter().find(|p| p.1 == v).map(|p| p.1);
+    let mut d = Contestant { name: "Custom".into(), ..c.clone() };
+    match key {
+        "opt" => d.opt = v.parse().ok().filter(|&o| o < OPTIMIZERS.len())?,
+        "act" => d.act = ACTIVATIONS.iter().find(|&&a| a == v).copied()?,
+        "lr" => d.lr = v.parse().ok().filter(|r| RATES.contains(r))?,
+        "width" => d.width = v.parse().ok().filter(|w| WIDTHS.contains(w))?,
+        "depth" => d.depth = v.parse().ok().filter(|n| DEPTHS.contains(n))?,
+        "norm" => d.norm = pick(&NORMS)?,
+        "res" => d.res = v == "on",
+        "sched" => d.sched = pick(&SCHEDS)?,
+        "init" => d.init = pick(&INITS)?,
+        "bits" => d.bits = pick(&BITS)?,
+        _ => return None,
+    }
+    d.res &= d.depth > 1;
+    Some(d)
+}
+
+/// The builder's palette: each group's name and its parts, each a label
+/// and the choice it makes (as `with` takes it).
+pub fn palette() -> Vec<(&'static str, Vec<(String, String)>)> {
+    let of = |key: &str, list: &[(&'static str, &'static str)]| list.iter().map(|p| (p.0.to_string(), format!("{key}={}", p.1))).collect::<Vec<_>>();
+    vec![
+        ("optimizer", OPTIMIZERS.iter().enumerate().map(|(i, o)| (o.0.to_string(), format!("opt={i}"))).collect()),
+        ("activation", ACTIVATIONS.iter().map(|a| (a.to_string(), format!("act={a}"))).collect()),
+        ("width", WIDTHS.iter().map(|w| (format!("{w} wide"), format!("width={w}"))).collect()),
+        ("depth", DEPTHS.iter().map(|n| (format!("{n} hidden"), format!("depth={n}"))).collect()),
+        ("norm", of("norm", &NORMS)),
+        ("residual", vec![("res on".into(), "res=on".into()), ("res off".into(), "res=off".into())]),
+        ("schedule", of("sched", &SCHEDS)),
+        ("start", of("init", &INITS)),
+        ("precision", of("bits", &BITS)),
+        ("rate", RATES.iter().map(|r| (format!("rate {}", lit(*r)), format!("lr={}", lit(*r)))).collect()),
+    ]
+}
+
 /// The weight names of contestant key ("a" or "b"): a1, av1, a2, av2, a3.
 pub fn names(key: &str, c: &Contestant) -> Vec<String> {
-    if c.gated() {
-        vec![format!("{key}1"), format!("{key}v1"), format!("{key}2"), format!("{key}v2"), format!("{key}3")]
-    } else {
-        vec![format!("{key}1"), format!("{key}2"), format!("{key}3")]
-    }
+    c.layers().iter().map(|&(l, v)| format!("{key}{}{l}", if v { "v" } else { "" })).collect()
 }
 
 /// The program's head with the set and the seed chosen.
@@ -154,22 +263,52 @@ pub fn head(set: &Set, seed: u32) -> String {
         .replace("seed := 1\n", &format!("seed := {seed}\n"))
 }
 
-/// A contestant's block: its rate, its starting weights (He's rule,
-/// Xavier's for tanh, sigmoid and the last layer; a gate's V arrays
-/// drawn as layers 11 and 12), its training step and its network.
+/// The quantized weights' text for array p at the contestant's bits.
+fn quantized(c: &Contestant, p: &str) -> String {
+    match c.bits {
+        "1.58" => format!("0.5 qz:t_ernaryWeights {p}"),
+        b => format!("{b} qz:i_nt {p}"),
+    }
+}
+
+/// A contestant's block: its rate (and schedule), its starting weights
+/// (the chosen rule, or by activation: He's, Xavier's for tanh,
+/// sigmoid, glu and the last layer; a gate's V arrays drawn as layers
+/// 11, 12, ...), its training step and its network (at the quantized
+/// weights when it trains in fewer bits).
 pub fn block(key: &str, title: &str, c: &Contestant, k: usize) -> String {
     let up = key.to_uppercase();
-    let rule = |last: bool| if last || matches!(c.act, "tanh" | "sigmoid" | "glu") { "in:x_avier" } else { "in:h_e" };
     let ns = names(key, c);
     let mut s = format!("## Contestant {up}: {title}, {}.\nlr{up} := {}\n", c.describe().replace(&format!(" at {}", lit(c.lr)), ""), lit(c.lr));
-    for (i, n) in ns.iter().enumerate() {
+    let args = match c.sched {
+        "" => String::new(),
+        "w_armup" => format!("(lr{up}, {WARM})"),
+        "c_osine" => format!("(lr{up}, {STEPS})"),
+        _ => format!("(lr{up}, {WARM}, {STEPS})"),
+    };
+    if !c.sched.is_empty() {
+        s.push_str(&format!("u:{key}_sched := {{ n -> {args} opt:{} n }}\n", c.sched));
+    }
+    for (i, (n, &(l, v))) in ns.iter().zip(&c.layers()).enumerate() {
         let (r, cols) = c.shape(i, k);
-        let layer = if n.contains('v') { 10 + n[n.len() - 1..].parse::<usize>().unwrap_or(1) } else { n[n.len() - 1..].parse().unwrap_or(1) };
-        s.push_str(&format!("{n} := (seed, {layer}) {} ({}, {cols})\n", rule(i + 1 == ns.len()), r - 1));
+        let last = l > c.depth;
+        let rule = match c.init {
+            "" if last || matches!(c.act, "tanh" | "sigmoid" | "glu") => "in:x_avier",
+            "" => "in:h_e",
+            r => r,
+        };
+        s.push_str(&format!("{n} := (seed, {}) {rule} ({}, {cols})\n", if v { 10 + l } else { l }, r - 1));
     }
     let ps: Vec<String> = (1..=ns.len()).map(|i| format!("p{i}")).collect();
-    s.push_str(&format!("\"u:{key}_step X Y lr{up} {}\" net:t_rain< \"{}\"\n", OPTIMIZERS[c.opt].1, c.spec(k)));
-    s.push_str(&format!("u:{key}_net := {{ ({}) Z -> (\"{}\" net:n_etwork< \"{}\") Z }}\n", ps.join(", "), c.spec(k), ps.join(" ")));
+    s.push_str(&c.step_line(key, k));
+    s.push('\n');
+    if c.bits.is_empty() {
+        s.push_str(&format!("u:{key}_net := {{ ({}) Z -> (\"{}\" net:n_etwork< \"{}\") Z }}\n", ps.join(", "), c.spec(k), ps.join(" ")));
+    } else {
+        let qs: Vec<String> = (1..=ns.len()).map(|i| format!("q{i}")).collect();
+        let lines: String = ps.iter().zip(&qs).map(|(p, q)| format!("  {q} := {}\n", quantized(c, p))).collect();
+        s.push_str(&format!("u:{key}_net := {{ ({}) Z ->\n{lines}  (\"{}\" net:n_etwork< \"{}\") Z\n}}\n", ps.join(", "), c.spec(k), qs.join(" ")));
+    }
     s
 }
 

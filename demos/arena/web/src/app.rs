@@ -1,8 +1,9 @@
 //! The page: pick two contestants (a representative combination or a
-//! custom one: optimizer, activation, rate), a toy set and a seed; race
+//! custom one built from the palette: optimizer, rate, schedule, activation,
+//! width, depth, norm, residual, starting weights, precision), a toy set and a seed; race
 //! them; the decision regions side by side, the loss curves, the
 //! scoreboard; the bench in 3D (the networks, their weights, the loss
-//! landscape), presets dropped on it; the program.
+//! landscape), presets and parts dropped on it; the program.
 
 use std::rc::Rc;
 
@@ -16,8 +17,8 @@ use microscope::run::lit;
 use crate::bench::{landscapes, networks, weights, Land};
 use crate::gl::Bench;
 use crate::land::{coords, Snapshot};
-use crate::micro::{presets, Contestant, ACTIVATIONS, NORMS, OPTIMIZERS, RATES, SEEDS, SETS, SIDE};
-use crate::model::{Action, Landscape, Model, Side, CHUNK, LIMIT, TARGET, VIEWS};
+use crate::micro::{palette, presets, with, Contestant, ACTIVATIONS, BITS, DEPTHS, INITS, NORMS, OPTIMIZERS, RATES, SCHEDS, SEEDS, SETS, SIDE, WIDTHS};
+use crate::model::{Action, Landscape, Model, Side, CHUNK, KEYS, LIMIT, TARGET, VIEWS};
 use crate::scene::Mesh;
 use crate::view::source;
 
@@ -30,65 +31,66 @@ fn act(m: &UseReducerHandle<Model>, a: impl Fn() -> Action + 'static) -> Callbac
     Callback::from(move |_| d.dispatch(a()))
 }
 
-/// A change to a contestant from a select's value, if it makes one.
-type Change = Box<dyn Fn(&Contestant, &str) -> Option<Contestant>>;
-
 fn picked(e: &Event) -> Option<String> {
     e.target_dyn_into::<HtmlSelectElement>().map(|s| s.value())
 }
 
-/// One contestant's card: a preset or Custom, then its three choices.
+/// One contestant's card: a preset or Custom, then the builder's
+/// choices, and the Net spec they make.
 fn card(m: &UseReducerHandle<Model>, i: usize) -> Html {
     let who = m.sides[i].who.clone();
     let locked = m.playing;
-    let pick = |f: Change| {
-        let d = m.dispatcher();
-        let who = who.clone();
-        Callback::from(move |e: Event| {
-            if let Some(c) = picked(&e).and_then(|v| f(&who, &v)) {
-                d.dispatch(Action::Pick(i, c));
-            }
-        })
-    };
-    let preset = pick(Box::new(|_, v| presets().into_iter().find(|p| p.name == v)));
-    let opt = pick(Box::new(|w, v| v.parse().ok().map(|o| Contestant { name: "Custom".into(), opt: o, ..w.clone() })));
-    let actw = pick(Box::new(|w, v| ACTIVATIONS.iter().find(|&&a| a == v).map(|&a| Contestant { name: "Custom".into(), act: a, ..w.clone() })));
-    let rate = pick(Box::new(|w, v| v.parse().ok().map(|r| Contestant { name: "Custom".into(), lr: r, ..w.clone() })));
-    let norm = pick(Box::new(|w, v| NORMS.iter().find(|n| n.1 == v).map(|n| Contestant { name: "Custom".into(), norm: n.1, ..w.clone() })));
-    let res = pick(Box::new(|w, v| Some(Contestant { name: "Custom".into(), res: v == "on", ..w.clone() })));
+    let k = SETS[m.set].classes;
+    let d = m.dispatcher();
+    let w0 = who.clone();
+    let choose = Callback::from(move |e: Event| {
+        if let Some(c) = picked(&e).and_then(|v| presets().into_iter().find(|p| p.name == v).or_else(|| with(&w0, &v))) {
+            d.dispatch(Action::Pick(i, c));
+        }
+    });
     let is_preset = presets().contains(&who);
+    let menu = |label: &str, key: &str, opts: Vec<(String, String)>, now: String, off: bool| {
+        html! {
+            <label>{format!("{label} ")}<select onchange={choose.clone()} disabled={locked || off}>
+                { for opts.into_iter().map(|(n, v)| { let sel = v == now; html! { <option value={format!("{key}={v}")} selected={sel}>{n}</option> } }) }
+            </select>{" "}</label>
+        }
+    };
+    let list = |l: &[(&'static str, &'static str)]| l.iter().map(|p| (p.0.to_string(), p.1.to_string())).collect::<Vec<_>>();
     html! {
         <div class="panel" style={format!("border-top: 4px solid {}", SIDE_COLOR[i])}>
             <h2>{format!("Contestant {}: {}", ["A", "B"][i], who.name)}</h2>
             <div class="controls">
-                <label>{"combination "}<select onchange={preset} disabled={locked}>
+                <label>{"combination "}<select onchange={choose.clone()} disabled={locked}>
                     { for presets().iter().map(|p| html! { <option value={p.name.clone()} selected={is_preset && p.name == who.name}>{p.name.clone()}</option> }) }
                     <option value="Custom" selected={!is_preset}>{"Custom"}</option>
                 </select></label>
             </div>
             <div class="controls">
-                <label>{"optimizer "}<select onchange={opt} disabled={locked}>
-                    { for OPTIMIZERS.iter().enumerate().map(|(o, (n, _))| html! { <option value={o.to_string()} selected={o == who.opt}>{*n}</option> }) }
-                </select></label>
-                <label>{" activation "}<select onchange={actw} disabled={locked}>
-                    { for ACTIVATIONS.iter().map(|&a| html! { <option value={a} selected={a == who.act}>{a}</option> }) }
-                </select></label>
-                <label>{" rate "}<select onchange={rate} disabled={locked}>
-                    { for RATES.iter().map(|&r| html! { <option value={lit(r)} selected={r == who.lr}>{lit(r)}</option> }) }
-                </select></label>
+                { menu("optimizer", "opt", OPTIMIZERS.iter().enumerate().map(|(o, p)| (p.0.to_string(), o.to_string())).collect(), who.opt.to_string(), false) }
+                { menu("rate", "lr", RATES.iter().map(|&r| (lit(r), lit(r))).collect(), lit(who.lr), false) }
+                { menu("schedule", "sched", list(&SCHEDS), who.sched.into(), false) }
             </div>
             <div class="controls">
-                <label>{"norm "}<select onchange={norm} disabled={locked}>
-                    { for NORMS.iter().map(|&(n, w)| html! { <option value={w} selected={w == who.norm}>{n}</option> }) }
-                </select></label>
-                <label>{" residual "}<select onchange={res} disabled={locked}>
-                    <option value="off" selected={!who.res}>{"off"}</option>
-                    <option value="on" selected={who.res}>{"on"}</option>
-                </select></label>
+                { menu("activation", "act", ACTIVATIONS.iter().map(|&a| (a.to_string(), a.to_string())).collect(), who.act.into(), false) }
+                { menu("width", "width", WIDTHS.iter().map(|w| (w.to_string(), w.to_string())).collect(), who.width.to_string(), false) }
+                { menu("hidden layers", "depth", DEPTHS.iter().map(|n| (n.to_string(), n.to_string())).collect(), who.depth.to_string(), false) }
             </div>
-            <p class="note"><code>{format!("\"{}\"", who.spec(SETS[m.set].classes))}</code>{format!(" — {} weights{}", params(&who, SETS[m.set].classes), if who.gated() { ", gated: two arrays a hidden layer" } else { "" })}</p>
+            <div class="controls">
+                { menu("norm", "norm", list(&NORMS), who.norm.into(), false) }
+                { menu("residual", "res", vec![("off".into(), "off".into()), ("on".into(), "on".into())], (if who.res { "on" } else { "off" }).into(), who.depth < 2) }
+                { menu("start", "init", list(&INITS), who.init.into(), false) }
+                { menu("precision", "bits", list(&BITS), who.bits.into(), false) }
+            </div>
+            <p class="note">{"Its training step, as Net reads it:"}</p>
+            <pre class="spec" style="white-space: pre-wrap; margin: 0.2em 0"><code>{who.step_line(KEYS[i], k)}</code></pre>
+            <p class="note">{format!("{} weights{}{}", params(&who, k), if who.gated() { ", gated: two arrays a hidden layer" } else { "" }, if who.bits.is_empty() { String::new() } else { format!(", trained and run at {}: the full-precision weights move by the gradients there", named_bits(who.bits)) })}</p>
         </div>
     }
+}
+
+fn named_bits(b: &str) -> &'static str {
+    BITS.iter().find(|p| p.1 == b).map_or("", |p| p.0)
 }
 
 fn params(c: &Contestant, k: usize) -> usize {
@@ -265,7 +267,7 @@ fn bench3d(p: &Bench3dProps) -> Html {
 /// What the bench's view shows, in words, under it.
 fn bench_note(m: &Model) -> String {
     match m.view {
-        0 => "Each layer is a slab of its units, as wide as the layer (2 inputs, two hidden layers of 16, a unit a class); a unit is darker the longer its incoming weights (the bias left out), against the longest of its layer. A gated layer has two rows, W in front and V behind. While the match runs, a batch flows up through the layers (gold) and its gradients flow back down (red): the order of the work in each step.".into(),
+        0 => "Each layer is a slab of its units, as wide as the layer (2 inputs, the hidden layers, a unit a class; wide layers drawn closer); a unit is darker the longer its incoming weights (the bias left out), against the longest of its layer. A gated layer has two rows, W in front and V behind. While the match runs, a batch flows up through the layers (gold) and its gradients flow back down (red): the order of the work in each step.".into(),
         1 => format!("Layer {}'s weights as height fields, a point a weight (its input back to front, the bias row last; its unit left to right), its height and color its value against the largest of both contestants' (red above 0, blue below). A gated layer shows W and then V. They move after each run.", m.layer),
         _ => match &m.land {
             None => "The training loss over a plane in weight space, with each contestant's path: X_eTaL maps it when the match ends, or now with the button.".into(),
@@ -288,14 +290,13 @@ fn bench_panel(m: &UseReducerHandle<Model>) -> Html {
             d.dispatch(Action::Layer(l));
         }
     });
-    let chip = |p: &Contestant| {
-        let name = p.name.clone();
+    let chip = |label: String, name: String, title: String| {
         let start = Callback::from(move |e: DragEvent| {
             if let Some(t) = e.data_transfer() {
                 let _ = t.set_data("text/plain", &name);
             }
         });
-        html! { <span class="chip" draggable={(!m.playing).to_string()} ondragstart={start} title={p.describe()} style="cursor: grab; border: 1px solid #bbb; border-radius: 12px; padding: 0.1em 0.6em; margin: 0 0.3em 0.3em 0; display: inline-block; background: #f7f7f7">{p.name.clone()}</span> }
+        html! { <span class="chip" draggable={(!m.playing).to_string()} ondragstart={start} title={title} style="cursor: grab; border: 1px solid #bbb; border-radius: 12px; padding: 0.1em 0.6em; margin: 0 0.3em 0.3em 0; display: inline-block; background: #f7f7f7">{label}</span> }
     };
     let k = SETS[m.set].classes;
     html! {
@@ -305,7 +306,7 @@ fn bench_panel(m: &UseReducerHandle<Model>) -> Html {
                 { for VIEWS.iter().enumerate().map(|(v, n)| html! { <button class={if v == m.view { "on" } else { "" }} onclick={act(m, move || Action::View(v))}>{*n}</button> }) }
                 if m.view == 1 {
                     <label>{" layer "}<select onchange={layer}>
-                        { for (1..=3).map(|l| html! { <option value={l.to_string()} selected={l == m.layer}>{if l == 3 { "3 (the output)".to_string() } else { l.to_string() }}</option> }) }
+                        { for (1..=m.layers()).map(|l| html! { <option value={l.to_string()} selected={l == m.layer}>{if l == m.layers() { format!("{l} (the output)") } else { l.to_string() }}</option> }) }
                     </select></label>
                 }
                 if m.view == 2 {
@@ -316,7 +317,9 @@ fn bench_panel(m: &UseReducerHandle<Model>) -> Html {
                 losses={[0, 1].map(|i| m.sides[i].points.iter().map(|p| p.1).collect::<Vec<f64>>())} k={k} view={m.view} layer={m.layer}
                 land={m.land.clone()} playing={m.playing} on_drop={on_drop} />
             <p class="note">{bench_note(m)}</p>
-            <p class="note">{"Drag to turn it. Drop a combination on the left half for A or the right half for B: "}{ for presets().iter().map(chip) }</p>
+            <p class="note">{"Drag to turn it. Drop a combination on the left half for A or the right half for B: "}{ for presets().iter().map(|p| chip(p.name.clone(), p.name.clone(), p.describe())) }</p>
+            <p class="note">{"Or build one: drop a part on a side to change just that (the side becomes Custom, its Net spec on its card)."}</p>
+            { for palette().into_iter().map(|(group, parts)| html! { <p class="note" style="margin: 0.1em 0">{format!("{group}: ")}{ for parts.into_iter().map(|(label, choice)| chip(label, choice.clone(), choice)) }</p> }) }
         </section>
     }
 }
@@ -342,7 +345,7 @@ pub fn app() -> Html {
                     <div class="arena-pair" style="display: flex; gap: 1em; flex-wrap: wrap">{ regions(&model, 0) }{ regions(&model, 1) }</div>
                 }) }
                 { bench_panel(&model) }
-                { panel("The scoreboard:", "", &format!("Both start from weights drawn from seed {} (Init: He's rule, Xavier's for tanh, sigmoid and the last layer; the same layer gets the same draw), full batch on {}, two hidden layers of 16. One seed and a toy set: a race, not a verdict; try the other seeds.", model.seed, set.name), true, scoreboard(&model)) }
+                { panel("The scoreboard:", "", &format!("Both start from weights drawn from seed {} (Init, by the rule each picks: by activation, He's rule, Xavier's for tanh, sigmoid, glu and the last layer; the same layer and rule get the same draw), full batch on {}. One seed and a toy set: a race, not a verdict; try the other seeds.", model.seed, set.name), true, scoreboard(&model)) }
                 { panel("The loss:", "Y nn:c_rossEntropy (W) u:a_net X", "Each contestant's training loss after every run of 10 steps, drawn by Plot (a loss that blows up is drawn at 10).", true, if model.curves.is_empty() { html! { <p class="note">{"The curves appear after each contestant's first run."}</p> } } else { html! { { for model.curves.iter().map(|svg| picture(svg, "the training loss of both contestants against steps")) } } }) }
             </div>
             <div class="col">
@@ -357,7 +360,7 @@ pub fn app() -> Html {
     html! {
         <>
         <header>
-            { header("The arena", "Two contestants, each a network and a way of training it, race on the same toy set from the same starting weights, trained live by X_eTaL in your browser. Pick a combination people use (AdamW and GELU, the BERT era; AdamW and SwiGLU, LLaMA's; Muon) or mix your own: the optimizer, the activation, the rate.") }
+            { header("The arena", "Two contestants, each a network and a way of training it, race on the same toy set from the same starting weights, trained live by X_eTaL in your browser. Pick a combination people use (AdamW and GELU, the BERT era; AdamW and SwiGLU, LLaMA's; Muon) or build your own: the optimizer, its rate and schedule, the activation, the width and depth, the norm and residual, the starting weights, the precision (ternary or 4-bit weights).") }
             { controls(&model) }
             { notice(&model.notice) }
         </header>

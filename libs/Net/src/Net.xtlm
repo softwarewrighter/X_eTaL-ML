@@ -536,8 +536,9 @@ h:o_ptLen := { ws ->
 h:o_pts := { ws -> (4 + h:o_ptLen ws) d_rop ws }
 ## The option words: clip c (the gradients scaled so their joint norm
 ## is at most c), batch b (b examples a step, in turn), ns r (Muon's
-## Newton-Schulz rounds).
-optionWords := "clip batch ns"
+## Newton-Schulz rounds), bits b (the forward and backward passes at
+## the weights in b bits: 1.58 ternary, or a whole number from 2).
+optionWords := "clip batch ns bits"
 ## Where each option's key is among the options os: 1 3 5 ...
 h:k_eys := { os -> 1 + 2 * o_ffsets f_loor (f_loat t_ally os) / 2.0 }
 ## The value of the option key among ws's options, or "".
@@ -550,7 +551,7 @@ h:o_ption := { ws key ->
 ## Whether the option key is given in ws.
 h:h_as? := { ws key -> 0 < t_ally ws h:o_ption key }
 ## What a training step's left side looks like, for the messages.
-trainShape := "write the step's name, then the inputs', the targets' and the learning rate's (a name, a number, or u:f for a schedule f of the step count), then optionally the optimizer, then options: \"u:s_tep X Y lr\" (Adam), \"u:s_tep X Y lr adamw wd\", \"u:s_tep X Y lr muon wd\" (wd the weight decay); options clip c, batch b, ns r (Muon's rounds)"
+trainShape := "write the step's name, then the inputs', the targets' and the learning rate's (a name, a number, or u:f for a schedule f of the step count), then optionally the optimizer, then options: \"u:s_tep X Y lr\" (Adam), \"u:s_tep X Y lr adamw wd\", \"u:s_tep X Y lr muon wd\" (wd the weight decay); options clip c, batch b, ns r (Muon's rounds), bits b (1.58 ternary, or b-bit integers)"
 ## What is wrong with a training step's left side ws, or "".
 h:t_rainWrong := { ws ->
   4 > t_ally ws ? trainShape
@@ -567,6 +568,7 @@ h:t_rainWrong := { ws ->
   (ws h:h_as? "batch") & n_ot '& r_/ (ws h:o_ption "batch") m_ember? "0123456789" ? "batch takes a whole number of examples: " c_at ws h:o_ption "batch"
   (ws h:h_as? "ns") & n_ot "muon" m_atch h:o_pt ws ? "ns (Newton-Schulz rounds) is Muon's: write it after muon wd"
   (ws h:h_as? "ns") & n_ot '& r_/ (ws h:o_ption "ns") m_ember? "0123456789" ? "ns takes a whole number of rounds: " c_at ws h:o_ption "ns"
+  (ws h:h_as? "bits") & n_ot h:b_its? ws h:o_ption "bits" ? "bits takes 1.58 (ternary weights) or a whole number of bits from 2: " c_at ws h:o_ption "bits"
   ""
 }
 ## What is wrong with the word after a training step's learning rate,
@@ -577,6 +579,9 @@ h:b_adOpt := { ws ->
   (h:o_ptWord? w) | '| r_/ '{ a -> w m_atch d_isclose a } e_ach h:w_ords optionWords ? ""
   "not an optimizer (" c_at optWords c_at ") or an option (" c_at optionWords c_at "): " c_at w
 }
+## Whether the text b is a precision bits takes: 1.58, or a whole
+## number from 2.
+h:b_its? := { b -> ("1.58" m_atch b) | ('& r_/ b m_ember? "0123456789") & n_ot (b m_atch "0") | b m_atch "1" }
 ## The learning rate's text at step n: a name or number as written, a
 ## schedule u:f called on the step count, (u:f n).
 h:l_rText := { w n -> h:c_olon? w ? "(" c_at w c_at " " c_at n c_at ")"; w }
@@ -620,11 +625,12 @@ m:t_rain< := { what spec ->
   n := []G_ENSYM "n"
   lr := (d_isclose 4 s_elect nm) h:l_rText n
   (data, xy) := k h:b_atch nm
+  (quant, Fn) := (Wn, sx) h:q_uant nm h:o_ption "bits"
   (clip, used) := (Gn, sx) h:c_lip nm h:o_ption "clip"
   state := "(" c_at (h:j_oin '{ l -> (Wn h:n_th l) c_at ", " } m_ap ra) c_at (h:j_oin '{ l -> (Mn h:n_th l) c_at ", " } m_ap ra) c_at (h:j_oin '{ l -> (Vn h:n_th l) c_at ", " } m_ap ra) c_at k c_at ")"
   split := (0 + "muon" m_atch h:o_pt nm) * (h:l_ayerOf g) < L
   steps := (Wn, Mn, Vn, used) h:s_teps (lr, n, sx, nm, split)
-  (d_isclose 1 s_elect nm) c_at " := { " c_at state c_at " ->\n" c_at data c_at ((Wn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, xy)) c_at clip c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n" c_at steps c_at "}"
+  (d_isclose 1 s_elect nm) c_at " := { " c_at state c_at " ->\n" c_at data c_at quant c_at ((Fn, An, Dn, Gn, Zn, Un, Qn, Hn, En) h:b_ackprop (ws, xy)) c_at clip c_at "  " c_at n c_at " := 1.0 + " c_at k c_at "\n" c_at steps c_at "}"
 }
 
 ## The optimizer's lines (h:a_damSteps or h:o_ptSteps) for the left
@@ -672,6 +678,19 @@ h:b_atch := { k nm ->
   y := []G_ENSYM "y"
   lines := "  " c_at i c_at " := 1 + ((f_loor (f_loat " c_at k c_at ") * " c_at b c_at ".0) + o_ffsets " c_at b c_at ") m_od t_ally " c_at X c_at "\n  " c_at x c_at " := " c_at i c_at " s_elect " c_at X c_at "\n  " c_at y c_at " := " c_at i c_at " s_elect " c_at Y c_at "\n"
   (lines, (e_nclose x) c_at e_nclose y)
+}
+## The lines that put the weights Wn (of the arrays of suffixes sx) in
+## b bits for the forward and backward passes, and those weights' names;
+## no lines and Wn without the bits option. 1.58 is ternary (Quant's
+## t_ernaryWeights at 0.5, BitNet b1.58's threshold), a whole number b
+## symmetric b-bit integers for each array (Quant's i_nt). The
+## optimizer then moves Wn, the full-precision weights, by the
+## gradients at the quantized ones: the straight-through estimator.
+h:q_uant := { (Wn, sx) b ->
+  0 = t_ally b ? ("", Wn)
+  Fn := "F" h:s_yms sx
+  f := ("1.58" m_atch b) h:p_ickText ("0.5 qz:t_ernaryWeights ", b c_at " qz:i_nt ")
+  (h:j_oin '{ l -> "  " c_at (Fn h:n_th l) c_at " := " c_at f c_at (Wn h:n_th l) c_at "\n" } m_ap r_ange t_ally Wn, Fn)
 }
 ## The lines that clip the gradients Gn (of the arrays of suffixes sx)
 ## to a joint norm of at most c, and the clipped gradients' names; no
