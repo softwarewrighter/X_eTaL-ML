@@ -13,6 +13,11 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-19
+
+- 12:52 `plan` the nightly on fe64f28 was red (check-spelling: "colour" in the arena's new test, missed by the fast gate because the checker read only tracked files); filed as step 23, fix-nightly-fe64f28
+
+
 ## 2026-12-18
 
 - 20:04 `chore` agentrail complete step 22 (arena-custom)
