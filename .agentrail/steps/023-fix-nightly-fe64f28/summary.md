@@ -1,0 +1,1 @@
+Fixed the red nightly on fe64f28: British word in arena custom test; spelling, rebind and c_at checks now see untracked files so the fast gate catches new files

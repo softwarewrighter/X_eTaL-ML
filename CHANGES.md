@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-19
 
+- 16:01 `chore` agentrail complete step 23 (fix-nightly-fe64f28)
 - 15:40 `fix` the nightly failure of 2026-12-18: the arena's custom test said "hue=red" in place of the British word; check-spelling, check-rebind and the gate's literal c_at check now read untracked files too, so the fast gate sees a new file before its first commit
 - 12:52 `plan` the nightly on fe64f28 was red (check-spelling: the British spelling of "color" in the arena's new test, missed by the fast gate because the checker read only tracked files); filed as step 23, fix-nightly-fe64f28
 
