@@ -36,7 +36,7 @@ fn every_part_of_the_palette_applies_and_nothing_else_does() {
             assert_eq!(d.name, "Custom");
         }
     }
-    for bad in ["width=7", "depth=9", "act=swish", "bits=8", "lr=0.5", "opt=9", "sched=linear", "colour=red", "width"] {
+    for bad in ["width=7", "depth=9", "act=swish", "bits=8", "lr=0.5", "opt=9", "sched=linear", "hue=red", "width"] {
         assert!(with(&c, bad).is_none(), "{bad} taken");
     }
 }

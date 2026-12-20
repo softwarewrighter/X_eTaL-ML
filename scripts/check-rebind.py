@@ -105,7 +105,7 @@ def main(argv):
         self_test()
         return 0
     files = argv[1:] or subprocess.run(
-        ["git", "ls-files", "*.xtl", "*.xtlm", "libs/*/tests/expand-*.out"],
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.xtl", "*.xtlm", "libs/*/tests/expand-*.out"],
         capture_output=True, text=True, check=True).stdout.split()
     bad = 0
     for f in files:
