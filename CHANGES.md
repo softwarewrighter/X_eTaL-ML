@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-22
+
+- 13:08 `plan` Saga 12, model-lab, proposed (the user, 2026-12-22, "Demo in X_eTaL-ML"): docs/model-lab-plan.md, a page grown from the arena that assembles small models from this repository's blocks (attention or state-space, dense or MoE, plain, HC or mHC residuals, Engram or a key-value memory), starts from random or pretrained weights, fine-tunes, repairs or edits them, tests them with reasoning, tools and a harness, and runs sweeps one after another to compare; nine steps in docs/plan.md; no pin added.
+
 ## 2026-12-19
 
 - 16:01 `chore` agentrail complete step 23 (fix-nightly-fe64f28)

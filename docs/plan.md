@@ -645,6 +645,35 @@ order glu-family, net-knobs, arena, arena-3d, arena-custom, then
 activations-more, "maybe later"), ahead of Saga 8's muon-attention,
 muon-mismatch, glu-ffn and muon-timeline (now steps 14 to 17).
 
+## Saga 12 -- model-lab  [PROPOSED 2026-12-22; not begun]
+
+The user, 2026-12-22: a way to compose ML demos, starting from random
+weights or a small pretrained model, with a fine-tuning pipeline and an
+inference pipeline; later weight-space programming, learning and
+saving (external memory); optimizers, activations, dense or MoE,
+state-space models, mHC and Engram combined; reasoning, tool use and a
+harness (opencode, or an Emacs or Rust agent); batches of variants run
+one after another and compared. Placed here by the user ("Demo in
+X_eTaL-ML"). It grows out of the arena (Saga 11, demos/arena). The
+plan, the degrees of freedom, their constraints, the views, the queue
+and the size ladder: `docs/model-lab-plan.md`. No pin is added
+(X_eTaL-manifolds and X_eTaL-fine-tuning pin this repository).
+
+| # | Step slug | Delivers |
+| - | --------- | -------- |
+| 1 | lab-bench-ladder | each rung of the size ladder measured on the pinned X_eTaL (a token, a training step), replacing the plan's estimates |
+| 2 | lab-blocks | a block interface (init, forward with a cache, backward, step) and an assembler from a recipe (`.xtln`), over dense, attention, MoE, HC and mHC, norms; the recipe check with reasons; gradients against central differences |
+| 3 | lab-page | the arena's cards as slots on a model diagram, the recipe and the code it becomes, the size bar; one recipe trained and tested live |
+| 4 | lab-queue | sweeps (one factor at a time, grids, seeded samples, successive halving), the queue in the browser's storage, results as `.xtln`, the table, curves, Pareto and diff views; the same numbers from the CLI |
+| 5 | lab-adapt | adapters, repair (damage, then distill from the undamaged model), task arithmetic and merging |
+| 6 | lab-new-blocks | state-space block, grouped attention, Engram (read at source first), a key-value memory |
+| 7 | lab-memory-saving | external memory read and written, models and adapters saved and loaded |
+| 8 | lab-harness | the page's harness, reasoning and tool traces; the protocol written down for a Rust agent, an Emacs package and opencode (where those live is decided with the user) |
+| 9 | lab-mini-small | the mini base from an offline trainer, then the small rung as speed allows; SmolLM2 inference after X_eTaL's vector kernels or a kernel extension |
+
+Order: after the active Saga 8 unless the user moves it. Step 2 is the
+foundation; steps 5 to 8 can go in any order after step 4.
+
 ## Backlog
 
 Steps planned and left waiting (the user, 2026-11-01), each to go into
