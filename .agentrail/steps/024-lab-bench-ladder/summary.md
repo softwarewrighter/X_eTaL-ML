@@ -1,0 +1,1 @@
+Saga 12 begun (steps 24-32 inserted). just lab-ladder measures the size ladder: micro 1 ms/token and 0.16 s/step, mini 11 ms and 2.1 s, small 0.21 s and 48 s, SmolLM2-135M shape about 39 s/token; the plan's table now measured; plan section 5.1a: the pieces as a 3D puzzle.
