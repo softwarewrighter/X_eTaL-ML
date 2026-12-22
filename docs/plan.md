@@ -645,7 +645,7 @@ order glu-family, net-knobs, arena, arena-3d, arena-custom, then
 activations-more, "maybe later"), ahead of Saga 8's muon-attention,
 muon-mismatch, glu-ffn and muon-timeline (now steps 14 to 17).
 
-## Saga 12 -- model-lab  [PROPOSED 2026-12-22; not begun]
+## Saga 12 -- model-lab  [ACTIVE, begun 2026-12-22; ahead of Saga 8's remaining steps, the user]
 
 The user, 2026-12-22: a way to compose ML demos, starting from random
 weights or a small pretrained model, with a fine-tuning pipeline and an
@@ -661,7 +661,7 @@ and the size ladder: `docs/model-lab-plan.md`. No pin is added
 
 | # | Step slug | Delivers |
 | - | --------- | -------- |
-| 1 | lab-bench-ladder | each rung of the size ladder measured on the pinned X_eTaL (a token, a training step), replacing the plan's estimates |
+| 1 | lab-bench-ladder | DONE (2026-12-22, agentrail step 24): `just lab-ladder` (scripts/lab-ladder.sh, bench/lab/ladder.xtl, timed inside the program with []TS so start-up is left out; kept out of bench-check, about 50 s a run): the matrix products of each rung's shape, best of three on a 4-core cloud container: micro (3,500 parameters) 1 ms a token, 0.16 s a 64-token training step; mini (53,000) 11 ms, 2.1 s; small (990,000) 0.21 s, 48 s; SmolLM2-135M's shape about 39 s a token (30 layers at 0.98 s, the 49,152-word head 9.9 s). About 125 ns per multiply-add for a step's products, 250 to 350 ns for one row's; the plan's estimates held within 1.5x and its table is now the measured one. The plan also gains section 5.1a, the pieces as a 3D puzzle (the user, 2026-12-22) |
 | 2 | lab-blocks | a block interface (init, forward with a cache, backward, step) and an assembler from a recipe (`.xtln`), over dense, attention, MoE, HC and mHC, norms; the recipe check with reasons; gradients against central differences |
 | 3 | lab-page | the arena's cards as slots on a model diagram, the recipe and the code it becomes, the size bar; one recipe trained and tested live |
 | 4 | lab-queue | sweeps (one factor at a time, grids, seeded samples, successive halving), the queue in the browser's storage, results as `.xtln`, the table, curves, Pareto and diff views; the same numbers from the CLI |

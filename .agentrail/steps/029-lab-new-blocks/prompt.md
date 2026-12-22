@@ -1,0 +1,1 @@
+(docs/plan.md Saga 12; docs/model-lab-plan.md; the user, 2026-12-22: start Saga 12 now, ahead of Saga 8's remaining steps) state-space block, grouped attention, Engram (the paper read at source first), a key-value memory (plan 3.3).

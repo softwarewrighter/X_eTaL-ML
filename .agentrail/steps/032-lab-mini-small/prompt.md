@@ -1,0 +1,1 @@
+(docs/plan.md Saga 12; docs/model-lab-plan.md; the user, 2026-12-22: start Saga 12 now, ahead of Saga 8's remaining steps) the mini base from an offline trainer, then the small rung as speed allows; SmolLM2 inference after X_eTaL's vector kernels or a kernel extension (plan 2, 10).

@@ -1,0 +1,89 @@
+## The Model Lab's size ladder (docs/model-lab-plan.md, section 2): the
+## matrix products of a transformer of each rung's shape, timed by the
+## program itself with the clock ([]TS), so start-up is left out.
+##
+## A rung is (d, f, l, v, t): width, feed-forward width, layers,
+## vocabulary, context. A generated token is, per layer, the products
+## of one row: x Wqkv (d by 3d), x Wo (d by d), x W1 (d by f), h W2
+## (f by d), and attention over t cached keys (x K' then p V); then the
+## head (d by v). A training step is the same products for t rows (the
+## scores t by t), each with its two backward products of the same
+## cost (dY W' and X' dY). Element-wise work (norms, activations,
+## softmax) is not counted: the times are lower bounds for a model of
+## that shape, the products being nearly all of its multiply-adds.
+
+## The time of day in milliseconds, from []TS (year, month, day, hour,
+## minute, second, millisecond).
+u:n_ow := { _u -> t := []TS
+  (1000 * '+ r_/ 3600 60 1 * 4 5 6 s_elect t) + 7 s_elect t }
+
+## An r by c Float matrix of a fixed pattern (the values do not matter
+## to the time).
+u:m_at := { r c -> (r c_at c) r_eshape 0.1 0.2 -0.3 0.5 0.7 -0.2 0.4 }
+
+## The matrix product NN uses.
+u:m_m := { x w -> x '+ '* i_nner w }
+
+## One product and its two backward products, as a number (their sum),
+## so every product is computed.
+u:f_b := { x w ->
+  y := x u:m_m w
+  ('+ r_/ r_avel y u:m_m o_\ w) + '+ r_/ r_avel (o_\ x) u:m_m y }
+
+## The forward products of one layer for the rows of x, with
+## attention over t cached keys, as a number.
+u:l_ayer := { (x, d, f, t) ->
+  k := t u:m_at d
+  h := x u:m_m d u:m_at f
+  ('+ r_/ r_avel x u:m_m d u:m_at 3 * d) + ('+ r_/ r_avel x u:m_m d u:m_at d) + ('+ r_/ r_avel h u:m_m f u:m_at d) + '+ r_/ r_avel (x u:m_m o_\ k) u:m_m k }
+
+## The same products with their backward products, for training.
+u:l_ayerBack := { (x, d, f, t) ->
+  k := t u:m_at d
+  (x u:f_b d u:m_at 3 * d) + (x u:f_b d u:m_at d) + (x u:f_b d u:m_at f) + (((t_ally x) u:m_at f) u:f_b f u:m_at d) + (x u:m_m o_\ k) u:f_b k }
+
+## Milliseconds for one generated token of rung r (1 row, no backward).
+u:t_oken := { (d, f, l, v, t) ->
+  x := 1 u:m_at d
+  t0 := u:n_ow 0
+  s := ('+ r_/ '{ _u -> u:l_ayer (x, d, f, t) } e_ach r_ange l) + '+ r_/ r_avel x u:m_m d u:m_at v
+  t1 := u:n_ow s
+  t1 - t0 }
+
+## Milliseconds for one training step of rung r on t tokens.
+u:s_tep := { (d, f, l, v, t) ->
+  x := t u:m_at d
+  t0 := u:n_ow 0
+  s := ('+ r_/ '{ _u -> u:l_ayerBack (x, d, f, t) } e_ach r_ange l) + x u:f_b d u:m_at v
+  t1 := u:n_ow s
+  t1 - t0 }
+
+# The rungs, each a token and a step in milliseconds: micro
+# (micro-gpt's shape), mini and small. A rung's parameters are
+# 4 d d + 2 d f per layer and d v for the tied embedding.
+"micro (d 16, 1 layer: 3,500 parameters): token ms, step ms"
+(u:t_oken (16, 64, 1, 27, 64)) c_at u:s_tep (16, 64, 1, 27, 64)
+"mini (d 64, 1 layer: 53,000 parameters): token ms, step ms"
+(u:t_oken (64, 256, 1, 65, 64)) c_at u:s_tep (64, 256, 1, 65, 64)
+"small (d 128, 5 layers: 990,000 parameters): token ms, step ms"
+(u:t_oken (128, 512, 5, 65, 64)) c_at u:s_tep (128, 512, 5, 65, 64)
+
+## SmolLM2-135M's shape (its published configuration: width 576, 30
+## layers, 9 query heads and 3 key-value heads of 64, a gated
+## feed-forward of 1536, a vocabulary of 49152, the embedding tied):
+## one layer's products for one token, and the head's, timed apart, so
+## a token is 30 layers and one head. Parameters: 30 (576 (576 + 384 +
+## 576) + 3 576 1536) + 576 49152, about 134.5 million.
+u:s_molLayer := { x ->
+  h := x u:m_m 576 u:m_at 1536
+  ('+ r_/ r_avel x u:m_m 576 u:m_at 576) + ('+ r_/ r_avel x u:m_m 576 u:m_at 384) + ('+ r_/ r_avel x u:m_m 576 u:m_at 576) + ('+ r_/ r_avel x u:m_m 576 u:m_at 1536) + '+ r_/ r_avel h u:m_m 1536 u:m_at 576 }
+u:s_molToken := { _u ->
+  x := 1 u:m_at 576
+  t0 := u:n_ow 0
+  s := u:s_molLayer x
+  t1 := u:n_ow s
+  head := '+ r_/ r_avel x u:m_m 576 u:m_at 49152
+  t2 := u:n_ow head
+  (t1 - t0) c_at t2 - t1 }
+"SmolLM2-135M's shape: one layer's token ms, the head's token ms"
+u:s_molToken 0

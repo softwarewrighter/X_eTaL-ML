@@ -1,0 +1,1 @@
+(docs/plan.md Saga 12; docs/model-lab-plan.md; the user, 2026-12-22: start Saga 12 now, ahead of Saga 8's remaining steps) a block interface (init, forward with a cache, backward, step) and an assembler from a recipe (.xtln), over dense, attention, MoE, HC and mHC, norms; the recipe check with reasons (plan 4.2); every gradient against central differences; micro rung only.

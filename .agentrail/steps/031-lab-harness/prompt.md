@@ -1,0 +1,1 @@
+(docs/plan.md Saga 12; docs/model-lab-plan.md; the user, 2026-12-22: start Saga 12 now, ahead of Saga 8's remaining steps) the page's harness, reasoning and tool traces; the protocol written down for a Rust agent, an Emacs package and opencode, where those live decided with the user (plan 6).

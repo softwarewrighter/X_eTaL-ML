@@ -1,0 +1,1 @@
+(docs/plan.md Saga 12; docs/model-lab-plan.md; the user, 2026-12-22: start Saga 12 now, ahead of Saga 8's remaining steps) demos/model-lab: the arena's cards as slots on a model diagram, the recipe and the code it becomes, the size bar; one recipe trained and tested live (plan 5.1, 5.2).

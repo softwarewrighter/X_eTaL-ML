@@ -231,6 +231,10 @@ test:
 bench RUNS="3":
     scripts/bench.sh {{RUNS}}
 
+# The Model Lab's size ladder (docs/model-lab-plan.md, section 2): a token and a training step per rung, in ms, best of RUNS
+lab-ladder RUNS="3":
+    scripts/lab-ladder.sh {{RUNS}}
+
 # Check them against this machine's baseline: fails when one is more than 15% slower (shows the faster ones too)
 bench-check RUNS="5":
     scripts/bench-check.sh {{RUNS}}

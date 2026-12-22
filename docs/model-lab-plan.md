@@ -45,18 +45,25 @@ as asks.
 
 ## 2. What runs in a browser: the size ladder
 
-X_eTaL's matrix product costs about 100 to 150 ns per multiply-add
-today (this repository's ask M3, docs/xetal-asks.md, measured about 145 ms for a million at v0.1.0;
-X_eTaL-games' ask #8, about 100 ns, is still planned). A training step
-costs about 6 x parameters x tokens multiply-adds, a generated token
-about 2 x parameters; the table uses 150 ns.
+Measured (`just lab-ladder`, bench/lab/ladder.xtl, best of three runs,
+2026-12-22, X_eTaL b43a5346, a 4-core Linux cloud container at a load
+near 0.8). The program times only the matrix products of a model of
+each shape, so the times are lower bounds: norms, activations and
+softmax add to them. A token is one row through every layer and the
+head; a training step is 64 rows, each product with its two backward
+products.
 
-| Rung | Parameters | One token generated | One training step, 64 tokens | In the browser |
-| ---- | ---------- | ------------------- | ---------------------------- | -------------- |
-| micro | 4 k (micro-gpt) | 1 ms | 0.2 s | train, tune and test live |
-| mini | 50 k | 15 ms | 3 s | tune and test live; train in a batch |
-| small | 1 M | 0.3 s | 1 minute | test live; tune a few adapter steps |
-| SmolLM2-135M | 135 M | about 40 s | out of reach | not until fast kernels |
+| Rung | Shape | Parameters | One token generated | One training step, 64 tokens | In the browser |
+| ---- | ----- | ---------- | ------------------- | ---------------------------- | -------------- |
+| micro | d 16, 1 layer (micro-gpt's) | 3,500 | 1 ms | 0.16 s | train, tune and test live |
+| mini | d 64, 1 layer | 53,000 | 11 ms | 2.1 s | tune and test live; train in a batch |
+| small | d 128, 5 layers | 990,000 | 0.21 s | 48 s | test live; tune a few adapter steps |
+| SmolLM2-135M | d 576, 30 layers, vocabulary 49,152 | 134.5 M | about 39 s (30 layers at 0.98 s, the head 9.9 s) | not measured | not until fast kernels |
+
+That is about 125 ns per multiply-add for a training step's products
+and 250 to 350 ns for one row's (one-row products pay more per
+multiply-add). The estimates the draft made from this repository's ask
+M3 and X_eTaL-games' ask #8 held within a factor of 1.5.
 
 The design therefore starts at micro and mini. Pretrained bases come
 from offline trainers (std-only Rust, fixed seeds, as this repository's rule
@@ -68,9 +75,8 @@ which is enough for a test-only rung. Its weights are fetched by the
 user's browser and never committed. Its tokenizer and shapes are
 fixed, so with it only adapters and added modules can vary.
 
-The numbers above are estimates from those two measurements. The
-app's first step is a bench that measures each rung on the pinned
-X_eTaL, and the table is replaced by what it measures.
+`just lab-ladder` measures them again on another machine or pin; the
+table is updated when a pin moves.
 
 ## 3. The degrees of freedom
 
@@ -221,6 +227,51 @@ moe-finetune) reports a spread, not one number.
   code it runs.
 - **A size and cost bar**: parameters, multiply-adds per token, and
   the estimated time per step on this machine (from the bench).
+
+### 5.1a The pieces as a 3D puzzle
+
+The user, 2026-12-22: 3D images as placeholders for a composed
+pipeline, the pieces fitting together like a puzzle. The arena's 3D
+bench (WebGL2 from web-sys, arena-3d) draws them; until a piece's
+model is built, a still rendered image of it stands in its palette
+slot. The shapes carry the rules of 4.1, so a piece that does not fit
+cannot be placed:
+
+- **The connector is the interface.** A piece's top and bottom faces
+  are shaped by what flows between layers: a slab whose width is d
+  (the residual width) and whose depth is the sequence. Two pieces
+  stack only when their faces match: a width change needs a
+  projection piece, drawn as a tapering wedge.
+- **Token ids against vectors.** The tokenizer's output is a row of
+  pegs (ids). Only the embedding has the matching holes, and it turns
+  them into the slab. The head is the reverse, a slab in and pegs out.
+- **Streams are prongs.** A plain residual is one prong down the side
+  of the stack. Hyper-connections and mHC use n prongs, and an mHC
+  piece shows its n-by-n mixing table on its face as a lit grid that
+  is doubly stochastic (its rows and columns glow evenly). A block
+  needing n streams has n sockets, so it fits only an n-stream stack.
+- **A block is two halves.** The sequence mixer (attention as a woven
+  layer, state-space as a coil) sits on the channel mixer (a dense
+  slab, or an MoE: a ring of expert cubes around a router cone,
+  top-k of them lit for the token shown).
+- **Side sockets.** Engram and the key-value memory are drums at the
+  side of the stack with a plug into the layers that read them. A
+  layer without a side socket refuses them.
+- **Sleeves and tints.** An adapter is a thin sleeve that clips over a
+  linear piece (LoRA's two narrow plates, rank as their width). A
+  frozen piece is gray and translucent; a damaged one cracked, healing
+  as repair runs.
+- **Misfits show why.** Dropping a piece where it does not fit leaves a
+  red gap with the check's reason ("expert LoRA needs an MoE block").
+  The fit itself is decided by the same X_eTaL check, not by the
+  geometry.
+- **Running is light.** During a run, activations flow up the stack
+  as color, gradients down in another, as the arena's 3D bench draws
+  them; in a batch, each run's stack is a thumbnail in the table.
+
+All the geometry is presentation. Sizes come from the recipe, and the
+lit cells and colors from what X_eTaL printed. The Rust draws them and
+computes nothing a page shows (section 9).
 
 ### 5.2 Run
 

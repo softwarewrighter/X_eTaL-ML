@@ -1,0 +1,1 @@
+(docs/plan.md Saga 12; docs/model-lab-plan.md; the user, 2026-12-22: start Saga 12 now, ahead of Saga 8's remaining steps) sweeps (one factor at a time, grids, seeded samples, successive halving), the queue in the browser's storage, results as .xtln, the table, curves, Pareto and diff views; the same numbers from the CLI (plan 4.3, 5.3, 7).
