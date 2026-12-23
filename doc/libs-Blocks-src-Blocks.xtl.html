@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>libs/Blocks/src/Blocks.xtl - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+if (typeof katex === 'undefined') return;
+document.querySelectorAll('.c-notation').forEach(function (el) {
+var tex = el.textContent; if (!tex) return;
+try { katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+});
+});</script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>demos/activations/</h3>
+<ul>
+<li><a href="demos-activations-activations.xtl.html">activations.xtl</a></li>
+</ul>
+<h3>demos/arena/</h3>
+<ul>
+<li><a href="demos-arena-arena.xtl.html">arena.xtl</a></li>
+</ul>
+<h3>demos/attention/</h3>
+<ul>
+<li><a href="demos-attention-attention.xtl.html">attention.xtl</a></li>
+</ul>
+<h3>demos/backprop/</h3>
+<ul>
+<li><a href="demos-backprop-backprop.xtl.html">backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-backprop/</h3>
+<ul>
+<li><a href="demos-cnn-backprop-cnn-backprop.xtl.html">cnn-backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-digits/</h3>
+<ul>
+<li><a href="demos-cnn-digits-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-cnn-digits-cnn-digits.xtl.html">cnn-digits.xtl</a></li>
+</ul>
+<h3>demos/diffusion/</h3>
+<ul>
+<li><a href="demos-diffusion-diffusion.xtl.html">diffusion.xtl</a></li>
+</ul>
+<h3>demos/embedding-explorer/</h3>
+<ul>
+<li><a href="demos-embedding-explorer-embedding-explorer.xtl.html">embedding-explorer.xtl</a></li>
+</ul>
+<h3>demos/icl-circuit/</h3>
+<ul>
+<li><a href="demos-icl-circuit-icl-circuit.xtl.html">icl-circuit.xtl</a></li>
+</ul>
+<h3>demos/icl-trained/</h3>
+<ul>
+<li><a href="demos-icl-trained-icl-trained.xtl.html">icl-trained.xtl</a></li>
+</ul>
+<h3>demos/icl-vs-finetune/</h3>
+<ul>
+<li><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html">icl-vs-finetune.xtl</a></li>
+</ul>
+<h3>demos/k-means/</h3>
+<ul>
+<li><a href="demos-k-means-k-means.xtl.html">k-means.xtl</a></li>
+</ul>
+<h3>demos/lora-explorer/</h3>
+<ul>
+<li><a href="demos-lora-explorer-lora-explorer.xtl.html">lora-explorer.xtl</a></li>
+</ul>
+<h3>demos/micro-bert/</h3>
+<ul>
+<li><a href="demos-micro-bert-micro-bert.xtl.html">micro-bert.xtl</a></li>
+</ul>
+<h3>demos/micro-gpt/</h3>
+<ul>
+<li><a href="demos-micro-gpt-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-micro-gpt-micro-gpt.xtl.html">micro-gpt.xtl</a></li>
+</ul>
+<h3>demos/model-lab/</h3>
+<ul>
+<li><a href="demos-model-lab-model-lab.xtl.html">model-lab.xtl</a></li>
+<li><a href="demos-model-lab-sweep.xtl.html">sweep.xtl</a></li>
+</ul>
+<h3>demos/moe-finetune/</h3>
+<ul>
+<li><a href="demos-moe-finetune-base.xtl.html">base.xtl</a></li>
+<li><a href="demos-moe-finetune-moe-finetune.xtl.html">moe-finetune.xtl</a></li>
+</ul>
+<h3>demos/moe-router/</h3>
+<ul>
+<li><a href="demos-moe-router-moe-router.xtl.html">moe-router.xtl</a></li>
+</ul>
+<h3>demos/muon-vs-adamw/</h3>
+<ul>
+<li><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html">muon-vs-adamw.xtl</a></li>
+</ul>
+<h3>demos/net-macro/</h3>
+<ul>
+<li><a href="demos-net-macro-net-macro.xtl.html">net-macro.xtl</a></li>
+<li><a href="demos-net-macro-train-it.xtl.html">train-it.xtl</a></li>
+</ul>
+<h3>demos/pipelines/</h3>
+<ul>
+<li><a href="demos-pipelines-diffusion.xtl.html">diffusion.xtl</a></li>
+<li><a href="demos-pipelines-equations.xtl.html">equations.xtl</a></li>
+<li><a href="demos-pipelines-pipelines.xtl.html">pipelines.xtl</a></li>
+<li><a href="demos-pipelines-rosetta.xtl.html">rosetta.xtl</a></li>
+</ul>
+<h3>demos/ternary-net/</h3>
+<ul>
+<li><a href="demos-ternary-net-ternary-net.xtl.html">ternary-net.xtl</a></li>
+</ul>
+<h3>demos/train-live/</h3>
+<ul>
+<li><a href="demos-train-live-train-live.xtl.html">train-live.xtl</a></li>
+</ul>
+<h3>demos/world-model/</h3>
+<ul>
+<li><a href="demos-world-model-world-model.xtl.html">world-model.xtl</a></li>
+</ul>
+<h3>libs/Activations/demos/</h3>
+<ul>
+<li><a href="libs-Activations-demos-curves.xtl.html">curves.xtl</a></li>
+</ul>
+<h3>libs/Activations/src/</h3>
+<ul>
+<li><a href="libs-Activations-src-Activations.xtl.html">Activations.xtl</a></li>
+</ul>
+<h3>libs/Attention/demos/</h3>
+<ul>
+<li><a href="libs-Attention-demos-previous.xtl.html">previous.xtl</a></li>
+</ul>
+<h3>libs/Attention/src/</h3>
+<ul>
+<li><a href="libs-Attention-src-Attention.xtl.html">Attention.xtl</a></li>
+</ul>
+<h3>libs/Blocks/demos/</h3>
+<ul>
+<li><a href="libs-Blocks-demos-assemble.xtl.html">assemble.xtl</a></li>
+<li><a href="libs-Blocks-demos-compare.xtl.html">compare.xtl</a></li>
+</ul>
+<h3>libs/Blocks/src/</h3>
+<ul>
+<li><a href="libs-Blocks-src-Blocks.xtl.html">Blocks.xtl</a></li>
+</ul>
+<h3>libs/Conv/demos/</h3>
+<ul>
+<li><a href="libs-Conv-demos-edges.xtl.html">edges.xtl</a></li>
+</ul>
+<h3>libs/Conv/src/</h3>
+<ul>
+<li><a href="libs-Conv-src-Conv.xtl.html">Conv.xtl</a></li>
+</ul>
+<h3>libs/Embed/demos/</h3>
+<ul>
+<li><a href="libs-Embed-demos-pets.xtl.html">pets.xtl</a></li>
+</ul>
+<h3>libs/Embed/src/</h3>
+<ul>
+<li><a href="libs-Embed-src-Embed.xtl.html">Embed.xtl</a></li>
+</ul>
+<h3>libs/Flow/demos/</h3>
+<ul>
+<li><a href="libs-Flow-demos-mlp.xtl.html">mlp.xtl</a></li>
+</ul>
+<h3>libs/Flow/src/</h3>
+<ul>
+<li><a href="libs-Flow-src-Flow.xtlm.html">Flow.xtlm</a></li>
+</ul>
+<h3>libs/HC/demos/</h3>
+<ul>
+<li><a href="libs-HC-demos-depth.xtl.html">depth.xtl</a></li>
+</ul>
+<h3>libs/HC/src/</h3>
+<ul>
+<li><a href="libs-HC-src-HC.xtl.html">HC.xtl</a></li>
+</ul>
+<h3>libs/Init/demos/</h3>
+<ul>
+<li><a href="libs-Init-demos-start.xtl.html">start.xtl</a></li>
+</ul>
+<h3>libs/Init/src/</h3>
+<ul>
+<li><a href="libs-Init-src-Init.xtl.html">Init.xtl</a></li>
+</ul>
+<h3>libs/Integrals/demos/</h3>
+<ul>
+<li><a href="libs-Integrals-demos-convolution.xtl.html">convolution.xtl</a></li>
+<li><a href="libs-Integrals-demos-gelu.xtl.html">gelu.xtl</a></li>
+</ul>
+<h3>libs/Integrals/src/</h3>
+<ul>
+<li><a href="libs-Integrals-src-Integrals.xtlm.html">Integrals.xtlm</a></li>
+</ul>
+<h3>libs/Learn/demos/</h3>
+<ul>
+<li><a href="libs-Learn-demos-blobs.xtl.html">blobs.xtl</a></li>
+</ul>
+<h3>libs/Learn/src/</h3>
+<ul>
+<li><a href="libs-Learn-src-Learn.xtl.html">Learn.xtl</a></li>
+</ul>
+<h3>libs/LoRA/demos/</h3>
+<ul>
+<li><a href="libs-LoRA-demos-sizes.xtl.html">sizes.xtl</a></li>
+</ul>
+<h3>libs/LoRA/src/</h3>
+<ul>
+<li><a href="libs-LoRA-src-LoRA.xtl.html">LoRA.xtl</a></li>
+<li><a href="libs-LoRA-src-LoRA.xtlm.html">LoRA.xtlm</a></li>
+</ul>
+<h3>libs/MoE/demos/</h3>
+<ul>
+<li><a href="libs-MoE-demos-routing.xtl.html">routing.xtl</a></li>
+</ul>
+<h3>libs/MoE/src/</h3>
+<ul>
+<li><a href="libs-MoE-src-MoE.xtl.html">MoE.xtl</a></li>
+</ul>
+<h3>libs/Net/demos/</h3>
+<ul>
+<li><a href="libs-Net-demos-train-xor.xtl.html">train-xor.xtl</a></li>
+<li><a href="libs-Net-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/Net/src/</h3>
+<ul>
+<li><a href="libs-Net-src-Net.xtlm.html">Net.xtlm</a></li>
+</ul>
+<h3>libs/NN/demos/</h3>
+<ul>
+<li><a href="libs-NN-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/NN/src/</h3>
+<ul>
+<li><a href="libs-NN-src-NN.xtl.html">NN.xtl</a></li>
+</ul>
+<h3>libs/Norm/demos/</h3>
+<ul>
+<li><a href="libs-Norm-demos-rows.xtl.html">rows.xtl</a></li>
+</ul>
+<h3>libs/Norm/src/</h3>
+<ul>
+<li><a href="libs-Norm-src-Norm.xtl.html">Norm.xtl</a></li>
+</ul>
+<h3>libs/Optim/demos/</h3>
+<ul>
+<li><a href="libs-Optim-demos-bowl.xtl.html">bowl.xtl</a></li>
+<li><a href="libs-Optim-demos-decay.xtl.html">decay.xtl</a></li>
+<li><a href="libs-Optim-demos-muon.xtl.html">muon.xtl</a></li>
+<li><a href="libs-Optim-demos-newton-schulz.xtl.html">newton-schulz.xtl</a></li>
+</ul>
+<h3>libs/Optim/src/</h3>
+<ul>
+<li><a href="libs-Optim-src-Optim.xtl.html">Optim.xtl</a></li>
+</ul>
+<h3>libs/Quant/demos/</h3>
+<ul>
+<li><a href="libs-Quant-demos-formats.xtl.html">formats.xtl</a></li>
+</ul>
+<h3>libs/Quant/src/</h3>
+<ul>
+<li><a href="libs-Quant-src-Quant.xtl.html">Quant.xtl</a></li>
+</ul>
+<h3>libs/Sample/demos/</h3>
+<ul>
+<li><a href="libs-Sample-demos-next.xtl.html">next.xtl</a></li>
+</ul>
+<h3>libs/Sample/src/</h3>
+<ul>
+<li><a href="libs-Sample-src-Sample.xtl.html">Sample.xtl</a></li>
+</ul>
+<h3>libs/Sweep/demos/</h3>
+<ul>
+<li><a href="libs-Sweep-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Sweep/src/</h3>
+<ul>
+<li><a href="libs-Sweep-src-Sweep.xtl.html">Sweep.xtl</a></li>
+</ul>
+<h3>std/</h3>
+<ul>
+<li><a href="std-Svg.xtl.html">Svg.xtl</a></li>
+<li><a href="std-System.xtlm.html">System.xtlm</a></li>
+</ul>
+<h3>work/libs/Check/src/</h3>
+<ul>
+<li><a href="work-libs-Check-src-Check.xtl.html">Check.xtl</a></li>
+<li><a href="work-libs-Check-src-Check.xtlm.html">Check.xtlm</a></li>
+</ul>
+<h3>work/libs/Equations/src/</h3>
+<ul>
+<li><a href="work-libs-Equations-src-Equations.xtl.html">Equations.xtl</a></li>
+<li><a href="work-libs-Equations-src-Equations.xtlm.html">Equations.xtlm</a></li>
+</ul>
+<h3>work/libs/Format/src/</h3>
+<ul>
+<li><a href="work-libs-Format-src-Format.xtl.html">Format.xtl</a></li>
+</ul>
+<h3>work/libs/Lists/src/</h3>
+<ul>
+<li><a href="work-libs-Lists-src-Lists.xtl.html">Lists.xtl</a></li>
+</ul>
+<h3>work/libs/Matrix/src/</h3>
+<ul>
+<li><a href="work-libs-Matrix-src-Matrix.xtl.html">Matrix.xtl</a></li>
+</ul>
+<h3>work/libs/Plot/src/</h3>
+<ul>
+<li><a href="work-libs-Plot-src-Plot.xtl.html">Plot.xtl</a></li>
+</ul>
+<h3>work/libs/Random/src/</h3>
+<ul>
+<li><a href="work-libs-Random-src-Random.xtl.html">Random.xtl</a></li>
+</ul>
+<h3>work/libs/Strings/src/</h3>
+<ul>
+<li><a href="work-libs-Strings-src-Strings.xtl.html">Strings.xtl</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+<h2>On this page</h2>
+<ul>
+<li><a href="#section-1">Helpers (private)</a></li>
+<li class="item"><a href="#h.a_cross"><span class="c-libfunc">ʰa̲cross</span></a></li>
+<li class="item"><a href="#h.m_m"><span class="c-libfunc">ʰm̲m</span></a></li>
+<li class="item"><a href="#h.o_wnCount"><span class="c-libfunc">ʰo̲wnCount</span></a></li>
+<li class="item"><a href="#h.c_ountOf"><span class="c-libfunc">ʰc̲ountOf</span></a></li>
+<li class="item"><a href="#h.s_treams"><span class="c-libfunc">ʰs̲treams</span></a></li>
+<li class="item"><a href="#h.o_wnShapes"><span class="c-libfunc">ʰo̲wnShapes</span></a></li>
+<li class="item"><a href="#h.t_ableShapes"><span class="c-libfunc">ʰt̲ableShapes</span></a></li>
+<li class="item"><a href="#h.b_lockShapes"><span class="c-libfunc">ʰb̲lockShapes</span></a></li>
+<li class="item"><a href="#h.o_ffsets"><span class="c-libfunc">ʰo̲ffsets</span></a></li>
+<li class="item"><a href="#h.s_lice"><span class="c-libfunc">ʰs̲lice</span></a></li>
+<li class="item"><a href="#h.s_tarts"><span class="c-libfunc">ʰs̲tarts</span></a></li>
+<li class="item"><a href="#h.e_ye"><span class="c-libfunc">ʰe̲ye</span></a></li>
+<li class="item"><a href="#h.s_tart"><span class="c-libfunc">ʰs̲tart</span></a></li>
+<li class="item"><a href="#h.c_ol"><span class="c-libfunc">ʰc̲ol</span></a></li>
+<li class="item"><a href="#h.h_eadCols"><span class="c-libfunc">ʰh̲eadCols</span></a></li>
+<li><a href="#section-2">RMSNorm, attention and the MLP: each forward and back</a></li>
+<li class="item"><a href="#h.r_ms"><span class="c-libfunc">ʰr̲ms</span></a></li>
+<li class="item"><a href="#h.n_orm"><span class="c-libfunc">ʰn̲orm</span></a></li>
+<li class="item"><a href="#h.n_ormBack"><span class="c-libfunc">ʰn̲ormBack</span></a></li>
+<li class="item"><a href="#h.w_eights"><span class="c-libfunc">ʰw̲eights</span></a></li>
+<li class="item"><a href="#h.a_ttn"><span class="c-libfunc">ʰa̲ttn</span></a></li>
+<li class="item"><a href="#h.a_ttnBack"><span class="c-libfunc">ʰa̲ttnBack</span></a></li>
+<li class="item"><a href="#h.a_ct"><span class="c-libfunc">ʰa̲ct</span></a></li>
+<li class="item"><a href="#h.d_act"><span class="c-libfunc">ʰd̲act</span></a></li>
+<li class="item"><a href="#h.m_lp"><span class="c-libfunc">ʰm̲lp</span></a></li>
+<li class="item"><a href="#h.m_lpBack"><span class="c-libfunc">ʰm̲lpBack</span></a></li>
+<li class="item"><a href="#h.g_ates"><span class="c-libfunc">ʰg̲ates</span></a></li>
+<li class="item"><a href="#h.m_oe"><span class="c-libfunc">ʰm̲oe</span></a></li>
+<li class="item"><a href="#h.m_oeBack"><span class="c-libfunc">ʰm̲oeBack</span></a></li>
+<li><a href="#section-3">Blocks: one interface</a></li>
+<li class="item"><a href="#h.f_un"><span class="c-libfunc">ʰf̲un</span></a></li>
+<li class="item"><a href="#h.f_unBack"><span class="c-libfunc">ʰf̲unBack</span></a></li>
+<li class="item"><a href="#h.e_xperts"><span class="c-libfunc">ʰe̲xperts</span></a></li>
+<li class="item"><a href="#h.t_ables"><span class="c-libfunc">ʰt̲ables</span></a></li>
+<li class="item"><a href="#h.m_ix"><span class="c-libfunc">ʰm̲ix</span></a></li>
+<li class="item"><a href="#h.b_lock"><span class="c-libfunc">ʰb̲lock</span></a></li>
+<li class="item"><a href="#h.p_lus"><span class="c-libfunc">ʰp̲lus</span></a></li>
+<li class="item"><a href="#h.b_lockBack"><span class="c-libfunc">ʰb̲lockBack</span></a></li>
+<li class="item"><a href="#h.r_un"><span class="c-libfunc">ʰr̲un</span></a></li>
+<li><a href="#section-4">Generating with a key and value cache</a></li>
+<li class="item"><a href="#h.a_ttnCached"><span class="c-libfunc">ʰa̲ttnCached</span></a></li>
+<li class="item"><a href="#h.i_nput"><span class="c-libfunc">ʰi̲nput</span></a></li>
+<li class="item"><a href="#h.o_ne"><span class="c-libfunc">ʰo̲ne</span></a></li>
+<li class="item"><a href="#h.r_owOf"><span class="c-libfunc">ʰr̲owOf</span></a></li>
+<li class="item"><a href="#h.c_achedStep"><span class="c-libfunc">ʰc̲achedStep</span></a></li>
+<li class="item"><a href="#h.g_row"><span class="c-libfunc">ʰg̲row</span></a></li>
+<li class="item"><a href="#l.g_enerate"><span class="c-libfunc">ˡg̲enerate</span></a></li>
+<li><a href="#section-5">Recipes</a></li>
+<li class="item"><a href="#l.s_hapes"><span class="c-libfunc">ˡs̲hapes</span></a></li>
+<li class="item"><a href="#l.c_ount"><span class="c-libfunc">ˡc̲ount</span></a></li>
+<li class="item"><a href="#h.r_owCount"><span class="c-libfunc">ʰr̲owCount</span></a></li>
+<li class="item"><a href="#l.b_lockCounts"><span class="c-libfunc">ˡb̲lockCounts</span></a></li>
+<li class="item"><a href="#h.o_wnMacs"><span class="c-libfunc">ʰo̲wnMacs</span></a></li>
+<li class="item"><a href="#h.r_owMacs"><span class="c-libfunc">ʰr̲owMacs</span></a></li>
+<li class="item"><a href="#l.m_acs"><span class="c-libfunc">ˡm̲acs</span></a></li>
+<li class="item"><a href="#h.r_owReason"><span class="c-libfunc">ʰr̲owReason</span></a></li>
+<li class="item"><a href="#l.c_heck"><span class="c-libfunc">ˡc̲heck</span></a></li>
+<li class="item"><a href="#l.r_unnable-3f"><span class="c-libfunc">ˡr̲unnable?</span></a></li>
+<li class="item"><a href="#l.i_nit"><span class="c-libfunc">ˡi̲nit</span></a></li>
+<li class="item"><a href="#l.t_ensor"><span class="c-libfunc">ˡt̲ensor</span></a></li>
+<li><a href="#section-6">The model: logits, loss and gradient</a></li>
+<li class="item"><a href="#l.l_ogits"><span class="c-libfunc">ˡl̲ogits</span></a></li>
+<li class="item"><a href="#l.l_oss"><span class="c-libfunc">ˡl̲oss</span></a></li>
+<li class="item"><a href="#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a></li>
+<li><a href="#section-7">Recipes as data</a></li>
+<li class="item"><a href="#l.s_chema"><span class="c-libfunc">ˡs̲chema</span></a></li>
+<li class="item"><a href="#l.f_rom"><span class="c-libfunc">ˡf̲rom</span></a></li>
+<li class="item"><a href="#l.c_ode"><span class="c-libfunc">ˡc̲ode</span></a></li>
+<li class="item"><a href="#l.r_ecipe"><span class="c-libfunc">ˡr̲ecipe</span></a></li>
+<li class="item"><a href="#l.p_lace"><span class="c-libfunc">ˡp̲lace</span></a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1><span class="kind">library</span>libs/Blocks/src/Blocks.xtl</h1>
+<div class="doc">
+<p>Blocks: a model assembled from a recipe: blocks with one interface (forward, backward), a flat parameter vector, the recipe checked with reasons</p>
+<p>Import it with an alias of your choice: &quot;bk:&quot; u_se&lt; &quot;Blocks&quot;.
+Put libs/Blocks/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Blocks/docs.
+Names with l: are exported; h: names are private to this file.</p>
+<p>A recipe is a tuple (V, d, T, B): a vocabulary of V tokens, a width of
+d, at most T positions, and the blocks B, an Int matrix with a row per
+block: (kind, a, b, residual). The kinds: 1 an RMSNorm (a gain of d),
+2 causal attention (a heads of d / a each; Wq, Wk, Wv, Wo, each
+d x d), 3 an MLP (a hidden units, activation b: 1 relu, 2 gelu, 3
+silu, 4 tanh; W1 d x a and W2 a x d), 4 a mixture of experts (a
+experts, each token through its b most likely; the router R, d x a,
+then each expert a d x d projection). Every block maps a T x d matrix
+to a T x d matrix, and back.</p>
+<p>The residual: 0 none, 1 the block's input added to its output. Or
+residual streams (Zhu and others, 2024; mHC, Xie and others, 2025): a
+first row (5, n, 0, 0) makes the state n streams, each the T x d
+matrix flattened, every block then has residual 2 (Hyper-Connections:
+H_pre, H_post and H_res learned as they are) or 3 (mHC: H_pre the
+sigmoid of its logits, H_post twice that, H_res 20 rounds of
+Sinkhorn-Knopp of their exponential, so doubly stochastic). The HC
+library computes the layer and its backward. The streams start as n
+copies of the embedding and end as their mean.</p>
+<p>The model is the token embedding E (V x d) plus the learned positions
+P (T x d), the blocks in order, and the head (d x V), whose softmax
+gives each position's next token. All the parameters are one flat
+Float vector, in the order of <code><span class="c-builtin">s̲hapes</span></code>: E, P, each block's tensors
+(then its H_pre, H_post and H_res with streams), the head. So one
+optimizer step treats them all alike, a gradient has the same layout,
+and a recipe of any blocks has one type.</p>
+</div>
+<p class="meta"><a href="libs-Blocks-src-Blocks.xtl.src.html">source</a> &middot; imports <code><span class="c-error">nn:</span></code> <a href="libs-NN-src-NN.xtl.html">libs/NN/src/NN.xtl</a>; <code><span class="c-error">at:</span></code> <a href="libs-Attention-src-Attention.xtl.html">libs/Attention/src/Attention.xtl</a>; <code><span class="c-error">act:</span></code> <a href="libs-Activations-src-Activations.xtl.html">libs/Activations/src/Activations.xtl</a>; <code><span class="c-error">in:</span></code> <a href="libs-Init-src-Init.xtl.html">libs/Init/src/Init.xtl</a>; <code><span class="c-error">moe:</span></code> <a href="libs-MoE-src-MoE.xtl.html">libs/MoE/src/MoE.xtl</a>; <code><span class="c-error">hc:</span></code> <a href="libs-HC-src-HC.xtl.html">libs/HC/src/HC.xtl</a></p>
+<h2 class="section" id="section-1">Helpers (private)</h2>
+<div class="item" id="h.a_cross">
+<h3><a href="#h.a_cross"><span class="c-libfunc">ʰa̲cross</span></a> <span class="type">: a -&gt; b -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L45">line 45</a></div>
+<div class="doc">
+<p>r (one number per row of m) repeated across each row: shaped as m.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰa̲cross</span> ← <span class="c-depth0">{</span> r m → <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> m<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> r<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> r <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.n_orm"><span class="c-libfunc">ʰn̲orm</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.n_ormBack"><span class="c-libfunc">ʰn̲ormBack</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnBack"><span class="c-libfunc">ʰa̲ttnBack</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.m_oe"><span class="c-libfunc">ʰm̲oe</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.m_oeBack"><span class="c-libfunc">ʰm̲oeBack</span></a></div>
+</div>
+<div class="item" id="h.m_m">
+<h3><a href="#h.m_m"><span class="c-libfunc">ʰm̲m</span></a> <span class="type">: Num a =&gt; a -&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L48">line 48</a></div>
+<div class="doc">
+<p>The matrix product.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰm̲m</span> ← <span class="c-depth0">{</span> a b → a <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> b <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.w_eights"><span class="c-libfunc">ʰw̲eights</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttn"><span class="c-libfunc">ʰa̲ttn</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnBack"><span class="c-libfunc">ʰa̲ttnBack</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.m_lp"><span class="c-libfunc">ʰm̲lp</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.m_lpBack"><span class="c-libfunc">ʰm̲lpBack</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.g_ates"><span class="c-libfunc">ʰg̲ates</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.m_oe"><span class="c-libfunc">ʰm̲oe</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.m_oeBack"><span class="c-libfunc">ʰm̲oeBack</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.r_un"><span class="c-libfunc">ʰr̲un</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnCached"><span class="c-libfunc">ʰa̲ttnCached</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ne"><span class="c-libfunc">ʰo̲ne</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.c_achedStep"><span class="c-libfunc">ʰc̲achedStep</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.l_ogits"><span class="c-libfunc">ˡl̲ogits</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a></div>
+</div>
+<div class="item" id="h.o_wnCount">
+<h3><a href="#h.o_wnCount"><span class="c-libfunc">ʰo̲wnCount</span></a> <span class="type">: Num a =&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L51">line 51</a></div>
+<div class="doc">
+<p>How many tensors a block row has of its own (a streams row none).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰo̲wnCount</span> ← <span class="c-depth0">{</span> row → k ← <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row◆ k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? <span class="c-number">1</span>◆ k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-number">4</span>◆ k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span> ? <span class="c-number">2</span>◆ k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">4</span> ? <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row◆ <span class="c-number">0</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ountOf"><span class="c-libfunc">ʰc̲ountOf</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.t_ables"><span class="c-libfunc">ʰt̲ables</span></a></div>
+</div>
+<div class="item" id="h.c_ountOf">
+<h3><a href="#h.c_ountOf"><span class="c-libfunc">ʰc̲ountOf</span></a> <span class="type">: Num a =&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L54">line 54</a></div>
+<div class="doc">
+<p>How many it has with its stream tables (3 more for residual 2 or 3).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰc̲ountOf</span> ← <span class="c-depth0">{</span> row → <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span> <a href="builtins.html#-3e-3d" class="c-symbol">≥</a> <span class="c-number">2</span> ? <span class="c-number">3</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="libs-Blocks-src-Blocks.xtl.html#h.o_wnCount" class="c-libfunc">ʰo̲wnCount</a> row◆ <a href="libs-Blocks-src-Blocks.xtl.html#h.o_wnCount" class="c-libfunc">ʰo̲wnCount</a> row <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.s_tarts"><span class="c-libfunc">ʰs̲tarts</span></a></div>
+</div>
+<div class="item" id="h.s_treams">
+<h3><a href="#h.s_treams"><span class="c-libfunc">ʰs̲treams</span></a> <span class="type">: Num a =&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L57">line 57</a></div>
+<div class="doc">
+<p>How many streams the blocks B make: a of a first row (5, a, 0, 0), or 1.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰs̲treams</span> ← <span class="c-depth0">{</span> B → <span class="c-number">0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B ? <span class="c-number">1</span>◆ <span class="c-depth1">(</span><span class="c-number">5</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B<span class="c-depth1">)</span> ? <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B◆ <span class="c-number">1</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.r_un"><span class="c-libfunc">ʰr̲un</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ne"><span class="c-libfunc">ʰo̲ne</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes"><span class="c-libfunc">ˡs̲hapes</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.b_lockCounts"><span class="c-libfunc">ˡb̲lockCounts</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.m_acs"><span class="c-libfunc">ˡm̲acs</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.c_heck"><span class="c-libfunc">ˡc̲heck</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a></div>
+</div>
+<div class="item" id="h.o_wnShapes">
+<h3><a href="#h.o_wnShapes"><span class="c-libfunc">ʰo̲wnShapes</span></a> <span class="type">: Int -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L62">line 62</a></div>
+<div class="doc">
+<p>A block row's own tensors: an Int matrix, a row each (rows, columns,
+role). Roles: 1 a matrix (Xavier), 2 ones, 3 zeros, 4 the identity,
+5 one over the columns, 6 2 I - 1 (HC's start).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰo̲wnShapes</span> ← <span class="c-depth0">{</span> d row →
+  k ← <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row
+  a ← <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? <span class="c-number">1</span> <span class="c-number">3</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span>
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-number">4</span> <span class="c-number">3</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span>
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span> ? <span class="c-number">2</span> <span class="c-number">3</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> a <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> a <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span>
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">4</span> ? <span class="c-depth1">(</span><span class="c-number">1</span> <span class="c-number">3</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> a <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span>a <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">3</span><span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span>
+  <span class="c-number">0</span> <span class="c-number">3</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lockShapes"><span class="c-libfunc">ʰb̲lockShapes</span></a></div>
+</div>
+<div class="item" id="h.t_ableShapes">
+<h3><a href="#h.t_ableShapes"><span class="c-libfunc">ʰt̲ableShapes</span></a> <span class="type">: (Num a, Num b) =&gt; (a, b) -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L72">line 72</a></div>
+<div class="doc">
+<p>Its stream tables for n streams: H_pre and H_post 1 x n, H_res n x n.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰt̲ableShapes</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>n, res<span class="c-depth1">)</span> →
+  res <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-number">3</span> <span class="c-number">3</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">5</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">4</span>
+  <span class="c-number">3</span> <span class="c-number">3</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">3</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">3</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">6</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lockShapes"><span class="c-libfunc">ʰb̲lockShapes</span></a></div>
+</div>
+<div class="item" id="h.b_lockShapes">
+<h3><a href="#h.b_lockShapes"><span class="c-libfunc">ʰb̲lockShapes</span></a> <span class="type">: (Int, Int) -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L77">line 77</a></div>
+<div class="doc">
+<p>All of a block row's tensors.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰb̲lockShapes</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>d, n<span class="c-depth1">)</span> row → <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span> <a href="builtins.html#-3e-3d" class="c-symbol">≥</a> <span class="c-number">2</span> ? <span class="c-depth1">(</span>d <a href="libs-Blocks-src-Blocks.xtl.html#h.o_wnShapes" class="c-libfunc">ʰo̲wnShapes</a> row<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="libs-Blocks-src-Blocks.xtl.html#h.t_ableShapes" class="c-libfunc">ʰt̲ableShapes</a> <span class="c-depth1">(</span>n, <span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span>◆ d <a href="libs-Blocks-src-Blocks.xtl.html#h.o_wnShapes" class="c-libfunc">ʰo̲wnShapes</a> row <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes"><span class="c-libfunc">ˡs̲hapes</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.r_owCount"><span class="c-libfunc">ʰr̲owCount</span></a></div>
+</div>
+<div class="item" id="h.o_ffsets">
+<h3><a href="#h.o_ffsets"><span class="c-libfunc">ʰo̲ffsets</span></a> <span class="type">: Num a =&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L80">line 80</a></div>
+<div class="doc">
+<p>Where each tensor starts in the flat vector (0 for the first).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰo̲ffsets</span> ← <span class="c-depth0">{</span> S → n ← <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> S◆ <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#s_-5c" class="c-builtin">s̲\</a> n<span class="c-depth1">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> n <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.r_un"><span class="c-libfunc">ʰr̲un</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_enerate"><span class="c-libfunc">ˡg̲enerate</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.t_ensor"><span class="c-libfunc">ˡt̲ensor</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a></div>
+</div>
+<div class="item" id="h.s_lice">
+<h3><a href="#h.s_lice"><span class="c-libfunc">ʰs̲lice</span></a> <span class="type">: (Int, Int) -&gt; (Int, a) -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L83">line 83</a></div>
+<div class="doc">
+<p>Tensor j (from 1) of the flat vector p, shaped; L is (shapes, offsets).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰs̲lice</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>S, O<span class="c-depth1">)</span> <span class="c-depth1">(</span>j, p<span class="c-depth1">)</span> →
+  s ← <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> j <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> S
+  s <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> s<span class="c-depth1">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-depth1">(</span>j <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> O<span class="c-depth1">)</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> p <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_un"><span class="c-libfunc">ʰf̲un</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.f_unBack"><span class="c-libfunc">ʰf̲unBack</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.e_xperts"><span class="c-libfunc">ʰe̲xperts</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.t_ables"><span class="c-libfunc">ʰt̲ables</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.r_un"><span class="c-libfunc">ʰr̲un</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ne"><span class="c-libfunc">ʰo̲ne</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.c_achedStep"><span class="c-libfunc">ʰc̲achedStep</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.t_ensor"><span class="c-libfunc">ˡt̲ensor</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a></div>
+</div>
+<div class="item" id="h.s_tarts">
+<h3><a href="#h.s_tarts"><span class="c-libfunc">ʰs̲tarts</span></a> <span class="type">: Num a =&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L89">line 89</a></div>
+<div class="doc">
+<p>The index of each block's first tensor in the shapes (E and P are 1
+and 2, so the first block's starts at 3).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰs̲tarts</span> ← <span class="c-depth0">{</span> B →
+  <span class="c-depth1">(</span>_, c<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, c<span class="c-depth2">)</span> → <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, c <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ountOf" class="c-libfunc">ʰc̲ountOf</a> i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0</span><span class="c-depth1">)</span>
+  <span class="c-number">3</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#s_-5c" class="c-builtin">s̲\</a> c<span class="c-depth1">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> c <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.r_un"><span class="c-libfunc">ʰr̲un</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_enerate"><span class="c-libfunc">ˡg̲enerate</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a></div>
+</div>
+<div class="item" id="h.e_ye">
+<h3><a href="#h.e_ye"><span class="c-libfunc">ʰe̲ye</span></a> <span class="type">: Int -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L94">line 94</a></div>
+<div class="doc">
+<p>The n x n identity.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰe̲ye</span> ← <span class="c-depth0">{</span> n → <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth1">(</span><a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> n<span class="c-depth1">)</span> <span class="c-symbol">'</span><a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_able" class="c-builtin">t̲able</a> <a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> n <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.s_tart"><span class="c-libfunc">ʰs̲tart</span></a></div>
+</div>
+<div class="item" id="h.s_tart">
+<h3><a href="#h.s_tart"><span class="c-libfunc">ʰs̲tart</span></a> <span class="type">: (Int, Int, Int) -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L98">line 98</a></div>
+<div class="doc">
+<p>One tensor's starting values from seed s, by its role (h:o_wnShapes);
+a matrix Init's Xavier without its bias row, tensor j its own stream.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰs̲tart</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>s, j, v<span class="c-depth1">)</span> →
+  <span class="c-depth1">(</span>r, c, role<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> v, <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> v, <span class="c-number">3</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> v<span class="c-depth1">)</span>
+  role <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> <span class="c-depth1">(</span>s, j<span class="c-depth1">)</span> <a href="libs-Init-src-Init.xtl.html#l.x_avier" class="c-libfunc">ⁱⁿx̲avier</a> <span class="c-depth1">(</span>r, c<span class="c-depth1">)</span>
+  role <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-depth1">(</span>r <a href="builtins.html#c_at" class="c-builtin">c̲at</a> c<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span>
+  role <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span> ? <span class="c-depth1">(</span>r <a href="builtins.html#c_at" class="c-builtin">c̲at</a> c<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span>
+  role <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">4</span> ? <a href="libs-Blocks-src-Blocks.xtl.html#h.e_ye" class="c-libfunc">ʰe̲ye</a> c
+  role <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">5</span> ? <span class="c-depth1">(</span>r <a href="builtins.html#c_at" class="c-builtin">c̲at</a> c<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> c
+  <span class="c-depth1">(</span><span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="libs-Blocks-src-Blocks.xtl.html#h.e_ye" class="c-libfunc">ʰe̲ye</a> c<span class="c-depth1">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1.0</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.i_nit"><span class="c-libfunc">ˡi̲nit</span></a></div>
+</div>
+<div class="item" id="h.c_ol">
+<h3><a href="#h.c_ol"><span class="c-libfunc">ʰc̲ol</span></a> <span class="type">: Int -&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L108">line 108</a></div>
+<div class="doc">
+<p>Columns c of the matrix M.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰc̲ol</span> ← <span class="c-depth0">{</span> c M → <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> c <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> M <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttn"><span class="c-libfunc">ʰa̲ttn</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnBack"><span class="c-libfunc">ʰa̲ttnBack</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnCached"><span class="c-libfunc">ʰa̲ttnCached</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.c_achedStep"><span class="c-libfunc">ʰc̲achedStep</span></a></div>
+</div>
+<div class="item" id="h.h_eadCols">
+<h3><a href="#h.h_eadCols"><span class="c-libfunc">ʰh̲eadCols</span></a> <span class="type">: (Int, Int) -&gt; Int</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L111">line 111</a></div>
+<div class="doc">
+<p>The columns of head h of width w.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰh̲eadCols</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>h, w<span class="c-depth1">)</span> → <span class="c-depth1">(</span><span class="c-depth2">(</span>h <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> w<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> w <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttn"><span class="c-libfunc">ʰa̲ttn</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnBack"><span class="c-libfunc">ʰa̲ttnBack</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnCached"><span class="c-libfunc">ʰa̲ttnCached</span></a></div>
+</div>
+<h2 class="section" id="section-2">RMSNorm, attention and the MLP: each forward and back</h2>
+<div class="item" id="h.r_ms">
+<h3><a href="#h.r_ms"><span class="c-libfunc">ʰr̲ms</span></a> <span class="type">: Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L116">line 116</a></div>
+<div class="doc">
+<p>Each row's root mean square, with 1e-5 inside the root.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰr̲ms</span> ← <span class="c-depth0">{</span> x → <span class="c-depth1">(</span><span class="c-number">1e-5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth2">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> x <a href="builtins.html#-2a" class="c-symbol">×</a> x<span class="c-depth2">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> x<span class="c-depth1">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.n_orm"><span class="c-libfunc">ʰn̲orm</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.n_ormBack"><span class="c-libfunc">ʰn̲ormBack</span></a></div>
+</div>
+<div class="item" id="h.n_orm">
+<h3><a href="#h.n_orm"><span class="c-libfunc">ʰn̲orm</span></a> <span class="type">: Float -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L119">line 119</a></div>
+<div class="doc">
+<p>RMSNorm with gain g (Zhang and Sennrich, 2019).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰn̲orm</span> ← <span class="c-depth0">{</span> g x → <span class="c-depth1">(</span><span class="c-depth2">(</span><a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> x<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> g<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> x <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-depth1">(</span><a href="libs-Blocks-src-Blocks.xtl.html#h.r_ms" class="c-libfunc">ʰr̲ms</a> x<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.a_cross" class="c-libfunc">ʰa̲cross</a> x <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_un"><span class="c-libfunc">ʰf̲un</span></a></div>
+</div>
+<div class="item" id="h.n_ormBack">
+<h3><a href="#h.n_ormBack"><span class="c-libfunc">ʰn̲ormBack</span></a> <span class="type">: Float -&gt; (Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L122">line 122</a></div>
+<div class="doc">
+<p>RMSNorm's gradients: (dx, dg) from the output's dy.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰn̲ormBack</span> ← <span class="c-depth0">{</span> g <span class="c-depth1">(</span>x, dy<span class="c-depth1">)</span> →
+  R ← <span class="c-depth1">(</span><a href="libs-Blocks-src-Blocks.xtl.html#h.r_ms" class="c-libfunc">ʰr̲ms</a> x<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.a_cross" class="c-libfunc">ʰa̲cross</a> x
+  u ← dy <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> x<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> g
+  c ← <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> u <a href="builtins.html#-2a" class="c-symbol">×</a> x<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> x<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><a href="libs-Blocks-src-Blocks.xtl.html#h.r_ms" class="c-libfunc">ʰr̲ms</a> x<span class="c-depth1">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">3</span>
+  <span class="c-depth1">(</span><span class="c-depth2">(</span>u <a href="builtins.html#-2f" class="c-symbol">÷</a> R<span class="c-depth2">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> x <a href="builtins.html#-2a" class="c-symbol">×</a> c <a href="libs-Blocks-src-Blocks.xtl.html#h.a_cross" class="c-libfunc">ʰa̲cross</a> x, <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₁</a> dy <a href="builtins.html#-2a" class="c-symbol">×</a> x <a href="builtins.html#-2f" class="c-symbol">÷</a> R<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_unBack"><span class="c-libfunc">ʰf̲unBack</span></a></div>
+</div>
+<div class="item" id="h.w_eights">
+<h3><a href="#h.w_eights"><span class="c-libfunc">ʰw̲eights</span></a> <span class="type">: Float -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L130">line 130</a></div>
+<div class="doc">
+<p>Causal attention weights of queries Q against keys K, scaled by the
+root of their width (the Attention library's mask and softmax).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰw̲eights</span> ← <span class="c-depth0">{</span> Q K → <span class="c-depth1">(</span><a href="libs-Attention-src-Attention.xtl.html#l.c_ausal" class="c-libfunc">ᵃᵗc̲ausal</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> Q<span class="c-depth1">)</span> <a href="libs-Attention-src-Attention.xtl.html#l.w_eights" class="c-libfunc">ᵃᵗw̲eights</a> <span class="c-depth1">(</span>Q <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> K<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> Q<span class="c-depth1">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttn"><span class="c-libfunc">ʰa̲ttn</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnBack"><span class="c-libfunc">ʰa̲ttnBack</span></a></div>
+</div>
+<div class="item" id="h.a_ttn">
+<h3><a href="#h.a_ttn"><span class="c-libfunc">ʰa̲ttn</span></a> <span class="type">: (Int, Float, Float, Float, Float) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L135">line 135</a></div>
+<div class="doc">
+<p>Causal attention with a heads (Vaswani and others, 2017): each head
+its own d / a columns of the queries, keys and values, the heads'
+outputs side by side, then Wo.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰa̲ttn</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>a, Wq, Wk, Wv, Wo<span class="c-depth1">)</span> x →
+  <span class="c-depth1">(</span>Q, K, V<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Wq, x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Wk, x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Wv<span class="c-depth1">)</span>
+  w ← <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> Q<span class="c-depth1">)</span> <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> a
+  <span class="c-depth1">(</span>_, Ot<span class="c-depth1">)</span> ← a <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>h, Ot<span class="c-depth2">)</span> → c ← <a href="libs-Blocks-src-Blocks.xtl.html#h.h_eadCols" class="c-libfunc">ʰh̲eadCols</a> <span class="c-depth2">(</span>h, w<span class="c-depth2">)</span>◆ <span class="c-depth2">(</span>h <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, Ot <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth3">(</span><span class="c-depth0">(</span>c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> Q<span class="c-depth0">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.w_eights" class="c-libfunc">ʰw̲eights</a> c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> K<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> V<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-depth2">(</span><span class="c-number">0</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> x<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Ot<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Wo <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_un"><span class="c-libfunc">ʰf̲un</span></a></div>
+</div>
+<div class="item" id="h.a_ttnBack">
+<h3><a href="#h.a_ttnBack"><span class="c-libfunc">ʰa̲ttnBack</span></a> <span class="type">: (Int, Float, Float, Float, Float) -&gt; (Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L142">line 142</a></div>
+<div class="doc">
+<p>Its gradients: dx, and the four weights' as one flat vector.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰa̲ttnBack</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>a, Wq, Wk, Wv, Wo<span class="c-depth1">)</span> <span class="c-depth1">(</span>x, dy<span class="c-depth1">)</span> →
+  <span class="c-depth1">(</span>Q, K, V<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Wq, x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Wk, x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Wv<span class="c-depth1">)</span>
+  w ← <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> Q<span class="c-depth1">)</span> <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> a
+  dO ← dy <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Wo
+  z ← <span class="c-depth1">(</span><span class="c-number">0</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> x<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span>
+  <span class="c-depth1">(</span>_, Ot, dQt, dKt, dVt<span class="c-depth1">)</span> ← a <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>h, Ot, dQt, dKt, dVt<span class="c-depth2">)</span> →
+    c ← <a href="libs-Blocks-src-Blocks.xtl.html#h.h_eadCols" class="c-libfunc">ʰh̲eadCols</a> <span class="c-depth2">(</span>h, w<span class="c-depth2">)</span>
+    <span class="c-depth2">(</span>Qh, Kh, Vh, dOh<span class="c-depth2">)</span> ← <span class="c-depth2">(</span>c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> Q, c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> K, c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> V, c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> dO<span class="c-depth2">)</span>
+    A ← Qh <a href="libs-Blocks-src-Blocks.xtl.html#h.w_eights" class="c-libfunc">ʰw̲eights</a> Kh
+    dA ← dOh <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Vh
+    dS ← <span class="c-depth2">(</span>A <a href="builtins.html#-2a" class="c-symbol">×</a> dA <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-depth3">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> dA <a href="builtins.html#-2a" class="c-symbol">×</a> A<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.a_cross" class="c-libfunc">ʰa̲cross</a> A<span class="c-depth2">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-depth2">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> w<span class="c-depth2">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span>
+    <span class="c-depth2">(</span>h <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, Ot <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> A <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Vh, dQt <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> dS <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Kh, dKt <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth3">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> dS<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Qh, dVt <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth3">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> A<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dOh<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, z, z, z, z<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>dQ, dK, dV<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> dQt, <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> dKt, <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> dVt<span class="c-depth1">)</span>
+  dx ← <span class="c-depth1">(</span>dQ <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Wq<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>dK <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Wk<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> dV <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Wv
+  <span class="c-depth1">(</span>dx, <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth3">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> x<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dQ<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth3">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> x<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dK<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth3">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> x<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dV<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> Ot <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dy<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_unBack"><span class="c-libfunc">ʰf̲unBack</span></a></div>
+</div>
+<div class="item" id="h.a_ct">
+<h3><a href="#h.a_ct"><span class="c-libfunc">ʰa̲ct</span></a> <span class="type">: Num a =&gt; a -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L159">line 159</a></div>
+<div class="doc">
+<p>Activation a of h: 1 relu, 2 gelu, 3 silu, 4 tanh (Activations').</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰa̲ct</span> ← <span class="c-depth0">{</span> a h → a <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? <a href="libs-Activations-src-Activations.xtl.html#l.r_elu" class="c-libfunc">ᵃᶜᵗr̲elu</a> h◆ a <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <a href="libs-Activations-src-Activations.xtl.html#l.g_elu" class="c-libfunc">ᵃᶜᵗg̲elu</a> h◆ a <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span> ? <a href="libs-Activations-src-Activations.xtl.html#l.s_ilu" class="c-libfunc">ᵃᶜᵗs̲ilu</a> h◆ <a href="libs-Activations-src-Activations.xtl.html#l.t_anh" class="c-libfunc">ᵃᶜᵗt̲anh</a> h <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.m_lp"><span class="c-libfunc">ʰm̲lp</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.m_lpBack"><span class="c-libfunc">ʰm̲lpBack</span></a></div>
+</div>
+<div class="item" id="h.d_act">
+<h3><a href="#h.d_act"><span class="c-libfunc">ʰd̲act</span></a> <span class="type">: Num a =&gt; a -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L162">line 162</a></div>
+<div class="doc">
+<p>Its derivative, in terms of the input.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰd̲act</span> ← <span class="c-depth0">{</span> a h → a <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? <a href="libs-Activations-src-Activations.xtl.html#l.d_relu" class="c-libfunc">ᵃᶜᵗd̲relu</a> h◆ a <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <a href="libs-Activations-src-Activations.xtl.html#l.d_gelu" class="c-libfunc">ᵃᶜᵗd̲gelu</a> h◆ a <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span> ? <a href="libs-Activations-src-Activations.xtl.html#l.d_silu" class="c-libfunc">ᵃᶜᵗd̲silu</a> h◆ <a href="libs-Activations-src-Activations.xtl.html#l.d_tanh" class="c-libfunc">ᵃᶜᵗd̲tanh</a> h <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.m_lpBack"><span class="c-libfunc">ʰm̲lpBack</span></a></div>
+</div>
+<div class="item" id="h.m_lp">
+<h3><a href="#h.m_lp"><span class="c-libfunc">ʰm̲lp</span></a> <span class="type">: Num a =&gt; (a, Float, Float) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L165">line 165</a></div>
+<div class="doc">
+<p>An MLP: x W1, the activation, then W2.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰm̲lp</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>a, W1, W2<span class="c-depth1">)</span> x → <span class="c-depth1">(</span>a <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ct" class="c-libfunc">ʰa̲ct</a> x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> W1<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> W2 <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_un"><span class="c-libfunc">ʰf̲un</span></a></div>
+</div>
+<div class="item" id="h.m_lpBack">
+<h3><a href="#h.m_lpBack"><span class="c-libfunc">ʰm̲lpBack</span></a> <span class="type">: Num a =&gt; (a, Float, Float) -&gt; (Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L168">line 168</a></div>
+<div class="doc">
+<p>The MLP's gradients: dx, and W1's and W2's as one flat vector.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰm̲lpBack</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>a, W1, W2<span class="c-depth1">)</span> <span class="c-depth1">(</span>x, dy<span class="c-depth1">)</span> →
+  H ← x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> W1
+  dH ← <span class="c-depth1">(</span>dy <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> W2<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> a <a href="libs-Blocks-src-Blocks.xtl.html#h.d_act" class="c-libfunc">ʰd̲act</a> H
+  <span class="c-depth1">(</span>dH <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> W1, <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth3">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> x<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dH<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth2">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> a <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ct" class="c-libfunc">ʰa̲ct</a> H<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dy<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_unBack"><span class="c-libfunc">ʰf̲unBack</span></a></div>
+</div>
+<div class="item" id="h.g_ates">
+<h3><a href="#h.g_ates"><span class="c-libfunc">ʰg̲ates</span></a> <span class="type">: Num a =&gt; (Int, a) -&gt; a -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L177">line 177</a></div>
+<div class="doc">
+<p>The gates of a mixture of experts: the router's scores x R, each
+token's probabilities over the experts and its k most likely kept,
+renormalized (the MoE library's softmax and top-k, tokens as rows
+here): T x E.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰg̲ates</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>k, R<span class="c-depth1">)</span> x → <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> k <a href="libs-MoE-src-MoE.xtl.html#l.t_opk" class="c-libfunc">ᵐᵒᵉt̲opk</a> <a href="libs-MoE-src-MoE.xtl.html#l.s_oftmax" class="c-libfunc">ᵐᵒᵉs̲oftmax</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> R <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.m_oe"><span class="c-libfunc">ʰm̲oe</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.m_oeBack"><span class="c-libfunc">ʰm̲oeBack</span></a></div>
+</div>
+<div class="item" id="h.m_oe">
+<h3><a href="#h.m_oe"><span class="c-libfunc">ʰm̲oe</span></a> <span class="type">: (Int, Float, Float) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L183">line 183</a></div>
+<div class="doc">
+<p>A mixture of experts (Shazeer and others, 2017; Fedus and others,
+2021): each token's output the sum over its chosen experts of the
+gate times x W_e. Every expert is computed on every token here (an
+unchosen one's gate is 0), the MoE library's dense reference form.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰm̲oe</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>k, R, Ws<span class="c-depth1">)</span> x →
+  G ← <span class="c-depth1">(</span>k, R<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.g_ates" class="c-libfunc">ʰg̲ates</a> x
+  <span class="c-depth1">(</span>_, y<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> Ws<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>e, y<span class="c-depth2">)</span> → <span class="c-depth2">(</span>e <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, y <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth3">(</span><span class="c-depth0">(</span>e <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> G<span class="c-depth0">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.a_cross" class="c-libfunc">ʰa̲cross</a> x<span class="c-depth3">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> e <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Ws<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> x<span class="c-depth1">)</span>
+  y <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_un"><span class="c-libfunc">ʰf̲un</span></a></div>
+</div>
+<div class="item" id="h.m_oeBack">
+<h3><a href="#h.m_oeBack"><span class="c-libfunc">ʰm̲oeBack</span></a> <span class="type">: (Int, Float, Float) -&gt; (Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L191">line 191</a></div>
+<div class="doc">
+<p>Its gradients, the chosen experts held fixed (top-k is not
+differentiable), as the MoE library's g_rads: through a gate, for a
+chosen e, dS_e = G_e (h_e - sum_i G_i h_i), h_e = dy . (x W_e).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰm̲oeBack</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>k, R, Ws<span class="c-depth1">)</span> <span class="c-depth1">(</span>x, dy<span class="c-depth1">)</span> →
+  G ← <span class="c-depth1">(</span>k, R<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.g_ates" class="c-libfunc">ʰg̲ates</a> x
+  <span class="c-depth1">(</span>_, Ht, dx, gW<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> Ws<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>e, Ht, dx, gW<span class="c-depth2">)</span> →
+    W ← e <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Ws
+    ge ← <span class="c-depth2">(</span>e <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> G<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.a_cross" class="c-libfunc">ʰa̲cross</a> x
+    <span class="c-depth2">(</span>e <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, Ht <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth3">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> x<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> dy <a href="builtins.html#-2a" class="c-symbol">×</a> x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> W, dx <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth3">(</span>ge <a href="builtins.html#-2a" class="c-symbol">×</a> dy<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> W, gW <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth3">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> x<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> ge <a href="builtins.html#-2a" class="c-symbol">×</a> dy<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-depth2">(</span><span class="c-number">0</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> x<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span>, <span class="c-number">0.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> x, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  H ← <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Ht
+  dS ← G <a href="builtins.html#-2a" class="c-symbol">×</a> H <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> G <a href="builtins.html#-2a" class="c-symbol">×</a> H<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.a_cross" class="c-libfunc">ʰa̲cross</a> G
+  <span class="c-depth1">(</span>dx <a href="builtins.html#-2b" class="c-symbol">+</a> dS <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> R, <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth3">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> x<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dS<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> gW<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_unBack"><span class="c-libfunc">ʰf̲unBack</span></a></div>
+</div>
+<h2 class="section" id="section-3">Blocks: one interface</h2>
+<div class="item" id="h.f_un">
+<h3><a href="#h.f_un"><span class="c-libfunc">ʰf̲un</span></a> <span class="type">: ((Int, Int), Int, Int) -&gt; (Float, Float) -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L204">line 204</a></div>
+<div class="doc">
+<p>Block row's own function of x, its tensors from j on.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰf̲un</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> <span class="c-depth1">(</span>x, p<span class="c-depth1">)</span> →
+  k ← <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row
+  <span class="c-builtin">t̲en</span> ← <span class="c-depth1">{</span> i → L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth2">(</span>j <a href="builtins.html#-2b" class="c-symbol">+</a> i, p<span class="c-depth2">)</span> <span class="c-depth1">}</span>
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? <span class="c-depth1">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-builtin">t̲en</span> <span class="c-number">0</span><span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.n_orm" class="c-libfunc">ʰn̲orm</a> x
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-builtin">t̲en</span> <span class="c-number">0</span>, <span class="c-builtin">t̲en</span> <span class="c-number">1</span>, <span class="c-builtin">t̲en</span> <span class="c-number">2</span>, <span class="c-builtin">t̲en</span> <span class="c-number">3</span><span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttn" class="c-libfunc">ʰa̲ttn</a> x
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span> ? <span class="c-depth1">(</span><span class="c-number">3</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-builtin">t̲en</span> <span class="c-number">0</span>, <span class="c-builtin">t̲en</span> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_lp" class="c-libfunc">ʰm̲lp</a> x
+  <span class="c-depth1">(</span><span class="c-number">3</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-builtin">t̲en</span> <span class="c-number">0</span>, <span class="c-depth2">(</span>L, j, <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.e_xperts" class="c-libfunc">ʰe̲xperts</a> p<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_oe" class="c-libfunc">ʰm̲oe</a> x <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lock"><span class="c-libfunc">ʰb̲lock</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lockBack"><span class="c-libfunc">ʰb̲lockBack</span></a></div>
+</div>
+<div class="item" id="h.f_unBack">
+<h3><a href="#h.f_unBack"><span class="c-libfunc">ʰf̲unBack</span></a> <span class="type">: ((Int, Int), Int, Int) -&gt; (Float, Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L213">line 213</a></div>
+<div class="doc">
+<p>The same function's gradients: (dx, the tensors' flat gradient).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰf̲unBack</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> <span class="c-depth1">(</span>x, dy, p<span class="c-depth1">)</span> →
+  k ← <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row
+  <span class="c-builtin">t̲en</span> ← <span class="c-depth1">{</span> i → L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth2">(</span>j <a href="builtins.html#-2b" class="c-symbol">+</a> i, p<span class="c-depth2">)</span> <span class="c-depth1">}</span>
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? <span class="c-depth1">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-builtin">t̲en</span> <span class="c-number">0</span><span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.n_ormBack" class="c-libfunc">ʰn̲ormBack</a> <span class="c-depth1">(</span>x, dy<span class="c-depth1">)</span>
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-builtin">t̲en</span> <span class="c-number">0</span>, <span class="c-builtin">t̲en</span> <span class="c-number">1</span>, <span class="c-builtin">t̲en</span> <span class="c-number">2</span>, <span class="c-builtin">t̲en</span> <span class="c-number">3</span><span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnBack" class="c-libfunc">ʰa̲ttnBack</a> <span class="c-depth1">(</span>x, dy<span class="c-depth1">)</span>
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span> ? <span class="c-depth1">(</span><span class="c-number">3</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-builtin">t̲en</span> <span class="c-number">0</span>, <span class="c-builtin">t̲en</span> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_lpBack" class="c-libfunc">ʰm̲lpBack</a> <span class="c-depth1">(</span>x, dy<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span><span class="c-number">3</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-builtin">t̲en</span> <span class="c-number">0</span>, <span class="c-depth2">(</span>L, j, <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.e_xperts" class="c-libfunc">ʰe̲xperts</a> p<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_oeBack" class="c-libfunc">ʰm̲oeBack</a> <span class="c-depth1">(</span>x, dy<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lockBack"><span class="c-libfunc">ʰb̲lockBack</span></a></div>
+</div>
+<div class="item" id="h.e_xperts">
+<h3><a href="#h.e_xperts"><span class="c-libfunc">ʰe̲xperts</span></a> <span class="type">: ((Int, Int), Int, Int) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L223">line 223</a></div>
+<div class="doc">
+<p>The E experts' matrices, the tensors after the router (tensor j),
+stacked E x d x d.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰe̲xperts</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>L, j, E<span class="c-depth1">)</span> p →
+  w1 ← L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth1">(</span>j <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, p<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>_, Ws<span class="c-depth1">)</span> ← E <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, Ws<span class="c-depth2">)</span> → <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, Ws <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth3">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> w1<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth3">(</span>j <a href="builtins.html#-2b" class="c-symbol">+</a> i, p<span class="c-depth3">)</span><span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-depth2">(</span><span class="c-number">0</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> w1<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  Ws <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.f_un"><span class="c-libfunc">ʰf̲un</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.f_unBack"><span class="c-libfunc">ʰf̲unBack</span></a></div>
+</div>
+<div class="item" id="h.t_ables">
+<h3><a href="#h.t_ables"><span class="c-libfunc">ʰt̲ables</span></a> <span class="type">: ((Int, Int), Int, Int) -&gt; Float -&gt; (Float, Float, Float, Float, Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L230">line 230</a></div>
+<div class="doc">
+<p>A block's stream tables as the HC layer takes them: (H_pre, H_post,
+H_res, the logits' sigmoid s for H_pre and H_post, exp of H_res's).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰt̲ables</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> p →
+  c ← j <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="libs-Blocks-src-Blocks.xtl.html#h.o_wnCount" class="c-libfunc">ʰo̲wnCount</a> row
+  <span class="c-depth1">(</span>a, b, B<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth2">(</span>c, p<span class="c-depth2">)</span>, <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth2">(</span>c <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, p<span class="c-depth2">)</span>, L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth2">(</span>c <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">2</span>, p<span class="c-depth2">)</span><span class="c-depth1">)</span>
+  <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-depth1">(</span>a, b, B, a, b, B<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span><a href="libs-Activations-src-Activations.xtl.html#l.s_igmoid" class="c-libfunc">ᵃᶜᵗs̲igmoid</a> a, <span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="libs-Activations-src-Activations.xtl.html#l.s_igmoid" class="c-libfunc">ᵃᶜᵗs̲igmoid</a> b, <span class="c-number">20</span> <a href="libs-HC-src-HC.xtl.html#l.s_inkhorn" class="c-libfunc">ʰᶜs̲inkhorn</a> <a href="builtins.html#e_xp" class="c-builtin">e̲xp</a> B, <a href="libs-Activations-src-Activations.xtl.html#l.s_igmoid" class="c-libfunc">ᵃᶜᵗs̲igmoid</a> a, <a href="libs-Activations-src-Activations.xtl.html#l.s_igmoid" class="c-libfunc">ᵃᶜᵗs̲igmoid</a> b, <a href="builtins.html#e_xp" class="c-builtin">e̲xp</a> B<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.m_ix"><span class="c-libfunc">ʰm̲ix</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lockBack"><span class="c-libfunc">ʰb̲lockBack</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.i_nput"><span class="c-libfunc">ʰi̲nput</span></a></div>
+</div>
+<div class="item" id="h.m_ix">
+<h3><a href="#h.m_ix"><span class="c-libfunc">ʰm̲ix</span></a> <span class="type">: ((Int, Int), Int, Int) -&gt; (Float, Float, Float -&gt; Float) -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L239">line 239</a></div>
+<div class="doc">
+<p>The residual around a block's function f_ (of a flattened t x d
+matrix) on the state X: none, added, or the streams mixed by the HC
+layer. The streams row passes X on.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰm̲ix</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> <span class="c-depth1">(</span>X, p, <span class="c-builtin">f̲</span><span class="c-depth1">)</span> →
+  res ← <span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row
+  <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">5</span> ? X
+  res <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">0</span> ? <span class="c-depth1">(</span><a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> X<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-builtin">f̲</span> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> X
+  res <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? X <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> X<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-builtin">f̲</span> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> X
+  <span class="c-depth1">(</span>Hpre, Hpost, Hres, _, _, _<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.t_ables" class="c-libfunc">ʰt̲ables</a> p
+  <span class="c-depth1">(</span>Y, _, _<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><span class="c-builtin">'</span><span class="c-builtin">f̲</span>, Hpre, Hpost, Hres<span class="c-depth1">)</span> <a href="libs-HC-src-HC.xtl.html#l.l_ayer" class="c-libfunc">ʰᶜl̲ayer</a> X
+  Y <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lock"><span class="c-libfunc">ʰb̲lock</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.c_achedStep"><span class="c-libfunc">ʰc̲achedStep</span></a></div>
+</div>
+<div class="item" id="h.b_lock">
+<h3><a href="#h.b_lock"><span class="c-libfunc">ʰb̲lock</span></a> <span class="type">: ((Int, Int), Int, Int, Int) -&gt; (Float, Float) -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L250">line 250</a></div>
+<div class="doc">
+<p>A block on the state X (n x t d, t the positions): its function on
+the rows as a t x d matrix, inside its residual.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰb̲lock</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>L, j, row, t<span class="c-depth1">)</span> <span class="c-depth1">(</span>X, p<span class="c-depth1">)</span> →
+  d ← <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> X<span class="c-depth1">)</span> <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> t
+  <span class="c-builtin">b̲lk</span> ← <span class="c-depth1">{</span> m → <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth2">(</span>L, j, row<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.f_un" class="c-libfunc">ʰf̲un</a> <span class="c-depth2">(</span><span class="c-depth3">(</span>t <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> m, p<span class="c-depth2">)</span> <span class="c-depth1">}</span>
+  <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_ix" class="c-libfunc">ʰm̲ix</a> <span class="c-depth1">(</span>X, p, <span class="c-builtin">'</span><span class="c-builtin">b̲lk</span><span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.r_un"><span class="c-libfunc">ʰr̲un</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ne"><span class="c-libfunc">ʰo̲ne</span></a></div>
+</div>
+<div class="item" id="h.p_lus">
+<h3><a href="#h.p_lus"><span class="c-libfunc">ʰp̲lus</span></a> <span class="type">: (Num a, Num b, Any c) =&gt; (a, b) -&gt; (b, c) -&gt; (b, c)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L257">line 257</a></div>
+<div class="doc">
+<p>A plain block's gradients from its function's (dx, g): dx as a
+state, plus dY when the residual is 1.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰp̲lus</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>res, dY<span class="c-depth1">)</span> <span class="c-depth1">(</span>dx, g<span class="c-depth1">)</span> → y ← <span class="c-depth1">(</span><a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> dY<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> dx◆ res <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? <span class="c-depth1">(</span>y <a href="builtins.html#-2b" class="c-symbol">+</a> dY, g<span class="c-depth1">)</span>◆ <span class="c-depth1">(</span>y, g<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lockBack"><span class="c-libfunc">ʰb̲lockBack</span></a></div>
+</div>
+<div class="item" id="h.b_lockBack">
+<h3><a href="#h.b_lockBack"><span class="c-libfunc">ʰb̲lockBack</span></a> <span class="type">: ((Int, Int), Int, Int, Int) -&gt; (Float, Float, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L260">line 260</a></div>
+<div class="doc">
+<p>A block's gradients: (dX, its tensors' gradient), from dY.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰb̲lockBack</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>L, j, row, t<span class="c-depth1">)</span> <span class="c-depth1">(</span>X, dY, p<span class="c-depth1">)</span> →
+  d ← <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> X<span class="c-depth1">)</span> <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> t
+  <span class="c-builtin">b̲ack</span> ← <span class="c-depth1">{</span> <span class="c-depth2">(</span>m, dm<span class="c-depth2">)</span> → <span class="c-depth2">(</span>dx, g<span class="c-depth2">)</span> ← <span class="c-depth2">(</span>L, j, row<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.f_unBack" class="c-libfunc">ʰf̲unBack</a> <span class="c-depth2">(</span><span class="c-depth3">(</span>t <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> m, <span class="c-depth3">(</span>t <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> dm, p<span class="c-depth2">)</span>◆ <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dx, g<span class="c-depth2">)</span> <span class="c-depth1">}</span>
+  res ← <span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row
+  <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">5</span> ? <span class="c-depth1">(</span>dY, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  res <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <span class="c-number">1</span> ? <span class="c-depth1">(</span>res, dY<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.p_lus" class="c-libfunc">ʰp̲lus</a> <span class="c-builtin">b̲ack</span> <span class="c-depth1">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> X, <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dY<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>Hpre, Hpost, Hres, sa, sb, eB<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.t_ables" class="c-libfunc">ʰt̲ables</a> p
+  m ← Hpre <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> X
+  F ← <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.f_un" class="c-libfunc">ʰf̲un</a> <span class="c-depth1">(</span><span class="c-depth2">(</span>t <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> m, p<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>dXres, dF, dHres, dHpost<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>Hpost, Hres<span class="c-depth1">)</span> <a href="libs-HC-src-HC.xtl.html#l.b_ackTop" class="c-libfunc">ʰᶜb̲ackTop</a> <span class="c-depth1">(</span>X, F, dY<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>dm, g<span class="c-depth1">)</span> ← <span class="c-builtin">b̲ack</span> <span class="c-depth1">(</span>m, dF<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>dXpre, dHpre<span class="c-depth1">)</span> ← Hpre <a href="libs-HC-src-HC.xtl.html#l.b_ackBottom" class="c-libfunc">ʰᶜb̲ackBottom</a> <span class="c-depth1">(</span>X, dm<span class="c-depth1">)</span>
+  res <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-depth1">(</span>dXres <a href="builtins.html#-2b" class="c-symbol">+</a> dXpre, g <a href="builtins.html#c_at" class="c-builtin">c̲at</a> dHpre <a href="builtins.html#c_at" class="c-builtin">c̲at</a> dHpost <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dHres<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>dXres <a href="builtins.html#-2b" class="c-symbol">+</a> dXpre, g <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span>dHpre <a href="builtins.html#-2a" class="c-symbol">×</a> sa <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> sa<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> dHpost <a href="builtins.html#-2a" class="c-symbol">×</a> sb <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> sb<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> eB <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth2">(</span><span class="c-number">20</span>, eB<span class="c-depth2">)</span> <a href="libs-HC-src-HC.xtl.html#l.s_inkhornBack" class="c-libfunc">ʰᶜs̲inkhornBack</a> dHres<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a></div>
+</div>
+<div class="item" id="h.r_un">
+<h3><a href="#h.r_un"><span class="c-libfunc">ʰr̲un</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; (Int, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L277">line 277</a></div>
+<div class="doc">
+<p>The forward pass to the head's input: (each block's input state,
+stacked k x n x t d, and the last state's streams' mean, t x d).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰr̲un</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span> <span class="c-depth1">(</span>ids, p<span class="c-depth1">)</span> →
+  S ← <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes" class="c-libfunc">ˡs̲hapes</a> <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span>
+  L ← <span class="c-depth1">(</span>S, <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ffsets" class="c-libfunc">ʰo̲ffsets</a> S<span class="c-depth1">)</span>
+  J ← <a href="libs-Blocks-src-Blocks.xtl.html#h.s_tarts" class="c-libfunc">ʰs̲tarts</a> B
+  <span class="c-depth1">(</span>t, n<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids, <a href="libs-Blocks-src-Blocks.xtl.html#h.s_treams" class="c-libfunc">ʰs̲treams</a> B<span class="c-depth1">)</span>
+  x0 ← <span class="c-depth1">(</span>V <a href="libs-NN-src-NN.xtl.html#l.o_neHot" class="c-libfunc">ⁿⁿo̲neHot</a> ids<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth1">(</span><span class="c-number">1</span>, p<span class="c-depth1">)</span>
+  X1 ← <span class="c-depth1">(</span>n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> t <a href="builtins.html#-2a" class="c-symbol">×</a> d<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> x0 <a href="builtins.html#-2b" class="c-symbol">+</a> t <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth1">(</span><span class="c-number">2</span>, p<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>_, Xs, X<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, Xs, X<span class="c-depth2">)</span> → <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, Xs <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth3">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> X<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> X, <span class="c-depth3">(</span>L, i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> J, i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B, t<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lock" class="c-libfunc">ʰb̲lock</a> <span class="c-depth3">(</span>X, p<span class="c-depth3">)</span><span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-depth2">(</span><span class="c-number">0</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> X1<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span>, X1<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>Xs, <span class="c-depth2">(</span>t <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth2">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₁</a> X<span class="c-depth2">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> n<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.l_ogits"><span class="c-libfunc">ˡl̲ogits</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a></div>
+</div>
+<h2 class="section" id="section-4">Generating with a key and value cache</h2>
+<div class="item" id="h.a_ttnCached">
+<h3><a href="#h.a_ttnCached"><span class="c-libfunc">ʰa̲ttnCached</span></a> <span class="type">: (Int, Float, Float, Float, Float) -&gt; Float -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L292">line 292</a></div>
+<div class="doc">
+<p>One position's attention with a heads over the cached keys K and
+values V (t x d each, this position's last): its query m Wq, each
+head's weights over every cached position, then Wo.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰa̲ttnCached</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>a, Wq, Wo, K, V<span class="c-depth1">)</span> m →
+  q ← m <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Wq
+  w ← <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> q<span class="c-depth1">)</span> <a href="builtins.html#d_iv" class="c-builtin">d̲iv</a> a
+  M ← <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> K<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1.0</span>
+  <span class="c-depth1">(</span>_, Ot<span class="c-depth1">)</span> ← a <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>h, Ot<span class="c-depth2">)</span> → c ← <a href="libs-Blocks-src-Blocks.xtl.html#h.h_eadCols" class="c-libfunc">ʰh̲eadCols</a> <span class="c-depth2">(</span>h, w<span class="c-depth2">)</span>◆ <span class="c-depth2">(</span>h <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, Ot <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth3">(</span>M <a href="libs-Attention-src-Attention.xtl.html#l.w_eights" class="c-libfunc">ᵃᵗw̲eights</a> <span class="c-depth0">(</span><span class="c-depth1">(</span>c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> q<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> K<span class="c-depth0">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-depth0">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> w<span class="c-depth0">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span><span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> c <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> V<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> Ot<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> Wo <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.c_achedStep"><span class="c-libfunc">ʰc̲achedStep</span></a></div>
+</div>
+<div class="item" id="h.i_nput">
+<h3><a href="#h.i_nput"><span class="c-libfunc">ʰi̲nput</span></a> <span class="type">: ((Int, Int), Int, Int) -&gt; (Float, Float) -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L301">line 301</a></div>
+<div class="doc">
+<p>The input a block's function sees from the state X (one position):
+X itself, or the streams weighted by H_pre.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰi̲nput</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> <span class="c-depth1">(</span>X, p<span class="c-depth1">)</span> → <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span> <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <span class="c-number">1</span> ? <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> X<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> X◆ <span class="c-depth1">(</span>Hpre, _, _, _, _, _<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>L, j, row<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.t_ables" class="c-libfunc">ʰt̲ables</a> p◆ <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> X<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> Hpre <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> X <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.c_achedStep"><span class="c-libfunc">ʰc̲achedStep</span></a></div>
+</div>
+<div class="item" id="h.o_ne">
+<h3><a href="#h.o_ne"><span class="c-libfunc">ʰo̲ne</span></a> <span class="type">: ((Int, Int, Int, Int), (Int, Int), Int) -&gt; (Float, Int, Int, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L306">line 306</a></div>
+<div class="doc">
+<p>One position through the model with the cache C (a row per earlier
+position, 2 d numbers per block: its keys then values, zeros for a
+block that is not attention): (this position's cache row, its logits).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰo̲ne</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>r, L, J<span class="c-depth1">)</span> <span class="c-depth1">(</span>C, pos, tok, p<span class="c-depth1">)</span> →
+  <span class="c-depth1">(</span>_, d, _, B<span class="c-depth1">)</span> ← r
+  n ← <a href="libs-Blocks-src-Blocks.xtl.html#h.s_treams" class="c-libfunc">ʰs̲treams</a> B
+  x0 ← <span class="c-depth1">(</span>L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth2">(</span><span class="c-number">1</span>, p<span class="c-depth2">)</span><span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.r_owOf" class="c-libfunc">ʰr̲owOf</a> tok
+  X0 ← <span class="c-depth1">(</span>n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> x0 <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth2">(</span><span class="c-number">2</span>, p<span class="c-depth2">)</span><span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.r_owOf" class="c-libfunc">ʰr̲owOf</a> pos
+  <span class="c-depth1">(</span>_, X, row<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, X, row<span class="c-depth2">)</span> →
+    br ← i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B
+    j ← i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> J
+    <span class="c-depth2">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> br<span class="c-depth2">)</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-depth2">(</span>L, j, br, C, d, i<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.c_achedStep" class="c-libfunc">ʰc̲achedStep</a> <span class="c-depth2">(</span>X, row, p<span class="c-depth2">)</span>◆ <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, <span class="c-depth3">(</span>L, j, br, <span class="c-number">1</span><span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lock" class="c-libfunc">ʰb̲lock</a> <span class="c-depth3">(</span>X, p<span class="c-depth3">)</span>, row <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth3">(</span><span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> d<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, X0, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  x ← <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₁</a> X<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> n
+  <span class="c-depth1">(</span>row, x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth2">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes" class="c-libfunc">ˡs̲hapes</a> r, p<span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.g_enerate"><span class="c-libfunc">ˡg̲enerate</span></a></div>
+</div>
+<div class="item" id="h.r_owOf">
+<h3><a href="#h.r_owOf"><span class="c-libfunc">ʰr̲owOf</span></a> <span class="type">: Float -&gt; Int -&gt; Float</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L319">line 319</a></div>
+<div class="doc">
+<p>Row k of the matrix M, as a 1 x columns matrix.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰr̲owOf</span> ← <span class="c-depth0">{</span> M k → <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> M<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> k <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> M <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ne"><span class="c-libfunc">ʰo̲ne</span></a></div>
+</div>
+<div class="item" id="h.c_achedStep">
+<h3><a href="#h.c_achedStep"><span class="c-libfunc">ʰc̲achedStep</span></a> <span class="type">: ((Int, Int), Int, Int, Float, Int, Int) -&gt; (Float, Float, Float) -&gt; (Int, Float, Float)</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L324">line 324</a></div>
+<div class="doc">
+<p>An attention block at one position: this position's keys and values
+from its input, appended to block i's cached ones, its output inside
+its residual; (the next block's number, the state, the cache row).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰc̲achedStep</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>L, j, br, C, d, i<span class="c-depth1">)</span> <span class="c-depth1">(</span>X, row, p<span class="c-depth1">)</span> →
+  m ← <span class="c-depth1">(</span>L, j, br<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.i_nput" class="c-libfunc">ʰi̲nput</a> <span class="c-depth1">(</span>X, p<span class="c-depth1">)</span>
+  <span class="c-builtin">t̲en</span> ← <span class="c-depth1">{</span> q → L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth2">(</span>j <a href="builtins.html#-2b" class="c-symbol">+</a> q, p<span class="c-depth2">)</span> <span class="c-depth1">}</span>
+  <span class="c-depth1">(</span>k, v<span class="c-depth1">)</span> ← <span class="c-depth1">(</span>m <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <span class="c-builtin">t̲en</span> <span class="c-number">1</span>, m <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <span class="c-builtin">t̲en</span> <span class="c-number">2</span><span class="c-depth1">)</span>
+  o ← <span class="c-depth1">(</span>i <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> d
+  K ← <span class="c-depth1">(</span><span class="c-depth2">(</span>o <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> d<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> C<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> k
+  Vv ← <span class="c-depth1">(</span><span class="c-depth2">(</span>o <a href="builtins.html#-2b" class="c-symbol">+</a> d <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> d<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.c_ol" class="c-libfunc">ʰc̲ol</a> C<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> v
+  <span class="c-builtin">a̲t</span> ← <span class="c-depth1">{</span> y → <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth2">(</span><span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> br, <span class="c-builtin">t̲en</span> <span class="c-number">0</span>, <span class="c-builtin">t̲en</span> <span class="c-number">3</span>, K, Vv<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.a_ttnCached" class="c-libfunc">ʰa̲ttnCached</a> <span class="c-depth2">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> y <span class="c-depth1">}</span>
+  <span class="c-depth1">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, <span class="c-depth2">(</span>L, j, br<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_ix" class="c-libfunc">ʰm̲ix</a> <span class="c-depth2">(</span>X, p, <span class="c-builtin">'</span><span class="c-builtin">a̲t</span><span class="c-depth2">)</span>, row <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth2">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> k<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> v<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ne"><span class="c-libfunc">ʰo̲ne</span></a></div>
+</div>
+<div class="item" id="h.g_row">
+<h3><a href="#h.g_row"><span class="c-libfunc">ʰg̲row</span></a> <span class="type">: (Int, Int, Int) -&gt; Float -&gt; Int</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L336">line 336</a></div>
+<div class="doc">
+<p>The sequence, with the most likely next token of the logits lg
+after it once the prompt (n0 tokens) is read.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰg̲row</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>pos, n0, seq<span class="c-depth1">)</span> lg → pos <a href="builtins.html#-3e-3d" class="c-symbol">≥</a> n0 ? seq <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="libs-NN-src-NN.xtl.html#l.a_rgmax" class="c-libfunc">ⁿⁿa̲rgmax</a> lg◆ seq <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.g_enerate"><span class="c-libfunc">ˡg̲enerate</span></a></div>
+</div>
+<div class="item" id="l.g_enerate">
+<h3><a href="#l.g_enerate"><span class="c-libfunc">ˡg̲enerate</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; (Int, Int, Float) -&gt; (Int, Float)</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L343">line 343</a></div>
+<div class="doc">
+<p>Greedy generation with a key and value cache: the prompt ids, then k
+tokens, each the most likely next one; each position runs once, its
+attention over the cached keys and values. Gives (every token, the
+last position's logits, 1 x V), equal to recomputing <code><span class="c-builtin">l̲ogits</span></code> on the
+whole sequence each time.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡg̲enerate</span> ← <span class="c-depth0">{</span> r <span class="c-depth1">(</span>ids, k, p<span class="c-depth1">)</span> →
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.r_unnable-3f" class="c-libfunc">ˡr̲unnable?</a> r ? <span class="c-string">&quot;recipe&quot;</span> <a href="builtins.html#-5b-5dS_IGNAL" class="c-builtin">⎕S̲IGNAL</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.c_heck" class="c-libfunc">ˡc̲heck</a> r
+  <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span> ← r
+  T <a href="builtins.html#-3c" class="c-symbol">&lt;</a> k <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids ? <span class="c-string">&quot;positions&quot;</span> <a href="builtins.html#-5b-5dS_IGNAL" class="c-builtin">⎕S̲IGNAL</a> <span class="c-string">&quot;the prompt and the new tokens are more than the recipe's &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> T<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot; positions&quot;</span>
+  S ← <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes" class="c-libfunc">ˡs̲hapes</a> r
+  L ← <span class="c-depth1">(</span>S, <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ffsets" class="c-libfunc">ʰo̲ffsets</a> S<span class="c-depth1">)</span>
+  J ← <a href="libs-Blocks-src-Blocks.xtl.html#h.s_tarts" class="c-libfunc">ʰs̲tarts</a> B
+  <span class="c-depth1">(</span>_, _, seq, z<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><span class="c-depth2">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids<span class="c-depth2">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> k <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1</span><span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>pos, C, seq, _<span class="c-depth2">)</span> →
+    <span class="c-depth2">(</span>cr, lg<span class="c-depth2">)</span> ← <span class="c-depth2">(</span>r, L, J<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ne" class="c-libfunc">ʰo̲ne</a> <span class="c-depth2">(</span>C, pos, pos <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> seq, p<span class="c-depth2">)</span>
+    nxt ← <span class="c-depth2">(</span>pos, <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids, seq<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.g_row" class="c-libfunc">ʰg̲row</a> lg
+    <span class="c-depth2">(</span>pos <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, C <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth3">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> cr<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> cr, nxt, lg<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-depth2">(</span><span class="c-number">0</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> d <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span>, ids, <span class="c-depth2">(</span><span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> V<span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>seq, z<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-demos-compare.xtl.html#u.r_eport"><span class="c-userfunc">ᵘr̲eport</span></a></div>
+</div>
+<h2 class="section" id="section-5">Recipes</h2>
+<div class="item" id="l.s_hapes">
+<h3><a href="#l.s_hapes"><span class="c-libfunc">ˡs̲hapes</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L369">line 369</a></div>
+<div class="doc">
+<p>The shapes of recipe r's tensors in the flat vector's order, each
+(rows, columns, role: 1 a matrix, 2 ones, 3 zeros, 4 the identity,
+5 one over the columns, 6 2 I - 1): E, P, each block's, the head.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes" class="c-libfunc">ᵇᵏs̲hapes</a> <span class="c-depth0">(</span><span class="c-number">5</span>, <span class="c-number">4</span>, <span class="c-number">3</span>, <span class="c-number">2</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-number">6</span> <span class="c-number">2</span> <span class="c-number">1</span><span class="c-depth0">)</span>
+5 4 1
+3 4 1
+1 4 2
+4 6 1
+6 4 1
+4 5 1</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲hapes</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span> →
+  n ← <a href="libs-Blocks-src-Blocks.xtl.html#h.s_treams" class="c-libfunc">ʰs̲treams</a> B
+  <span class="c-depth1">(</span>_, S<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, S<span class="c-depth2">)</span> → <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, S <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth3">(</span>d, n<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lockShapes" class="c-libfunc">ʰb̲lockShapes</a> i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">2</span> <span class="c-number">3</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> V <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> T <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span><span class="c-depth1">)</span>
+  S <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <span class="c-number">3</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> V <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.r_un"><span class="c-libfunc">ʰr̲un</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ne"><span class="c-libfunc">ʰo̲ne</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_enerate"><span class="c-libfunc">ˡg̲enerate</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.c_ount"><span class="c-libfunc">ˡc̲ount</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.i_nit"><span class="c-libfunc">ˡi̲nit</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.t_ensor"><span class="c-libfunc">ˡt̲ensor</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.l_ogits"><span class="c-libfunc">ˡl̲ogits</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a></div>
+</div>
+<div class="item" id="l.c_ount">
+<h3><a href="#l.c_ount"><span class="c-libfunc">ˡc̲ount</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L378">line 378</a></div>
+<div class="doc">
+<p>How many parameters recipe r has.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.c_ount" class="c-libfunc">ᵇᵏc̲ount</a> <span class="c-depth0">(</span><span class="c-number">5</span>, <span class="c-number">4</span>, <span class="c-number">3</span>, <span class="c-number">2</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-number">6</span> <span class="c-number">2</span> <span class="c-number">1</span><span class="c-depth0">)</span>
+104</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡc̲ount</span> ← <span class="c-depth0">{</span> r → <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes" class="c-libfunc">ˡs̲hapes</a> r <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-demos-assemble.xtl.src.html#L15">libs/Blocks/demos/assemble.xtl:15</a>, <a href="libs-Blocks-demos-compare.xtl.html#u.r_eport"><span class="c-userfunc">ᵘr̲eport</span></a>, <a href="demos-model-lab-model-lab.xtl.src.html#L81">demos/model-lab/model-lab.xtl:81</a></div>
+</div>
+<div class="item" id="h.r_owCount">
+<h3><a href="#h.r_owCount"><span class="c-libfunc">ʰr̲owCount</span></a> <span class="type">: (Int, Int) -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L381">line 381</a></div>
+<div class="doc">
+<p>A block row's parameters, its stream tables included (a streams row none).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰr̲owCount</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>d, n<span class="c-depth1">)</span> row → <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth1">(</span>d, n<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lockShapes" class="c-libfunc">ʰb̲lockShapes</a> row <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.b_lockCounts"><span class="c-libfunc">ˡb̲lockCounts</span></a></div>
+</div>
+<div class="item" id="l.b_lockCounts">
+<h3><a href="#l.b_lockCounts"><span class="c-libfunc">ˡb̲lockCounts</span></a> <span class="type">: (Any a, Any b) =&gt; (a, Int, b, Int) -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L388">line 388</a></div>
+<div class="doc">
+<p>The parameters of each block of recipe r, a number per block row (the
+stream tables counted with their block; a streams row 0).</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.b_lockCounts" class="c-libfunc">ᵇᵏb̲lockCounts</a> <span class="c-depth0">(</span><span class="c-number">5</span>, <span class="c-number">4</span>, <span class="c-number">3</span>, <span class="c-number">2</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-number">6</span> <span class="c-number">2</span> <span class="c-number">1</span><span class="c-depth0">)</span>
+4 48</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡb̲lockCounts</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span> →
+  n ← <a href="libs-Blocks-src-Blocks.xtl.html#h.s_treams" class="c-libfunc">ʰs̲treams</a> B
+  <span class="c-depth1">(</span>_, c<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, c<span class="c-depth2">)</span> → <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, c <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth3">(</span>d, n<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.r_owCount" class="c-libfunc">ʰr̲owCount</a> i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0</span><span class="c-depth1">)</span>
+  c <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.src.html#L80">demos/model-lab/model-lab.xtl:80</a></div>
+</div>
+<div class="item" id="h.o_wnMacs">
+<h3><a href="#h.o_wnMacs"><span class="c-libfunc">ʰo̲wnMacs</span></a> <span class="type">: Num a =&gt; (a, a) -&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L397">line 397</a></div>
+<div class="doc">
+<p>A block's own multiply-adds for one token that sees T positions (d the
+width): a norm d, attention its four d x d projections and 2 T d for
+the scores and the weighted sum, an MLP 2 d a, a mixture its router d a
+and the b experts it runs, d d each.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰo̲wnMacs</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>d, T<span class="c-depth1">)</span> row →
+  <span class="c-depth1">(</span>k, a, b<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-number">3</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span>
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span> ? d
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> ? <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#-2a" class="c-symbol">×</a> d <a href="builtins.html#-2a" class="c-symbol">×</a> d<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> T <a href="builtins.html#-2a" class="c-symbol">×</a> d
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span> ? <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> d <a href="builtins.html#-2a" class="c-symbol">×</a> a
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">4</span> ? <span class="c-depth1">(</span>d <a href="builtins.html#-2a" class="c-symbol">×</a> a<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> b <a href="builtins.html#-2a" class="c-symbol">×</a> d <a href="builtins.html#-2a" class="c-symbol">×</a> d
+  <span class="c-number">0</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#h.r_owMacs"><span class="c-libfunc">ʰr̲owMacs</span></a></div>
+</div>
+<div class="item" id="h.r_owMacs">
+<h3><a href="#h.r_owMacs"><span class="c-libfunc">ʰr̲owMacs</span></a> <span class="type">: Num a =&gt; (a, a, a) -&gt; a -&gt; a</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L407">line 407</a></div>
+<div class="doc">
+<p>Its multiply-adds with the stream tables of n streams: n n d to mix
+the streams, 2 n d to read and write them.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰr̲owMacs</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>d, n, T<span class="c-depth1">)</span> row → m ← <span class="c-depth1">(</span>d, T<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.o_wnMacs" class="c-libfunc">ʰo̲wnMacs</a> row◆ <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span> <a href="builtins.html#-3e-3d" class="c-symbol">≥</a> <span class="c-number">2</span> ? m <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>n <a href="builtins.html#-2a" class="c-symbol">×</a> n <a href="builtins.html#-2a" class="c-symbol">×</a> d<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> n <a href="builtins.html#-2a" class="c-symbol">×</a> d◆ m <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.m_acs"><span class="c-libfunc">ˡm̲acs</span></a></div>
+</div>
+<div class="item" id="l.m_acs">
+<h3><a href="#l.m_acs"><span class="c-libfunc">ˡm̲acs</span></a> <span class="type">: Num a =&gt; (a, a, a, a) -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L415">line 415</a></div>
+<div class="doc">
+<p>The multiply-adds of recipe r for one token at the last of T positions:
+each block's, then the head's d V (the embedding is a look-up). An
+estimate of the forward cost; a training step is about three times it.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.m_acs" class="c-libfunc">ᵇᵏm̲acs</a> <span class="c-depth0">(</span><span class="c-number">5</span>, <span class="c-number">4</span>, <span class="c-number">3</span>, <span class="c-number">2</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-number">6</span> <span class="c-number">2</span> <span class="c-number">1</span><span class="c-depth0">)</span>
+72</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡm̲acs</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span> →
+  n ← <a href="libs-Blocks-src-Blocks.xtl.html#h.s_treams" class="c-libfunc">ʰs̲treams</a> B
+  <span class="c-depth1">(</span>_, m<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, m<span class="c-depth2">)</span> → <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, m <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth3">(</span>d, n, T<span class="c-depth3">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.r_owMacs" class="c-libfunc">ʰr̲owMacs</a> i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0</span><span class="c-depth1">)</span>
+  m <a href="builtins.html#-2b" class="c-symbol">+</a> d <a href="builtins.html#-2a" class="c-symbol">×</a> V <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#u.e_stimate"><span class="c-userfunc">ᵘe̲stimate</span></a>, <a href="demos-model-lab-model-lab.xtl.src.html#L81">demos/model-lab/model-lab.xtl:81</a>, <a href="demos-model-lab-sweep.xtl.html#u.e_stimate"><span class="c-userfunc">ᵘe̲stimate</span></a>, <a href="demos-model-lab-sweep.xtl.html#spend">spend</a></div>
+</div>
+<div class="item" id="h.r_owReason">
+<h3><a href="#h.r_owReason"><span class="c-libfunc">ʰr̲owReason</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; Char</span></h3>
+<div class="meta">function <span class="private">(private)</span> &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L422">line 422</a></div>
+<div class="doc">
+<p>The first reason block row i cannot run, or &quot;&quot; (d the width, n the
+streams).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ʰr̲owReason</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>i, row, d, n<span class="c-depth1">)</span> →
+  <span class="c-depth1">(</span>k, a, b, res<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-number">3</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row, <span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> row<span class="c-depth1">)</span>
+  w ← <span class="c-string">&quot;block &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> i<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;: &quot;</span>
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> k <a href="builtins.html#m_ember-3f" class="c-builtin">m̲ember?</a> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> <span class="c-number">5</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;kind &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> k<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot; is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams); &quot;</span>
+  <span class="c-depth1">(</span>k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">5</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> i <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">1</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;streams are set by the first row only; &quot;</span>
+  <span class="c-depth1">(</span>k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">5</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> a <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">2</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;streams need 2 or more; &quot;</span>
+  k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">5</span> ? <span class="c-string">&quot;&quot;</span>
+  <span class="c-depth1">(</span>k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> a <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">1</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;attention needs 1 or more heads; &quot;</span>
+  <span class="c-depth1">(</span>k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <span class="c-number">0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> d <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">1</span> <a href="builtins.html#m_ax" class="c-builtin">m̲ax</a> a ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;the width &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> d<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot; does not split into &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> a<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot; heads; &quot;</span>
+  <span class="c-depth1">(</span>k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> a <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">1</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;an MLP needs 1 or more hidden units; &quot;</span>
+  <span class="c-depth1">(</span>k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> b <a href="builtins.html#m_ember-3f" class="c-builtin">m̲ember?</a> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">4</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;activation &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> b<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot; is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; &quot;</span>
+  <span class="c-depth1">(</span>k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">4</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> a <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">1</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;a mixture needs 1 or more experts; &quot;</span>
+  <span class="c-depth1">(</span>k <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">4</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> <span class="c-depth1">(</span>b <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#-7c" class="c-symbol">∨</a> b <a href="builtins.html#-3e" class="c-symbol">&gt;</a> a ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;each token takes 1 to &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> a<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot; of its experts, not &quot;</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><a href="builtins.html#f_ormat" class="c-builtin">f̲ormat</a> b<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;; &quot;</span>
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> res <a href="builtins.html#m_ember-3f" class="c-builtin">m̲ember?</a> <span class="c-number">0</span> <span class="c-number">1</span> <span class="c-number">2</span> <span class="c-number">3</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;the residual is 0, 1, 2 (HC) or 3 (mHC); &quot;</span>
+  <span class="c-depth1">(</span>n <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> res <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">2</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;with streams the residual is 2 (HC) or 3 (mHC); &quot;</span>
+  <span class="c-depth1">(</span>n <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> res <a href="builtins.html#-3e-3d" class="c-symbol">≥</a> <span class="c-number">2</span> ? w <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-string">&quot;HC and mHC need streams: a first row (5, n, 0, 0); &quot;</span>
+  <span class="c-string">&quot;&quot;</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.c_heck"><span class="c-libfunc">ˡc̲heck</span></a></div>
+</div>
+<div class="item" id="l.c_heck">
+<h3><a href="#l.c_heck"><span class="c-libfunc">ˡc̲heck</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; Char</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L444">line 444</a></div>
+<div class="doc">
+<p>Why recipe r cannot run, a reason per fault, or &quot;&quot; when it can.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.c_heck" class="c-libfunc">ᵇᵏc̲heck</a> <span class="c-depth0">(</span><span class="c-number">5</span>, <span class="c-number">4</span>, <span class="c-number">3</span>, <span class="c-number">2</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">2</span> <span class="c-number">3</span> <span class="c-number">0</span> <span class="c-number">1</span> <span class="c-number">3</span> <span class="c-number">0</span> <span class="c-number">9</span> <span class="c-number">1</span><span class="c-depth0">)</span>
+block 1: the width 4 does not split into 3 heads; block 2: an MLP needs 1 or more hidden units;</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡc̲heck</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span> →
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <span class="c-number">2</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> B ? <span class="c-string">&quot;the blocks are a matrix, a row per block; &quot;</span>
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <span class="c-number">4</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> B ? <span class="c-string">&quot;a block row is (kind, a, b, residual); &quot;</span>
+  V <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">2</span> ? <span class="c-string">&quot;the vocabulary needs 2 or more tokens; &quot;</span>
+  d <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">1</span> ? <span class="c-string">&quot;the width needs to be 1 or more; &quot;</span>
+  T <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <span class="c-number">1</span> ? <span class="c-string">&quot;the positions need to be 1 or more; &quot;</span>
+  n ← <a href="libs-Blocks-src-Blocks.xtl.html#h.s_treams" class="c-libfunc">ʰs̲treams</a> B
+  <span class="c-depth1">(</span>_, why<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, why<span class="c-depth2">)</span> → <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, why <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="libs-Blocks-src-Blocks.xtl.html#h.r_owReason" class="c-libfunc">ʰr̲owReason</a> <span class="c-depth3">(</span>i, i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B, d, n<span class="c-depth3">)</span><span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-string">&quot;&quot;</span><span class="c-depth1">)</span>
+  why <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.g_enerate"><span class="c-libfunc">ˡg̲enerate</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.r_unnable-3f"><span class="c-libfunc">ˡr̲unnable?</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.l_ogits"><span class="c-libfunc">ˡl̲ogits</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a>, <a href="libs-Blocks-demos-assemble.xtl.src.html#L14">libs/Blocks/demos/assemble.xtl:14</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L78">demos/model-lab/model-lab.xtl:78</a>, <a href="demos-model-lab-sweep.xtl.html#u.r_eason"><span class="c-userfunc">ᵘr̲eason</span></a></div>
+</div>
+<div class="item" id="l.r_unnable-3f">
+<h3><a href="#l.r_unnable-3f"><span class="c-libfunc">ˡr̲unnable?</span></a> <span class="type">: Truthy a =&gt; (Int, Int, Int, Int) -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L455">line 455</a></div>
+<div class="doc">
+<p>Whether recipe r can run.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡr̲unnable?</span> ← <span class="c-depth0">{</span> r → <span class="c-number">0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.c_heck" class="c-libfunc">ˡc̲heck</a> r <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.g_enerate"><span class="c-libfunc">ˡg̲enerate</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.l_ogits"><span class="c-libfunc">ˡl̲ogits</span></a>, <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a>, <a href="demos-model-lab-sweep.xtl.html#u.f_its"><span class="c-userfunc">ᵘf̲its</span></a>, <a href="demos-model-lab-sweep.xtl.html#u.r_eason"><span class="c-userfunc">ᵘr̲eason</span></a></div>
+</div>
+<div class="item" id="l.i_nit">
+<h3><a href="#l.i_nit"><span class="c-libfunc">ˡi̲nit</span></a> <span class="type">: Int -&gt; (Int, Int, Int, Int) -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L462">line 462</a></div>
+<div class="doc">
+<p>The flat parameters of recipe r from seed s (1 or more): gains ones,
+matrices Xavier's, each tensor its own stream of the seed.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <span class="c-number">1</span> <a href="libs-Blocks-src-Blocks.xtl.html#l.i_nit" class="c-libfunc">ᵇᵏi̲nit</a> <span class="c-depth0">(</span><span class="c-number">5</span>, <span class="c-number">4</span>, <span class="c-number">3</span>, <span class="c-number">2</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-number">6</span> <span class="c-number">2</span> <span class="c-number">1</span><span class="c-depth0">)</span>
+104</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡi̲nit</span> ← <span class="c-depth0">{</span> s r →
+  S ← <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes" class="c-libfunc">ˡs̲hapes</a> r
+  <span class="c-depth1">(</span>_, p<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> S<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>j, p<span class="c-depth2">)</span> → <span class="c-depth2">(</span>j <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, p <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <a href="libs-Blocks-src-Blocks.xtl.html#h.s_tart" class="c-libfunc">ʰs̲tart</a> <span class="c-depth3">(</span>s, j, j <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> S<span class="c-depth3">)</span><span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span>
+  p <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-demos-assemble.xtl.html#p0">p0</a>, <a href="libs-Blocks-demos-compare.xtl.html#u.t_rain"><span class="c-userfunc">ᵘt̲rain</span></a>, <a href="demos-model-lab-model-lab.xtl.html#p0">p0</a>, <a href="demos-model-lab-sweep.xtl.html#u.r_un"><span class="c-userfunc">ᵘr̲un</span></a></div>
+</div>
+<div class="item" id="l.t_ensor">
+<h3><a href="#l.t_ensor"><span class="c-libfunc">ˡt̲ensor</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; (Int, a) -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L468">line 468</a></div>
+<div class="doc">
+<p>Tensor j (from 1, in the order of <code><span class="c-builtin">s̲hapes</span></code>) of parameters p.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡt̲ensor</span> ← <span class="c-depth0">{</span> r <span class="c-depth1">(</span>j, p<span class="c-depth1">)</span> → S ← <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes" class="c-libfunc">ˡs̲hapes</a> r◆ <span class="c-depth1">(</span>S, <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ffsets" class="c-libfunc">ʰo̲ffsets</a> S<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth1">(</span>j, p<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.l_ogits"><span class="c-libfunc">ˡl̲ogits</span></a></div>
+</div>
+<h2 class="section" id="section-6">The model: logits, loss and gradient</h2>
+<div class="item" id="l.l_ogits">
+<h3><a href="#l.l_ogits"><span class="c-libfunc">ˡl̲ogits</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; (Int, Float) -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L474">line 474</a></div>
+<div class="doc">
+<p>The logits of tokens ids (Int, 1 to V, at most T of them), one row
+of V per position.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡl̲ogits</span> ← <span class="c-depth0">{</span> r <span class="c-depth1">(</span>ids, p<span class="c-depth1">)</span> →
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.r_unnable-3f" class="c-libfunc">ˡr̲unnable?</a> r ? <span class="c-string">&quot;recipe&quot;</span> <a href="builtins.html#-5b-5dS_IGNAL" class="c-builtin">⎕S̲IGNAL</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.c_heck" class="c-libfunc">ˡc̲heck</a> r
+  <span class="c-depth1">(</span>_, x<span class="c-depth1">)</span> ← r <a href="libs-Blocks-src-Blocks.xtl.html#h.r_un" class="c-libfunc">ʰr̲un</a> <span class="c-depth1">(</span>ids, p<span class="c-depth1">)</span>
+  x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> r <a href="libs-Blocks-src-Blocks.xtl.html#l.t_ensor" class="c-libfunc">ˡt̲ensor</a> <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes" class="c-libfunc">ˡs̲hapes</a> r, p<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-src-Blocks.xtl.html#l.l_oss"><span class="c-libfunc">ˡl̲oss</span></a>, <a href="libs-Blocks-demos-assemble.xtl.src.html#L29">libs/Blocks/demos/assemble.xtl:29</a>, <a href="demos-model-lab-model-lab.xtl.html#u.p_redict"><span class="c-userfunc">ᵘp̲redict</span></a>, <a href="demos-model-lab-sweep.xtl.html#u.p_redict"><span class="c-userfunc">ᵘp̲redict</span></a></div>
+</div>
+<div class="item" id="l.l_oss">
+<h3><a href="#l.l_oss"><span class="c-libfunc">ˡl̲oss</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; (Int, Int, Float) -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L480">line 480</a></div>
+<div class="doc">
+<p>The mean cross-entropy of predicting ys (the next tokens) from ids.</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡl̲oss</span> ← <span class="c-depth0">{</span> r <span class="c-depth1">(</span>ids, ys, p<span class="c-depth1">)</span> → <span class="c-depth1">(</span>V, _, _, _<span class="c-depth1">)</span> ← r◆ <span class="c-depth1">(</span>V <a href="libs-NN-src-NN.xtl.html#l.o_neHot" class="c-libfunc">ⁿⁿo̲neHot</a> ys<span class="c-depth1">)</span> <a href="libs-NN-src-NN.xtl.html#l.c_rossEntropy" class="c-libfunc">ⁿⁿc̲rossEntropy</a> <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> r <a href="libs-Blocks-src-Blocks.xtl.html#l.l_ogits" class="c-libfunc">ˡl̲ogits</a> <span class="c-depth1">(</span>ids, p<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+</div>
+<div class="item" id="l.g_rad">
+<h3><a href="#l.g_rad"><span class="c-libfunc">ˡg̲rad</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; (Int, Int, Float) -&gt; (Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L484">line 484</a></div>
+<div class="doc">
+<p>The loss and its gradient with respect to every parameter, in the
+layout of <code><span class="c-builtin">s̲hapes</span></code>: (loss, dp).</p>
+</div>
+<pre class="code"><span class="c-libfunc">ˡg̲rad</span> ← <span class="c-depth0">{</span> r <span class="c-depth1">(</span>ids, ys, p<span class="c-depth1">)</span> →
+  <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.r_unnable-3f" class="c-libfunc">ˡr̲unnable?</a> r ? <span class="c-string">&quot;recipe&quot;</span> <a href="builtins.html#-5b-5dS_IGNAL" class="c-builtin">⎕S̲IGNAL</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.c_heck" class="c-libfunc">ˡc̲heck</a> r
+  <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span> ← r
+  S ← <a href="libs-Blocks-src-Blocks.xtl.html#l.s_hapes" class="c-libfunc">ˡs̲hapes</a> r
+  L ← <span class="c-depth1">(</span>S, <a href="libs-Blocks-src-Blocks.xtl.html#h.o_ffsets" class="c-libfunc">ʰo̲ffsets</a> S<span class="c-depth1">)</span>
+  J ← <a href="libs-Blocks-src-Blocks.xtl.html#h.s_tarts" class="c-libfunc">ʰs̲tarts</a> B
+  <span class="c-depth1">(</span>t, n<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids, <a href="libs-Blocks-src-Blocks.xtl.html#h.s_treams" class="c-libfunc">ʰs̲treams</a> B<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>Xs, x<span class="c-depth1">)</span> ← r <a href="libs-Blocks-src-Blocks.xtl.html#h.r_un" class="c-libfunc">ʰr̲un</a> <span class="c-depth1">(</span>ids, p<span class="c-depth1">)</span>
+  W ← L <a href="libs-Blocks-src-Blocks.xtl.html#h.s_lice" class="c-libfunc">ʰs̲lice</a> <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> S, p<span class="c-depth1">)</span>
+  Y ← V <a href="libs-NN-src-NN.xtl.html#l.o_neHot" class="c-libfunc">ⁿⁿo̲neHot</a> ys
+  Pr ← <a href="libs-NN-src-NN.xtl.html#l.s_oftmax" class="c-libfunc">ⁿⁿs̲oftmax</a> x <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> W
+  dz ← <span class="c-depth1">(</span>Pr <a href="builtins.html#-2d" class="c-symbol">−</a> Y<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> t
+  dXn ← <span class="c-depth1">(</span>n <a href="builtins.html#c_at" class="c-builtin">c̲at</a> t <a href="builtins.html#-2a" class="c-symbol">×</a> d<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span><a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dz <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> W<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> n
+  <span class="c-depth1">(</span>_, dX0, g<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, dX, g<span class="c-depth2">)</span> →
+    <span class="c-depth2">(</span>dXi, gi<span class="c-depth2">)</span> ← <span class="c-depth2">(</span>L, i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> J, i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> B, t<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.b_lockBack" class="c-libfunc">ʰb̲lockBack</a> <span class="c-depth2">(</span>i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> Xs, dX, p<span class="c-depth2">)</span>
+    <span class="c-depth2">(</span>i <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1</span>, dXi, gi <a href="builtins.html#c_at" class="c-builtin">c̲at</a> g<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B, dXn, <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth2">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> x<span class="c-depth2">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dz<span class="c-depth1">)</span>
+  dx0 ← <span class="c-depth1">(</span>t <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₁</a> dX0
+  dE ← <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> <span class="c-depth1">(</span><a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> V <a href="libs-NN-src-NN.xtl.html#l.o_neHot" class="c-libfunc">ⁿⁿo̲neHot</a> ids<span class="c-depth1">)</span> <a href="libs-Blocks-src-Blocks.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> dx0
+  dP ← <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> dx0 <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><span class="c-depth2">(</span>T <a href="builtins.html#-2d" class="c-symbol">−</a> t<span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span>
+  <span class="c-depth1">(</span>Y <a href="libs-NN-src-NN.xtl.html#l.c_rossEntropy" class="c-libfunc">ⁿⁿc̲rossEntropy</a> Pr, dE <a href="builtins.html#c_at" class="c-builtin">c̲at</a> dP <a href="builtins.html#c_at" class="c-builtin">c̲at</a> g<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-demos-assemble.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a>, <a href="libs-Blocks-demos-compare.xtl.html#u.t_rain"><span class="c-userfunc">ᵘt̲rain</span></a>, <a href="demos-model-lab-model-lab.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a>, <a href="demos-model-lab-sweep.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a></div>
+</div>
+<h2 class="section" id="section-7">Recipes as data</h2>
+<div class="item" id="l.s_chema">
+<h3><a href="#l.s_chema"><span class="c-libfunc">ˡs̲chema</span></a> <span class="type">: (Any a, Num b, Num c, Num d, Num e) =&gt; a -&gt; ((Char, b), (Char, c), (Char, d), (Char, e))</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L515">line 515</a></div>
+<div class="doc">
+<p><code><span class="c-builtin">s̲chema</span> <span class="c-number">0</span></code>: the shape of a recipe in a <code><span class="c-error">.</span>xtln</code> file, the example <code><a href="builtins.html#-5b-5dX_GET" class="c-builtin">⎕X̲GET</a></code>
+reads it with: an object with the fields vocabulary, width,
+positions and blocks (a matrix with a row per block). A program
+reads one at its top level, as demos/assemble.xtl does:
+<code><a href="libs-Blocks-src-Blocks.xtl.html#l.f_rom" class="c-libfunc">ᵇᵏf̲rom</a> <span class="c-depth0">(</span><span class="c-string">&quot;recipes.xtln&quot;</span>, <span class="c-string">&quot;tiny&quot;</span><span class="c-depth0">)</span> <a href="builtins.html#-5b-5dX_GET" class="c-builtin">⎕X̲GET</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.s_chema" class="c-libfunc">ᵇᵏs̲chema</a> <span class="c-number">0</span></code>.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.f_rom" class="c-libfunc">ᵇᵏf̲rom</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.s_chema" class="c-libfunc">ᵇᵏs̲chema</a> <span class="c-number">0</span>
+(0, 0, 0, 0)</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡs̲chema</span> ← <span class="c-depth0">{</span> <span class="c-lambdaarg">▁</span> → <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-string">&quot;vocabulary&quot;</span>, <span class="c-number">0</span><span class="c-depth2">)</span>, <span class="c-depth2">(</span><span class="c-string">&quot;width&quot;</span>, <span class="c-number">0</span><span class="c-depth2">)</span>, <span class="c-depth2">(</span><span class="c-string">&quot;positions&quot;</span>, <span class="c-number">0</span><span class="c-depth2">)</span>, <span class="c-depth2">(</span><span class="c-string">&quot;blocks&quot;</span>, <span class="c-number">1</span> <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0</span><span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-demos-assemble.xtl.html#r">r</a>, <a href="libs-Blocks-demos-compare.xtl.html#dense">dense</a>, <a href="libs-Blocks-demos-compare.xtl.html#experts">experts</a>, <a href="libs-Blocks-demos-compare.xtl.html#streams">streams</a></div>
+</div>
+<div class="item" id="l.f_rom">
+<h3><a href="#l.f_rom"><span class="c-libfunc">ˡf̲rom</span></a> <span class="type">: (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h) =&gt; ((a, b), (c, d), (e, f), (g, h)) -&gt; (b, d, f, h)</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L521">line 521</a></div>
+<div class="doc">
+<p>The recipe (V, d, T, B) from an object shaped as <code><span class="c-builtin">s̲chema</span></code>.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.c_ount" class="c-libfunc">ᵇᵏc̲ount</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.f_rom" class="c-libfunc">ᵇᵏf̲rom</a> <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-string">&quot;vocabulary&quot;</span>, <span class="c-number">5</span><span class="c-depth1">)</span>, <span class="c-depth1">(</span><span class="c-string">&quot;width&quot;</span>, <span class="c-number">4</span><span class="c-depth1">)</span>, <span class="c-depth1">(</span><span class="c-string">&quot;positions&quot;</span>, <span class="c-number">3</span><span class="c-depth1">)</span>, <span class="c-depth1">(</span><span class="c-string">&quot;blocks&quot;</span>, <span class="c-number">1</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span><span class="c-depth1">)</span><span class="c-depth0">)</span>
+56</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡf̲rom</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span><span class="c-depth2">(</span>_, V<span class="c-depth2">)</span>, <span class="c-depth2">(</span>_, d<span class="c-depth2">)</span>, <span class="c-depth2">(</span>_, T<span class="c-depth2">)</span>, <span class="c-depth2">(</span>_, B<span class="c-depth2">)</span><span class="c-depth1">)</span> → <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="libs-Blocks-demos-assemble.xtl.html#r">r</a>, <a href="libs-Blocks-demos-compare.xtl.html#dense">dense</a>, <a href="libs-Blocks-demos-compare.xtl.html#experts">experts</a>, <a href="libs-Blocks-demos-compare.xtl.html#streams">streams</a>, <a href="demos-model-lab-model-lab.xtl.html#r">r</a>, <a href="demos-model-lab-sweep.xtl.html#r">r</a></div>
+</div>
+<div class="item" id="l.c_ode">
+<h3><a href="#l.c_ode"><span class="c-libfunc">ˡc̲ode</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L528">line 528</a></div>
+<div class="doc">
+<p>Recipe r coded as one Int vector, for a sweep (the Sweep library):
+V, d, T, the number of block rows, then the rows one after another.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.c_ode" class="c-libfunc">ᵇᵏc̲ode</a> <span class="c-depth0">(</span><span class="c-number">5</span>, <span class="c-number">4</span>, <span class="c-number">3</span>, <span class="c-number">2</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-number">6</span> <span class="c-number">2</span> <span class="c-number">1</span><span class="c-depth0">)</span>
+5 4 3 2 1 0 0 0 3 6 2 1</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡc̲ode</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>V, d, T, B<span class="c-depth1">)</span> → V <a href="builtins.html#c_at" class="c-builtin">c̲at</a> d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> T <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> B<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> B <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-sweep.xtl.html#base">base</a></div>
+</div>
+<div class="item" id="l.r_ecipe">
+<h3><a href="#l.r_ecipe"><span class="c-libfunc">ˡr̲ecipe</span></a> <span class="type">: Int -&gt; (Int, Int, Int, Int)</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L534">line 534</a></div>
+<div class="doc">
+<p>The recipe a code holds (the reverse of <code><span class="c-builtin">c̲ode</span></code>).</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.c_ount" class="c-libfunc">ᵇᵏc̲ount</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.r_ecipe" class="c-libfunc">ᵇᵏr̲ecipe</a> <span class="c-number">5</span> <span class="c-number">4</span> <span class="c-number">3</span> <span class="c-number">2</span> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-number">6</span> <span class="c-number">2</span> <span class="c-number">1</span>
+104</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡr̲ecipe</span> ← <span class="c-depth0">{</span> c → <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> c, <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> c, <span class="c-number">3</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> c, <span class="c-depth2">(</span><span class="c-depth3">(</span><span class="c-number">4</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> c<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">4</span><span class="c-depth2">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">4</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> c<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-sweep.xtl.html#u.f_its"><span class="c-userfunc">ᵘf̲its</span></a>, <a href="demos-model-lab-sweep.xtl.html#u.r_eason"><span class="c-userfunc">ᵘr̲eason</span></a>, <a href="demos-model-lab-sweep.xtl.html#spend">spend</a>, <a href="demos-model-lab-sweep.xtl.html#u.r_un"><span class="c-userfunc">ᵘr̲un</span></a></div>
+</div>
+<div class="item" id="l.p_lace">
+<h3><a href="#l.p_lace"><span class="c-libfunc">ˡp̲lace</span></a> <span class="type">: Num a =&gt; (a, a) -&gt; a</span></h3>
+<div class="meta">function &middot; <a href="libs-Blocks-src-Blocks.xtl.src.html#L541">line 541</a></div>
+<div class="doc">
+<p>Where column j (1 kind, 2 a, 3 b, 4 residual) of block row i is in a
+code (the width is at 2): 4 i + j.</p>
+<pre class="example"><span class="prompt">      </span><span class="c-string">&quot;bk:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="libs-Blocks-src-Blocks.xtl.html" class="c-string">&quot;Blocks&quot;</a></pre>
+<pre class="example"><span class="prompt">      </span><a href="libs-Blocks-src-Blocks.xtl.html#l.p_lace" class="c-libfunc">ᵇᵏp̲lace</a> <span class="c-depth0">(</span><span class="c-number">2</span>, <span class="c-number">3</span><span class="c-depth0">)</span>
+11</pre>
+</div>
+<pre class="code"><span class="c-libfunc">ˡp̲lace</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>i, j<span class="c-depth1">)</span> → <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#-2a" class="c-symbol">×</a> i<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> j <span class="c-depth0">}</span></pre>
+</div>
+</main>
+</body>
+</html>

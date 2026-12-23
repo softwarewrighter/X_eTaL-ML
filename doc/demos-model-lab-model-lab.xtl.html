@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>demos/model-lab/model-lab.xtl - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+if (typeof katex === 'undefined') return;
+document.querySelectorAll('.c-notation').forEach(function (el) {
+var tex = el.textContent; if (!tex) return;
+try { katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+});
+});</script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>demos/activations/</h3>
+<ul>
+<li><a href="demos-activations-activations.xtl.html">activations.xtl</a></li>
+</ul>
+<h3>demos/arena/</h3>
+<ul>
+<li><a href="demos-arena-arena.xtl.html">arena.xtl</a></li>
+</ul>
+<h3>demos/attention/</h3>
+<ul>
+<li><a href="demos-attention-attention.xtl.html">attention.xtl</a></li>
+</ul>
+<h3>demos/backprop/</h3>
+<ul>
+<li><a href="demos-backprop-backprop.xtl.html">backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-backprop/</h3>
+<ul>
+<li><a href="demos-cnn-backprop-cnn-backprop.xtl.html">cnn-backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-digits/</h3>
+<ul>
+<li><a href="demos-cnn-digits-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-cnn-digits-cnn-digits.xtl.html">cnn-digits.xtl</a></li>
+</ul>
+<h3>demos/diffusion/</h3>
+<ul>
+<li><a href="demos-diffusion-diffusion.xtl.html">diffusion.xtl</a></li>
+</ul>
+<h3>demos/embedding-explorer/</h3>
+<ul>
+<li><a href="demos-embedding-explorer-embedding-explorer.xtl.html">embedding-explorer.xtl</a></li>
+</ul>
+<h3>demos/icl-circuit/</h3>
+<ul>
+<li><a href="demos-icl-circuit-icl-circuit.xtl.html">icl-circuit.xtl</a></li>
+</ul>
+<h3>demos/icl-trained/</h3>
+<ul>
+<li><a href="demos-icl-trained-icl-trained.xtl.html">icl-trained.xtl</a></li>
+</ul>
+<h3>demos/icl-vs-finetune/</h3>
+<ul>
+<li><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html">icl-vs-finetune.xtl</a></li>
+</ul>
+<h3>demos/k-means/</h3>
+<ul>
+<li><a href="demos-k-means-k-means.xtl.html">k-means.xtl</a></li>
+</ul>
+<h3>demos/lora-explorer/</h3>
+<ul>
+<li><a href="demos-lora-explorer-lora-explorer.xtl.html">lora-explorer.xtl</a></li>
+</ul>
+<h3>demos/micro-bert/</h3>
+<ul>
+<li><a href="demos-micro-bert-micro-bert.xtl.html">micro-bert.xtl</a></li>
+</ul>
+<h3>demos/micro-gpt/</h3>
+<ul>
+<li><a href="demos-micro-gpt-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-micro-gpt-micro-gpt.xtl.html">micro-gpt.xtl</a></li>
+</ul>
+<h3>demos/model-lab/</h3>
+<ul>
+<li><a href="demos-model-lab-model-lab.xtl.html">model-lab.xtl</a></li>
+<li><a href="demos-model-lab-sweep.xtl.html">sweep.xtl</a></li>
+</ul>
+<h3>demos/moe-finetune/</h3>
+<ul>
+<li><a href="demos-moe-finetune-base.xtl.html">base.xtl</a></li>
+<li><a href="demos-moe-finetune-moe-finetune.xtl.html">moe-finetune.xtl</a></li>
+</ul>
+<h3>demos/moe-router/</h3>
+<ul>
+<li><a href="demos-moe-router-moe-router.xtl.html">moe-router.xtl</a></li>
+</ul>
+<h3>demos/muon-vs-adamw/</h3>
+<ul>
+<li><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html">muon-vs-adamw.xtl</a></li>
+</ul>
+<h3>demos/net-macro/</h3>
+<ul>
+<li><a href="demos-net-macro-net-macro.xtl.html">net-macro.xtl</a></li>
+<li><a href="demos-net-macro-train-it.xtl.html">train-it.xtl</a></li>
+</ul>
+<h3>demos/pipelines/</h3>
+<ul>
+<li><a href="demos-pipelines-diffusion.xtl.html">diffusion.xtl</a></li>
+<li><a href="demos-pipelines-equations.xtl.html">equations.xtl</a></li>
+<li><a href="demos-pipelines-pipelines.xtl.html">pipelines.xtl</a></li>
+<li><a href="demos-pipelines-rosetta.xtl.html">rosetta.xtl</a></li>
+</ul>
+<h3>demos/ternary-net/</h3>
+<ul>
+<li><a href="demos-ternary-net-ternary-net.xtl.html">ternary-net.xtl</a></li>
+</ul>
+<h3>demos/train-live/</h3>
+<ul>
+<li><a href="demos-train-live-train-live.xtl.html">train-live.xtl</a></li>
+</ul>
+<h3>demos/world-model/</h3>
+<ul>
+<li><a href="demos-world-model-world-model.xtl.html">world-model.xtl</a></li>
+</ul>
+<h3>libs/Activations/demos/</h3>
+<ul>
+<li><a href="libs-Activations-demos-curves.xtl.html">curves.xtl</a></li>
+</ul>
+<h3>libs/Activations/src/</h3>
+<ul>
+<li><a href="libs-Activations-src-Activations.xtl.html">Activations.xtl</a></li>
+</ul>
+<h3>libs/Attention/demos/</h3>
+<ul>
+<li><a href="libs-Attention-demos-previous.xtl.html">previous.xtl</a></li>
+</ul>
+<h3>libs/Attention/src/</h3>
+<ul>
+<li><a href="libs-Attention-src-Attention.xtl.html">Attention.xtl</a></li>
+</ul>
+<h3>libs/Blocks/demos/</h3>
+<ul>
+<li><a href="libs-Blocks-demos-assemble.xtl.html">assemble.xtl</a></li>
+<li><a href="libs-Blocks-demos-compare.xtl.html">compare.xtl</a></li>
+</ul>
+<h3>libs/Blocks/src/</h3>
+<ul>
+<li><a href="libs-Blocks-src-Blocks.xtl.html">Blocks.xtl</a></li>
+</ul>
+<h3>libs/Conv/demos/</h3>
+<ul>
+<li><a href="libs-Conv-demos-edges.xtl.html">edges.xtl</a></li>
+</ul>
+<h3>libs/Conv/src/</h3>
+<ul>
+<li><a href="libs-Conv-src-Conv.xtl.html">Conv.xtl</a></li>
+</ul>
+<h3>libs/Embed/demos/</h3>
+<ul>
+<li><a href="libs-Embed-demos-pets.xtl.html">pets.xtl</a></li>
+</ul>
+<h3>libs/Embed/src/</h3>
+<ul>
+<li><a href="libs-Embed-src-Embed.xtl.html">Embed.xtl</a></li>
+</ul>
+<h3>libs/Flow/demos/</h3>
+<ul>
+<li><a href="libs-Flow-demos-mlp.xtl.html">mlp.xtl</a></li>
+</ul>
+<h3>libs/Flow/src/</h3>
+<ul>
+<li><a href="libs-Flow-src-Flow.xtlm.html">Flow.xtlm</a></li>
+</ul>
+<h3>libs/HC/demos/</h3>
+<ul>
+<li><a href="libs-HC-demos-depth.xtl.html">depth.xtl</a></li>
+</ul>
+<h3>libs/HC/src/</h3>
+<ul>
+<li><a href="libs-HC-src-HC.xtl.html">HC.xtl</a></li>
+</ul>
+<h3>libs/Init/demos/</h3>
+<ul>
+<li><a href="libs-Init-demos-start.xtl.html">start.xtl</a></li>
+</ul>
+<h3>libs/Init/src/</h3>
+<ul>
+<li><a href="libs-Init-src-Init.xtl.html">Init.xtl</a></li>
+</ul>
+<h3>libs/Integrals/demos/</h3>
+<ul>
+<li><a href="libs-Integrals-demos-convolution.xtl.html">convolution.xtl</a></li>
+<li><a href="libs-Integrals-demos-gelu.xtl.html">gelu.xtl</a></li>
+</ul>
+<h3>libs/Integrals/src/</h3>
+<ul>
+<li><a href="libs-Integrals-src-Integrals.xtlm.html">Integrals.xtlm</a></li>
+</ul>
+<h3>libs/Learn/demos/</h3>
+<ul>
+<li><a href="libs-Learn-demos-blobs.xtl.html">blobs.xtl</a></li>
+</ul>
+<h3>libs/Learn/src/</h3>
+<ul>
+<li><a href="libs-Learn-src-Learn.xtl.html">Learn.xtl</a></li>
+</ul>
+<h3>libs/LoRA/demos/</h3>
+<ul>
+<li><a href="libs-LoRA-demos-sizes.xtl.html">sizes.xtl</a></li>
+</ul>
+<h3>libs/LoRA/src/</h3>
+<ul>
+<li><a href="libs-LoRA-src-LoRA.xtl.html">LoRA.xtl</a></li>
+<li><a href="libs-LoRA-src-LoRA.xtlm.html">LoRA.xtlm</a></li>
+</ul>
+<h3>libs/MoE/demos/</h3>
+<ul>
+<li><a href="libs-MoE-demos-routing.xtl.html">routing.xtl</a></li>
+</ul>
+<h3>libs/MoE/src/</h3>
+<ul>
+<li><a href="libs-MoE-src-MoE.xtl.html">MoE.xtl</a></li>
+</ul>
+<h3>libs/Net/demos/</h3>
+<ul>
+<li><a href="libs-Net-demos-train-xor.xtl.html">train-xor.xtl</a></li>
+<li><a href="libs-Net-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/Net/src/</h3>
+<ul>
+<li><a href="libs-Net-src-Net.xtlm.html">Net.xtlm</a></li>
+</ul>
+<h3>libs/NN/demos/</h3>
+<ul>
+<li><a href="libs-NN-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/NN/src/</h3>
+<ul>
+<li><a href="libs-NN-src-NN.xtl.html">NN.xtl</a></li>
+</ul>
+<h3>libs/Norm/demos/</h3>
+<ul>
+<li><a href="libs-Norm-demos-rows.xtl.html">rows.xtl</a></li>
+</ul>
+<h3>libs/Norm/src/</h3>
+<ul>
+<li><a href="libs-Norm-src-Norm.xtl.html">Norm.xtl</a></li>
+</ul>
+<h3>libs/Optim/demos/</h3>
+<ul>
+<li><a href="libs-Optim-demos-bowl.xtl.html">bowl.xtl</a></li>
+<li><a href="libs-Optim-demos-decay.xtl.html">decay.xtl</a></li>
+<li><a href="libs-Optim-demos-muon.xtl.html">muon.xtl</a></li>
+<li><a href="libs-Optim-demos-newton-schulz.xtl.html">newton-schulz.xtl</a></li>
+</ul>
+<h3>libs/Optim/src/</h3>
+<ul>
+<li><a href="libs-Optim-src-Optim.xtl.html">Optim.xtl</a></li>
+</ul>
+<h3>libs/Quant/demos/</h3>
+<ul>
+<li><a href="libs-Quant-demos-formats.xtl.html">formats.xtl</a></li>
+</ul>
+<h3>libs/Quant/src/</h3>
+<ul>
+<li><a href="libs-Quant-src-Quant.xtl.html">Quant.xtl</a></li>
+</ul>
+<h3>libs/Sample/demos/</h3>
+<ul>
+<li><a href="libs-Sample-demos-next.xtl.html">next.xtl</a></li>
+</ul>
+<h3>libs/Sample/src/</h3>
+<ul>
+<li><a href="libs-Sample-src-Sample.xtl.html">Sample.xtl</a></li>
+</ul>
+<h3>libs/Sweep/demos/</h3>
+<ul>
+<li><a href="libs-Sweep-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Sweep/src/</h3>
+<ul>
+<li><a href="libs-Sweep-src-Sweep.xtl.html">Sweep.xtl</a></li>
+</ul>
+<h3>std/</h3>
+<ul>
+<li><a href="std-Svg.xtl.html">Svg.xtl</a></li>
+<li><a href="std-System.xtlm.html">System.xtlm</a></li>
+</ul>
+<h3>work/libs/Check/src/</h3>
+<ul>
+<li><a href="work-libs-Check-src-Check.xtl.html">Check.xtl</a></li>
+<li><a href="work-libs-Check-src-Check.xtlm.html">Check.xtlm</a></li>
+</ul>
+<h3>work/libs/Equations/src/</h3>
+<ul>
+<li><a href="work-libs-Equations-src-Equations.xtl.html">Equations.xtl</a></li>
+<li><a href="work-libs-Equations-src-Equations.xtlm.html">Equations.xtlm</a></li>
+</ul>
+<h3>work/libs/Format/src/</h3>
+<ul>
+<li><a href="work-libs-Format-src-Format.xtl.html">Format.xtl</a></li>
+</ul>
+<h3>work/libs/Lists/src/</h3>
+<ul>
+<li><a href="work-libs-Lists-src-Lists.xtl.html">Lists.xtl</a></li>
+</ul>
+<h3>work/libs/Matrix/src/</h3>
+<ul>
+<li><a href="work-libs-Matrix-src-Matrix.xtl.html">Matrix.xtl</a></li>
+</ul>
+<h3>work/libs/Plot/src/</h3>
+<ul>
+<li><a href="work-libs-Plot-src-Plot.xtl.html">Plot.xtl</a></li>
+</ul>
+<h3>work/libs/Random/src/</h3>
+<ul>
+<li><a href="work-libs-Random-src-Random.xtl.html">Random.xtl</a></li>
+</ul>
+<h3>work/libs/Strings/src/</h3>
+<ul>
+<li><a href="work-libs-Strings-src-Strings.xtl.html">Strings.xtl</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+<h2>On this page</h2>
+<ul>
+<li class="item"><a href="#V">V</a></li>
+<li class="item"><a href="#n">n</a></li>
+<li class="item"><a href="#u">u</a></li>
+<li class="item"><a href="#pair">pair</a></li>
+<li class="item"><a href="#seqs">seqs</a></li>
+<li class="item"><a href="#recipe">recipe</a></li>
+<li class="item"><a href="#r">r</a></li>
+<li class="item"><a href="#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a></li>
+<li class="item"><a href="#u.p_redict"><span class="c-userfunc">ᵘp̲redict</span></a></li>
+<li class="item"><a href="#u.r_ight"><span class="c-userfunc">ᵘr̲ight</span></a></li>
+<li class="item"><a href="#u.s_core"><span class="c-userfunc">ᵘs̲core</span></a></li>
+<li class="item"><a href="#bench">bench</a></li>
+<li class="item"><a href="#u.e_stimate"><span class="c-userfunc">ᵘe̲stimate</span></a></li>
+<li class="item"><a href="#p0">p0</a></li>
+<li class="item"><a href="#z">z</a></li>
+<li class="item"><a href="#p1">p1</a></li>
+<li class="item"><a href="#losses">losses</a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1><span class="kind">program</span>demos/model-lab/model-lab.xtl</h1>
+<div class="doc">
+<p>The Model Lab: a language model assembled from a recipe and trained.</p>
+<p>A recipe names a vocabulary, a width, a number of positions and its
+blocks, a row each (kind, a, b, residual), as the Blocks library reads
+it (libs/Blocks/docs). The program checks the recipe (each fault has
+its reason), counts its parameters, block by block, and the
+multiply-adds one token costs, then trains it with Adam on a small
+task and tests it on sequences it never saw.</p>
+<p>The task: sequences a b a b a b a b over 5 tokens, so each token is
+the one two places back. Predicting it needs a look back, which is
+what attention does. 40 sequences are drawn from seed 7; the first 32
+train the model, the last 8 are held out to test it.</p>
+</div>
+<p class="meta"><a href="demos-model-lab-model-lab.xtl.src.html">source</a> &middot; imports <code><span class="c-error">bk:</span></code> <a href="libs-Blocks-src-Blocks.xtl.html">libs/Blocks/src/Blocks.xtl</a>; <code><span class="c-error">op:</span></code> <a href="libs-Optim-src-Optim.xtl.html">libs/Optim/src/Optim.xtl</a>; <code><span class="c-error">nn:</span></code> <a href="libs-NN-src-NN.xtl.html">libs/NN/src/NN.xtl</a>; <code><span class="c-error">r:</span></code> <a href="work-libs-Random-src-Random.xtl.html">work/libs/Random/src/Random.xtl</a></p>
+<div class="item" id="V">
+<h3><a href="#V">V</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L23">line 23</a></div>
+<div class="doc">
+<p>The vocabulary and the number of sequences.</p>
+</div>
+<pre class="code">V ← <span class="c-number">5</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#pair">pair</a></div>
+</div>
+<div class="item" id="n">
+<h3><a href="#n">n</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L24">line 24</a></div>
+<pre class="code">n ← <span class="c-number">40</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#u">u</a>, <a href="demos-model-lab-model-lab.xtl.html#pair">pair</a></div>
+</div>
+<div class="item" id="u">
+<h3><a href="#u">u</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L27">line 27</a></div>
+<div class="doc">
+<p>2 n numbers uniform in (0, 1) from seed 7 (the Random library's Philox).</p>
+</div>
+<pre class="code">u ← <span class="c-number">7</span> <a href="work-libs-Random-src-Random.xtl.html#l.s_amples" class="c-libfunc">ʳs̲amples</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth0">(</span><span class="c-number">4</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-model-lab-model-lab.xtl.html#n">n</a><span class="c-depth0">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth0">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> <span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-model-lab-model-lab.xtl.html#n">n</a><span class="c-depth0">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-model-lab-model-lab.xtl.html#n">n</a><span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">9</span><span class="c-depth0">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth0">(</span><span class="c-number">4</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-model-lab-model-lab.xtl.html#n">n</a><span class="c-depth0">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#pair">pair</a></div>
+</div>
+<div class="item" id="pair">
+<h3><a href="#pair">pair</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L30">line 30</a></div>
+<div class="doc">
+<p>Each sequence's a and b, tokens 1 to V.</p>
+</div>
+<pre class="code">pair ← <span class="c-depth0">(</span><a href="demos-model-lab-model-lab.xtl.html#n">n</a> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span><span class="c-depth0">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_ound" class="c-builtin">r̲ound</a> <span class="c-number">-0.5</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth0">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="demos-model-lab-model-lab.xtl.html#V">V</a><span class="c-depth0">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="demos-model-lab-model-lab.xtl.html#u">u</a></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#seqs">seqs</a></div>
+</div>
+<div class="item" id="seqs">
+<h3><a href="#seqs">seqs</a> <span class="type">: Int</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L33">line 33</a></div>
+<div class="doc">
+<p>The sequences, a row each: a b a b a b a b.</p>
+</div>
+<pre class="code">seqs ← <a href="demos-model-lab-model-lab.xtl.html#pair">pair</a> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <a href="demos-model-lab-model-lab.xtl.html#pair">pair</a> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <a href="demos-model-lab-model-lab.xtl.html#pair">pair</a> <a href="builtins.html#c_at" class="c-builtin">c̲at₂</a> <a href="demos-model-lab-model-lab.xtl.html#pair">pair</a></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a>, <a href="demos-model-lab-model-lab.xtl.html#u.p_redict"><span class="c-userfunc">ᵘp̲redict</span></a>, <a href="demos-model-lab-model-lab.xtl.html#u.r_ight"><span class="c-userfunc">ᵘr̲ight</span></a>, <a href="demos-model-lab-model-lab.xtl.src.html#L96">demos/model-lab/model-lab.xtl:96</a></div>
+</div>
+<div class="item" id="recipe">
+<h3><a href="#recipe">recipe</a> <span class="type">: ((Char, Int), (Char, Int), (Char, Int), (Char, Int))</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L38">line 38</a></div>
+<div class="doc">
+<p>The recipe, as a .xtln file holds it: a norm, attention with one
+head, a norm and a gelu MLP of 16, each with its residual.</p>
+</div>
+<pre class="code">recipe ← <span class="c-depth0">(</span><span class="c-depth1">(</span><span class="c-string">&quot;vocabulary&quot;</span>, <span class="c-number">5</span><span class="c-depth1">)</span>, <span class="c-depth1">(</span><span class="c-string">&quot;width&quot;</span>, <span class="c-number">8</span><span class="c-depth1">)</span>, <span class="c-depth1">(</span><span class="c-string">&quot;positions&quot;</span>, <span class="c-number">8</span><span class="c-depth1">)</span>, <span class="c-depth1">(</span><span class="c-string">&quot;blocks&quot;</span>, <span class="c-number">4</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">2</span> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">1</span> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">0</span> <span class="c-number">3</span> <span class="c-number">16</span> <span class="c-number">2</span> <span class="c-number">1</span><span class="c-depth1">)</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#r">r</a></div>
+</div>
+<div class="item" id="r">
+<h3><a href="#r">r</a> <span class="type">: (Int, Int, Int, Int)</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L41">line 41</a></div>
+<div class="doc">
+<p>The recipe as Blocks takes it: (V, d, T, B).</p>
+</div>
+<pre class="code">r ← <a href="libs-Blocks-src-Blocks.xtl.html#l.f_rom" class="c-libfunc">ᵇᵏf̲rom</a> <a href="demos-model-lab-model-lab.xtl.html#recipe">recipe</a></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.src.html#L78">demos/model-lab/model-lab.xtl:78</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L80">demos/model-lab/model-lab.xtl:80</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L81">demos/model-lab/model-lab.xtl:81</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L83">demos/model-lab/model-lab.xtl:83</a>, <a href="demos-model-lab-model-lab.xtl.html#p0">p0</a>, <a href="demos-model-lab-model-lab.xtl.html#p1">p1</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L93">demos/model-lab/model-lab.xtl:93</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L94">demos/model-lab/model-lab.xtl:94</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L97">demos/model-lab/model-lab.xtl:97</a></div>
+</div>
+<div class="item" id="u.s_tep">
+<h3><a href="#u.s_tep"><span class="c-userfunc">ᵘs̲tep</span></a> <span class="type">: (Int, Int, Int, Int) -&gt; (Int, Float, Float, Float, Float) -&gt; (Int, Float, Float, Float, Float)</span></h3>
+<div class="meta">function &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L47">line 47</a></div>
+<div class="doc">
+<p>One Adam step of recipe q at rate 0.03 on training sequence k
+(cycling through the 32): the loss before it, and the new state
+(k, w, m, v).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘs̲tep</span> ← <span class="c-depth0">{</span> q <span class="c-depth1">(</span>k, w, m, v, ls<span class="c-depth1">)</span> →
+  row ← <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth2">(</span>k <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1</span><span class="c-depth2">)</span> <a href="builtins.html#m_od" class="c-builtin">m̲od</a> <span class="c-number">32</span><span class="c-depth1">)</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="demos-model-lab-model-lab.xtl.html#seqs">seqs</a>
+  <span class="c-depth1">(</span>l, g<span class="c-depth1">)</span> ← q <a href="libs-Blocks-src-Blocks.xtl.html#l.g_rad" class="c-libfunc">ᵇᵏg̲rad</a> <span class="c-depth1">(</span><span class="c-number">7</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> row, <span class="c-number">1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> row, w<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>w1, m1, v1<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><span class="c-number">0.03</span>, <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> k<span class="c-depth1">)</span> <a href="libs-Optim-src-Optim.xtl.html#l.a_dam" class="c-libfunc">ᵒᵖa̲dam</a> <span class="c-depth1">(</span>w, m, v, g<span class="c-depth1">)</span>
+  <span class="c-depth1">(</span>k <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, w1, m1, v1, ls <a href="builtins.html#c_at" class="c-builtin">c̲at</a> l<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#p1">p1</a></div>
+</div>
+<div class="item" id="u.p_redict">
+<h3><a href="#u.p_redict"><span class="c-userfunc">ᵘp̲redict</span></a> <span class="type">: ((Int, Int, Int, Int), Float) -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L55">line 55</a></div>
+<div class="doc">
+<p>What recipe q with parameters p predicts after each of sequence i's
+first 7 tokens.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘp̲redict</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>q, p<span class="c-depth1">)</span> i → <a href="libs-NN-src-NN.xtl.html#l.a_rgmax" class="c-libfunc">ⁿⁿa̲rgmax</a> q <a href="libs-Blocks-src-Blocks.xtl.html#l.l_ogits" class="c-libfunc">ᵇᵏl̲ogits</a> <span class="c-depth1">(</span><span class="c-number">7</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="demos-model-lab-model-lab.xtl.html#seqs">seqs</a>, p<span class="c-depth1">)</span> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#u.r_ight"><span class="c-userfunc">ᵘr̲ight</span></a>, <a href="demos-model-lab-model-lab.xtl.src.html#L97">demos/model-lab/model-lab.xtl:97</a></div>
+</div>
+<div class="item" id="u.r_ight">
+<h3><a href="#u.r_ight"><span class="c-userfunc">ᵘr̲ight</span></a> <span class="type">: ((Int, Int, Int, Int), Float) -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L58">line 58</a></div>
+<div class="doc">
+<p>How many of sequence i's last four tokens (q, p) predicts.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘr̲ight</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>q, p<span class="c-depth1">)</span> i → <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="demos-model-lab-model-lab.xtl.html#seqs">seqs</a><span class="c-depth1">)</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">3</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> <span class="c-depth1">(</span>q, p<span class="c-depth1">)</span> <a href="demos-model-lab-model-lab.xtl.html#u.p_redict" class="c-userfunc">ᵘp̲redict</a> i <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#u.s_core"><span class="c-userfunc">ᵘs̲core</span></a></div>
+</div>
+<div class="item" id="u.s_core">
+<h3><a href="#u.s_core"><span class="c-userfunc">ᵘs̲core</span></a> <span class="type">: ((Int, Int, Int, Int), Float) -&gt; Int -&gt; Int</span></h3>
+<div class="meta">function &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L61">line 61</a></div>
+<div class="doc">
+<p>How many tokens (q, p) predicts in the sequences ids.</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘs̲core</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>q, p<span class="c-depth1">)</span> ids →
+  <span class="c-depth1">(</span>_, s<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>j, s<span class="c-depth2">)</span> → <span class="c-depth2">(</span>j <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, s <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth3">(</span>q, p<span class="c-depth3">)</span> <a href="demos-model-lab-model-lab.xtl.html#u.r_ight" class="c-userfunc">ᵘr̲ight</a> j <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> ids<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0</span><span class="c-depth1">)</span>
+  s <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.src.html#L93">demos/model-lab/model-lab.xtl:93</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L94">demos/model-lab/model-lab.xtl:94</a></div>
+</div>
+<div class="item" id="bench">
+<h3><a href="#bench">bench</a> <span class="type">: (Int, Int, Int, Int)</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L69">line 69</a></div>
+<div class="doc">
+<p>The bench's micro rung as a recipe (attention and an MLP of 64 at
+width 16, a vocabulary of 27, 64 positions), whose training step on
+64 tokens took 160 ms on the bench's machine (just lab-ladder;
+docs/model-lab-plan.md, section 2).</p>
+</div>
+<pre class="code">bench ← <span class="c-depth0">(</span><span class="c-number">27</span>, <span class="c-number">16</span>, <span class="c-number">64</span>, <span class="c-number">2</span> <span class="c-number">4</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">2</span> <span class="c-number">1</span> <span class="c-number">0</span> <span class="c-number">1</span> <span class="c-number">3</span> <span class="c-number">64</span> <span class="c-number">1</span> <span class="c-number">1</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#u.e_stimate"><span class="c-userfunc">ᵘe̲stimate</span></a></div>
+</div>
+<div class="item" id="u.e_stimate">
+<h3><a href="#u.e_stimate"><span class="c-userfunc">ᵘe̲stimate</span></a> <span class="type">: Num a =&gt; (a, a, a, a) -&gt; Float</span></h3>
+<div class="meta">function &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L73">line 73</a></div>
+<div class="doc">
+<p>An estimate of one training step of recipe q, in milliseconds: that
+step scaled by the multiply-adds of a step here (7 tokens).</p>
+</div>
+<pre class="code"><span class="c-userfunc">ᵘe̲stimate</span> ← <span class="c-depth0">{</span> q → <span class="c-number">160.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth1">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">7</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.m_acs" class="c-libfunc">ᵇᵏm̲acs</a> q<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">64</span> <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="libs-Blocks-src-Blocks.xtl.html#l.m_acs" class="c-libfunc">ᵇᵏm̲acs</a> <a href="demos-model-lab-model-lab.xtl.html#bench">bench</a> <span class="c-depth0">}</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.src.html#L83">demos/model-lab/model-lab.xtl:83</a></div>
+</div>
+<div class="item" id="p0">
+<h3><a href="#p0">p0</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L86">line 86</a></div>
+<div class="doc">
+<p>The starting parameters from seed 1, Adam's averages at 0, 600 steps.</p>
+</div>
+<pre class="code">p0 ← <span class="c-number">1</span> <a href="libs-Blocks-src-Blocks.xtl.html#l.i_nit" class="c-libfunc">ᵇᵏi̲nit</a> <a href="demos-model-lab-model-lab.xtl.html#r">r</a></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#z">z</a>, <a href="demos-model-lab-model-lab.xtl.html#p1">p1</a></div>
+</div>
+<div class="item" id="z">
+<h3><a href="#z">z</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L87">line 87</a></div>
+<pre class="code">z ← <span class="c-depth0">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> <a href="demos-model-lab-model-lab.xtl.html#p0">p0</a><span class="c-depth0">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#p1">p1</a></div>
+</div>
+<div class="item" id="p1">
+<h3><a href="#p1">p1</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L88">line 88</a></div>
+<pre class="code"><span class="c-depth0">(</span>_, <a href="demos-model-lab-model-lab.xtl.html#p1">p1</a>, _, _, <a href="demos-model-lab-model-lab.xtl.html#losses">losses</a><span class="c-depth0">)</span> ← <span class="c-number">600</span> <span class="c-quote">'</span><span class="c-depth0">{</span> x → <a href="demos-model-lab-model-lab.xtl.html#r">r</a> <a href="demos-model-lab-model-lab.xtl.html#u.s_tep" class="c-userfunc">ᵘs̲tep</a> x <span class="c-depth0">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth0">(</span><span class="c-number">1</span>, <a href="demos-model-lab-model-lab.xtl.html#p0">p0</a>, <a href="demos-model-lab-model-lab.xtl.html#z">z</a>, <a href="demos-model-lab-model-lab.xtl.html#z">z</a>, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#p1">p1</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L93">demos/model-lab/model-lab.xtl:93</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L94">demos/model-lab/model-lab.xtl:94</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L97">demos/model-lab/model-lab.xtl:97</a></div>
+</div>
+<div class="item" id="losses">
+<h3><a href="#losses">losses</a> <span class="type">: Float</span></h3>
+<div class="meta">value &middot; <a href="demos-model-lab-model-lab.xtl.src.html#L88">line 88</a></div>
+<pre class="code"><span class="c-depth0">(</span>_, <a href="demos-model-lab-model-lab.xtl.html#p1">p1</a>, _, _, <a href="demos-model-lab-model-lab.xtl.html#losses">losses</a><span class="c-depth0">)</span> ← <span class="c-number">600</span> <span class="c-quote">'</span><span class="c-depth0">{</span> x → <a href="demos-model-lab-model-lab.xtl.html#r">r</a> <a href="demos-model-lab-model-lab.xtl.html#u.s_tep" class="c-userfunc">ᵘs̲tep</a> x <span class="c-depth0">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth0">(</span><span class="c-number">1</span>, <a href="demos-model-lab-model-lab.xtl.html#p0">p0</a>, <a href="demos-model-lab-model-lab.xtl.html#z">z</a>, <a href="demos-model-lab-model-lab.xtl.html#z">z</a>, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth0">)</span></pre>
+<div class="uses">Used in: <a href="demos-model-lab-model-lab.xtl.html#p1">p1</a>, <a href="demos-model-lab-model-lab.xtl.src.html#L91">demos/model-lab/model-lab.xtl:91</a></div>
+</div>
+</main>
+</body>
+</html>

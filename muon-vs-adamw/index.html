@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Muon against AdamW</title>
+  
+<script type="module">
+import init, * as bindings from '/X_eTaL-ML/muon-vs-adamw/muon-vs-adamw-web-a7220a4a9f6b7ae0.js';
+const wasm = await init({ module_or_path: '/X_eTaL-ML/muon-vs-adamw/muon-vs-adamw-web-a7220a4a9f6b7ae0_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+  
+  <link rel="icon" href="/X_eTaL-ML/muon-vs-adamw/favicon-a11bc0a2bcd81290.ico" integrity="sha384-xOjSLs9ZRBKy2hF6zlqNv+0U86E4BqZOJy7H7a4GXSVwDQMNie0D851/sRBSYI9a"/>
+  <link rel="stylesheet" href="/X_eTaL-ML/muon-vs-adamw/microscope-22257fd62318e7bf.css" integrity="sha384-HhCElH/+Dn/dCD6BMktfya0hcEUbJTzOz+U+aDZwhSMfcwqIb3L1cSWYSUVqWKI9"/>
+<link rel="modulepreload" href="/X_eTaL-ML/muon-vs-adamw/muon-vs-adamw-web-a7220a4a9f6b7ae0.js" crossorigin="anonymous" integrity="sha384-LT7ugtsUAIdKjvZkIiL58QVLnMEfnQH6gBdQ5x/gl0it0hlPAOl4B7T9cqO0ChTI"><link rel="preload" href="/X_eTaL-ML/muon-vs-adamw/muon-vs-adamw-web-a7220a4a9f6b7ae0_bg.wasm" crossorigin="anonymous" integrity="sha384-IaKHE7lp8Q65FZw4mofhZ/q8Wn1L/pl8TOaQ9et+D9kD9U6jly3yyOpgh/ACJrCs" as="fetch" type="application/wasm"></head>
+<body></body>
+</html>

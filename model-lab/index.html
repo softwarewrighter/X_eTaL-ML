@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Model Lab</title>
+  
+<script type="module">
+import init, * as bindings from '/X_eTaL-ML/model-lab/model-lab-web-4f0c116f51fd9f3b.js';
+
+const wasm = await init({ module_or_path: '/X_eTaL-ML/model-lab/model-lab-web-9f7d6f7699c67ab9_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script>
+  
+  <link rel="icon" href="/X_eTaL-ML/model-lab/favicon-a11bc0a2bcd81290.ico" integrity="sha384-xOjSLs9ZRBKy2hF6zlqNv+0U86E4BqZOJy7H7a4GXSVwDQMNie0D851/sRBSYI9a"/>
+  <link rel="stylesheet" href="/X_eTaL-ML/model-lab/microscope-22257fd62318e7bf.css" integrity="sha384-HhCElH/+Dn/dCD6BMktfya0hcEUbJTzOz+U+aDZwhSMfcwqIb3L1cSWYSUVqWKI9"/>
+<link rel="modulepreload" href="/X_eTaL-ML/model-lab/model-lab-web-4f0c116f51fd9f3b.js" crossorigin="anonymous" integrity="sha384-8BJhmHbtTsEq3ggua96iETBdVD45mtoFquGmDwcsusZ2qUIN59HUTXS6YkBwUenl"><link rel="preload" href="/X_eTaL-ML/model-lab/model-lab-web-9f7d6f7699c67ab9_bg.wasm" crossorigin="anonymous" integrity="sha384-/afiXFXHvbJNonNALozjDshqa9/pb2UTDPYMG63K52wJ/4JZ1hz2AzPUd/pMyRAk" as="fetch" type="application/wasm"></head>
+<body></body>
+</html>
