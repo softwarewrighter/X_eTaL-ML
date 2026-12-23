@@ -29,14 +29,14 @@ A spec is a list of words, the input's size first:
 | the first number | how many inputs an example has |
 | a later number | a dense layer with that many outputs (`nn:d_ense`), using the next weight array |
 | `swiglu`, `geglu`, `reglu`, `glu`, `bilinear` right after a later number | that layer gated: two weight arrays, W then V, and silu, gelu, relu, sigmoid or nothing of x W times x V (see Gated layers) |
-| `relu`, `sigmoid`, `tanh`, `softplus`, `silu`, `gelu`, `geluErf`, `mish`, `selu`, `leaky`, `elu`, `swish`, `hardSigmoid`, `hardSwish` | that function of Activations (`act:r_elu`, `act:g_elu`, ...), applied to the layer before |
+| `relu`, `sigmoid`, `tanh`, `softplus`, `silu`, `gelu`, `geluErf`, `mish`, `selu`, `leaky`, `elu`, `swish`, `hardSigmoid`, `hardSwish`, `squaredRelu`, `relu6`, `hardTanh`, `softsign`, `logSigmoid`, `celu` | that function of Activations (`act:r_elu`, `act:g_elu`, ...), applied to the layer before |
 | `softmax`, `logSoftmax` | that function of NN, along each row |
 | `rms`, `ln` after a layer's activation or gate | that layer's output normed along each row: RMSNorm or LayerNorm, without a gain or bias (see Norms and residual connections) |
 | `res` after a layer's activation or gate (and norm) | the layer's input added to its output (the two as wide) |
 
-Four words take a setting after a colon, one number: `leaky:0.2`
+Five words take a setting after a colon, one number: `leaky:0.2`
 (leaky ReLU's slope below 0, `0.2 act:l_eaky`), `elu:0.5` (ELU's
-alpha), `swish:1.5` (Swish's beta) and `swiglu:1.5` (SwiGLU with
+alpha), `celu:0.5` (CELU's), `swish:1.5` (Swish's beta) and `swiglu:1.5` (SwiGLU with
 swish of that beta on its gate, `act:s_wigluBeta`). Without one,
 `leaky` is 0.01 (PyTorch's) and the others 1.0, so `swish` is `silu`
 and `swiglu` is SwiGLU. PReLU, whose slopes are learned, is not a
@@ -138,10 +138,10 @@ the macro's function gives the same numbers as the hand-written one.
 A wrong spec is refused when the program is compiled, at the call:
 
 ```
-error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish softmax logSoftmax), a gate (swiglu geglu reglu glu bilinear) or a norm or residual (rms ln res): prelu
+error[bad-macro-argument]: not a size, an activation (relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish squaredRelu relu6 hardTanh softsign logSigmoid celu softmax logSoftmax), a gate (swiglu geglu reglu glu bilinear) or a norm or residual (rms ln res): prelu
 error[bad-macro-argument]: name one weight array per dense layer, two (W, then V) per gated one: 2 for this spec, 1 given
 error[bad-macro-argument]: a gate (swiglu geglu reglu glu bilinear) comes right after a layer's size: swiglu
-error[bad-macro-argument]: a parameter is one number after a colon, and only leaky elu swish swiglu take one: relu:0.3
+error[bad-macro-argument]: a parameter is one number after a colon, and only leaky elu celu swish swiglu take one: relu:0.3
 ```
 
 ## Training
@@ -186,12 +186,15 @@ gradient is the backprop microscope's expression; each activation's
 slope is written in where it goes back through it: at the layer's
 output A for tanh `1 - A * A`, sigmoid `A * (1 - A)` and relu `A > 0`,
 as one writes them by hand; for the smooth ones (softplus, silu, gelu,
-mish, selu and the hard ones) Activations' derivative of the layer's
+mish, selu, the hard ones and the newer ones: squaredRelu, relu6,
+hardTanh, softsign, logSigmoid, celu) Activations' derivative of the layer's
 input, the dense layer computed again (`act:d_gelu A0 nn:d_ense W1`),
 since their slope cannot be had from their output.
 `../tests/gradients.xtl` checks the written gradients against finite
 differences for networks through every word (relu and sigmoid, tanh
-and none, gelu and mish, silu and softplus, selu and hard swish) and
+and none, gelu and mish, silu and softplus, selu and hard swish,
+squared ReLU and softsign, log-sigmoid and celu:0.5, relu6 and hard
+tanh) and
 a one-layer one; `../tests/train.xtl` checks that 20
 written training steps equal the hand-written ones of the
 [training-live demo](../../../demos/train-live/README.md).

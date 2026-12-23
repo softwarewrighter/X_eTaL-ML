@@ -100,3 +100,14 @@ fn a_part_dropped_on_a_side_changes_just_that() {
     assert_eq!(deep.reduce(Action::Drop(0, "width=33".into())).sides[0].who.width, 16, "a part not offered changes nothing");
     assert!(presets().iter().any(|p| p.bits == "1.58"), "a ternary preset");
 }
+
+#[test]
+fn the_newer_activations_train() {
+    for act in ["squaredRelu", "relu6", "hardTanh", "softsign", "logSigmoid", "celu"] {
+        let c = with(&Contestant::default(), &format!("act={act}")).unwrap();
+        assert!(c.spec(SETS[0].classes).contains(act), "{act}: {}", c.spec(SETS[0].classes));
+        let a = run(&SETS[0], 1, "a", &c, None, 0).unwrap();
+        let b = run(&SETS[0], 1, "a", &c, None, 60).unwrap();
+        assert!(b.loss.is_finite() && b.loss < 0.9 * a.loss, "{act} trains: {} to {}", a.loss, b.loss);
+    }
+}

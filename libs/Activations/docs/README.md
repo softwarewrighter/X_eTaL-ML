@@ -60,6 +60,12 @@ the libraries without setup.
 | `act:m_ish x` | `Float -> Float` | x tanh(softplus(x)) |
 | `act:h_ardSigmoid x` | `Float -> Float` | min(max(x + 3, 0), 6) / 6: three straight lines |
 | `act:h_ardSwish x` | `Float -> Float` | x hardSigmoid(x) |
+| `act:s_quaredRelu x` | `Float -> Float` | max(x, 0)^2 (So et al. 2021, Primer; the NanoGPT speedrun's, beside Muon) |
+| `act:r_elu6 x` | `Float -> Float` | min(max(x, 0), 6): a ReLU capped at 6 (MobileNet) |
+| `act:h_ardTanh x` | `Float -> Float` | min(max(x, -1), 1) |
+| `act:s_oftsign x` | `Float -> Float` | x / (1 + abs x): tanh's shape, reaching -1 and 1 slowly |
+| `act:l_ogSigmoid x` | `Float -> Float` | log sigmoid(x), as min(x, 0) - log(1 + e^-abs x): no overflow |
+| `a act:c_elu x` | `Float -> Float -> Float` | CELU (Barron 2017): x where positive, a (e^(x/a) - 1) elsewhere; slope 1 at 0 for every a |
 
 ### The gated layers
 
@@ -91,8 +97,15 @@ the libraries without setup.
 | `act:d_mish x` | `Float -> Float` | t + x (1 - t^2) sigmoid(x), t = tanh(softplus(x)) |
 | `act:d_hardSigmoid x` | `Float -> Float` | 1/6 where abs x < 3, else 0 |
 | `act:d_hardSwish x` | `Float -> Float` | (2x + 3)/6 where abs x < 3; 0 below, 1 from 3 on |
+| `act:d_squaredRelu x` | `Float -> Float` | 2 max(x, 0) |
+| `act:d_relu6 x` | `Float -> Float` | 1 where 0 < x < 6, else 0 |
+| `act:d_hardTanh x` | `Float -> Float` | 1 where abs x < 1, else 0 |
+| `act:d_softsign x` | `Float -> Float` | 1 / (1 + abs x)^2 |
+| `act:d_logSigmoid x` | `Float -> Float` | sigmoid(-x), that is 1 - sigmoid(x) |
+| `a act:d_celu x` | `Float -> Float -> Float` | 1 where x > 0, else e^(x/a) |
 
-At a kink (ReLU at 0, the hard ones at -3 and 3) a derivative takes
+At a kink (ReLU, ReLU6 and squared ReLU's slope at 0, ReLU6 at 6, hard
+tanh at -1 and 1, the hard sigmoid and swish at -3 and 3) a derivative takes
 one side, as stated; the tests check every derivative against central
 differences away from the kinks, within 1e-5.
 
@@ -116,6 +129,12 @@ reaches, measured over -6..6 by `demos/curves.xtl`.
 | GELU | 1 (tanh form) | no | yes | -0.170 | -0.13 to 1.13 | BERT, GPT-2, ViT |
 | Mish | 2 + 1 | no | yes | -0.309 | -0.11 to 1.09 | YOLOv4 |
 | hard sigmoid, hard swish | 0 | hard swish no | yes | -0.375 | 0 to 1/6; -0.5 to 1.5 | MobileNetV3 |
+| squared ReLU | 0 | yes | 0 | 0 | 0 to 2x (grows with x) | Primer; the NanoGPT speedrun |
+| ReLU6 | 0 | yes | 0 | 0 | 0 or 1 (dead below 0 and above 6) | MobileNetV1, V2 |
+| hard tanh | 0 | yes | -1 | -1 | 0 or 1 (dead past -1 and 1) | early NLP nets (Collobert et al. 2011) |
+| softsign | 0 | yes | -1 | -0.857 | 0 to 1, falling as 1/x^2 | an alternative to tanh (Glorot and Bengio 2010) |
+| log-sigmoid | 1 + 1 | yes | no | - | 0 to 1 | the logistic loss, log-likelihoods |
+| CELU | 1 | yes | -a | -a | up to 1 | - |
 
 The smooth, non-monotone ones (SiLU, GELU, Mish) win in large
 networks by how they train, not by what they can represent; in a

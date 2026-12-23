@@ -35,19 +35,28 @@ fn the_curves_are_the_arithmetic_done_directly() {
     near(&c.ys[1], f64::tanh, 1e-12, "tanh");
     near(&c.ys[2], |x| (x + 3.0).clamp(0.0, 6.0) / 6.0, 1e-12, "hard sigmoid");
     near(&c.ds[0], |x| sigmoid(x) * (1.0 - sigmoid(x)), 1e-12, "sigmoid's slope");
+    near(&c.ys[3], |x| x.clamp(-1.0, 1.0), 0.0, "hard tanh");
+    near(&c.ys[4], |x| x / (1.0 + x.abs()), 1e-15, "softsign");
     let r = run(1, p).unwrap();
     near(&r.ys[0], |x| x.max(0.0), 0.0, "ReLU");
     near(&r.ys[1], |x| if x > 0.0 { x } else { p.leak * x }, 1e-15, "leaky ReLU");
     near(&r.ys[2], |x| if x > 0.0 { x } else { p.alpha * (x.exp() - 1.0) }, 1e-12, "ELU");
+    near(&r.ys[4], |x| if x > 0.0 { x } else { p.alpha * ((x / p.alpha).exp() - 1.0) }, 1e-12, "CELU");
+    near(&r.ys[5], |x| x.clamp(0.0, 6.0), 0.0, "ReLU6");
     let s = run(2, p).unwrap();
     near(&s.ys[0], |x| (1.0 + x.exp()).ln(), 1e-12, "softplus");
     near(&s.ys[1], |x| x * sigmoid(x), 1e-12, "SiLU");
     near(&s.ys[2], |x| x * sigmoid(p.beta * x), 1e-12, "Swish");
     near(&s.ys[3], |x| 0.5 * x * (1.0 + ((2.0 / std::f64::consts::PI).sqrt() * (x + 0.044715 * x.powi(3))).tanh()), 1e-12, "GELU");
     near(&s.ys[5], |x| x * (1.0 + x.exp()).ln().tanh(), 1e-12, "Mish");
+    near(&r.ys[6], |x| sigmoid(x).ln(), 1e-12, "log-sigmoid");
+    near(&r.ys[6], |x| -(1.0 + (-x).exp()).ln(), 1e-12, "log-sigmoid, -softplus(-x)");
+    near(&r.ds[6], |x| sigmoid(-x), 1e-12, "log-sigmoid's slope");
     let g = run(3, p).unwrap();
     near(&g.ys[0], |x| x * sigmoid(x), 1e-12, "GLU, W = V = 1");
     near(&g.ys[1], |x| x * x.max(0.0), 1e-12, "ReGLU");
+    near(&g.ys[4], |x| x.max(0.0).powi(2), 1e-12, "squared ReLU");
+    assert_eq!(g.ys[4], g.ys[1], "squared ReLU is ReGLU at W = V = 1");
 }
 
 #[test]
@@ -58,10 +67,11 @@ fn every_slope_is_its_curves_central_difference_away_from_the_kinks() {
         let d = run(f, Params::default()).unwrap();
         for (c, name) in fam.names.iter().enumerate() {
             for i in 1..POINTS - 1 {
-                // The kinks (ReLU's at 0, the hard ones' at -3 and 3) and
+                // The kinks (ReLU's at 0, hard tanh's at -1 and 1, the hard
+                // sigmoid's and swish's at -3 and 3) and
                 // the slopes there are left out; elsewhere the curve's
                 // own differences on the 0.05 grid agree within its curvature.
-                if [0.0, -3.0, 3.0].iter().any(|k: &f64| (x[i] - k).abs() < 0.07) {
+                if [0.0, -1.0, 1.0, -3.0, 3.0].iter().any(|k: &f64| (x[i] - k).abs() < 0.07) {
                     continue;
                 }
                 let fd = (d.ys[c][i + 1] - d.ys[c][i - 1]) / (x[i + 1] - x[i - 1]);
@@ -77,6 +87,7 @@ fn the_sliders_set_the_parameters() {
     let r = run(1, p).unwrap();
     assert!((r.ys[1][0] - 0.3 * -6.0).abs() < 1e-12, "leaky ReLU at -6");
     assert!((r.ys[2][0] - 2.0 * ((-6.0f64).exp() - 1.0)).abs() < 1e-12, "ELU at -6");
+    assert!((r.ys[4][0] - 2.0 * ((-3.0f64).exp() - 1.0)).abs() < 1e-12, "CELU at -6");
     let s = run(2, p).unwrap();
     assert!((s.ys[2][POINTS - 1] - 6.0 * sigmoid(24.0)).abs() < 1e-12, "Swish at 6");
     assert!(program(1, p).contains("leak := 0.3\n") && program(1, p).contains("alpha := 2.0\n"));

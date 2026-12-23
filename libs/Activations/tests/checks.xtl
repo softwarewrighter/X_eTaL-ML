@@ -54,12 +54,22 @@ c13b := "GEGLU is gelu(x W) times x V" k:t_est ((W, V) act:g_eglu X) k:n_ear (ac
 c13c := "ReGLU is relu(x W) times x V" k:t_est ((W, V) act:r_eglu X) k:n_ear (act:r_elu X '+ '* i_nner W) * X '+ '* i_nner V
 c14 := "GLU gates with the sigmoid" k:t_est ((W, V) act:g_lu X) k:n_ear (act:s_igmoid X '+ '* i_nner W) * X '+ '* i_nner V
 c14b := "a zero V closes every gate" k:t_est ((W, 3 2 r_eshape 0.0) act:g_lu X) k:n_ear 2 2 r_eshape 0.0
+c15 := "squared ReLU is ReLU times itself" k:t_est (act:s_quaredRelu x) k:n_ear (act:r_elu x) * act:r_elu x
+c15b := "ReLU6 is ReLU below 6 and 6 above" k:t_est (act:r_elu6 fine c_at 9.0 1000.0) k:n_ear (act:r_elu fine) c_at 6.0 6.0
+c15c := "hard tanh is tanh at 0, odd, and stays inside -1..1" k:t_est k:t_rue ((act:h_ardTanh 0.0) = act:t_anh 0.0) & ('& r_/ (act:h_ardTanh n_eg fine) = n_eg act:h_ardTanh fine) & '& r_/ 1.0 >= a_bs act:h_ardTanh fine
+c16 := "softsign is odd and stays inside -1..1, nearer 0 than tanh past 0" k:t_est k:t_rue ('& r_/ (act:s_oftsign n_eg fine) = n_eg act:s_oftsign fine) & ('& r_/ 1.0 > a_bs act:s_oftsign fine) & '& r_/ (a_bs act:s_oftsign fine) <= a_bs act:t_anh fine
+c16b := "log-sigmoid is -softplus(-x) and log of sigmoid, finite at the extremes" k:t_est ((act:l_ogSigmoid x) c_at act:l_ogSigmoid -1000.0 1000.0) k:n_ear (n_eg act:s_oftplus n_eg x) c_at -1000.0 0.0
+c16c := "log-sigmoid is log of sigmoid" k:t_est (act:l_ogSigmoid x) k:n_ear l_og act:s_igmoid x
+c17 := "CELU with a = 1 is ELU with alpha 1, and its slope at 0 is 1 for any a" k:t_est ((1.0 act:c_elu x) c_at (0.3 act:d_celu 0.0) c_at 2.0 act:d_celu 0.0) k:n_ear (1.0 act:e_lu x) c_at 1.0 1.0
+c17b := "CELU is bounded below by -a" k:t_est (0.5 act:c_elu -1000.0 -50.0 2.0) k:n_ear -0.5 -0.5 2.0
 
 ### Every derivative against central differences (step 1e-5, within
 ### 1e-5), at points away from the kinks of the piecewise ones.
 xs := -2.5 -1.5 -0.5 0.5 1.5 2.5
 a6 := 0.1 0.2 0.3 0.4 0.5 0.6
 h := 0.00001
+## Past ReLU6's cap at 6 too.
+xs6 := xs c_at 5.5 6.5
 u:s_lope := { d fd -> k:t_rue 0.00001 > 'm_ax r_/ a_bs d - fd }
 d1 := "d_relu" k:t_est (act:d_relu xs) u:s_lope ((act:r_elu xs + h) - act:r_elu xs - h) / 2.0 * h
 d2 := "d_leaky" k:t_est (0.1 act:d_leaky xs) u:s_lope ((0.1 act:l_eaky xs + h) - 0.1 act:l_eaky xs - h) / 2.0 * h
@@ -76,5 +86,11 @@ d12 := "d_geluErf" k:t_est (act:d_geluErf xs) u:s_lope ((act:g_eluErf xs + h) - 
 d13 := "d_mish" k:t_est (act:d_mish xs) u:s_lope ((act:m_ish xs + h) - act:m_ish xs - h) / 2.0 * h
 d14 := "d_hardSigmoid" k:t_est (act:d_hardSigmoid xs) u:s_lope ((act:h_ardSigmoid xs + h) - act:h_ardSigmoid xs - h) / 2.0 * h
 d15 := "d_hardSwish" k:t_est (act:d_hardSwish xs) u:s_lope ((act:h_ardSwish xs + h) - act:h_ardSwish xs - h) / 2.0 * h
+d16 := "d_squaredRelu" k:t_est (act:d_squaredRelu xs) u:s_lope ((act:s_quaredRelu xs + h) - act:s_quaredRelu xs - h) / 2.0 * h
+d17 := "d_relu6" k:t_est (act:d_relu6 xs6) u:s_lope ((act:r_elu6 xs6 + h) - act:r_elu6 xs6 - h) / 2.0 * h
+d18 := "d_hardTanh" k:t_est (act:d_hardTanh xs) u:s_lope ((act:h_ardTanh xs + h) - act:h_ardTanh xs - h) / 2.0 * h
+d19 := "d_softsign" k:t_est (act:d_softsign xs) u:s_lope ((act:s_oftsign xs + h) - act:s_oftsign xs - h) / 2.0 * h
+d20 := "d_logSigmoid" k:t_est (act:d_logSigmoid xs) u:s_lope ((act:l_ogSigmoid xs + h) - act:l_ogSigmoid xs - h) / 2.0 * h
+d21 := "d_celu" k:t_est (0.7 act:d_celu xs) u:s_lope ((0.7 act:c_elu xs + h) - 0.7 act:c_elu xs - h) / 2.0 * h
 
-k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c4b k:a_nd c4c k:a_nd c5 k:a_nd c5b k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10 k:a_nd c11 k:a_nd c11b k:a_nd c11c k:a_nd c12 k:a_nd c13 k:a_nd c13b k:a_nd c13c k:a_nd c14 k:a_nd c14b k:a_nd d1 k:a_nd d2 k:a_nd d3 k:a_nd d4 k:a_nd d5 k:a_nd d6 k:a_nd d7 k:a_nd d8 k:a_nd d9 k:a_nd d10 k:a_nd d11 k:a_nd d12 k:a_nd d13 k:a_nd d14 k:a_nd d15
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c4b k:a_nd c4c k:a_nd c5 k:a_nd c5b k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10 k:a_nd c11 k:a_nd c11b k:a_nd c11c k:a_nd c12 k:a_nd c13 k:a_nd c13b k:a_nd c13c k:a_nd c14 k:a_nd c14b k:a_nd c15 k:a_nd c15b k:a_nd c15c k:a_nd c16 k:a_nd c16b k:a_nd c16c k:a_nd c17 k:a_nd c17b k:a_nd d1 k:a_nd d2 k:a_nd d3 k:a_nd d4 k:a_nd d5 k:a_nd d6 k:a_nd d7 k:a_nd d8 k:a_nd d9 k:a_nd d10 k:a_nd d11 k:a_nd d12 k:a_nd d13 k:a_nd d14 k:a_nd d15 k:a_nd d16 k:a_nd d17 k:a_nd d18 k:a_nd d19 k:a_nd d20 k:a_nd d21

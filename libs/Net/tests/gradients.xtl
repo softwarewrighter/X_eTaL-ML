@@ -19,6 +19,9 @@ v1 := 4 3 r_eshape 0.8 -0.3 0.5 0.1 -0.9
 "u:g_d X Y" net:g_radient< "3 5 gelu 4 mish 3 softmax"
 "u:g_e X Y" net:g_radient< "3 5 silu 4 softplus 3 softmax"
 "u:g_f X Y" net:g_radient< "3 5 selu 4 hardSwish 3 softmax"
+"u:g_g X Y" net:g_radient< "3 5 squaredRelu 4 softsign 3 softmax"
+"u:g_h X Y" net:g_radient< "3 5 logSigmoid 4 celu:0.5 3 softmax"
+"u:g_i X Y" net:g_radient< "3 5 relu6 4 hardTanh 3 softmax"
 # The loss of weights w (a tuple) for each network.
 u:l_a := { (a, b, c) -> Y nn:c_rossEntropy nn:s_oftmax (act:s_igmoid (act:r_elu X nn:d_ense a) nn:d_ense b) nn:d_ense c }
 u:l_b := { (a, b, c) -> Y nn:c_rossEntropy nn:s_oftmax ((act:t_anh X nn:d_ense a) nn:d_ense b) nn:d_ense c }
@@ -26,6 +29,9 @@ u:l_c := { a -> Y nn:c_rossEntropy nn:s_oftmax X nn:d_ense a }
 u:l_d := { (a, b, c) -> Y nn:c_rossEntropy nn:s_oftmax (act:m_ish (act:g_elu X nn:d_ense a) nn:d_ense b) nn:d_ense c }
 u:l_e := { (a, b, c) -> Y nn:c_rossEntropy nn:s_oftmax (act:s_oftplus (act:s_ilu X nn:d_ense a) nn:d_ense b) nn:d_ense c }
 u:l_f := { (a, b, c) -> Y nn:c_rossEntropy nn:s_oftmax (act:h_ardSwish (act:s_elu X nn:d_ense a) nn:d_ense b) nn:d_ense c }
+u:l_g := { (a, b, c) -> Y nn:c_rossEntropy nn:s_oftmax (act:s_oftsign (act:s_quaredRelu X nn:d_ense a) nn:d_ense b) nn:d_ense c }
+u:l_h := { (a, b, c) -> Y nn:c_rossEntropy nn:s_oftmax (0.5 act:c_elu (act:l_ogSigmoid X nn:d_ense a) nn:d_ense b) nn:d_ense c }
+u:l_i := { (a, b, c) -> Y nn:c_rossEntropy nn:s_oftmax (act:h_ardTanh (act:r_elu6 X nn:d_ense a) nn:d_ense b) nn:d_ense c }
 # e at item i of an array shaped as w, 0 elsewhere.
 e := 0.00001
 u:b_ump := { w i -> e * f_loat (s_hape w) r_eshape i = r_ange t_ally r_avel w }
@@ -51,6 +57,18 @@ FE3 := (s_hape w3) r_eshape '{ i -> ((u:l_e (w1, w2, w3 + w3 u:b_ump i)) - u:l_e
 FF1 := (s_hape w1) r_eshape '{ i -> ((u:l_f (w1 + w1 u:b_ump i, w2, w3)) - u:l_f (w1 - w1 u:b_ump i, w2, w3)) / 2.0 * e } e_ach r_ange t_ally r_avel w1
 FF2 := (s_hape w2) r_eshape '{ i -> ((u:l_f (w1, w2 + w2 u:b_ump i, w3)) - u:l_f (w1, w2 - w2 u:b_ump i, w3)) / 2.0 * e } e_ach r_ange t_ally r_avel w2
 FF3 := (s_hape w3) r_eshape '{ i -> ((u:l_f (w1, w2, w3 + w3 u:b_ump i)) - u:l_f (w1, w2, w3 - w3 u:b_ump i)) / 2.0 * e } e_ach r_ange t_ally r_avel w3
+(G1, G2, G3) := u:g_g (w1, w2, w3)
+FG1 := (s_hape w1) r_eshape '{ i -> ((u:l_g (w1 + w1 u:b_ump i, w2, w3)) - u:l_g (w1 - w1 u:b_ump i, w2, w3)) / 2.0 * e } e_ach r_ange t_ally r_avel w1
+FG2 := (s_hape w2) r_eshape '{ i -> ((u:l_g (w1, w2 + w2 u:b_ump i, w3)) - u:l_g (w1, w2 - w2 u:b_ump i, w3)) / 2.0 * e } e_ach r_ange t_ally r_avel w2
+FG3 := (s_hape w3) r_eshape '{ i -> ((u:l_g (w1, w2, w3 + w3 u:b_ump i)) - u:l_g (w1, w2, w3 - w3 u:b_ump i)) / 2.0 * e } e_ach r_ange t_ally r_avel w3
+(H1, H2, H3) := u:g_h (w1, w2, w3)
+FH1 := (s_hape w1) r_eshape '{ i -> ((u:l_h (w1 + w1 u:b_ump i, w2, w3)) - u:l_h (w1 - w1 u:b_ump i, w2, w3)) / 2.0 * e } e_ach r_ange t_ally r_avel w1
+FH2 := (s_hape w2) r_eshape '{ i -> ((u:l_h (w1, w2 + w2 u:b_ump i, w3)) - u:l_h (w1, w2 - w2 u:b_ump i, w3)) / 2.0 * e } e_ach r_ange t_ally r_avel w2
+FH3 := (s_hape w3) r_eshape '{ i -> ((u:l_h (w1, w2, w3 + w3 u:b_ump i)) - u:l_h (w1, w2, w3 - w3 u:b_ump i)) / 2.0 * e } e_ach r_ange t_ally r_avel w3
+(I1, I2, I3) := u:g_i (w1, w2, w3)
+FI1 := (s_hape w1) r_eshape '{ i -> ((u:l_i (w1 + w1 u:b_ump i, w2, w3)) - u:l_i (w1 - w1 u:b_ump i, w2, w3)) / 2.0 * e } e_ach r_ange t_ally r_avel w1
+FI2 := (s_hape w2) r_eshape '{ i -> ((u:l_i (w1, w2 + w2 u:b_ump i, w3)) - u:l_i (w1, w2 - w2 u:b_ump i, w3)) / 2.0 * e } e_ach r_ange t_ally r_avel w2
+FI3 := (s_hape w3) r_eshape '{ i -> ((u:l_i (w1, w2, w3 + w3 u:b_ump i)) - u:l_i (w1, w2, w3 - w3 u:b_ump i)) / 2.0 * e } e_ach r_ange t_ally r_avel w3
 C1 := u:g_c v1
 FC1 := (s_hape v1) r_eshape '{ i -> ((u:l_c v1 + v1 u:b_ump i) - u:l_c v1 - v1 u:b_ump i) / 2.0 * e } e_ach r_ange t_ally r_avel v1
 c1 := "relu, sigmoid, softmax" k:t_est k:t_rue 0.0000001 > (A1 u:g_ap FA1) m_ax (A2 u:g_ap FA2) m_ax A3 u:g_ap FA3
@@ -60,4 +78,7 @@ c4 := "each gradient has its weights' shape" k:t_est ((s_hape w1) c_at (s_hape w
 c5 := "gelu, mish, softmax" k:t_est k:t_rue 0.0000001 > (D1 u:g_ap FD1) m_ax (D2 u:g_ap FD2) m_ax D3 u:g_ap FD3
 c6 := "silu, softplus, softmax" k:t_est k:t_rue 0.0000001 > (E1 u:g_ap FE1) m_ax (E2 u:g_ap FE2) m_ax E3 u:g_ap FE3
 c7 := "selu, hardSwish, softmax" k:t_est k:t_rue 0.0000001 > (F1 u:g_ap FF1) m_ax (F2 u:g_ap FF2) m_ax F3 u:g_ap FF3
-k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7
+c8 := "squaredRelu, softsign, softmax" k:t_est k:t_rue 0.0000001 > (G1 u:g_ap FG1) m_ax (G2 u:g_ap FG2) m_ax G3 u:g_ap FG3
+c9 := "logSigmoid, celu:0.5, softmax" k:t_est k:t_rue 0.0000001 > (H1 u:g_ap FH1) m_ax (H2 u:g_ap FH2) m_ax H3 u:g_ap FH3
+c10 := "relu6, hardTanh, softmax" k:t_est k:t_rue 0.0000001 > (I1 u:g_ap FI1) m_ax (I2 u:g_ap FI2) m_ax I3 u:g_ap FI3
+k:r_eport c1 k:a_nd c2 k:a_nd c3 k:a_nd c4 k:a_nd c5 k:a_nd c6 k:a_nd c7 k:a_nd c8 k:a_nd c9 k:a_nd c10

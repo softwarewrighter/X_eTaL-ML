@@ -61,7 +61,7 @@ pub fn app() -> Html {
     };
     let sliders = html! { <div class="controls sliders">
         { slider("leaky ReLU's slope", p.leak, (0.0, 0.5, 0.01), set(|p, v| Params { leak: v, ..p })) }
-        { slider("ELU's alpha", p.alpha, (0.1, 3.0, 0.05), set(|p, v| Params { alpha: v, ..p })) }
+        { slider("ELU's and CELU's alpha", p.alpha, (0.1, 3.0, 0.05), set(|p, v| Params { alpha: v, ..p })) }
         { slider("Swish's beta", p.beta, (0.1, 5.0, 0.05), set(|p, v| Params { beta: v, ..p })) }
     </div> };
     let charts = match drawn.as_ref().filter(|(k, _)| *k == (*family, p)).map(|(_, r)| r.clone()) {

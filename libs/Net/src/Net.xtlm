@@ -13,7 +13,8 @@
 ## row); a size followed by a gate (swiglu, geglu, reglu, glu) is a gated
 ## layer, two arrays W and V and act(x W) * (x V) (bilinear: none); an activation is a function of Activations (relu, sigmoid,
 ## tanh, softplus, silu, gelu, geluErf, mish, selu, leaky, elu, swish,
-## hardSigmoid, hardSwish) or of NN (softmax, logSoftmax). leaky, elu,
+## hardSigmoid, hardSwish, squaredRelu, relu6, hardTanh, softsign,
+## logSigmoid, celu) or of NN (softmax, logSoftmax). leaky, elu, celu,
 ## swish and swiglu take a parameter after a colon (leaky:0.2,
 ## swiglu:1.5), else 0.01 for leaky and 1.0 for the rest. The expansion calls them under the
 ## aliases nn: and act: (an expansion cannot ask which alias the caller
@@ -36,7 +37,7 @@ h:s_ize? := { w -> '& r_/ w m_ember? []D }
 ## Whether the text w names an activation.
 h:a_ct? := { w -> '| r_/ '{ a -> (h:b_ase w) m_atch d_isclose a } e_ach h:w_ords actWords }
 ## The activation words: Activations' item-by-item ones, then NN's along the rows.
-actWords := "relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish softmax logSoftmax"
+actWords := "relu sigmoid tanh softplus silu gelu geluErf mish selu leaky elu swish hardSigmoid hardSwish squaredRelu relu6 hardTanh softsign logSigmoid celu softmax logSoftmax"
 ## The gate words: a size followed by one is a gated layer.
 gateWords := "swiglu geglu reglu glu bilinear"
 ## The words that follow a layer's activation or gate: a norm of its
@@ -45,9 +46,9 @@ modWords := "rms ln res"
 ## Whether the text w names a gate.
 h:g_ate? := { w -> '| r_/ '{ a -> (h:b_ase w) m_atch d_isclose a } e_ach h:w_ords gateWords }
 ## The words that take a parameter after a colon, leaky:0.2: leaky
-## ReLU's slope, ELU's alpha, Swish's beta, and SwiGLU's (its gate
+## ReLU's slope, ELU's and CELU's alpha, Swish's beta, and SwiGLU's (its gate
 ## swish:b in place of silu).
-paramWords := "leaky elu swish swiglu"
+paramWords := "leaky elu celu swish swiglu"
 ## Whether the text w has a parameter, leaky:0.2.
 h:m_od? := { w -> '| r_/ '{ a -> w m_atch d_isclose a } e_ach h:w_ords modWords }
 h:c_olon? := { w -> '| r_/ w m_ember? ":" }

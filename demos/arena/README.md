@@ -32,7 +32,8 @@ The builder's choices, from the menus on each card or dropped from
 the palette under the bench onto a side (a part changes just that
 choice; the side becomes Custom): Adam, AdamW, Muon, SGD, SGD with momentum or
 Nesterov's momentum (0.9); relu, tanh, sigmoid, gelu,
-silu, leaky, elu, mish, softplus, or the gated swiglu, geglu, reglu and
+silu, leaky, elu, mish, softplus, squaredRelu, relu6, hardTanh,
+softsign, logSigmoid, celu, or the gated swiglu, geglu, reglu and
 glu; a rate from 0.001 to 1.0 (SGD wants large ones: plain SGD and
 sigmoid at 1.0 is still at a loss of 0.64 after 300 steps on the
 spiral, where momentum SGD and tanh at 0.1 reaches 0.03); a norm
@@ -43,8 +44,8 @@ named for do; the width (8, 16 or 32) and the number of hidden layers
 (1 to 3; the residual goes around each after the first); the
 schedule (constant, warm-up over 30 steps, cosine over the 300, or
 both: Optim's `w_armup`, `c_osine`, `w_armupCosine`); the starting
-weights (by activation: He's rule, Xavier's for tanh, sigmoid, glu and
-the last layer; or He, Xavier or LeCun for every layer, from Init);
+weights (by activation: He's rule, Xavier's for tanh, sigmoid, hardTanh,
+softsign, logSigmoid, glu and the last layer; or He, Xavier or LeCun for every layer, from Init);
 the precision (32-bit floats, 4-bit integers or ternary weights: Net's
 `bits 4` and `bits 1.58`, the forward and backward passes at the
 quantized weights and the full-precision ones moved by the gradients
@@ -125,6 +126,6 @@ weights before its network runs, and its training step ends in `bits
 
 ## Coming
 
-More activations (step 23 of the saga). The builder's 4-bit and
-ternary precisions are simulated (the numbers stay floats, rounded as
-the format would store them), so they cost time rather than save it.
+The builder's 4-bit and ternary precisions are simulated (the numbers
+stay floats, rounded as the format would store them), so they cost
+time rather than save it.

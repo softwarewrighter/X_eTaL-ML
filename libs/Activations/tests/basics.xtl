@@ -24,6 +24,12 @@ act:g_eluErf x
 act:m_ish x
 act:h_ardSigmoid x
 act:h_ardSwish x
+act:s_quaredRelu x
+act:r_elu6 x
+act:h_ardTanh x
+act:s_oftsign x
+act:l_ogSigmoid x
+0.5 act:c_elu x
 
 ### Their derivatives
 act:d_relu x
@@ -41,6 +47,12 @@ act:d_geluErf x
 act:d_mish x
 act:d_hardSigmoid x
 act:d_hardSwish x
+act:d_squaredRelu x
+act:d_relu6 x
+act:d_hardTanh x
+act:d_softsign x
+act:d_logSigmoid x
+0.5 act:d_celu x
 
 ### The gated layers: two rows of three inputs, a hidden width of two
 X := 2 3 r_eshape 1.0 -2.0 0.5 0.0 1.0 -1.0

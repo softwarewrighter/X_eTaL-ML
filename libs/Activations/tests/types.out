@@ -13,6 +13,12 @@ l:g_eluErf : Float -> Float
 l:m_ish : Float -> Float
 l:h_ardSigmoid : Float -> Float
 l:h_ardSwish : Float -> Float
+l:s_quaredRelu : Float -> Float
+l:r_elu6 : Float -> Float
+l:h_ardTanh : Float -> Float
+l:s_oftsign : Float -> Float
+l:l_ogSigmoid : Float -> Float
+l:c_elu : Float -> Float -> Float
 l:g_lu : (Float, Float) -> Float -> Float
 l:r_eglu : (Float, Float) -> Float -> Float
 l:g_eglu : (Float, Float) -> Float -> Float
@@ -34,3 +40,9 @@ l:d_geluErf : Float -> Float
 l:d_mish : Float -> Float
 l:d_hardSigmoid : Float -> Float
 l:d_hardSwish : Float -> Float
+l:d_squaredRelu : Float -> Float
+l:d_relu6 : Float -> Float
+l:d_hardTanh : Float -> Float
+l:d_softsign : Float -> Float
+l:d_logSigmoid : Num a => a -> Float
+l:d_celu : Float -> Float -> Float

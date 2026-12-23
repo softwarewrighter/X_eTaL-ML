@@ -21,17 +21,17 @@ pub struct Family {
 }
 
 pub const FAMILIES: [Family; 4] = [
-    Family { title: "Classical", heading: "### Classical", ys: "classical", ds: "dClassical", names: &["sigmoid", "tanh", "hard sigmoid"] },
-    Family { title: "Rectifiers", heading: "### Rectifiers", ys: "rect", ds: "dRect", names: &["ReLU", "leaky ReLU", "ELU", "SELU"] },
+    Family { title: "Classical", heading: "### Classical", ys: "classical", ds: "dClassical", names: &["sigmoid", "tanh", "hard sigmoid", "hard tanh", "softsign"] },
+    Family { title: "Rectifiers", heading: "### Rectifiers", ys: "rect", ds: "dRect", names: &["ReLU", "leaky", "ELU", "SELU", "CELU", "ReLU6", "log-sigmoid"] },
     Family { title: "Smooth", heading: "### Smooth", ys: "smooth", ds: "dSmooth", names: &["softplus", "SiLU", "Swish", "GELU", "GELU (erf)", "Mish", "hard swish"] },
-    Family { title: "Gated", heading: "### Gated", ys: "gated", ds: "dGated", names: &["GLU", "ReGLU", "GEGLU", "SwiGLU"] },
+    Family { title: "Gated", heading: "### Gated", ys: "gated", ds: "dGated", names: &["GLU", "ReGLU", "GEGLU", "SwiGLU", "squared ReLU"] },
 ];
 
 /// How many x values a curve has (241 from -6 to 6).
 pub const POINTS: usize = 241;
 
-/// The parameters the sliders set: leaky ReLU's slope, ELU's alpha,
-/// Swish's beta.
+/// The parameters the sliders set: leaky ReLU's slope, ELU's and
+/// CELU's alpha, Swish's beta.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Params {
     pub leak: f64,
@@ -89,7 +89,7 @@ pub fn run(f: usize, p: Params) -> Result<Drawn, String> {
 /// The built-ins to draw the reader's own beside: a name, its curve and
 /// its slope as X_eTaL over xs (the gates as one-number layers, W = V = 1,
 /// their slopes by central differences, as the Gated family draws them).
-pub const BUILTINS: [(&str, &str, &str); 12] = [
+pub const BUILTINS: [(&str, &str, &str); 17] = [
     ("GELU", "act:g_elu xs", "act:d_gelu xs"),
     ("SiLU", "act:s_ilu xs", "act:d_silu xs"),
     ("ReLU", "act:r_elu xs", "act:d_relu xs"),
@@ -98,6 +98,11 @@ pub const BUILTINS: [(&str, &str, &str); 12] = [
     ("softplus", "act:s_oftplus xs", "act:d_softplus xs"),
     ("Mish", "act:m_ish xs", "act:d_mish xs"),
     ("hard swish", "act:h_ardSwish xs", "act:d_hardSwish xs"),
+    ("squared ReLU", "act:s_quaredRelu xs", "act:d_squaredRelu xs"),
+    ("ReLU6", "act:r_elu6 xs", "act:d_relu6 xs"),
+    ("hard tanh", "act:h_ardTanh xs", "act:d_hardTanh xs"),
+    ("softsign", "act:s_oftsign xs", "act:d_softsign xs"),
+    ("log-sigmoid", "act:l_ogSigmoid xs", "act:d_logSigmoid xs"),
     ("GLU", "u:g_lu1 xs", "'u:g_lu1 u:s_lope xs"),
     ("ReGLU", "u:r_eglu1 xs", "'u:r_eglu1 u:s_lope xs"),
     ("GEGLU", "u:g_eglu1 xs", "'u:g_eglu1 u:s_lope xs"),

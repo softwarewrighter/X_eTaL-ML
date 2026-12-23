@@ -12,7 +12,7 @@
 ### Data
 
 ## The x values: 241 from -6 to 6, a twentieth apart. The parameters:
-## leaky ReLU's slope, ELU's alpha, Swish's beta.
+## leaky ReLU's slope, ELU's and CELU's alpha, Swish's beta.
 xs := 241 p:l_inspace (-6.0, 6.0)
 leak := 0.1
 alpha := 1.0
@@ -33,19 +33,24 @@ u:s_wiglu1 := { x -> r_avel one act:s_wiglu 241 1 r_eshape x }
 
 ### Classical
 
-## The squashing functions: sigmoid, tanh, hard sigmoid.
-classical := 3 241 r_eshape (act:s_igmoid xs) c_at (act:t_anh xs) c_at act:h_ardSigmoid xs
-dClassical := 3 241 r_eshape (act:d_sigmoid xs) c_at (act:d_tanh xs) c_at act:d_hardSigmoid xs
-_ := ("Classical" "x" "f(x)" "sigmoid" "tanh" "hard sigmoid") u:c_hart classical
-_ := ("Slopes" "x" "f'(x)" "sigmoid" "tanh" "hard sigmoid") u:c_hart dClassical
+## The squashing functions: sigmoid, tanh, hard sigmoid, hard tanh,
+## softsign (tanh's shape, reaching its bounds slowly).
+classical := 5 241 r_eshape (act:s_igmoid xs) c_at (act:t_anh xs) c_at (act:h_ardSigmoid xs) c_at (act:h_ardTanh xs) c_at act:s_oftsign xs
+dClassical := 5 241 r_eshape (act:d_sigmoid xs) c_at (act:d_tanh xs) c_at (act:d_hardSigmoid xs) c_at (act:d_hardTanh xs) c_at act:d_softsign xs
+_ := ("Classical" "x" "f(x)" "sigmoid" "tanh" "hard sigmoid" "hard tanh" "softsign") u:c_hart classical
+_ := ("Slopes" "x" "f'(x)" "sigmoid" "tanh" "hard sigmoid" "hard tanh" "softsign") u:c_hart dClassical
 
 ### Rectifiers
 
-## ReLU, leaky ReLU (its slope leak), ELU (alpha), SELU.
-rect := 4 241 r_eshape (act:r_elu xs) c_at (leak act:l_eaky xs) c_at (alpha act:e_lu xs) c_at act:s_elu xs
-dRect := 4 241 r_eshape (act:d_relu xs) c_at (leak act:d_leaky xs) c_at (alpha act:d_elu xs) c_at act:d_selu xs
-_ := ("Rectifiers" "x" "f(x)" "ReLU" "leaky ReLU" "ELU" "SELU") u:c_hart rect
-_ := ("Slopes" "x" "f'(x)" "ReLU" "leaky ReLU" "ELU" "SELU") u:c_hart dRect
+## ReLU, leaky ReLU (its slope leak), ELU (alpha), SELU, CELU (alpha:
+## its slope at 0 is 1 for any alpha, ELU's is alpha), ReLU6 (capped at
+## 6, the charts' edge, so here it lies on ReLU), and log-sigmoid, a
+## smooth rectifier turned over: log sigmoid(x) = -softplus(-x), x below
+## 0 and 0 above.
+rect := 7 241 r_eshape (act:r_elu xs) c_at (leak act:l_eaky xs) c_at (alpha act:e_lu xs) c_at (act:s_elu xs) c_at (alpha act:c_elu xs) c_at (act:r_elu6 xs) c_at act:l_ogSigmoid xs
+dRect := 7 241 r_eshape (act:d_relu xs) c_at (leak act:d_leaky xs) c_at (alpha act:d_elu xs) c_at (act:d_selu xs) c_at (alpha act:d_celu xs) c_at (act:d_relu6 xs) c_at act:d_logSigmoid xs
+_ := ("Rectifiers" "x" "f(x)" "ReLU" "leaky" "ELU" "SELU" "CELU" "ReLU6" "log-sigmoid") u:c_hart rect
+_ := ("Slopes" "x" "f'(x)" "ReLU" "leaky" "ELU" "SELU" "CELU" "ReLU6" "log-sigmoid") u:c_hart dRect
 
 ### Smooth
 
@@ -59,11 +64,14 @@ _ := ("Slopes" "x" "f'(x)" "softplus" "SiLU" "Swish" "GELU" "GELU (erf)" "Mish" 
 ### Gated
 
 ## The gated layers on one number, W = V = 1: x times sigmoid, ReLU,
-## GELU or SiLU of x; their slopes by central differences.
-gated := 4 241 r_eshape (u:g_lu1 xs) c_at (u:r_eglu1 xs) c_at (u:g_eglu1 xs) c_at u:s_wiglu1 xs
-dGated := 4 241 r_eshape ('u:g_lu1 u:s_lope xs) c_at ('u:r_eglu1 u:s_lope xs) c_at ('u:g_eglu1 u:s_lope xs) c_at 'u:s_wiglu1 u:s_lope xs
-_ := ("Gated (W = V = 1)" "x" "f(x)" "GLU" "ReGLU" "GEGLU" "SwiGLU") u:c_hart gated
-_ := ("Slopes (by differences)" "x" "f'(x)" "GLU" "ReGLU" "GEGLU" "SwiGLU") u:c_hart dGated
+## GELU or SiLU of x; their slopes by central differences. Beside them
+## squared ReLU (Primer's, the NanoGPT speedrun's), not a gate but
+## max(x, 0)^2: ReGLU with its gate tied to its input, so the two
+## curves are one.
+gated := 5 241 r_eshape (u:g_lu1 xs) c_at (u:r_eglu1 xs) c_at (u:g_eglu1 xs) c_at (u:s_wiglu1 xs) c_at act:s_quaredRelu xs
+dGated := 5 241 r_eshape ('u:g_lu1 u:s_lope xs) c_at ('u:r_eglu1 u:s_lope xs) c_at ('u:g_eglu1 u:s_lope xs) c_at ('u:s_wiglu1 u:s_lope xs) c_at act:d_squaredRelu xs
+_ := ("Gated (W = V = 1)" "x" "f(x)" "GLU" "ReGLU" "GEGLU" "SwiGLU" "squared ReLU") u:c_hart gated
+_ := ("Slopes (by differences)" "x" "f'(x)" "GLU" "ReGLU" "GEGLU" "SwiGLU" "squared ReLU") u:c_hart dGated
 ## The gates' curves lie on one another from -6 to 6 (each is about
 ## x times x for x > 0); GEGLU and SwiGLU less ReGLU tell them apart:
 ## x x Phi(x) and x x sigmoid(x) against x x [x > 0], a bump either

@@ -20,6 +20,14 @@ ok: GEGLU is gelu(x W) times x V
 ok: ReGLU is relu(x W) times x V
 ok: GLU gates with the sigmoid
 ok: a zero V closes every gate
+ok: squared ReLU is ReLU times itself
+ok: ReLU6 is ReLU below 6 and 6 above
+ok: hard tanh is tanh at 0, odd, and stays inside -1..1
+ok: softsign is odd and stays inside -1..1, nearer 0 than tanh past 0
+ok: log-sigmoid is -softplus(-x) and log of sigmoid, finite at the extremes
+ok: log-sigmoid is log of sigmoid
+ok: CELU with a = 1 is ELU with alpha 1, and its slope at 0 is 1 for any a
+ok: CELU is bounded below by -a
 ok: d_relu
 ok: d_leaky
 ok: d_prelu
@@ -35,4 +43,10 @@ ok: d_geluErf
 ok: d_mish
 ok: d_hardSigmoid
 ok: d_hardSwish
-37 checks, all passed
+ok: d_squaredRelu
+ok: d_relu6
+ok: d_hardTanh
+ok: d_softsign
+ok: d_logSigmoid
+ok: d_celu
+51 checks, all passed

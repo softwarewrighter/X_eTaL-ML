@@ -3,17 +3,21 @@
 Every activation of this repository's
 [Activations](../../libs/Activations/docs/README.md) library and its
 slope, graphed over x from -6 to 6 by X_eTaL, a family at a time:
-classical (sigmoid, tanh, hard sigmoid), rectifiers (ReLU, leaky ReLU,
-ELU, SELU), smooth (softplus, SiLU, Swish, GELU in its tanh form and
-exactly, Mish, hard swish) and gated (GLU, ReGLU, GEGLU, SwiGLU as
-one-number layers, W = V = 1: x times its gate). The charts are drawn
+classical (sigmoid, tanh, hard sigmoid, hard tanh, softsign),
+rectifiers (ReLU, leaky ReLU, ELU, SELU, CELU, ReLU6, whose cap at 6 is
+the charts' edge, so there it lies on ReLU, and log-sigmoid, a smooth
+rectifier turned over, -softplus(-x)), smooth (softplus, SiLU, Swish,
+GELU in its tanh form and exactly, Mish, hard swish) and gated (GLU, ReGLU, GEGLU, SwiGLU
+as one-number layers, W = V = 1: x times its gate; beside them squared ReLU, Primer's and
+the NanoGPT speedrun's, which is ReGLU with its gate tied to its input,
+so at W = V = 1 the two curves are one). The charts are drawn
 by [X_eTaL-libraries](https://github.com/softwarewrighter/X_eTaL-libraries)'
 Plot, whose `p:f_unctionChart!` gives a chart an x axis of real
 values.
 
 Live: [Activation functions](https://softwarewrighter.github.io/X_eTaL-ML/activations/)
-(pick a family; move a slider for leaky ReLU's slope, ELU's alpha or
-Swish's beta and the charts are drawn again; write an activation of
+(pick a family; move a slider for leaky ReLU's slope, ELU's and CELU's
+alpha or Swish's beta and the charts are drawn again; write an activation of
 your own and Run it).
 
 On [the ML
@@ -39,9 +43,9 @@ family binds its curves and their slopes as rows of a matrix and
 draws two charts:
 
 ```
-rect := 4 241 r_eshape (act:r_elu xs) c_at (leak act:l_eaky xs) c_at (alpha act:e_lu xs) c_at act:s_elu xs
-dRect := 4 241 r_eshape (act:d_relu xs) c_at (leak act:d_leaky xs) c_at (alpha act:d_elu xs) c_at act:d_selu xs
-_ := ("Rectifiers" "x" "f(x)" "ReLU" "leaky ReLU" "ELU" "SELU") u:c_hart rect
+rect := 7 241 r_eshape (act:r_elu xs) c_at (leak act:l_eaky xs) c_at (alpha act:e_lu xs) c_at (act:s_elu xs) c_at (alpha act:c_elu xs) c_at (act:r_elu6 xs) c_at act:l_ogSigmoid xs
+dRect := 7 241 r_eshape (act:d_relu xs) c_at (leak act:d_leaky xs) c_at (alpha act:d_elu xs) c_at (act:d_selu xs) c_at (alpha act:d_celu xs) c_at (act:d_relu6 xs) c_at act:d_logSigmoid xs
+_ := ("Rectifiers" "x" "f(x)" "ReLU" "leaky" "ELU" "SELU" "CELU" "ReLU6" "log-sigmoid") u:c_hart rect
 ```
 
 The slopes are Activations' derivatives (`act:d_*`, each checked
