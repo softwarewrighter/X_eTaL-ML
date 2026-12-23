@@ -1,0 +1,21 @@
+## Model Lab recipes: each an object with a vocabulary, a width, a
+## number of positions, and a block per row (kind, a, b, residual):
+## kind 1 an RMSNorm, 2 attention (a heads), 3 an MLP (a hidden units,
+## activation b: 1 relu, 2 gelu, 3 silu, 4 tanh); residual 1 adds the
+## block's input.
+
+## The demo's model: a norm, attention, a norm, a gelu MLP.
+tiny := (
+  ("vocabulary", 5),
+  ("width", 8),
+  ("positions", 8),
+  ("blocks", 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 16 2 1)
+)
+
+## micro-gpt's shape: width 16, one attention and one MLP of 64.
+micro := (
+  ("vocabulary", 27),
+  ("width", 16),
+  ("positions", 8),
+  ("blocks", 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 64 1 1)
+)

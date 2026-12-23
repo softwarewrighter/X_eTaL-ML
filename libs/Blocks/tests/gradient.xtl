@@ -1,0 +1,29 @@
+## Blocks' gradient against central differences: for recipes of every
+## kind of block (norm, attention, each activation of the MLP, with and
+## without residuals), every parameter's analytical derivative is
+## compared with (loss at p + h) - (loss at p - h), over 2 h.
+
+"bk:" u_se< "Blocks"
+
+## The largest gap between the two over all parameters of recipe r,
+## relative to the largest derivative, is under 1e-6 (1 or 0), and the
+## parameter count.
+u:g_ap := { r ->
+  p := 7 bk:i_nit r
+  ids := 1 3 2 4
+  ys := 3 2 4 1
+  (_, g) := r bk:g_rad (ids, ys, p)
+  h := 1e-5
+  n := t_ally p
+  b_ump := { j -> (f_loat j = r_ange n) * h }
+  num := '{ j -> ((r bk:l_oss (ids, ys, p + b_ump j)) - r bk:l_oss (ids, ys, p - b_ump j)) / 2 * h } e_ach r_ange n
+  (1e-6 > ('m_ax r_/ a_bs g - num) / 'm_ax r_/ a_bs g) c_at n }
+
+"norm, attention, a relu MLP, each with its residual: within 1e-6 (1), parameters"
+u:g_ap (5, 4, 4, 3 4 r_eshape 1 0 0 1 2 1 0 1 3 6 1 1)
+"attention and a gelu MLP, no residual, then a norm"
+u:g_ap (5, 4, 4, 3 4 r_eshape 2 1 0 0 3 5 2 0 1 0 0 0)
+"silu and tanh MLPs"
+u:g_ap (5, 3, 4, 2 4 r_eshape 3 4 3 1 3 4 4 1)
+"no blocks at all: embedding, positions and head"
+u:g_ap (5, 3, 4, 0 4 r_eshape 0)

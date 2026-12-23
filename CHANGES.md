@@ -15,6 +15,8 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-22
 
+- 16:20 `feat` The Blocks library (`bk:`, Model Lab step 2): a model assembled from a recipe of norm, attention and MLP blocks, checked with reasons, one flat parameter vector, logits, loss and every gradient checked against central differences; recipes as .xtln objects; a demo trains an assembled model with Adam. Ask M22 filed (`[]X_GET` in a library function). MoE, HC and mHC blocks moved to step 2b.
+
 - 14:49 `feat` The Model Lab's size ladder measured (Saga 12 step 1): `just lab-ladder` runs bench/lab/ladder.xtl, which times the matrix products of each rung's shape with []TS: micro 1 ms a token and 0.16 s a 64-token training step, mini 11 ms and 2.1 s, small 0.21 s and 48 s, SmolLM2-135M's shape about 39 s a token, on a 4-core cloud container; docs/model-lab-plan.md's table is now the measured one, and its section 5.1a designs the pieces as a 3D puzzle. Saga 12 begun ahead of Saga 8's remaining steps (the user).
 - 13:08 `plan` Saga 12, model-lab, proposed (the user, 2026-12-22, "Demo in X_eTaL-ML"): docs/model-lab-plan.md, a page grown from the arena that assembles small models from this repository's blocks (attention or state-space, dense or MoE, plain, HC or mHC residuals, Engram or a key-value memory), starts from random or pretrained weights, fine-tunes, repairs or edits them, tests them with reasoning, tools and a harness, and runs sweeps one after another to compare; nine steps in docs/plan.md; no pin added.
 

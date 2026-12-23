@@ -1,0 +1,24 @@
+## Blocks' recipe check: each fault gets its reason, a good recipe gets
+## none, and the parameter count and layout follow the recipe.
+
+"bk:" u_se< "Blocks"
+
+"a good recipe: reasons, runnable, parameters"
+good := (27, 16, 8, 3 4 r_eshape 1 0 0 1 2 1 0 1 3 64 2 1)
+t_ally bk:c_heck good
+bk:r_unnable? good
+bk:c_ount good
+"its shapes"
+bk:s_hapes good
+"an unknown kind, two heads, a bad activation, a bad residual"
+bk:c_heck (27, 16, 8, 4 4 r_eshape 7 0 0 0 2 2 0 1 3 8 5 1 1 0 0 2)
+"a bad vocabulary and width"
+bk:c_heck (1, 0, 8, 1 4 r_eshape 1 0 0 0)
+"blocks that are not rows of four"
+bk:c_heck (27, 16, 8, 1 3 r_eshape 1 0 0)
+"the logits of a good recipe: one row per position, one column per token"
+s_hape good bk:l_ogits (1 2 3, 1 bk:i_nit good)
+"the same seed gives the same parameters: all equal (1); seed 2 against 1: how many equal (the gain's 16 ones only)"
+p1 := 1 bk:i_nit good
+'m_in r_/ p1 = 1 bk:i_nit good
+'+ r_/ p1 = 2 bk:i_nit good

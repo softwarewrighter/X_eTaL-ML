@@ -1,0 +1,268 @@
+## Blocks: a model assembled from a recipe: blocks with one interface (forward, backward), a flat parameter vector, the recipe checked with reasons
+##
+## Import it with an alias of your choice: "bk:" u_se< "Blocks".
+## Put libs/Blocks/src on XETAL_PATH ("just path"); the reference is libs/Blocks/docs.
+## Names with l: are exported; h: names are private to this file.
+##
+## A recipe is a tuple (V, d, T, B): a vocabulary of V tokens, a width of
+## d, at most T positions, and the blocks B, an Int matrix with a row per
+## block: (kind, a, b, residual). The kinds: 1 an RMSNorm (a gain of d),
+## 2 causal attention (a heads, 1 for now; Wq, Wk, Wv, Wo, each d x d),
+## 3 an MLP (a hidden units, activation b: 1 relu, 2 gelu, 3 silu, 4 tanh;
+## W1 d x a and W2 a x d). With residual 1 a block adds its input to its
+## output. Every block maps a T x d matrix to a T x d matrix, and back.
+##
+## The model is the token embedding E (V x d) plus the learned positions
+## P (T x d), the blocks in order, and the head (d x V), whose softmax
+## gives each position's next token. All the parameters are one flat
+## Float vector, in the order of `s_hapes`: E, P, each block's tensors,
+## the head. So one optimizer step treats them all alike, a gradient has
+## the same layout, and a recipe of any blocks has one type.
+
+"nn:" u_se< "NN"
+"at:" u_se< "Attention"
+"act:" u_se< "Activations"
+"in:" u_se< "Init"
+
+### Helpers (private)
+
+## r (one number per row of m) repeated across each row: shaped as m.
+h:a_cross := { r m -> o_\ ((2 s_elect s_hape m) c_at t_ally r) r_eshape r }
+
+## The matrix product.
+h:m_m := { a b -> a '+ '* i_nner b }
+
+## A block row's tensors: an n x 3 Int matrix, each (rows, columns,
+## role), role 1 a matrix and 2 a gain.
+h:b_lockShapes := { d row ->
+  k := 1 s_elect row
+  k = 1 ? 1 3 r_eshape 1 c_at d c_at 2
+  k = 2 ? 4 3 r_eshape d c_at d c_at 1
+  2 3 r_eshape d c_at (2 s_elect row) c_at 1 c_at (2 s_elect row) c_at d c_at 1 }
+
+## How many tensors a block of kind k has.
+h:c_ountOf := { k -> k = 1 ? 1; k = 2 ? 4; 2 }
+
+## Where each tensor starts in the flat vector (0 for the first).
+h:o_ffsets := { S -> n := '* r_/_2 o_\ 2 t_ake o_\ S; ('+ s_\ n) - n }
+
+## Tensor j (from 1) of the flat vector p, shaped; L is (shapes, offsets).
+h:s_lice := { (S, O) (j, p) ->
+  s := 2 t_ake j s_elect S
+  s r_eshape ('* r_/ s) t_ake (j s_elect O) d_rop p }
+
+## The index of each block's first tensor in the shapes (E and P are 1
+## and 2, so the first block's starts at 3).
+h:s_tarts := { B -> c := 'h:c_ountOf e_ach 1 s_elect o_\ B; 3 + ('+ s_\ c) - c }
+
+## One tensor's starting values from seed s: a gain is ones, a matrix
+## Init's Xavier without its bias row (tensor j its own stream).
+h:s_tart := { (s, j, v) -> (2 = 3 s_elect v) ? (2 s_elect v) r_eshape 1.0; -1 d_rop (s, j) in:x_avier (1 s_elect v, 2 s_elect v) }
+
+### RMSNorm, attention and the MLP: each forward and back
+
+## Each row's root mean square, with 1e-5 inside the root.
+h:r_ms := { x -> (1e-5 + ('+ r_/_2 x * x) / f_loat 2 s_elect s_hape x) ^ 0.5 }
+
+## RMSNorm with gain g (Zhang and Sennrich, 2019).
+h:n_orm := { g x -> ((s_hape x) r_eshape g) * x / (h:r_ms x) h:a_cross x }
+
+## RMSNorm's gradients: (dx, dg) from the output's dy.
+h:n_ormBack := { g (x, dy) ->
+  R := (h:r_ms x) h:a_cross x
+  u := dy * (s_hape x) r_eshape g
+  c := ('+ r_/_2 u * x) / (f_loat 2 s_elect s_hape x) * (h:r_ms x) ^ 3
+  ((u / R) - x * c h:a_cross x, '+ r_/_1 dy * x / R) }
+
+## Causal attention weights of queries Q against keys K, scaled by the
+## root of their width (the Attention library's mask and softmax).
+h:w_eights := { Q K -> (at:c_ausal t_ally Q) at:w_eights (Q h:m_m o_\ K) / (f_loat 2 s_elect s_hape Q) ^ 0.5 }
+
+## One causal attention head (Vaswani and others, 2017).
+h:a_ttn := { (Wq, Wk, Wv, Wo) x ->
+  A := (x h:m_m Wq) h:w_eights x h:m_m Wk
+  (A h:m_m x h:m_m Wv) h:m_m Wo }
+
+## The head's gradients: dx, and the four weights' as one flat vector.
+h:a_ttnBack := { (Wq, Wk, Wv, Wo) (x, dy) ->
+  Q := x h:m_m Wq
+  K := x h:m_m Wk
+  V := x h:m_m Wv
+  A := Q h:w_eights K
+  dO := dy h:m_m o_\ Wo
+  dA := dO h:m_m o_\ V
+  dS := (A * dA - ('+ r_/_2 dA * A) h:a_cross A) / (f_loat 2 s_elect s_hape Q) ^ 0.5
+  dQ := dS h:m_m K
+  dK := (o_\ dS) h:m_m Q
+  dV := (o_\ A) h:m_m dO
+  dx := (dQ h:m_m o_\ Wq) + (dK h:m_m o_\ Wk) + dV h:m_m o_\ Wv
+  (dx, (r_avel (o_\ x) h:m_m dQ) c_at (r_avel (o_\ x) h:m_m dK) c_at (r_avel (o_\ x) h:m_m dV) c_at r_avel (o_\ A h:m_m V) h:m_m dy) }
+
+## Activation a of h: 1 relu, 2 gelu, 3 silu, 4 tanh (Activations').
+h:a_ct := { a h -> a = 1 ? act:r_elu h; a = 2 ? act:g_elu h; a = 3 ? act:s_ilu h; act:t_anh h }
+
+## Its derivative, in terms of the input.
+h:d_act := { a h -> a = 1 ? act:d_relu h; a = 2 ? act:d_gelu h; a = 3 ? act:d_silu h; act:d_tanh h }
+
+## An MLP: x W1, the activation, then W2.
+h:m_lp := { (a, W1, W2) x -> (a h:a_ct x h:m_m W1) h:m_m W2 }
+
+## The MLP's gradients: dx, and W1's and W2's as one flat vector.
+h:m_lpBack := { (a, W1, W2) (x, dy) ->
+  H := x h:m_m W1
+  dH := (dy h:m_m o_\ W2) * a h:d_act H
+  (dH h:m_m o_\ W1, (r_avel (o_\ x) h:m_m dH) c_at r_avel (o_\ a h:a_ct H) h:m_m dy) }
+
+### Blocks: one interface
+
+## Block row's function of x, its tensors from j on.
+h:f_un := { (L, j, row) (x, p) ->
+  k := 1 s_elect row
+  t_en := { i -> L h:s_lice (j + i, p) }
+  k = 1 ? (r_avel t_en 0) h:n_orm x
+  k = 2 ? (t_en 0, t_en 1, t_en 2, t_en 3) h:a_ttn x
+  (3 s_elect row, t_en 0, t_en 1) h:m_lp x }
+
+## The same function's gradients: (dx, the tensors' flat gradient).
+h:f_unBack := { (L, j, row) (x, dy, p) ->
+  k := 1 s_elect row
+  t_en := { i -> L h:s_lice (j + i, p) }
+  k = 1 ? (r_avel t_en 0) h:n_ormBack (x, dy)
+  k = 2 ? (t_en 0, t_en 1, t_en 2, t_en 3) h:a_ttnBack (x, dy)
+  (3 s_elect row, t_en 0, t_en 1) h:m_lpBack (x, dy) }
+
+## A block: its function, plus its input when its residual is 1.
+h:b_lock := { (L, j, row) (x, p) ->
+  y := (L, j, row) h:f_un (x, p)
+  (4 s_elect row) = 1 ? x + y
+  y }
+
+## A block's gradients, the residual's path added.
+h:b_lockBack := { (L, j, row) (x, dy, p) ->
+  (dx, g) := (L, j, row) h:f_unBack (x, dy, p)
+  (4 s_elect row) = 1 ? (dx + dy, g)
+  (dx, g) }
+
+## The forward pass to the head's input: (each block's input, stacked
+## k x n x d, and the last block's output).
+h:r_un := { (V, d, T, B) (ids, p) ->
+  S := l:s_hapes (V, d, T, B)
+  L := (S, h:o_ffsets S)
+  J := h:s_tarts B
+  x0 := (V nn:o_neHot ids) h:m_m L h:s_lice (1, p)
+  x1 := x0 + (t_ally ids) t_ake L h:s_lice (2, p)
+  (_, xs, x) := (t_ally B) '{ (i, xs, x) -> (i + 1, xs c_at (1 c_at s_hape x) r_eshape x, (L, i s_elect J, i s_elect B) h:b_lock (x, p)) } p_ower (1, (0 c_at s_hape x1) r_eshape 0.0, x1)
+  (xs, x) }
+
+### Recipes
+
+## The shapes of recipe r's tensors in the flat vector's order, each
+## (rows, columns, role: 1 a matrix, 2 a gain): E, P, each block's, the
+## head.
+## >> "bk:" u_se< "Blocks"
+## >> bk:s_hapes (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
+## 5 4 1
+## 3 4 1
+## 1 4 2
+## 4 6 1
+## 6 4 1
+## 4 5 1
+l:s_hapes := { (V, d, T, B) ->
+  (_, S) := (t_ally B) '{ (i, S) -> (i + 1, S c_at d h:b_lockShapes i s_elect B) } p_ower (1, 2 3 r_eshape V c_at d c_at 1 c_at T c_at d c_at 1)
+  S c_at 1 3 r_eshape d c_at V c_at 1 }
+
+## How many parameters recipe r has.
+## >> "bk:" u_se< "Blocks"
+## >> bk:c_ount (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
+## 104
+l:c_ount := { r -> '+ r_/ '* r_/_2 o_\ 2 t_ake o_\ l:s_hapes r }
+
+## The first reason a block row cannot run, or "" (i its number).
+h:r_owReason := { (i, row) ->
+  k := 1 s_elect row
+  w := "block " c_at (f_ormat i) c_at ": "
+  n_ot k m_ember? 1 2 3 ? w c_at "kind " c_at (f_ormat k) c_at " is not a block (1 norm, 2 attention, 3 MLP); "
+  (k = 2) & n_ot 1 = 2 s_elect row ? w c_at "attention with " c_at (f_ormat 2 s_elect row) c_at " heads is not built yet (1 head); "
+  (k = 3) & 1 > 2 s_elect row ? w c_at "an MLP needs 1 or more hidden units; "
+  (k = 3) & n_ot (3 s_elect row) m_ember? 1 2 3 4 ? w c_at "activation " c_at (f_ormat 3 s_elect row) c_at " is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; "
+  n_ot (4 s_elect row) m_ember? 0 1 ? w c_at "the residual is 0 or 1; "
+  "" }
+
+## Why recipe r cannot run, a reason per fault, or "" when it can.
+## >> "bk:" u_se< "Blocks"
+## >> bk:c_heck (5, 4, 3, 2 4 r_eshape 2 2 0 1 3 0 9 1)
+## block 1: attention with 2 heads is not built yet (1 head); block 2: an MLP needs 1 or more hidden units;
+l:c_heck := { (V, d, T, B) ->
+  n_ot 2 = t_ally s_hape B ? "the blocks are a matrix, a row per block; "
+  n_ot 4 = 2 s_elect s_hape B ? "a block row is (kind, a, b, residual); "
+  V < 2 ? "the vocabulary needs 2 or more tokens; "
+  d < 1 ? "the width needs to be 1 or more; "
+  T < 1 ? "the positions need to be 1 or more; "
+  (_, why) := (t_ally B) '{ (i, why) -> (i + 1, why c_at h:r_owReason (i, i s_elect B)) } p_ower (1, "")
+  why }
+
+## Whether recipe r can run.
+l:r_unnable? := { r -> 0 = t_ally l:c_heck r }
+
+## The flat parameters of recipe r from seed s (1 or more): gains ones,
+## matrices Xavier's, each tensor its own stream of the seed.
+## >> "bk:" u_se< "Blocks"
+## >> t_ally 1 bk:i_nit (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
+## 104
+l:i_nit := { s r ->
+  S := l:s_hapes r
+  (_, p) := (t_ally S) '{ (j, p) -> (j + 1, p c_at r_avel h:s_tart (s, j, j s_elect S)) } p_ower (1, 0 r_eshape 0.0)
+  p }
+
+## Tensor j (from 1, in the order of `s_hapes`) of parameters p.
+l:t_ensor := { r (j, p) -> S := l:s_hapes r; (S, h:o_ffsets S) h:s_lice (j, p) }
+
+### The model: logits, loss and gradient
+
+## The logits of tokens ids (Int, 1 to V, at most T of them), one row
+## of V per position.
+l:l_ogits := { r (ids, p) ->
+  n_ot l:r_unnable? r ? "recipe" []S_IGNAL l:c_heck r
+  (_, x) := r h:r_un (ids, p)
+  x h:m_m r l:t_ensor (t_ally l:s_hapes r, p) }
+
+## The mean cross-entropy of predicting ys (the next tokens) from ids.
+l:l_oss := { r (ids, ys, p) -> (V, _, _, _) := r; (V nn:o_neHot ys) nn:c_rossEntropy nn:s_oftmax r l:l_ogits (ids, p) }
+
+## The loss and its gradient with respect to every parameter, in the
+## layout of `s_hapes`: (loss, dp).
+l:g_rad := { r (ids, ys, p) ->
+  n_ot l:r_unnable? r ? "recipe" []S_IGNAL l:c_heck r
+  (V, d, T, B) := r
+  S := l:s_hapes r
+  L := (S, h:o_ffsets S)
+  J := h:s_tarts B
+  (xs, x) := r h:r_un (ids, p)
+  W := L h:s_lice (t_ally S, p)
+  Y := V nn:o_neHot ys
+  Pr := nn:s_oftmax x h:m_m W
+  dz := (Pr - Y) / f_loat t_ally ids
+  (_, dx0, g) := (t_ally B) '{ (i, dx, g) ->
+    (dxi, gi) := (L, i s_elect J, i s_elect B) h:b_lockBack (i s_elect xs, dx, p)
+    (i - 1, dxi, gi c_at g) } p_ower (t_ally B, dz h:m_m o_\ W, r_avel (o_\ x) h:m_m dz)
+  dE := r_avel (o_\ V nn:o_neHot ids) h:m_m dx0
+  dP := r_avel dx0 c_at ((T - t_ally ids) c_at d) r_eshape 0.0
+  (Y nn:c_rossEntropy Pr, dE c_at dP c_at g) }
+
+### Recipes as data
+
+## `s_chema 0`: the shape of a recipe in a `.xtln` file, the example `[]X_GET`
+## reads it with: an object with the fields vocabulary, width,
+## positions and blocks (a matrix with a row per block). A program
+## reads one at its top level, as demos/assemble.xtl does:
+## `bk:f_rom ("recipes.xtln", "tiny") []X_GET bk:s_chema 0`.
+## >> "bk:" u_se< "Blocks"
+## >> bk:f_rom bk:s_chema 0
+## (0, 0, 0, 0)
+l:s_chema := { _u -> (("vocabulary", 0), ("width", 0), ("positions", 0), ("blocks", 1 1 r_eshape 0)) }
+
+## The recipe (V, d, T, B) from an object shaped as `s_chema`.
+## >> "bk:" u_se< "Blocks"
+## >> bk:c_ount bk:f_rom (("vocabulary", 5), ("width", 4), ("positions", 3), ("blocks", 1 4 r_eshape 1 0 0 0))
+## 56
+l:f_rom := { ((_, V), (_, d), (_, T), (_, B)) -> (V, d, T, B) }

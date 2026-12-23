@@ -1,0 +1,30 @@
+## Assemble a model from a recipe (recipes.xtln's tiny) and train it: a vocabulary of 5, a
+## width of 8, attention and a gelu MLP each with its residual, a norm
+## before each; 60 Adam steps on a sequence that repeats 1 2 3 4. Each
+## position's next token is predicted, so the loss falls toward 0.
+
+"bk:" u_se< "Blocks"
+"op:" u_se< "Optim"
+"nn:" u_se< "NN"
+
+r := bk:f_rom ("recipes.xtln", "tiny") []X_GET bk:s_chema 0
+ids := 1 2 3 4 1 2 3 4
+ys := 2 3 4 1 2 3 4 1
+"the recipe's reasons (none), its parameters"
+t_ally bk:c_heck r
+bk:c_ount r
+
+## One Adam step: the loss before it, and the new state.
+u:s_tep := { (k, w, m, v, ls) ->
+  (l, g) := r bk:g_rad (ids, ys, w)
+  (w1, m1, v1) := (0.05, k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+p0 := 1 bk:i_nit r
+z := (t_ally p0) r_eshape 0.0
+(_, p1, _, _, losses) := 60 'u:s_tep p_ower (1, p0, z, z, 0 r_eshape 0.0)
+"the loss at steps 1, 5, 10 and 60, rounded to 3 places"
+0.001 * f_loat r_ound 1000 * 1 5 10 60 s_elect losses
+"its prediction for each position after training, and the targets"
+nn:a_rgmax r bk:l_ogits (ids, p1)
+ys

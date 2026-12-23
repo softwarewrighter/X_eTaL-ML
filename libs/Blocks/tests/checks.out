@@ -1,0 +1,26 @@
+a good recipe: reasons, runnable, parameters
+0
+1
+4080
+its shapes
+27 16 1
+ 8 16 1
+ 1 16 2
+16 16 1
+16 16 1
+16 16 1
+16 16 1
+16 64 1
+64 16 1
+16 27 1
+an unknown kind, two heads, a bad activation, a bad residual
+block 1: kind 7 is not a block (1 norm, 2 attention, 3 MLP); block 2: attention with 2 heads is not built yet (1 head); block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0 or 1; 
+a bad vocabulary and width
+the vocabulary needs 2 or more tokens; 
+blocks that are not rows of four
+a block row is (kind, a, b, residual); 
+the logits of a good recipe: one row per position, one column per token
+3 27
+the same seed gives the same parameters: all equal (1); seed 2 against 1: how many equal (the gain's 16 ones only)
+1
+16

@@ -44,6 +44,7 @@ list stands on its own.
 | M19 | landed | feature | The libm builtins: `t_anh`, `e_rf` (and `e_rfc`), `s_qrt`, `e_xpm1`, `l_og1p` beside `s_in`, `c_os`, `a_tan`, `e_xp`, `l_og`, by the rule that a builtin is what libm gives at full accuracy and a library cannot write as well (tanh from `e_xp` cancels near 0, `^ 0.5` is not the correctly rounded sqrt, erf has no closed form); the rest of trigonometry and the special functions are libraries (X_eTaL-libraries, E4 and E5). Nothing leaves the base language (landed in X_eTaL's 4aedfb12, step 169, pinned here at abdd371d: `t_anh` exact near 0 and 1 without overflow at 1000) | Activations (planned: tanh, GELU, Mish, the exact GELU), NN (`t_anh`), Integrals' gelu demo, Equations' `sqrt`; X_eTaL-libraries' X22 asks for `t_anh` too | none left: Activations' `act:t_anh` is the builtin, its exact GELU uses `e_rf` (the private `2 s_igmoid(2x) - 1` and Abramowitz and Stegun erf gone) |
 | M20 | landed | feature | N-wise reduction, APL2's `N f/ V`: landed as `n 'f n_wise v` (X_eTaL's B21, step 172, pinned here at 49c00785): `2 '- n_wise 1 3 6` gives `2 3`, `-2 '- n_wise` the differences in reading order, `3 '+ n_wise` moving sums | the user's question (2026-10-27); pipelines and the diffusion sampler (the steps' differences), Conv's windows along one axis, the training curves' moving averages | none here: no demo or library used Lists' `li:d_eltas` or `li:w_indows` |
 | M21 | landed | bug | The expansion's reflow (D159) broke a long line inside a lambda's parameter tuple, where the parser took no line break, so a valid one-line expansion was refused (Net's `t_rain<` for four layers, or a gated two-layer one once its fresh names passed `g9`). Landed in X_eTaL's step 272 (reflow-params, pinned here at d1ba8a22): the parser takes a line break inside a lambda's parameter `( )`, as S2 says of any `( )`, and an expansion's layout is kept only when it parses where the macro's text did (D243) | Net (`t_rain<`, `g_radient<`) | none now: Net's step took its state as one parameter and took it apart on its first line until step m21-unwind (2026-12-08) dropped it |
+| M22 | not yet taken | bug | A relative `.xtln` path given to `[]X_GET` inside a library function is found beside the library's file, not beside the program that runs (the reference: "a relative file is found beside the program"); and inside a function a bare `0` in the example stays any number, so the read is refused (`xtln-type`) | Blocks (`bk:s_chema`, `bk:f_rom`), the Model Lab's recipes | the program reads the recipe at its top level, `bk:f_rom (file, entry) []X_GET bk:s_chema 0`; the library does no I/O |
 ## Details
 
 ### M1, M2: macro libraries and seeing an expansion (landed)
@@ -341,11 +342,38 @@ parameters as it does in other tuples, also works. A line-continuation
 mark such as a trailing `\` would not: names such as `o_\` and
 `s_\` end in a backslash.
 
+### M22: `[]X_GET` in a library function (not yet taken)
+
+Found by Saga 12 step lab-blocks (2026-12-22). Blocks wanted
+`bk:r_ead (file, entry)`, the recipe read from a `.xtln` file. Two
+things stop it:
+
+```
+# libs/Blocks/src/Blocks.xtl
+l:r_ead := { (file, entry) -> (file, entry) []X_GET (("width", 0), ("blocks", 1 1 r_eshape 0)) }
+# error[xtln-type]: []X_GET reads a value of type ((Char, a), (Char, b)),
+#   not known where the program is compiled
+# with the 0s written f_loor 0.0, called from libs/Blocks/demos/assemble.xtl
+#   as bk:r_ead ("recipes.xtln", "tiny"):
+# error[io]: recipes.xtln: .../libs/Blocks/src/recipes.xtln: No such file
+```
+
+The first is the documented rule (the type must be fixed where the
+program is compiled), with a literal `0` the thing that leaves it open;
+an example that is a value of fixed type would read more naturally.
+The second disagrees with the reference ("A relative file is found
+beside the program"): it is found beside the file the call is written
+in. Asked: a relative path found beside the program that runs (or the
+rule stated as it is, so a library documents it). Workaround: the
+library does no I/O; it exports the read's example (`bk:s_chema 0`) and
+a converter (`bk:f_rom`), and the program reads at its top level.
+
 ### To take to X_eTaL
 
-Nothing waiting: every ask filed here is in X_eTaL's ledger (M21 since
-2026-12-08, landed in its step 272 with the parser fix and D243, not
-the reflow-only patch proposed above). A new ask goes here first as its
+M22 (filed 2026-12-22) waits to be added to X_eTaL's ledger; every
+other ask here is in it (M21 since 2026-12-08, landed in its step 272
+with the parser fix and D243, not the reflow-only patch proposed
+above). A new ask goes here first as its
 `docs/asks.toml` entry, ready to add there (this repository does not
 change X_eTaL), and is marked not yet taken until the ledger has it.
 
