@@ -1,0 +1,1 @@
+Six activations (squared ReLU, ReLU6, hard tanh, softsign, log-sigmoid, CELU) with derivatives in Activations, as Net words, in the explorer and the arena; tests and reviewed reblesses. Done here as step 24, before the Model Lab lane's steps were inserted ahead of it.

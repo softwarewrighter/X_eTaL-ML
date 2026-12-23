@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-22
 
+- 19:53 `chore` agentrail close step 34 (activations-more), done in 1942458; the Model Lab lane's inserted steps had moved it from 24
 - 19:50 `lib` Activations gains squared ReLU (Primer; the NanoGPT speedrun's), ReLU6, hard tanh, softsign, log-sigmoid and CELU, each with its derivative (checked against central differences) and a doc example; Net takes them as words (celu:a with a parameter), checked against finite differences; the activations explorer draws them and offers them as built-ins; the arena's menu and palette take them
 - 18:19 `feat` Blocks widened (Model Lab step 2b): multi-head attention, a mixture-of-experts block (top k, the MoE library's routing), HC and mHC residual streams (the HC library), every gradient against central differences; `bk:g_enerate`, greedy generation with a key and value cache, equal to recomputing; a demo compares dense, MoE and mHC recipes from one seed.
 - 18:10 `docs` The Model Lab's 3D view as a mockup (images/lab-3d-mockup.svg, drawn by scripts/lab-mockup.py, `just lab-mockup`), shown in docs/model-lab-plan.md section 5.1a; an illustration, its curves invented.
