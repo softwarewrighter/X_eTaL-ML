@@ -1,0 +1,1 @@
+Blocks library: recipe of norm/attention/MLP blocks checked with reasons, flat parameters, forward/backward with every gradient matching central differences (1e-9); .xtln recipes; demo trains 672 params with Adam to loss 0. Ask M22 filed. MoE/HC/mHC/multi-head moved to step 26.
