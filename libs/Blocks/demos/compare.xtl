@@ -1,0 +1,50 @@
+## Three recipes on one task, the Model Lab's comparison in small: a
+## dense model, a mixture of experts and the dense one with mHC
+## streams, read from recipes.xtln. Each starts from the same seed,
+## takes 40 Adam steps on the sequence 1 2 3 4 5 repeating (with 6
+## after each 5 on its second time round), and then generates 6 tokens
+## from 1 2 with its key and value cache.
+
+"bk:" u_se< "Blocks"
+"op:" u_se< "Optim"
+
+ids := 1 2 3 4 5 1 2 3 4 5 6
+ys := 2 3 4 5 1 2 3 4 5 6 1
+
+## 40 Adam steps of recipe r from seed 1: (the parameters, the losses).
+u:t_rain := { r ->
+  s_tep := { (k, w, m, v, ls) ->
+    (l, g) := r bk:g_rad (ids, ys, w)
+    (w1, m1, v1) := (0.05, k) op:a_dam (w, m, v, g)
+    (k + 1, w1, m1, v1, ls c_at l) }
+  p0 := 1 bk:i_nit r
+  z := (t_ally p0) r_eshape 0.0
+  (_, p1, _, _, ls) := 40 's_tep p_ower (1, p0, z, z, 0 r_eshape 0.0)
+  (p1, ls) }
+
+## A recipe's parameters, its loss at steps 1, 10 and 40 (thousandths),
+## and what it generates.
+u:r_eport := { r ->
+  (p, ls) := u:t_rain r
+  (seq, _) := r bk:g_enerate (1 2, 6, p)
+  (bk:c_ount r, r_ound 1000 * 1 10 40 s_elect ls, seq) }
+
+dense := bk:f_rom ("recipes.xtln", "dense") []X_GET bk:s_chema 0
+experts := bk:f_rom ("recipes.xtln", "experts") []X_GET bk:s_chema 0
+streams := bk:f_rom ("recipes.xtln", "streams") []X_GET bk:s_chema 0
+"each: parameters, its loss at steps 1, 10 and 40 in thousandths, what it generates from 1 2"
+"dense"
+(c1, l1, g1) := u:r_eport dense
+c1
+l1
+g1
+"experts (4, top 2)"
+(c2, l2, g2) := u:r_eport experts
+c2
+l2
+g2
+"mHC streams (2)"
+(c3, l3, g3) := u:r_eport streams
+c3
+l3
+g3

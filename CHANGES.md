@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-22
 
+- 18:19 `feat` Blocks widened (Model Lab step 2b): multi-head attention, a mixture-of-experts block (top k, the MoE library's routing), HC and mHC residual streams (the HC library), every gradient against central differences; `bk:g_enerate`, greedy generation with a key and value cache, equal to recomputing; a demo compares dense, MoE and mHC recipes from one seed.
 - 18:10 `docs` The Model Lab's 3D view as a mockup (images/lab-3d-mockup.svg, drawn by scripts/lab-mockup.py, `just lab-mockup`), shown in docs/model-lab-plan.md section 5.1a; an illustration, its curves invented.
 - 16:20 `feat` The Blocks library (`bk:`, Model Lab step 2): a model assembled from a recipe of norm, attention and MLP blocks, checked with reasons, one flat parameter vector, logits, loss and every gradient checked against central differences; recipes as .xtln objects; a demo trains an assembled model with Adam. Ask M22 filed (`[]X_GET` in a library function). MoE, HC and mHC blocks moved to step 2b.
 

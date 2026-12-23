@@ -7,22 +7,37 @@
 ## A recipe is a tuple (V, d, T, B): a vocabulary of V tokens, a width of
 ## d, at most T positions, and the blocks B, an Int matrix with a row per
 ## block: (kind, a, b, residual). The kinds: 1 an RMSNorm (a gain of d),
-## 2 causal attention (a heads, 1 for now; Wq, Wk, Wv, Wo, each d x d),
-## 3 an MLP (a hidden units, activation b: 1 relu, 2 gelu, 3 silu, 4 tanh;
-## W1 d x a and W2 a x d). With residual 1 a block adds its input to its
-## output. Every block maps a T x d matrix to a T x d matrix, and back.
+## 2 causal attention (a heads of d / a each; Wq, Wk, Wv, Wo, each
+## d x d), 3 an MLP (a hidden units, activation b: 1 relu, 2 gelu, 3
+## silu, 4 tanh; W1 d x a and W2 a x d), 4 a mixture of experts (a
+## experts, each token through its b most likely; the router R, d x a,
+## then each expert a d x d projection). Every block maps a T x d matrix
+## to a T x d matrix, and back.
+##
+## The residual: 0 none, 1 the block's input added to its output. Or
+## residual streams (Zhu and others, 2024; mHC, Xie and others, 2025): a
+## first row (5, n, 0, 0) makes the state n streams, each the T x d
+## matrix flattened, every block then has residual 2 (Hyper-Connections:
+## H_pre, H_post and H_res learned as they are) or 3 (mHC: H_pre the
+## sigmoid of its logits, H_post twice that, H_res 20 rounds of
+## Sinkhorn-Knopp of their exponential, so doubly stochastic). The HC
+## library computes the layer and its backward. The streams start as n
+## copies of the embedding and end as their mean.
 ##
 ## The model is the token embedding E (V x d) plus the learned positions
 ## P (T x d), the blocks in order, and the head (d x V), whose softmax
 ## gives each position's next token. All the parameters are one flat
-## Float vector, in the order of `s_hapes`: E, P, each block's tensors,
-## the head. So one optimizer step treats them all alike, a gradient has
-## the same layout, and a recipe of any blocks has one type.
+## Float vector, in the order of `s_hapes`: E, P, each block's tensors
+## (then its H_pre, H_post and H_res with streams), the head. So one
+## optimizer step treats them all alike, a gradient has the same layout,
+## and a recipe of any blocks has one type.
 
 "nn:" u_se< "NN"
 "at:" u_se< "Attention"
 "act:" u_se< "Activations"
 "in:" u_se< "Init"
+"moe:" u_se< "MoE"
+"hc:" u_se< "HC"
 
 ### Helpers (private)
 
@@ -32,16 +47,34 @@ h:a_cross := { r m -> o_\ ((2 s_elect s_hape m) c_at t_ally r) r_eshape r }
 ## The matrix product.
 h:m_m := { a b -> a '+ '* i_nner b }
 
-## A block row's tensors: an n x 3 Int matrix, each (rows, columns,
-## role), role 1 a matrix and 2 a gain.
-h:b_lockShapes := { d row ->
+## How many tensors a block row has of its own (a streams row none).
+h:o_wnCount := { row -> k := 1 s_elect row; k = 1 ? 1; k = 2 ? 4; k = 3 ? 2; k = 4 ? 1 + 2 s_elect row; 0 }
+
+## How many it has with its stream tables (3 more for residual 2 or 3).
+h:c_ountOf := { row -> (4 s_elect row) >= 2 ? 3 + h:o_wnCount row; h:o_wnCount row }
+
+## How many streams the blocks B make: a of a first row (5, a, 0, 0), or 1.
+h:s_treams := { B -> 0 = t_ally B ? 1; (5 = 1 s_elect 1 s_elect B) ? 2 s_elect 1 s_elect B; 1 }
+
+## A block row's own tensors: an Int matrix, a row each (rows, columns,
+## role). Roles: 1 a matrix (Xavier), 2 ones, 3 zeros, 4 the identity,
+## 5 one over the columns, 6 2 I - 1 (HC's start).
+h:o_wnShapes := { d row ->
   k := 1 s_elect row
+  a := 2 s_elect row
   k = 1 ? 1 3 r_eshape 1 c_at d c_at 2
   k = 2 ? 4 3 r_eshape d c_at d c_at 1
-  2 3 r_eshape d c_at (2 s_elect row) c_at 1 c_at (2 s_elect row) c_at d c_at 1 }
+  k = 3 ? 2 3 r_eshape d c_at a c_at 1 c_at a c_at d c_at 1
+  k = 4 ? (1 3 r_eshape d c_at a c_at 1) c_at (a c_at 3) r_eshape d c_at d c_at 1
+  0 3 r_eshape 0 }
 
-## How many tensors a block of kind k has.
-h:c_ountOf := { k -> k = 1 ? 1; k = 2 ? 4; 2 }
+## Its stream tables for n streams: H_pre and H_post 1 x n, H_res n x n.
+h:t_ableShapes := { (n, res) ->
+  res = 2 ? 3 3 r_eshape 1 c_at n c_at 5 c_at 1 c_at n c_at 2 c_at n c_at n c_at 4
+  3 3 r_eshape 1 c_at n c_at 3 c_at 1 c_at n c_at 3 c_at n c_at n c_at 6 }
+
+## All of a block row's tensors.
+h:b_lockShapes := { (d, n) row -> (4 s_elect row) >= 2 ? (d h:o_wnShapes row) c_at h:t_ableShapes (n, 4 s_elect row); d h:o_wnShapes row }
 
 ## Where each tensor starts in the flat vector (0 for the first).
 h:o_ffsets := { S -> n := '* r_/_2 o_\ 2 t_ake o_\ S; ('+ s_\ n) - n }
@@ -53,11 +86,29 @@ h:s_lice := { (S, O) (j, p) ->
 
 ## The index of each block's first tensor in the shapes (E and P are 1
 ## and 2, so the first block's starts at 3).
-h:s_tarts := { B -> c := 'h:c_ountOf e_ach 1 s_elect o_\ B; 3 + ('+ s_\ c) - c }
+h:s_tarts := { B ->
+  (_, c) := (t_ally B) '{ (i, c) -> (i + 1, c c_at h:c_ountOf i s_elect B) } p_ower (1, 0 r_eshape 0)
+  3 + ('+ s_\ c) - c }
 
-## One tensor's starting values from seed s: a gain is ones, a matrix
-## Init's Xavier without its bias row (tensor j its own stream).
-h:s_tart := { (s, j, v) -> (2 = 3 s_elect v) ? (2 s_elect v) r_eshape 1.0; -1 d_rop (s, j) in:x_avier (1 s_elect v, 2 s_elect v) }
+## The n x n identity.
+h:e_ye := { n -> f_loat (r_ange n) '= t_able r_ange n }
+
+## One tensor's starting values from seed s, by its role (h:o_wnShapes);
+## a matrix Init's Xavier without its bias row, tensor j its own stream.
+h:s_tart := { (s, j, v) ->
+  (r, c, role) := (1 s_elect v, 2 s_elect v, 3 s_elect v)
+  role = 1 ? -1 d_rop (s, j) in:x_avier (r, c)
+  role = 2 ? (r c_at c) r_eshape 1.0
+  role = 3 ? (r c_at c) r_eshape 0.0
+  role = 4 ? h:e_ye c
+  role = 5 ? (r c_at c) r_eshape 1.0 / f_loat c
+  (2.0 * h:e_ye c) - 1.0 }
+
+## Columns c of the matrix M.
+h:c_ol := { c M -> o_\ c s_elect o_\ M }
+
+## The columns of head h of width w.
+h:h_eadCols := { (h, w) -> ((h - 1) * w) + r_ange w }
 
 ### RMSNorm, attention and the MLP: each forward and back
 
@@ -78,25 +129,31 @@ h:n_ormBack := { g (x, dy) ->
 ## root of their width (the Attention library's mask and softmax).
 h:w_eights := { Q K -> (at:c_ausal t_ally Q) at:w_eights (Q h:m_m o_\ K) / (f_loat 2 s_elect s_hape Q) ^ 0.5 }
 
-## One causal attention head (Vaswani and others, 2017).
-h:a_ttn := { (Wq, Wk, Wv, Wo) x ->
-  A := (x h:m_m Wq) h:w_eights x h:m_m Wk
-  (A h:m_m x h:m_m Wv) h:m_m Wo }
+## Causal attention with a heads (Vaswani and others, 2017): each head
+## its own d / a columns of the queries, keys and values, the heads'
+## outputs side by side, then Wo.
+h:a_ttn := { (a, Wq, Wk, Wv, Wo) x ->
+  (Q, K, V) := (x h:m_m Wq, x h:m_m Wk, x h:m_m Wv)
+  w := (2 s_elect s_hape Q) d_iv a
+  (_, Ot) := a '{ (h, Ot) -> c := h:h_eadCols (h, w); (h + 1, Ot c_at o_\ ((c h:c_ol Q) h:w_eights c h:c_ol K) h:m_m c h:c_ol V) } p_ower (1, (0 c_at t_ally x) r_eshape 0.0)
+  (o_\ Ot) h:m_m Wo }
 
-## The head's gradients: dx, and the four weights' as one flat vector.
-h:a_ttnBack := { (Wq, Wk, Wv, Wo) (x, dy) ->
-  Q := x h:m_m Wq
-  K := x h:m_m Wk
-  V := x h:m_m Wv
-  A := Q h:w_eights K
+## Its gradients: dx, and the four weights' as one flat vector.
+h:a_ttnBack := { (a, Wq, Wk, Wv, Wo) (x, dy) ->
+  (Q, K, V) := (x h:m_m Wq, x h:m_m Wk, x h:m_m Wv)
+  w := (2 s_elect s_hape Q) d_iv a
   dO := dy h:m_m o_\ Wo
-  dA := dO h:m_m o_\ V
-  dS := (A * dA - ('+ r_/_2 dA * A) h:a_cross A) / (f_loat 2 s_elect s_hape Q) ^ 0.5
-  dQ := dS h:m_m K
-  dK := (o_\ dS) h:m_m Q
-  dV := (o_\ A) h:m_m dO
+  z := (0 c_at t_ally x) r_eshape 0.0
+  (_, Ot, dQt, dKt, dVt) := a '{ (h, Ot, dQt, dKt, dVt) ->
+    c := h:h_eadCols (h, w)
+    (Qh, Kh, Vh, dOh) := (c h:c_ol Q, c h:c_ol K, c h:c_ol V, c h:c_ol dO)
+    A := Qh h:w_eights Kh
+    dA := dOh h:m_m o_\ Vh
+    dS := (A * dA - ('+ r_/_2 dA * A) h:a_cross A) / (f_loat w) ^ 0.5
+    (h + 1, Ot c_at o_\ A h:m_m Vh, dQt c_at o_\ dS h:m_m Kh, dKt c_at o_\ (o_\ dS) h:m_m Qh, dVt c_at o_\ (o_\ A) h:m_m dOh) } p_ower (1, z, z, z, z)
+  (dQ, dK, dV) := (o_\ dQt, o_\ dKt, o_\ dVt)
   dx := (dQ h:m_m o_\ Wq) + (dK h:m_m o_\ Wk) + dV h:m_m o_\ Wv
-  (dx, (r_avel (o_\ x) h:m_m dQ) c_at (r_avel (o_\ x) h:m_m dK) c_at (r_avel (o_\ x) h:m_m dV) c_at r_avel (o_\ A h:m_m V) h:m_m dy) }
+  (dx, (r_avel (o_\ x) h:m_m dQ) c_at (r_avel (o_\ x) h:m_m dK) c_at (r_avel (o_\ x) h:m_m dV) c_at r_avel Ot h:m_m dy) }
 
 ## Activation a of h: 1 relu, 2 gelu, 3 silu, 4 tanh (Activations').
 h:a_ct := { a h -> a = 1 ? act:r_elu h; a = 2 ? act:g_elu h; a = 3 ? act:s_ilu h; act:t_anh h }
@@ -113,52 +170,194 @@ h:m_lpBack := { (a, W1, W2) (x, dy) ->
   dH := (dy h:m_m o_\ W2) * a h:d_act H
   (dH h:m_m o_\ W1, (r_avel (o_\ x) h:m_m dH) c_at r_avel (o_\ a h:a_ct H) h:m_m dy) }
 
+## The gates of a mixture of experts: the router's scores x R, each
+## token's probabilities over the experts and its k most likely kept,
+## renormalized (the MoE library's softmax and top-k, tokens as rows
+## here): T x E.
+h:g_ates := { (k, R) x -> o_\ k moe:t_opk moe:s_oftmax o_\ x h:m_m R }
+
+## A mixture of experts (Shazeer and others, 2017; Fedus and others,
+## 2021): each token's output the sum over its chosen experts of the
+## gate times x W_e. Every expert is computed on every token here (an
+## unchosen one's gate is 0), the MoE library's dense reference form.
+h:m_oe := { (k, R, Ws) x ->
+  G := (k, R) h:g_ates x
+  (_, y) := (t_ally Ws) '{ (e, y) -> (e + 1, y + ((e s_elect o_\ G) h:a_cross x) * x h:m_m e s_elect Ws) } p_ower (1, 0.0 * x)
+  y }
+
+## Its gradients, the chosen experts held fixed (top-k is not
+## differentiable), as the MoE library's g_rads: through a gate, for a
+## chosen e, dS_e = G_e (h_e - sum_i G_i h_i), h_e = dy . (x W_e).
+h:m_oeBack := { (k, R, Ws) (x, dy) ->
+  G := (k, R) h:g_ates x
+  (_, Ht, dx, gW) := (t_ally Ws) '{ (e, Ht, dx, gW) ->
+    W := e s_elect Ws
+    ge := (e s_elect o_\ G) h:a_cross x
+    (e + 1, Ht c_at (1 c_at t_ally x) r_eshape '+ r_/_2 dy * x h:m_m W, dx + (ge * dy) h:m_m o_\ W, gW c_at r_avel (o_\ x) h:m_m ge * dy) } p_ower (1, (0 c_at t_ally x) r_eshape 0.0, 0.0 * x, 0 r_eshape 0.0)
+  H := o_\ Ht
+  dS := G * H - ('+ r_/_2 G * H) h:a_cross G
+  (dx + dS h:m_m o_\ R, (r_avel (o_\ x) h:m_m dS) c_at gW) }
+
 ### Blocks: one interface
 
-## Block row's function of x, its tensors from j on.
+## Block row's own function of x, its tensors from j on.
 h:f_un := { (L, j, row) (x, p) ->
   k := 1 s_elect row
   t_en := { i -> L h:s_lice (j + i, p) }
   k = 1 ? (r_avel t_en 0) h:n_orm x
-  k = 2 ? (t_en 0, t_en 1, t_en 2, t_en 3) h:a_ttn x
-  (3 s_elect row, t_en 0, t_en 1) h:m_lp x }
+  k = 2 ? (2 s_elect row, t_en 0, t_en 1, t_en 2, t_en 3) h:a_ttn x
+  k = 3 ? (3 s_elect row, t_en 0, t_en 1) h:m_lp x
+  (3 s_elect row, t_en 0, (L, j, 2 s_elect row) h:e_xperts p) h:m_oe x }
 
 ## The same function's gradients: (dx, the tensors' flat gradient).
 h:f_unBack := { (L, j, row) (x, dy, p) ->
   k := 1 s_elect row
   t_en := { i -> L h:s_lice (j + i, p) }
   k = 1 ? (r_avel t_en 0) h:n_ormBack (x, dy)
-  k = 2 ? (t_en 0, t_en 1, t_en 2, t_en 3) h:a_ttnBack (x, dy)
-  (3 s_elect row, t_en 0, t_en 1) h:m_lpBack (x, dy) }
+  k = 2 ? (2 s_elect row, t_en 0, t_en 1, t_en 2, t_en 3) h:a_ttnBack (x, dy)
+  k = 3 ? (3 s_elect row, t_en 0, t_en 1) h:m_lpBack (x, dy)
+  (3 s_elect row, t_en 0, (L, j, 2 s_elect row) h:e_xperts p) h:m_oeBack (x, dy) }
 
-## A block: its function, plus its input when its residual is 1.
-h:b_lock := { (L, j, row) (x, p) ->
-  y := (L, j, row) h:f_un (x, p)
-  (4 s_elect row) = 1 ? x + y
-  y }
+## The E experts' matrices, the tensors after the router (tensor j),
+## stacked E x d x d.
+h:e_xperts := { (L, j, E) p ->
+  w1 := L h:s_lice (j + 1, p)
+  (_, Ws) := E '{ (i, Ws) -> (i + 1, Ws c_at (1 c_at s_hape w1) r_eshape L h:s_lice (j + i, p)) } p_ower (1, (0 c_at s_hape w1) r_eshape 0.0)
+  Ws }
 
-## A block's gradients, the residual's path added.
-h:b_lockBack := { (L, j, row) (x, dy, p) ->
-  (dx, g) := (L, j, row) h:f_unBack (x, dy, p)
-  (4 s_elect row) = 1 ? (dx + dy, g)
-  (dx, g) }
+## A block's stream tables as the HC layer takes them: (H_pre, H_post,
+## H_res, the logits' sigmoid s for H_pre and H_post, exp of H_res's).
+h:t_ables := { (L, j, row) p ->
+  c := j + h:o_wnCount row
+  (a, b, B) := (r_avel L h:s_lice (c, p), r_avel L h:s_lice (c + 1, p), L h:s_lice (c + 2, p))
+  (4 s_elect row) = 2 ? (a, b, B, a, b, B)
+  (act:s_igmoid a, 2.0 * act:s_igmoid b, 20 hc:s_inkhorn e_xp B, act:s_igmoid a, act:s_igmoid b, e_xp B) }
 
-## The forward pass to the head's input: (each block's input, stacked
-## k x n x d, and the last block's output).
+## The residual around a block's function f_ (of a flattened t x d
+## matrix) on the state X: none, added, or the streams mixed by the HC
+## layer. The streams row passes X on.
+h:m_ix := { (L, j, row) (X, p, f_) ->
+  res := 4 s_elect row
+  (1 s_elect row) = 5 ? X
+  res = 0 ? (s_hape X) r_eshape f_ r_avel X
+  res = 1 ? X + (s_hape X) r_eshape f_ r_avel X
+  (Hpre, Hpost, Hres, _, _, _) := (L, j, row) h:t_ables p
+  (Y, _, _) := ('f_, Hpre, Hpost, Hres) hc:l_ayer X
+  Y }
+
+## A block on the state X (n x t d, t the positions): its function on
+## the rows as a t x d matrix, inside its residual.
+h:b_lock := { (L, j, row, t) (X, p) ->
+  d := (2 s_elect s_hape X) d_iv t
+  b_lk := { m -> r_avel (L, j, row) h:f_un ((t c_at d) r_eshape m, p) }
+  (L, j, row) h:m_ix (X, p, 'b_lk) }
+
+## A plain block's gradients from its function's (dx, g): dx as a
+## state, plus dY when the residual is 1.
+h:p_lus := { (res, dY) (dx, g) -> y := (s_hape dY) r_eshape dx; res = 1 ? (y + dY, g); (y, g) }
+
+## A block's gradients: (dX, its tensors' gradient), from dY.
+h:b_lockBack := { (L, j, row, t) (X, dY, p) ->
+  d := (2 s_elect s_hape X) d_iv t
+  b_ack := { (m, dm) -> (dx, g) := (L, j, row) h:f_unBack ((t c_at d) r_eshape m, (t c_at d) r_eshape dm, p); (r_avel dx, g) }
+  res := 4 s_elect row
+  (1 s_elect row) = 5 ? (dY, 0 r_eshape 0.0)
+  res <= 1 ? (res, dY) h:p_lus b_ack (r_avel X, r_avel dY)
+  (Hpre, Hpost, Hres, sa, sb, eB) := (L, j, row) h:t_ables p
+  m := Hpre '+ '* i_nner X
+  F := r_avel (L, j, row) h:f_un ((t c_at d) r_eshape m, p)
+  (dXres, dF, dHres, dHpost) := (Hpost, Hres) hc:b_ackTop (X, F, dY)
+  (dm, g) := b_ack (m, dF)
+  (dXpre, dHpre) := Hpre hc:b_ackBottom (X, dm)
+  res = 2 ? (dXres + dXpre, g c_at dHpre c_at dHpost c_at r_avel dHres)
+  (dXres + dXpre, g c_at (dHpre * sa * 1.0 - sa) c_at (2.0 * dHpost * sb * 1.0 - sb) c_at r_avel eB * (20, eB) hc:s_inkhornBack dHres) }
+
+## The forward pass to the head's input: (each block's input state,
+## stacked k x n x t d, and the last state's streams' mean, t x d).
 h:r_un := { (V, d, T, B) (ids, p) ->
   S := l:s_hapes (V, d, T, B)
   L := (S, h:o_ffsets S)
   J := h:s_tarts B
+  (t, n) := (t_ally ids, h:s_treams B)
   x0 := (V nn:o_neHot ids) h:m_m L h:s_lice (1, p)
-  x1 := x0 + (t_ally ids) t_ake L h:s_lice (2, p)
-  (_, xs, x) := (t_ally B) '{ (i, xs, x) -> (i + 1, xs c_at (1 c_at s_hape x) r_eshape x, (L, i s_elect J, i s_elect B) h:b_lock (x, p)) } p_ower (1, (0 c_at s_hape x1) r_eshape 0.0, x1)
-  (xs, x) }
+  X1 := (n c_at t * d) r_eshape r_avel x0 + t t_ake L h:s_lice (2, p)
+  (_, Xs, X) := (t_ally B) '{ (i, Xs, X) -> (i + 1, Xs c_at (1 c_at s_hape X) r_eshape X, (L, i s_elect J, i s_elect B, t) h:b_lock (X, p)) } p_ower (1, (0 c_at s_hape X1) r_eshape 0.0, X1)
+  (Xs, (t c_at d) r_eshape ('+ r_/_1 X) / f_loat n) }
+
+### Generating with a key and value cache
+
+## One position's attention with a heads over the cached keys K and
+## values V (t x d each, this position's last): its query m Wq, each
+## head's weights over every cached position, then Wo.
+h:a_ttnCached := { (a, Wq, Wo, K, V) m ->
+  q := m h:m_m Wq
+  w := (2 s_elect s_hape q) d_iv a
+  M := (1 c_at t_ally K) r_eshape 1.0
+  (_, Ot) := a '{ (h, Ot) -> c := h:h_eadCols (h, w); (h + 1, Ot c_at o_\ (M at:w_eights ((c h:c_ol q) h:m_m o_\ c h:c_ol K) / (f_loat w) ^ 0.5) h:m_m c h:c_ol V) } p_ower (1, 0 1 r_eshape 0.0)
+  (o_\ Ot) h:m_m Wo }
+
+## The input a block's function sees from the state X (one position):
+## X itself, or the streams weighted by H_pre.
+h:i_nput := { (L, j, row) (X, p) -> (4 s_elect row) <= 1 ? (1 c_at 2 s_elect s_hape X) r_eshape X; (Hpre, _, _, _, _, _) := (L, j, row) h:t_ables p; (1 c_at 2 s_elect s_hape X) r_eshape Hpre '+ '* i_nner X }
+
+## One position through the model with the cache C (a row per earlier
+## position, 2 d numbers per block: its keys then values, zeros for a
+## block that is not attention): (this position's cache row, its logits).
+h:o_ne := { (r, L, J) (C, pos, tok, p) ->
+  (_, d, _, B) := r
+  n := h:s_treams B
+  x0 := (L h:s_lice (1, p)) h:r_owOf tok
+  X0 := (n c_at d) r_eshape r_avel x0 + (L h:s_lice (2, p)) h:r_owOf pos
+  (_, X, row) := (t_ally B) '{ (i, X, row) ->
+    br := i s_elect B
+    j := i s_elect J
+    (1 s_elect br) = 2 ? (L, j, br, C, d, i) h:c_achedStep (X, row, p); (i + 1, (L, j, br, 1) h:b_lock (X, p), row c_at (2 * d) r_eshape 0.0) } p_ower (1, X0, 0 r_eshape 0.0)
+  x := (1 c_at d) r_eshape ('+ r_/_1 X) / f_loat n
+  (row, x h:m_m L h:s_lice (t_ally l:s_hapes r, p)) }
+
+## Row k of the matrix M, as a 1 x columns matrix.
+h:r_owOf := { M k -> (1 c_at 2 s_elect s_hape M) r_eshape k s_elect M }
+
+## An attention block at one position: this position's keys and values
+## from its input, appended to block i's cached ones, its output inside
+## its residual; (the next block's number, the state, the cache row).
+h:c_achedStep := { (L, j, br, C, d, i) (X, row, p) ->
+  m := (L, j, br) h:i_nput (X, p)
+  t_en := { q -> L h:s_lice (j + q, p) }
+  (k, v) := (m h:m_m t_en 1, m h:m_m t_en 2)
+  o := (i - 1) * 2 * d
+  K := ((o + r_ange d) h:c_ol C) c_at k
+  Vv := ((o + d + r_ange d) h:c_ol C) c_at v
+  a_t := { y -> r_avel (2 s_elect br, t_en 0, t_en 3, K, Vv) h:a_ttnCached (1 c_at d) r_eshape y }
+  (i + 1, (L, j, br) h:m_ix (X, p, 'a_t), row c_at (r_avel k) c_at r_avel v) }
+
+## The sequence, with the most likely next token of the logits lg
+## after it once the prompt (n0 tokens) is read.
+h:g_row := { (pos, n0, seq) lg -> pos >= n0 ? seq c_at 1 s_elect nn:a_rgmax lg; seq }
+
+## Greedy generation with a key and value cache: the prompt ids, then k
+## tokens, each the most likely next one; each position runs once, its
+## attention over the cached keys and values. Gives (every token, the
+## last position's logits, 1 x V), equal to recomputing `l_ogits` on the
+## whole sequence each time.
+l:g_enerate := { r (ids, k, p) ->
+  n_ot l:r_unnable? r ? "recipe" []S_IGNAL l:c_heck r
+  (V, d, T, B) := r
+  T < k + t_ally ids ? "positions" []S_IGNAL "the prompt and the new tokens are more than the recipe's " c_at (f_ormat T) c_at " positions"
+  S := l:s_hapes r
+  L := (S, h:o_ffsets S)
+  J := h:s_tarts B
+  (_, _, seq, z) := ((t_ally ids) + k - 1) '{ (pos, C, seq, _) ->
+    (cr, lg) := (r, L, J) h:o_ne (C, pos, pos s_elect seq, p)
+    nxt := (pos, t_ally ids, seq) h:g_row lg
+    (pos + 1, C c_at (1 c_at t_ally cr) r_eshape cr, nxt, lg) } p_ower (1, (0 c_at 2 * d * t_ally B) r_eshape 0.0, ids, (1 c_at V) r_eshape 0.0)
+  (seq, z) }
 
 ### Recipes
 
 ## The shapes of recipe r's tensors in the flat vector's order, each
-## (rows, columns, role: 1 a matrix, 2 a gain): E, P, each block's, the
-## head.
+## (rows, columns, role: 1 a matrix, 2 ones, 3 zeros, 4 the identity,
+## 5 one over the columns, 6 2 I - 1): E, P, each block's, the head.
 ## >> "bk:" u_se< "Blocks"
 ## >> bk:s_hapes (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
 ## 5 4 1
@@ -168,7 +367,8 @@ h:r_un := { (V, d, T, B) (ids, p) ->
 ## 6 4 1
 ## 4 5 1
 l:s_hapes := { (V, d, T, B) ->
-  (_, S) := (t_ally B) '{ (i, S) -> (i + 1, S c_at d h:b_lockShapes i s_elect B) } p_ower (1, 2 3 r_eshape V c_at d c_at 1 c_at T c_at d c_at 1)
+  n := h:s_treams B
+  (_, S) := (t_ally B) '{ (i, S) -> (i + 1, S c_at (d, n) h:b_lockShapes i s_elect B) } p_ower (1, 2 3 r_eshape V c_at d c_at 1 c_at T c_at d c_at 1)
   S c_at 1 3 r_eshape d c_at V c_at 1 }
 
 ## How many parameters recipe r has.
@@ -177,28 +377,38 @@ l:s_hapes := { (V, d, T, B) ->
 ## 104
 l:c_ount := { r -> '+ r_/ '* r_/_2 o_\ 2 t_ake o_\ l:s_hapes r }
 
-## The first reason a block row cannot run, or "" (i its number).
-h:r_owReason := { (i, row) ->
-  k := 1 s_elect row
+## The first reason block row i cannot run, or "" (d the width, n the
+## streams).
+h:r_owReason := { (i, row, d, n) ->
+  (k, a, b, res) := (1 s_elect row, 2 s_elect row, 3 s_elect row, 4 s_elect row)
   w := "block " c_at (f_ormat i) c_at ": "
-  n_ot k m_ember? 1 2 3 ? w c_at "kind " c_at (f_ormat k) c_at " is not a block (1 norm, 2 attention, 3 MLP); "
-  (k = 2) & n_ot 1 = 2 s_elect row ? w c_at "attention with " c_at (f_ormat 2 s_elect row) c_at " heads is not built yet (1 head); "
-  (k = 3) & 1 > 2 s_elect row ? w c_at "an MLP needs 1 or more hidden units; "
-  (k = 3) & n_ot (3 s_elect row) m_ember? 1 2 3 4 ? w c_at "activation " c_at (f_ormat 3 s_elect row) c_at " is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; "
-  n_ot (4 s_elect row) m_ember? 0 1 ? w c_at "the residual is 0 or 1; "
+  n_ot k m_ember? 1 2 3 4 5 ? w c_at "kind " c_at (f_ormat k) c_at " is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams); "
+  (k = 5) & i > 1 ? w c_at "streams are set by the first row only; "
+  (k = 5) & a < 2 ? w c_at "streams need 2 or more; "
+  k = 5 ? ""
+  (k = 2) & a < 1 ? w c_at "attention needs 1 or more heads; "
+  (k = 2) & n_ot 0 = d m_od 1 m_ax a ? w c_at "the width " c_at (f_ormat d) c_at " does not split into " c_at (f_ormat a) c_at " heads; "
+  (k = 3) & a < 1 ? w c_at "an MLP needs 1 or more hidden units; "
+  (k = 3) & n_ot b m_ember? 1 2 3 4 ? w c_at "activation " c_at (f_ormat b) c_at " is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; "
+  (k = 4) & a < 1 ? w c_at "a mixture needs 1 or more experts; "
+  (k = 4) & (b < 1) | b > a ? w c_at "each token takes 1 to " c_at (f_ormat a) c_at " of its experts, not " c_at (f_ormat b) c_at "; "
+  n_ot res m_ember? 0 1 2 3 ? w c_at "the residual is 0, 1, 2 (HC) or 3 (mHC); "
+  (n > 1) & res < 2 ? w c_at "with streams the residual is 2 (HC) or 3 (mHC); "
+  (n = 1) & res >= 2 ? w c_at "HC and mHC need streams: a first row (5, n, 0, 0); "
   "" }
 
 ## Why recipe r cannot run, a reason per fault, or "" when it can.
 ## >> "bk:" u_se< "Blocks"
-## >> bk:c_heck (5, 4, 3, 2 4 r_eshape 2 2 0 1 3 0 9 1)
-## block 1: attention with 2 heads is not built yet (1 head); block 2: an MLP needs 1 or more hidden units;
+## >> bk:c_heck (5, 4, 3, 2 4 r_eshape 2 3 0 1 3 0 9 1)
+## block 1: the width 4 does not split into 3 heads; block 2: an MLP needs 1 or more hidden units;
 l:c_heck := { (V, d, T, B) ->
   n_ot 2 = t_ally s_hape B ? "the blocks are a matrix, a row per block; "
   n_ot 4 = 2 s_elect s_hape B ? "a block row is (kind, a, b, residual); "
   V < 2 ? "the vocabulary needs 2 or more tokens; "
   d < 1 ? "the width needs to be 1 or more; "
   T < 1 ? "the positions need to be 1 or more; "
-  (_, why) := (t_ally B) '{ (i, why) -> (i + 1, why c_at h:r_owReason (i, i s_elect B)) } p_ower (1, "")
+  n := h:s_treams B
+  (_, why) := (t_ally B) '{ (i, why) -> (i + 1, why c_at h:r_owReason (i, i s_elect B, d, n)) } p_ower (1, "")
   why }
 
 ## Whether recipe r can run.
@@ -237,16 +447,19 @@ l:g_rad := { r (ids, ys, p) ->
   S := l:s_hapes r
   L := (S, h:o_ffsets S)
   J := h:s_tarts B
-  (xs, x) := r h:r_un (ids, p)
+  (t, n) := (t_ally ids, h:s_treams B)
+  (Xs, x) := r h:r_un (ids, p)
   W := L h:s_lice (t_ally S, p)
   Y := V nn:o_neHot ys
   Pr := nn:s_oftmax x h:m_m W
-  dz := (Pr - Y) / f_loat t_ally ids
-  (_, dx0, g) := (t_ally B) '{ (i, dx, g) ->
-    (dxi, gi) := (L, i s_elect J, i s_elect B) h:b_lockBack (i s_elect xs, dx, p)
-    (i - 1, dxi, gi c_at g) } p_ower (t_ally B, dz h:m_m o_\ W, r_avel (o_\ x) h:m_m dz)
+  dz := (Pr - Y) / f_loat t
+  dXn := (n c_at t * d) r_eshape (r_avel dz h:m_m o_\ W) / f_loat n
+  (_, dX0, g) := (t_ally B) '{ (i, dX, g) ->
+    (dXi, gi) := (L, i s_elect J, i s_elect B, t) h:b_lockBack (i s_elect Xs, dX, p)
+    (i - 1, dXi, gi c_at g) } p_ower (t_ally B, dXn, r_avel (o_\ x) h:m_m dz)
+  dx0 := (t c_at d) r_eshape '+ r_/_1 dX0
   dE := r_avel (o_\ V nn:o_neHot ids) h:m_m dx0
-  dP := r_avel dx0 c_at ((T - t_ally ids) c_at d) r_eshape 0.0
+  dP := r_avel dx0 c_at ((T - t) c_at d) r_eshape 0.0
   (Y nn:c_rossEntropy Pr, dE c_at dP c_at g) }
 
 ### Recipes as data

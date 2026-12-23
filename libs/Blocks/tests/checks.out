@@ -13,8 +13,34 @@ its shapes
 16 64 1
 64 16 1
 16 27 1
-an unknown kind, two heads, a bad activation, a bad residual
-block 1: kind 7 is not a block (1 norm, 2 attention, 3 MLP); block 2: attention with 2 heads is not built yet (1 head); block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0 or 1; 
+an unknown kind, heads that do not split the width, a bad activation, a bad residual
+block 1: kind 7 is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams); block 2: the width 16 does not split into 3 heads; block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0, 1, 2 (HC) or 3 (mHC); 
+experts: none, and more chosen than there are
+block 1: a mixture needs 1 or more experts; block 2: each token takes 1 to 2 of its experts, not 3; 
+HC without streams; streams with a plain residual; a second streams row
+block 1: HC and mHC need streams: a first row (5, n, 0, 0); 
+block 2: with streams the residual is 2 (HC) or 3 (mHC); block 3: streams are set by the first row only; 
+a good recipe with 4 mHC streams: reasons, parameters, its shapes
+0
+3152
+27 16 1
+ 8 16 1
+16 16 1
+16 16 1
+16 16 1
+16 16 1
+ 1  4 3
+ 1  4 3
+ 4  4 6
+16  4 1
+16 16 1
+16 16 1
+16 16 1
+16 16 1
+ 1  4 3
+ 1  4 3
+ 4  4 6
+16 27 1
 a bad vocabulary and width
 the vocabulary needs 2 or more tokens; 
 blocks that are not rows of four

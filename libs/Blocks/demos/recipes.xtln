@@ -19,3 +19,24 @@ micro := (
   ("positions", 8),
   ("blocks", 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 64 1 1)
 )
+
+## Three to compare on one task: the same width, a dense MLP, a mixture
+## of 4 experts (top 2), and the dense one with 2 mHC streams.
+dense := (
+  ("vocabulary", 6),
+  ("width", 8),
+  ("positions", 12),
+  ("blocks", 4 4 r_eshape 1 0 0 0 2 2 0 1 1 0 0 0 3 16 2 1)
+)
+experts := (
+  ("vocabulary", 6),
+  ("width", 8),
+  ("positions", 12),
+  ("blocks", 4 4 r_eshape 1 0 0 0 2 2 0 1 1 0 0 0 4 4 2 1)
+)
+streams := (
+  ("vocabulary", 6),
+  ("width", 8),
+  ("positions", 12),
+  ("blocks", 5 4 r_eshape 5 2 0 0 1 0 0 3 2 2 0 3 1 0 0 3 3 16 2 3)
+)

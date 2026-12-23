@@ -1,0 +1,30 @@
+## Blocks' generation with a key and value cache against recomputing:
+## for recipes of each kind, the tokens greedy generation gives with the
+## cache equal those of `l_ogits` on the whole sequence each time, and
+## the last position's logits agree (to 1e-9 of their largest).
+
+"bk:" u_se< "Blocks"
+"nn:" u_se< "NN"
+
+## Greedy generation by recomputing every position each time.
+u:r_ecompute := { r (ids, k, p) ->
+  (_, seq) := k '{ (i, seq) -> (i + 1, seq c_at -1 t_ake nn:a_rgmax r bk:l_ogits (seq, p)) } p_ower (1, ids)
+  seq }
+
+## Whether the cache's tokens equal recomputing's (1 or 0), whether its
+## last logits agree, and the tokens.
+u:s_ame := { r ->
+  p := 3 bk:i_nit r
+  ids := 2 4 1
+  (seq, lg) := r bk:g_enerate (ids, 5, p)
+  full := -1 t_ake r bk:l_ogits (-1 d_rop seq, p)
+  ('m_in r_/ seq = r u:r_ecompute (ids, 5, p)) c_at (1e-9 > ('m_ax r_/ a_bs r_avel lg - full) / 'm_ax r_/ a_bs r_avel full) c_at seq }
+
+"norm, one-head attention, gelu MLP, residuals: same tokens, same logits, the tokens"
+u:s_ame (5, 8, 8, 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 16 2 1)
+"two attention blocks of 2 heads, a top-2 MoE"
+u:s_ame (5, 8, 8, 3 4 r_eshape 2 2 0 1 4 3 2 1 2 2 0 1)
+"3 mHC streams: attention, MLP"
+u:s_ame (5, 6, 8, 3 4 r_eshape 5 3 0 0 2 2 0 3 3 12 3 3)
+"HC streams, attention with no residual"
+u:s_ame (5, 4, 8, 2 4 r_eshape 5 2 0 0 2 1 0 2)

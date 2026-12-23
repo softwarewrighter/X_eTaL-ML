@@ -27,3 +27,11 @@ u:g_ap (5, 4, 4, 3 4 r_eshape 2 1 0 0 3 5 2 0 1 0 0 0)
 u:g_ap (5, 3, 4, 2 4 r_eshape 3 4 3 1 3 4 4 1)
 "no blocks at all: embedding, positions and head"
 u:g_ap (5, 3, 4, 0 4 r_eshape 0)
+"two-head attention, a top-1 MoE of 3 experts, residuals"
+u:g_ap (5, 4, 4, 2 4 r_eshape 2 2 0 1 4 3 1 1)
+"a top-2 MoE of 3 experts, no residual"
+u:g_ap (5, 4, 4, 1 4 r_eshape 4 3 2 0)
+"3 HC streams: norm, attention, MLP"
+u:g_ap (5, 4, 4, 4 4 r_eshape 5 3 0 0 1 0 0 2 2 2 0 2 3 6 2 2)
+"2 mHC streams: attention, MoE"
+u:g_ap (5, 4, 4, 3 4 r_eshape 5 2 0 0 2 1 0 3 4 2 1 3)

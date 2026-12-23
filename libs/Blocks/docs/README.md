@@ -23,33 +23,52 @@ recommended alias.
   positions, and B an Int matrix with a row per block, `(kind, a, b,
   residual)`.
 - The kinds: 1 an RMSNorm (a gain of d numbers); 2 causal attention
-  with `a` heads (1 for now), Wq, Wk, Wv and Wo each d x d; 3 an MLP
-  with `a` hidden units and activation `b` (1 relu, 2 gelu, 3 silu, 4
-  tanh, from the Activations library), W1 d x a and W2 a x d. With
-  residual 1 a block adds its input to its output.
+  with `a` heads, each its own d / a columns, Wq, Wk, Wv and Wo each d
+  x d; 3 an MLP with `a` hidden units and activation `b` (1 relu, 2
+  gelu, 3 silu, 4 tanh, from the Activations library), W1 d x a and W2
+  a x d; 4 a mixture of `a` experts, each token through its `b` most
+  likely (the MoE library's softmax and top-k on the router R, d x a),
+  each expert a d x d projection, every expert computed on every token
+  with an unchosen one's gate 0 (the MoE library's dense form); 5, as
+  the first row only, `(5, n, 0, 0)`: n residual streams.
+- The residual: 0 none, 1 the block's input added to its output. With
+  streams every block takes 2, Hyper-Connections (H_pre and H_post 1 x
+  n, H_res n x n, learned as they are, starting at 1 / n, ones and the
+  identity), or 3, mHC (H_pre the sigmoid of its logits, H_post twice
+  that, H_res 20 rounds of Sinkhorn-Knopp of their exponential, so its
+  rows and columns sum to 1; the logits start at 0, 0 and 2 I - 1). The
+  HC library computes the layer and its backward. The streams start as
+  n copies of the embedding, and the head reads their mean.
 - The model: the token embedding E (V x d) plus the learned positions
   P (T x d), the blocks in order, the head (d x V). The softmax of each
   row of the logits is that position's next token.
 - The parameters are one Float vector, in the order of `bk:s_hapes`
-  (E, P, each block's tensors, the head). A gradient has the same
+  (E, P, each block's tensors, then its H_pre, H_post and H_res with
+  streams, the head). A gradient has the same
   layout, so any optimizer of the Optim library steps them all at once.
 - Tokens are Ints from 1 to V.
 - Matrices start as the Init library's Xavier (each tensor its own
   stream of the seed), gains as ones.
+- The MoE gradient holds each token's chosen experts fixed (top-k is
+  not differentiable; a small change keeps the choice), as the MoE
+  library's `g_rads` does.
 
 ## Functions
 
 | Function | Type | What |
 | -------- | ---- | ---- |
-| `bk:s_hapes r` | `(Int, Int, Int, Int) -> Int` | the recipe's tensors in order, each (rows, columns, role: 1 a matrix, 2 a gain) |
+| `bk:s_hapes r` | `(Int, Int, Int, Int) -> Int` | the recipe's tensors in order, each (rows, columns, role: 1 a matrix, 2 ones, 3 zeros, 4 the identity, 5 one over the columns, 6 2 I - 1) |
 | `bk:c_ount r` | `(Int, Int, Int, Int) -> Int` | how many parameters the recipe has |
-| `bk:c_heck r` | `(a, b, c, d) -> Char` | a reason for each fault of the recipe, "" when it can run |
-| `bk:r_unnable? r` | `(a, b, c, d) -> e` | whether the recipe can run |
+| `bk:c_heck r` | `(Int, Int, Int, Int) -> Char` | a reason for each fault of the recipe, "" when it can run |
+| `bk:r_unnable? r` | `(Int, Int, Int, Int) -> a` | whether the recipe can run |
 | `s bk:i_nit r` | `Int -> (Int, Int, Int, Int) -> Float` | the flat parameters from seed s |
 | `r bk:t_ensor (j, p)` | `(Int, Int, Int, Int) -> (Int, a) -> a` | tensor j (from 1) of parameters p, shaped |
 | `r bk:l_ogits (ids, p)` | `(Int, Int, Int, Int) -> (Int, Float) -> Float` | the logits, one row of V per position |
 | `r bk:l_oss (ids, ys, p)` | `(Int, Int, Int, Int) -> (Int, Int, Float) -> Float` | the mean cross-entropy of predicting ys from ids |
 | `r bk:g_rad (ids, ys, p)` | `(Int, Int, Int, Int) -> (Int, Int, Float) -> (Float, Float)` | the loss and its gradient for every parameter |
+| `r bk:g_enerate (ids, k, p)` | `(Int, Int, Int, Int) -> (Int, Int, Float) -> (Int, Float)` | greedy generation of k tokens after the prompt ids with a key and value cache: (every token, the last position's logits) |
+| `bk:s_chema 0` | `a -> ((Char, b), (Char, c), (Char, d), (Char, e))` | the example a `.xtln` recipe is read with |
+| `bk:f_rom o` | `((a, b), (c, d), (e, f), (g, h)) -> (b, d, f, h)` | the recipe from an object read with `s_chema` |
 
 A recipe can live in a `.xtln` file as an object with the fields
 vocabulary, width, positions and blocks ([`demos/recipes.xtln`](../demos/recipes.xtln)).
@@ -66,17 +85,34 @@ signal `recipe` with the check's reasons.
 From `../tests/checks.xtl`:
 
 ```
-      bk:c_heck (27, 16, 8, 4 4 r_eshape 7 0 0 0 2 2 0 1 3 8 5 1 1 0 0 2)
-block 1: kind 7 is not a block (1 norm, 2 attention, 3 MLP); block 2: attention with 2 heads is not built yet (1 head); block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0 or 1;
+      bk:c_heck (27, 16, 8, 4 4 r_eshape 7 0 0 0 2 3 0 1 3 8 5 1 1 0 0 4)
+block 1: kind 7 is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams); block 2: the width 16 does not split into 3 heads; block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0, 1, 2 (HC) or 3 (mHC);
+      bk:c_heck (27, 16, 8, 1 4 r_eshape 1 0 0 2)
+block 1: HC and mHC need streams: a first row (5, n, 0, 0);
 ```
 
 `../tests/gradient.xtl` checks every parameter's derivative against
 central differences (h = 1e-5) for recipes of every block kind, each
-activation, with and without residuals, and with no blocks at all; the
-largest gap is about 1e-9 of the largest derivative.
+activation, one and two heads, top-1 and top-2 mixtures, with and
+without residuals, with HC and with mHC streams, and with no blocks at
+all; the largest gap is about 1e-9 of the largest derivative.
+
+`../tests/cache.xtl` checks generation with the cache against
+recomputing every position each time, for plain, multi-head, MoE, HC
+and mHC recipes: the same tokens, and the same last logits to 1e-9.
+
+Generation runs one position at a time: each attention block appends
+this position's keys and values (of its input, or of the streams
+weighted by H_pre) to its cache and attends over them; every other
+block works on one position alone, so it needs no cache.
 
 ## Demos
 
+- [`demos/compare.xtl`](../demos/compare.xtl): three recipes of
+  `recipes.xtln` on one task from one seed: dense (720 parameters),
+  4 experts top 2 (752) and 2 mHC streams (752), 40 Adam steps each,
+  their losses at steps 1, 10 and 40, and what each generates with the
+  cache.
 - [`demos/assemble.xtl`](../demos/assemble.xtl): reads `tiny` from
   `recipes.xtln`, a norm, attention, a
   norm and a gelu MLP assembled from a recipe (672 parameters) and
@@ -86,8 +122,11 @@ largest gap is about 1e-9 of the largest derivative.
 ## Provenance
 
 The blocks are reimplemented from their papers: RMSNorm (Zhang and
-Sennrich, 2019), scaled dot-product attention with a causal mask
-(Vaswani and others, 2017), the activations as the Activations library
-has them. The backward passes are derived by hand and checked by the
+Sennrich, 2019), multi-head scaled dot-product attention with a causal
+mask (Vaswani and others, 2017), the activations as the Activations
+library has them, mixtures of experts with top-k gates renormalized
+over the chosen (Shazeer and others, 2017; Mixtral's renormalization,
+as the MoE library), Hyper-Connections (Zhu and others, 2024) and mHC
+(Xie and others, 2025, DeepSeek) through the HC library. The backward passes are derived by hand and checked by the
 gradient test. The flat parameter vector follows the common practice
 of optimizers over a single buffer. Nothing is copied.

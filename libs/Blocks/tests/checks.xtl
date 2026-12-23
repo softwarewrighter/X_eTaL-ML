@@ -10,8 +10,18 @@ bk:r_unnable? good
 bk:c_ount good
 "its shapes"
 bk:s_hapes good
-"an unknown kind, two heads, a bad activation, a bad residual"
-bk:c_heck (27, 16, 8, 4 4 r_eshape 7 0 0 0 2 2 0 1 3 8 5 1 1 0 0 2)
+"an unknown kind, heads that do not split the width, a bad activation, a bad residual"
+bk:c_heck (27, 16, 8, 4 4 r_eshape 7 0 0 0 2 3 0 1 3 8 5 1 1 0 0 4)
+"experts: none, and more chosen than there are"
+bk:c_heck (27, 16, 8, 2 4 r_eshape 4 0 1 1 4 2 3 1)
+"HC without streams; streams with a plain residual; a second streams row"
+bk:c_heck (27, 16, 8, 1 4 r_eshape 1 0 0 2)
+bk:c_heck (27, 16, 8, 3 4 r_eshape 5 4 0 0 1 0 0 1 5 2 0 0)
+"a good recipe with 4 mHC streams: reasons, parameters, its shapes"
+m := (27, 16, 8, 3 4 r_eshape 5 4 0 0 2 4 0 3 4 4 2 3)
+t_ally bk:c_heck m
+bk:c_ount m
+bk:s_hapes m
 "a bad vocabulary and width"
 bk:c_heck (1, 0, 8, 1 4 r_eshape 1 0 0 0)
 "blocks that are not rows of four"
