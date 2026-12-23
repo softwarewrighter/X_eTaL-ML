@@ -237,6 +237,17 @@ model is built, a still rendered image of it stands in its palette
 slot. The shapes carry the rules of 4.1, so a piece that does not fit
 cannot be placed:
 
+![The Model Lab's 3D view, a mockup](../images/lab-3d-mockup.svg)
+
+The mockup above (`just lab-mockup`, scripts/lab-mockup.py) is an
+illustration: its loss curves and batch numbers are invented. It shows
+the palette of pieces on the left, the stack pulled apart in the
+middle (pegs into the embedding, gray translucent frozen pieces, a
+LoRA sleeve on attention, four lit-or-dim expert cubes around the MoE
+router, mHC's four prongs up the side, a memory drum in a side socket,
+and a misfit's dashed ghost with its reason), and the recipe check,
+the run's loss and the batch queue on the right.
+
 - **The connector is the interface.** A piece's top and bottom faces
   are shaped by what flows between layers: a slab whose width is d
   (the residual width) and whose depth is the sequence. Two pieces

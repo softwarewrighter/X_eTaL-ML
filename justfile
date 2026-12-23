@@ -235,6 +235,10 @@ bench RUNS="3":
 lab-ladder RUNS="3":
     scripts/lab-ladder.sh {{RUNS}}
 
+# Redraw the Model Lab's 3D view mockup (images/lab-3d-mockup.svg, an illustration)
+lab-mockup:
+    scripts/py scripts/lab-mockup.py images/lab-3d-mockup.svg
+
 # Check them against this machine's baseline: fails when one is more than 15% slower (shows the faster ones too)
 bench-check RUNS="5":
     scripts/bench-check.sh {{RUNS}}
