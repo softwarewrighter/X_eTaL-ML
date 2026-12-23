@@ -1,0 +1,1 @@
+Blocks widened: multi-head attention, MoE block (MoE library routing), HC/mHC residual streams (HC library), every gradient vs central differences (8 recipes, 1e-9); bk:g_enerate with a KV cache equal to recomputing; compare demo of dense/MoE/mHC.
