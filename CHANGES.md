@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-23
+
+- 11:58 `feat` The Model Lab, live (demos/model-lab, Model Lab step 3): the model as a diagram of slots, a palette of cards each checked and priced by X_eTaL (parameters, multiply-adds, a misfit's reason), the recipe as its .xtln object and the program it becomes, the size bar, the recipe trained live and tested on held-out a b a b sequences; Blocks gains `bk:b_lockCounts` and `bk:m_acs`; the demo on the ML timeline at June 2017.
+
 ## 2026-12-22
 
 - 19:53 `chore` agentrail close step 34 (activations-more), done in 1942458; the Model Lab lane's inserted steps had moved it from 24

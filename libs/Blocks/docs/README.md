@@ -59,6 +59,8 @@ recommended alias.
 | -------- | ---- | ---- |
 | `bk:s_hapes r` | `(Int, Int, Int, Int) -> Int` | the recipe's tensors in order, each (rows, columns, role: 1 a matrix, 2 ones, 3 zeros, 4 the identity, 5 one over the columns, 6 2 I - 1) |
 | `bk:c_ount r` | `(Int, Int, Int, Int) -> Int` | how many parameters the recipe has |
+| `bk:b_lockCounts r` | `(Any a, Any b) => (a, Int, b, Int) -> Int` | the parameters of each block, a number per block row (its stream tables with it; a streams row 0) |
+| `bk:m_acs r` | `Num a => (a, a, a, a) -> a` | multiply-adds for one token at the last position: the blocks and the head (a forward estimate; a training step is about three times it) |
 | `bk:c_heck r` | `(Int, Int, Int, Int) -> Char` | a reason for each fault of the recipe, "" when it can run |
 | `bk:r_unnable? r` | `(Int, Int, Int, Int) -> a` | whether the recipe can run |
 | `s bk:i_nit r` | `Int -> (Int, Int, Int, Int) -> Float` | the flat parameters from seed s |

@@ -377,6 +377,46 @@ l:s_hapes := { (V, d, T, B) ->
 ## 104
 l:c_ount := { r -> '+ r_/ '* r_/_2 o_\ 2 t_ake o_\ l:s_hapes r }
 
+## A block row's parameters, its stream tables included (a streams row none).
+h:r_owCount := { (d, n) row -> '+ r_/ '* r_/_2 o_\ 2 t_ake o_\ (d, n) h:b_lockShapes row }
+
+## The parameters of each block of recipe r, a number per block row (the
+## stream tables counted with their block; a streams row 0).
+## >> "bk:" u_se< "Blocks"
+## >> bk:b_lockCounts (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
+## 4 48
+l:b_lockCounts := { (V, d, T, B) ->
+  n := h:s_treams B
+  (_, c) := (t_ally B) '{ (i, c) -> (i + 1, c c_at (d, n) h:r_owCount i s_elect B) } p_ower (1, 0 r_eshape 0)
+  c }
+
+## A block's own multiply-adds for one token that sees T positions (d the
+## width): a norm d, attention its four d x d projections and 2 T d for
+## the scores and the weighted sum, an MLP 2 d a, a mixture its router d a
+## and the b experts it runs, d d each.
+h:o_wnMacs := { (d, T) row ->
+  (k, a, b) := (1 s_elect row, 2 s_elect row, 3 s_elect row)
+  k = 1 ? d
+  k = 2 ? (4 * d * d) + 2 * T * d
+  k = 3 ? 2 * d * a
+  k = 4 ? (d * a) + b * d * d
+  0 }
+
+## Its multiply-adds with the stream tables of n streams: n n d to mix
+## the streams, 2 n d to read and write them.
+h:r_owMacs := { (d, n, T) row -> m := (d, T) h:o_wnMacs row; (4 s_elect row) >= 2 ? m + (n * n * d) + 2 * n * d; m }
+
+## The multiply-adds of recipe r for one token at the last of T positions:
+## each block's, then the head's d V (the embedding is a look-up). An
+## estimate of the forward cost; a training step is about three times it.
+## >> "bk:" u_se< "Blocks"
+## >> bk:m_acs (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
+## 72
+l:m_acs := { (V, d, T, B) ->
+  n := h:s_treams B
+  (_, m) := (t_ally B) '{ (i, m) -> (i + 1, m + (d, n, T) h:r_owMacs i s_elect B) } p_ower (1, 0)
+  m + d * V }
+
 ## The first reason block row i cannot run, or "" (d the width, n the
 ## streams).
 h:r_owReason := { (i, row, d, n) ->

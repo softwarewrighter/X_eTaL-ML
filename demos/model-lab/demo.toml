@@ -1,0 +1,11 @@
+# One demo's description: read by scripts/demos.py for the tests, the
+# README's demo list and the live catalog (pages/index.html).
+slug = "model-lab"            # the directory name, demos/<slug>/
+title = "The Model Lab"
+summary = "Assemble a small language model from blocks on a diagram: norms, attention with one or more heads, MLPs with their activation, a mixture of experts, residual streams with Hyper-Connections or mHC. Click a slot and every card is priced by X_eTaL before you pick it (parameters, multiply-adds, the change from now), a misfit with its reason; the recipe is shown as a .xtln object and as the program it becomes. Then X_eTaL trains it live in your browser and tests it on sequences it never saw."
+concepts = ["recipes as data (.xtln)", "model assembly", "attention", "mixture of experts", "residual streams (HC, mHC)", "held-out testing"]        # the X_eTaL ideas it shows
+status = "live"              # draft | live | deferred
+order = 53                  # position in the catalog (lower first)
+needs = ["M22"]              # asks in docs/xetal-asks.md it waits on or works around
+line = "(l, g) := r bk:g_rad (7 t_ake row, 1 d_rop row, w)"
+why = "One call gives the loss and the gradient of every parameter of any recipe: the Blocks library runs each block's forward and backward over one flat parameter vector, so changing the model is changing a row of the recipe."

@@ -1,0 +1,15 @@
+[package]
+name = "model-lab-web"
+description = "The Model Lab: a language model assembled from a recipe of blocks, drawn as a diagram with slots; each choice priced by X_eTaL (parameters, multiply-adds, the reason a misfit fails), the recipe and the program it becomes, trained and tested live in the browser"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+microscope = { path = "../../../shared/microscope" }
+yew = { version = "0.21", features = ["csr"] }
+gloo-timers = "0.3"
+console_error_panic_hook = "0.1"
+
+[workspace]
