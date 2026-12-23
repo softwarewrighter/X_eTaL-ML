@@ -12,6 +12,7 @@ use crate::diagram::diagram;
 use crate::micro::{Inspected, Priced, HELD, LENGTH, SCORED, TRAIN};
 use crate::model::{Action, Model, CHUNK, LIMIT};
 use crate::recipe::{describe, Slot};
+use crate::sweep_view::SweepPanel;
 use crate::view::{recipe_line, source};
 
 fn act(m: &UseReducerHandle<Model>, a: impl Fn() -> Action + 'static) -> Callback<MouseEvent> {
@@ -126,7 +127,7 @@ fn training(m: &UseReducerHandle<Model>) -> Html {
         { held_out(&a.sequences, &a.predictions, &a.correct) }
         <p class="note">{"The task: sequences a b a b a b a b over 5 tokens, so each token is the one two places back, which takes a look back (attention). 32 sequences train the model; these 8 it never sees. The last four predictions of each are scored; the first ones cannot all be known (b is not yet seen). The chart is drawn by the Plot library's p:c_hart! in the program's last lines."}</p>
     </> };
-    panel("Trained and tested:", "w1 u:s_core 32 + r_ange 8", "X_eTaL trains the recipe with Adam, 25 steps a run, and scores it on the held-out sequences after every run.", false, body)
+    panel("Trained and tested:", "(r, w1) u:s_core 32 + r_ange 8", "X_eTaL trains the recipe with Adam, 25 steps a run, and scores it on the held-out sequences after every run.", false, body)
 }
 
 fn reasons(i: &Inspected) -> Html {
@@ -175,6 +176,7 @@ pub fn app() -> Html {
                     </section>
                 </div>
             </div>
+            <SweepPanel />
         </> },
         None => html! {},
     };

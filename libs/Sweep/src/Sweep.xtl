@@ -1,0 +1,129 @@
+## Sweep: sweeps over recipes coded as Int rows: one factor at a time, grids, seeded samples, duplicates removed, cheap first, successive halving, the Pareto front, seed spreads
+## Import it with an alias of your choice: "sw:" u_se< "Sweep".
+## Put libs/Sweep/src on XETAL_PATH ("just path"); the reference is libs/Sweep/docs.
+## Names with l: are exported; h: names are private to this file.
+##
+## A recipe is coded as one Int vector (the Blocks library's `bk:c_ode`
+## writes one, `bk:r_ecipe` reads it back), so a sweep's runs are an Int
+## matrix, a row per run. A change is a row (position, value): set that
+## place of the code to that value. A sweep is a base code and its
+## changes, expanded one factor at a time (the default: each run differs
+## from the base in one place, so its effect is the change's), as a grid
+## over two axes, or as seeded samples over many. What the expansion
+## gives is then checked by the caller (a recipe the check refuses is
+## dropped, with its reasons), its duplicates removed, and ordered cheap
+## first. Successive halving keeps the better half of the runs after a
+## few steps; the Pareto front marks the runs no other beats on both cost
+## and quality; a sweep over seeds reports each run's spread.
+##
+## Plan: docs/model-lab-plan.md, sections 4.3, 5.3 and 7. Written for
+## X_eTaL-ML.
+
+"r:" u_se< "Random"
+
+### Helpers (private)
+
+## Code c with change row (position, value) made.
+h:s_et := { c row -> c a_mend (1 s_elect row, 2 s_elect row) }
+
+## Code c with every change row of C made, in order.
+h:s_etAll := { c C ->
+  (_, d) := (t_ally C) '{ (i, d) -> (i + 1, d h:s_et i s_elect C) } p_ower (1, c)
+  d }
+
+## The code c as a matrix of one row.
+h:r_ow := { c -> (1 c_at t_ally c) r_eshape c }
+
+### Expanding
+
+## The base, then a run for each change that changes something (a change
+## to the value the base has is left out): one factor at a time.
+## >> "sw:" u_se< "Sweep"
+## >> sw:o_neAtATime (1 2 3, 3 2 r_eshape 1 5 2 2 3 9)
+## 1 2 3
+## 5 2 3
+## 1 2 9
+l:o_neAtATime := { (base, C) ->
+  keep := w_here n_ot (2 s_elect o_\ C) = (1 s_elect o_\ C) s_elect base
+  (_, R) := (t_ally keep) '{ (i, R) -> (i + 1, R c_at h:r_ow base h:s_et (i s_elect keep) s_elect C) } p_ower (1, h:r_ow base)
+  R }
+
+## Every run of a grid over two axes: each row of A (one axis's changes)
+## with each row of B (the other's), A's rows the outer loop.
+## >> "sw:" u_se< "Sweep"
+## >> sw:g_rid (1 2 3, 2 2 r_eshape 1 5 1 6, 2 2 r_eshape 3 7 3 8)
+## 5 2 7
+## 5 2 8
+## 6 2 7
+## 6 2 8
+l:g_rid := { (base, A, B) ->
+  (na, nb) := (t_ally A, t_ally B)
+  r_un := { k -> base h:s_etAll (1 2 r_eshape (1 + k d_iv nb) s_elect A) c_at 1 2 r_eshape (1 + k m_od nb) s_elect B }
+  (_, R) := (na * nb) '{ (k, R) -> (k + 1, R c_at h:r_ow r_un k) } p_ower (0, (0 c_at t_ally base) r_eshape 0)
+  R }
+
+## n runs drawn from seed s: each takes, at every position the changes
+## C name, one of the values C gives for it, uniformly (the Random
+## library's Philox: sample k, axis j is the identity [k, j, 0, 0]).
+## >> "sw:" u_se< "Sweep"
+## >> s_hape sw:s_amples (7, 1 2 3, 4 2 r_eshape 1 5 1 6 3 7 3 8, 5)
+## 5 3
+l:s_amples := { (s, base, C, n) ->
+  P := u_nique 1 s_elect o_\ C
+  m := n * t_ally P
+  k := o_ffsets m
+  u := s r:s_amples o_\ (4 c_at m) r_eshape (k d_iv t_ally P) c_at (k m_od t_ally P) c_at (2 * m) r_eshape 0
+  p_ick := { (i, j) ->
+    rows := w_here (j s_elect P) = 1 s_elect o_\ C
+    (1 + f_loor (f_loat t_ally rows) * (((i - 1) * t_ally P) + j) s_elect u) s_elect rows }
+  r_un := { i -> (_, c) := (t_ally P) '{ (j, c) -> (j + 1, c h:s_et (p_ick (i, j)) s_elect C) } p_ower (1, base); c }
+  (_, R) := n '{ (i, R) -> (i + 1, R c_at h:r_ow r_un i) } p_ower (1, (0 c_at t_ally base) r_eshape 0)
+  R }
+
+### Choosing
+
+## The rows of R that are the first of their kind, as indices (a later
+## duplicate is left out).
+## >> "sw:" u_se< "Sweep"
+## >> sw:f_irsts 3 2 r_eshape 1 2 3 4 1 2
+## 1 2
+l:f_irsts := { R -> w_here (r_ange t_ally R) = R i_ndexOf R }
+
+## A code's hash: a polynomial in 31 modulo 2^31 - 1, so a run keeps one
+## name wherever it is computed.
+## >> "sw:" u_se< "Sweep"
+## >> sw:h_ash 1 2 3
+## 209563
+l:h_ash := { c ->
+  (_, h) := (t_ally c) '{ (i, h) -> (i + 1, ((31 * h) + i s_elect c) m_od 2147483647) } p_ower (1, 7)
+  h }
+
+## Successive halving: of the runs ids, the better half by loss (the
+## lower), the middle one kept when they are odd, best first.
+## >> "sw:" u_se< "Sweep"
+## >> sw:h_alve (11 12 13 14 15, 0.5 0.2 0.9 0.1 0.4)
+## 14 12 15
+l:h_alve := { (ids, losses) -> ((1 + t_ally ids) d_iv 2) t_ake (g_rade losses) s_elect ids }
+
+## The Pareto front of runs by cost (the lower the better) and quality
+## (the higher): 1 for a run no other run is at least as good as on both
+## and better on one, else 0.
+## >> "sw:" u_se< "Sweep"
+## >> sw:p_areto (100 200 300 150, 0.5 0.9 0.8 0.4)
+## 1 1 0 0
+l:p_areto := { (cost, quality) ->
+  as := (cost '<= t_able cost) & quality '>= t_able quality
+  better := (cost '< t_able cost) | quality '> t_able quality
+  n_ot '| r_/_1 as & better }
+
+## A run's spread over its seeds: the mean, the lowest and the highest.
+## >> "sw:" u_se< "Sweep"
+## >> sw:s_pread 0.5 0.75 1.0
+## 0.75 0.5 1.0
+l:s_pread := { v -> (('+ r_/ v) / f_loat t_ally v) c_at ('m_in r_/ v) c_at 'm_ax r_/ v }
+
+## The places where codes a and b differ.
+## >> "sw:" u_se< "Sweep"
+## >> 1 2 3 4 sw:d_iff 1 5 3 9
+## 2 4
+l:d_iff := { a b -> w_here n_ot a = b }

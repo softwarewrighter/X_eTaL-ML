@@ -1,0 +1,37 @@
+#!/usr/bin/env xetal
+# Sweep: the basics. Run with "just run Sweep basics".
+"sw:" u_se< "Sweep"
+"k:" u_se< "Check"
+
+# one factor at a time: the base, then a run per change that changes something
+R := sw:o_neAtATime (1 2 3, 3 2 r_eshape 1 5 2 2 3 9)
+R
+"one at a time: runs 2 and 3 each differ in one place" k:t_est k:t_rue (1 = t_ally 1 2 3 sw:d_iff 2 s_elect R) & 1 = t_ally 1 2 3 sw:d_iff 3 s_elect R
+
+# a grid over two axes: every pair, the first axis outer
+sw:g_rid (1 2 3, 2 2 r_eshape 1 5 1 6, 3 2 r_eshape 3 7 3 8 3 9)
+
+# seeded samples: the same seed, the same runs; each value one the changes name
+S := sw:s_amples (7, 1 2 3, 5 2 r_eshape 1 5 1 6 3 7 3 8 3 9, 8)
+"samples repeat from their seed" k:t_est k:t_rue '& r_/ r_avel S = sw:s_amples (7, 1 2 3, 5 2 r_eshape 1 5 1 6 3 7 3 8 3 9, 8)
+"a sampled first place is 5 or 6" k:t_est k:t_rue '& r_/ (1 s_elect o_\ S) m_ember? 5 6
+"the second place is the base's" k:t_est k:t_rue '& r_/ 2 = 2 s_elect o_\ S
+"a sampled third place is 7, 8 or 9" k:t_est k:t_rue '& r_/ (3 s_elect o_\ S) m_ember? 7 8 9
+
+# duplicates: the first of each kind
+sw:f_irsts 4 2 r_eshape 1 2 3 4 1 2 3 4
+
+# the hash: the same code, the same hash; a changed one, another
+sw:h_ash 1 2 3
+sw:h_ash 1 2 4
+
+# successive halving: the better half by loss, best first
+sw:h_alve (11 12 13 14, 0.5 0.2 0.9 0.1)
+sw:h_alve (11 12 13 14 15, 0.5 0.2 0.9 0.1 0.4)
+
+# the Pareto front: lower cost, higher quality
+sw:p_areto (100 200 300 150, 0.5 0.9 0.8 0.4)
+"equal runs are both on the front" k:t_est k:t_rue '& r_/ sw:p_areto (100 100, 0.5 0.5)
+
+# spread over seeds: mean, lowest, highest
+sw:s_pread 0.5 0.75 1.0

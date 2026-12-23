@@ -519,3 +519,23 @@ l:s_chema := { _u -> (("vocabulary", 0), ("width", 0), ("positions", 0), ("block
 ## >> bk:c_ount bk:f_rom (("vocabulary", 5), ("width", 4), ("positions", 3), ("blocks", 1 4 r_eshape 1 0 0 0))
 ## 56
 l:f_rom := { ((_, V), (_, d), (_, T), (_, B)) -> (V, d, T, B) }
+
+## Recipe r coded as one Int vector, for a sweep (the Sweep library):
+## V, d, T, the number of block rows, then the rows one after another.
+## >> "bk:" u_se< "Blocks"
+## >> bk:c_ode (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
+## 5 4 3 2 1 0 0 0 3 6 2 1
+l:c_ode := { (V, d, T, B) -> V c_at d c_at T c_at (t_ally B) c_at r_avel B }
+
+## The recipe a code holds (the reverse of `c_ode`).
+## >> "bk:" u_se< "Blocks"
+## >> bk:c_ount bk:r_ecipe 5 4 3 2 1 0 0 0 3 6 2 1
+## 104
+l:r_ecipe := { c -> (1 s_elect c, 2 s_elect c, 3 s_elect c, ((4 s_elect c) c_at 4) r_eshape 4 d_rop c) }
+
+## Where column j (1 kind, 2 a, 3 b, 4 residual) of block row i is in a
+## code (the width is at 2): 4 i + j.
+## >> "bk:" u_se< "Blocks"
+## >> bk:p_lace (2, 3)
+## 11
+l:p_lace := { (i, j) -> (4 * i) + j }

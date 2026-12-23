@@ -1,0 +1,28 @@
+#!/usr/bin/env xetal
+# Sweep in use: a sweep over three settings of a toy "recipe" (a rate,
+# a width, a depth, coded as an Int row), expanded one factor at a time
+# and as a grid, scored by a made-up quality, halved and its Pareto
+# front marked. Run with "just demo Sweep example".
+"sw:" u_se< "Sweep"
+
+## The base: rate 3, width 8, depth 2; the changes, each (place, value).
+base := 3 8 2
+changes := 4 2 r_eshape 1 1 1 5 2 16 3 4
+runs := sw:o_neAtATime (base, changes)
+"one factor at a time"
+runs
+
+## A made-up quality and cost of a code: wider and deeper costs more.
+u:q_uality := { c -> (f_loat 2 s_elect c) - f_loat a_bs 3 - 1 s_elect c }
+u:c_ost := { c -> (2 s_elect c) * 3 s_elect c }
+(_, q) := (t_ally runs) '{ (i, q) -> (i + 1, q c_at u:q_uality i s_elect runs) } p_ower (1, 0 r_eshape 0.0)
+(_, c) := (t_ally runs) '{ (i, c) -> (i + 1, c c_at u:c_ost i s_elect runs) } p_ower (1, 0 r_eshape 0)
+"each run's quality and cost"
+q
+c
+"on the Pareto front of cost against quality"
+sw:p_areto (c, q)
+"the better half by loss (minus quality), best first"
+sw:h_alve (r_ange t_ally runs, n_eg q)
+"a grid over the rate and the depth"
+sw:g_rid (base, 2 2 r_eshape 1 1 1 5, 2 2 r_eshape 3 1 3 4)

@@ -1,0 +1,218 @@
+#!/usr/bin/env xetal
+## The Model Lab's sweep: one recipe varied one factor at a time, each run trained from three seeds and compared.
+##
+## The task, the recipe and the training are model-lab.xtl's own (the
+## lines up to the end of its core, the same text). The recipe is coded
+## as an Int row (`bk:c_ode`); a sweep changes one place of it per run
+## (the Sweep library). The check drops a run whose recipe cannot be
+## built, with its reasons; duplicates go; the rest are queued cheapest
+## first (by multiply-adds), and each is trained from seeds 1, 2 and 3
+## for 120 steps. Then the results: each run's loss and held-out share
+## with their spread over the seeds, the Pareto front of cost against
+## held-out share, what differs between the base and the best, and
+## successive halving (the better half after 40 steps). The results are
+## written to work/model-lab-sweep.xtln.
+
+"sw:" u_se< "Sweep"
+"ft:" u_se< "Format"
+"bk:" u_se< "Blocks"
+"op:" u_se< "Optim"
+"nn:" u_se< "NN"
+"r:" u_se< "Random"
+
+# -- the task
+## The vocabulary and the number of sequences.
+V := 5
+n := 40
+
+## 2 n numbers uniform in (0, 1) from seed 7 (the Random library's Philox).
+u := 7 r:s_amples o_\ (4 c_at 2 * n) r_eshape (o_ffsets 2 * n) c_at ((2 * n) r_eshape 9) c_at (4 * n) r_eshape 0
+
+## Each sequence's a and b, tokens 1 to V.
+pair := (n c_at 2) r_eshape 1 + r_ound -0.5 + (f_loat V) * u
+
+## The sequences, a row each: a b a b a b a b.
+seqs := pair c_at_2 pair c_at_2 pair c_at_2 pair
+
+# -- the recipe
+## The recipe, as a .xtln file holds it: a norm, attention with one
+## head, a norm and a gelu MLP of 16, each with its residual.
+recipe := (("vocabulary", 5), ("width", 8), ("positions", 8), ("blocks", 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 16 2 1))
+
+## The recipe as Blocks takes it: (V, d, T, B).
+r := bk:f_rom recipe
+
+# -- the training
+## One Adam step of recipe q at rate 0.03 on training sequence k
+## (cycling through the 32): the loss before it, and the new state
+## (k, w, m, v).
+u:s_tep := { q (k, w, m, v, ls) ->
+  row := (1 + (k - 1) m_od 32) s_elect seqs
+  (l, g) := q bk:g_rad (7 t_ake row, 1 d_rop row, w)
+  (w1, m1, v1) := (0.03, f_loat k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+## What recipe q with parameters p predicts after each of sequence i's
+## first 7 tokens.
+u:p_redict := { (q, p) i -> nn:a_rgmax q bk:l_ogits (7 t_ake i s_elect seqs, p) }
+
+## How many of sequence i's last four tokens (q, p) predicts.
+u:r_ight := { (q, p) i -> '+ r_/ (4 d_rop i s_elect seqs) = 3 d_rop (q, p) u:p_redict i }
+
+## How many tokens (q, p) predicts in the sequences ids.
+u:s_core := { (q, p) ids ->
+  (_, s) := (t_ally ids) '{ (j, s) -> (j + 1, s + (q, p) u:r_ight j s_elect ids) } p_ower (1, 0)
+  s }
+
+## The bench's micro rung as a recipe (attention and an MLP of 64 at
+## width 16, a vocabulary of 27, 64 positions), whose training step on
+## 64 tokens took 160 ms on the bench's machine (just lab-ladder;
+## docs/model-lab-plan.md, section 2).
+bench := (27, 16, 64, 2 4 r_eshape 2 1 0 1 3 64 1 1)
+
+## An estimate of one training step of recipe q, in milliseconds: that
+## step scaled by the multiply-adds of a step here (7 tokens).
+u:e_stimate := { q -> 160.0 * (f_loat 7 * bk:m_acs q) / f_loat 64 * bk:m_acs bench }
+
+# -- end of the core
+
+# -- the sweep
+## The base: the program's recipe, coded (bk:c_ode).
+base := bk:c_ode r
+
+## The changes, each (place, value): the width 6 and 16 (place 2);
+## attention with 2 and with 3 heads (block 2's a, place 10); the MLP's
+## activation relu and silu (block 4's b, place 19) and 32 units (its a,
+## place 18); attention without its residual (block 2's, place 12).
+changes := 8 2 r_eshape 2 6 2 16 10 2 10 3 19 1 19 3 18 32 12 0
+
+## The runs, one factor at a time: the base first.
+runs := sw:o_neAtATime (base, changes)
+
+## f_n of each row of R, a number each.
+u:o_ver := { f_n R ->
+  (_, v) := (t_ally R) '{ (i, v) -> (i + 1, v c_at f_n i s_elect R) } p_ower (1, 0 r_eshape 0)
+  v }
+
+## 1 when code c's recipe can be built, else 0.
+u:f_its := { c -> bk:r_unnable? bk:r_ecipe c ? 1; 0 }
+
+## Run i's reasons when its code c cannot be built, else "".
+u:r_eason := { (i, c) -> bk:r_unnable? bk:r_ecipe c ? ""; "run " c_at (f_ormat i) c_at ": " c_at bk:c_heck bk:r_ecipe c }
+
+## The reasons of the runs the check refuses, run by run.
+u:r_efused := { R ->
+  (_, t) := (t_ally R) '{ (i, t) -> (i + 1, t c_at u:r_eason (i, i s_elect R)) } p_ower (1, "")
+  t }
+
+## The runs that can be built, each once, cheapest first (by multiply-
+## adds), and what each costs.
+fits := (w_here 'u:f_its u:o_ver runs) s_elect runs
+kept := (sw:f_irsts fits) s_elect fits
+spend := '{ c -> bk:m_acs bk:r_ecipe c } u:o_ver kept
+queue := (g_rade spend) s_elect kept
+costs := (g_rade spend) s_elect spend
+# -- end of the sweep
+
+# -- the runs
+## n steps of recipe q from Adam's state (k, w, m, v): the new state and
+## the mean loss of those steps.
+u:c_hunk := { (q, n, k, w, m, v) ->
+  (k1, w1, m1, v1, ls) := n '{ x -> q u:s_tep x } p_ower (k, w, m, v, 0 r_eshape 0.0)
+  (k1, w1, m1, v1, ('+ r_/ ls) / f_loat n) }
+
+## The shares of tokens recipe q with parameters p gets right: of the 32
+## held out, of the 128 in training.
+u:s_hares := { (q, p) -> ((f_loat (q, p) u:s_core 32 + r_ange 8) / 32.0) c_at (f_loat (q, p) u:s_core r_ange 32) / 128.0 }
+
+## A run: code c trained from seed s for n steps (a multiple of 20), in
+## chunks of 20: its last chunk's mean loss, its held-out and training
+## shares, then every chunk's mean loss (its curve).
+u:r_un := { (c, s, n) ->
+  q := bk:r_ecipe c
+  p0 := s bk:i_nit q
+  z := (t_ally p0) r_eshape 0.0
+  (_, k, w, m, v, cv) := (n d_iv 20) '{ (j, k, w, m, v, cv) -> (k1, w1, m1, v1, l) := u:c_hunk (q, 20, k, w, m, v)
+    (j + 1, k1, w1, m1, v1, cv c_at l) } p_ower (1, 1, p0, z, z, 0 r_eshape 0.0)
+  ((-1 t_ake cv) c_at u:s_hares (q, w)) c_at cv }
+# -- end of the runs
+
+# -- comparing
+## Column j of results R (a row per run and seed, run by run, S seeds a
+## run) for run i's seeds.
+u:s_eeds := { (S, R, i, j) -> j s_elect o_\ (((i - 1) * S) + r_ange S) s_elect R }
+
+## The results table, a row per run: the mean loss over its seeds, then
+## its held-out share's mean, lowest and highest.
+u:t_able := { (S, R) ->
+  (_, T) := ((t_ally R) d_iv S) '{ (i, T) -> (i + 1, T c_at 1 4 r_eshape (1 t_ake sw:s_pread u:s_eeds (S, R, i, 1)) c_at sw:s_pread u:s_eeds (S, R, i, 2)) } p_ower (1, 0 4 r_eshape 0.0)
+  T }
+
+## A name for column c (0 to 3) of a block row.
+u:c_olumn := { c -> c = 0 ? "kind"; c = 1 ? "a"; c = 2 ? "b"; "residual" }
+
+## A name for place p of a code.
+u:n_ame := { p -> p = 2 ? "width"; "block " c_at (f_ormat (p - 1) d_iv 4) c_at " " c_at u:c_olumn (p - 1) m_od 4 }
+
+## What differs from code a in code b, as text: each place's name, the
+## value in a and the value in b ("the base" when nothing does).
+u:c_hange := { a b ->
+  P := a sw:d_iff b
+  (_, t) := (t_ally P) '{ (i, t) -> p := i s_elect P
+    (i + 1, t c_at ((i > 1) r_eplicate ", ") c_at (u:n_ame p) c_at " " c_at (f_ormat p s_elect a) c_at " to " c_at f_ormat p s_elect b) } p_ower (1, "")
+  0 = t_ally P ? "the base"; t }
+
+## Run i's mean loss after each chunk, over its S seeds.
+u:c_urve := { (S, R, i) -> 3 d_rop ('+ r_/ (((i - 1) * S) + r_ange S) s_elect R) / f_loat S }
+
+## Boxed texts b on one line, a space between.
+u:l_ine := { b ->
+  (_, t) := (t_ally b) '{ (i, t) -> (i + 1, t c_at ((i > 1) r_eplicate " ") c_at d_isclose i s_elect b) } p_ower (1, "")
+  t }
+
+## On the Pareto front, as a word.
+u:o_nFront := { f -> f ? "yes"; "" }
+
+## The comparison, a table of texts (its first row the header) for
+## Format's t_able, a row per run of ids I that has results (queue Q,
+## costs C, base b, S seeds a run, results R: a row per run and seed,
+## in the order of I): its number, multiply-adds, mean loss, held-out
+## share (mean, lowest, highest), whether it is on the Pareto front of
+## cost against held-out mean among these runs, and what differs from
+## the base.
+u:r_eport := { (I, Q, C, b, S, R) ->
+  T := u:t_able (S, R)
+  n := t_ally I
+  c := I s_elect C
+  on := sw:p_areto (c, 2 s_elect o_\ T)
+  cells := ('f_ormat m_ap I) c_at ('f_ormat m_ap c) c_at (2 ft:f_ixed 1 s_elect o_\ T) c_at (2 ft:f_ixed 2 s_elect o_\ T) c_at (2 ft:f_ixed 3 s_elect o_\ T) c_at (2 ft:f_ixed 4 s_elect o_\ T) c_at ('u:o_nFront m_ap on) c_at '{ i -> b u:c_hange i s_elect Q } m_ap I
+  ((1 8) r_eshape "run" "multiply-adds" "loss" "held out" "lowest" "highest" "front" "what differs") c_at 2 1 t_ranspose (8 c_at n) r_eshape cells }
+
+# -- end of comparing
+
+"the runs of the sweep, then the reasons of those the check refused"
+t_ally runs
+u:r_efused runs
+"the queue, cheapest first: each run's code, then its hash and multiply-adds"
+queue
+'sw:h_ash u:o_ver queue
+costs
+N := t_ally queue
+
+"run 1 from seed 1: its last chunk's loss, its shares right held out and in training, its curve"
+u:r_un (1 s_elect queue, 1, 120)
+## Every run of the queue from seeds 1, 2 and 3, 120 steps each: a row
+## per (run, seed), run by run.
+(_, results) := (3 * N) '{ (k, R) -> (k + 1, R c_at (1 9 r_eshape u:r_un ((1 + k d_iv 3) s_elect queue, 1 + k m_od 3, 120))) } p_ower (0, 0 9 r_eshape 0.0)
+"each run over seeds 1, 2 and 3"
+ft:t_able u:r_eport (r_ange N, queue, costs, base, 3, results)
+"the mean curve of run 1, a point each 20 steps"
+u:l_ine 2 ft:f_ixed u:c_urve (3, results, 1)
+"successive halving from seed 1: the runs kept after 40 steps, then their held-out share at 120"
+early := '{ c -> 1 s_elect u:r_un (c, 1, 40) } u:o_ver queue
+halved := sw:h_alve (r_ange N, early)
+halved
+'{ i -> 1 s_elect u:s_eeds (3, results, i, 2) } u:o_ver halved
+_ := "../../work/model-lab-sweep.xtln" []X_PUT ("queue", queue)
+_ := "../../work/model-lab-sweep.xtln" []X_PUT ("results", results)
+"written: work/model-lab-sweep.xtln, the queue and a row per run and seed"

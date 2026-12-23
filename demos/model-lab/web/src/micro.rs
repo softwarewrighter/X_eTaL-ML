@@ -165,15 +165,15 @@ pub fn train_tail(state: Option<&State>, steps: usize, earlier: &[(f64, f64)]) -
     let losses: Vec<f64> = earlier.iter().map(|e| e.0).collect();
     let right: Vec<f64> = earlier.iter().map(|e| e.1).collect();
     format!(
-        "{start}(k1, w1, m1, v1, ls) := {steps} 'u:s_tep p_ower (k0, w0, m0, v0, 0 r_eshape 0.0)\n\
+        "{start}(k1, w1, m1, v1, ls) := {steps} '{{ x -> r u:s_tep x }} p_ower (k0, w0, m0, v0, 0 r_eshape 0.0)\n\
          k1\nw1\nm1\nv1\n\
-         now := (('+ r_/ ls) / f_loat 1 m_ax t_ally ls) c_at (f_loat w1 u:s_core {TRAIN} + r_ange {HELD}) / {}\n\
+         now := (('+ r_/ ls) / f_loat 1 m_ax t_ally ls) c_at (f_loat (r, w1) u:s_core {TRAIN} + r_ange {HELD}) / {}\n\
          now\n\
-         w1 u:s_core r_ange {TRAIN}\n\
-         w1 u:s_core {TRAIN} + r_ange {HELD}\n\
+         (r, w1) u:s_core r_ange {TRAIN}\n\
+         (r, w1) u:s_core {TRAIN} + r_ange {HELD}\n\
          held := {TRAIN} d_rop seqs\n\
          r_avel held\n\
-         (_, q) := {HELD} '{{ (j, q) -> (j + 1, q c_at w1 u:p_redict j) }} p_ower ({}, 0 r_eshape 0)\n\
+         (_, q) := {HELD} '{{ (j, q) -> (j + 1, q c_at (r, w1) u:p_redict j) }} p_ower ({}, 0 r_eshape 0)\n\
          q\n\
          q = r_avel o_\\ 1 d_rop o_\\ held\n\
          \"p:\" u_se< \"Plot\"\n\

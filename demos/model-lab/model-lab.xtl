@@ -41,23 +41,25 @@ recipe := (("vocabulary", 5), ("width", 8), ("positions", 8), ("blocks", 4 4 r_e
 r := bk:f_rom recipe
 
 # -- the training
-## One Adam step at rate 0.03 on training sequence k (cycling through
-## the 32): the loss before it, and the new state (k, w, m, v).
-u:s_tep := { (k, w, m, v, ls) ->
+## One Adam step of recipe q at rate 0.03 on training sequence k
+## (cycling through the 32): the loss before it, and the new state
+## (k, w, m, v).
+u:s_tep := { q (k, w, m, v, ls) ->
   row := (1 + (k - 1) m_od 32) s_elect seqs
-  (l, g) := r bk:g_rad (7 t_ake row, 1 d_rop row, w)
+  (l, g) := q bk:g_rad (7 t_ake row, 1 d_rop row, w)
   (w1, m1, v1) := (0.03, f_loat k) op:a_dam (w, m, v, g)
   (k + 1, w1, m1, v1, ls c_at l) }
 
-## What parameters p predict after each of sequence i's first 7 tokens.
-u:p_redict := { p i -> nn:a_rgmax r bk:l_ogits (7 t_ake i s_elect seqs, p) }
+## What recipe q with parameters p predicts after each of sequence i's
+## first 7 tokens.
+u:p_redict := { (q, p) i -> nn:a_rgmax q bk:l_ogits (7 t_ake i s_elect seqs, p) }
 
-## How many of sequence i's last four tokens p predicts.
-u:r_ight := { p i -> '+ r_/ (4 d_rop i s_elect seqs) = 3 d_rop p u:p_redict i }
+## How many of sequence i's last four tokens (q, p) predicts.
+u:r_ight := { (q, p) i -> '+ r_/ (4 d_rop i s_elect seqs) = 3 d_rop (q, p) u:p_redict i }
 
-## How many tokens p predicts in the sequences ids.
-u:s_core := { p ids ->
-  (_, s) := (t_ally ids) '{ (j, s) -> (j + 1, s + p u:r_ight j s_elect ids) } p_ower (1, 0)
+## How many tokens (q, p) predicts in the sequences ids.
+u:s_core := { (q, p) ids ->
+  (_, s) := (t_ally ids) '{ (j, s) -> (j + 1, s + (q, p) u:r_ight j s_elect ids) } p_ower (1, 0)
   s }
 
 ## The bench's micro rung as a recipe (attention and an MLP of 64 at
@@ -83,13 +85,13 @@ bk:b_lockCounts r
 ## The starting parameters from seed 1, Adam's averages at 0, 600 steps.
 p0 := 1 bk:i_nit r
 z := (t_ally p0) r_eshape 0.0
-(_, p1, _, _, losses) := 600 'u:s_tep p_ower (1, p0, z, z, 0 r_eshape 0.0)
+(_, p1, _, _, losses) := 600 '{ x -> r u:s_tep x } p_ower (1, p0, z, z, 0 r_eshape 0.0)
 
 "the mean loss of each 60 steps, rounded to 2 places"
 0.01 * f_loat r_ound 100 * ('+ r_/_2 (10 60) r_eshape losses) / 60.0
 "tokens right: of 128 in the 32 training sequences, of 32 in the 8 held out"
-p1 u:s_core r_ange 32
-p1 u:s_core 32 + r_ange 8
+(r, p1) u:s_core r_ange 32
+(r, p1) u:s_core 32 + r_ange 8
 "a held-out sequence, then what the model predicts after each of its first 7 tokens"
 33 s_elect seqs
-p1 u:p_redict 33
+(r, p1) u:p_redict 33

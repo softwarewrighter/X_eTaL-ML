@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-23
 
+- 14:20 `feat` The Model Lab's sweep (demos/model-lab/sweep.xtl, Model Lab step 4): the recipe varied one factor at a time, refused runs with their reasons, the queue cheapest first, every run from three seeds in chunks of 20 steps, a comparison table (loss, held-out mean, lowest and highest, the Pareto front, what differs), successive halving, results to work/model-lab-sweep.xtln; on the page the queue runs a chunk a frame, kept in the browser's storage (pause, resume, cancel, a reload resumes), the table sorted by X_eTaL's orders, the curves and Pareto chart, a two-run diff, the same numbers as the CLI (a test). New library Sweep (`sw:`); Blocks gains `bk:c_ode`, `bk:r_ecipe`, `bk:p_lace`.
 - 11:58 `feat` The Model Lab, live (demos/model-lab, Model Lab step 3): the model as a diagram of slots, a palette of cards each checked and priced by X_eTaL (parameters, multiply-adds, a misfit's reason), the recipe as its .xtln object and the program it becomes, the size bar, the recipe trained live and tested on held-out a b a b sequences; Blocks gains `bk:b_lockCounts` and `bk:m_acs`; the demo on the ML timeline at June 2017.
 
 ## 2026-12-22

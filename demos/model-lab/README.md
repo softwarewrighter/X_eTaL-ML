@@ -10,7 +10,10 @@ it: its parameters and multiply-adds, and the change from now. A card
 that does not fit is refused with the check's own reason ("the width 8
 does not split into 3 heads"). The recipe is shown as the `.xtln`
 object it is and as the program it becomes. Then X_eTaL trains it live
-in your browser and tests it on sequences it never saw.
+in your browser and tests it on sequences it never saw. Below it, a
+sweep varies the recipe one factor at a time, queues the runs in the
+browser's storage and compares them: a table, the curves, the Pareto
+front of cost against held-out share, a diff of two runs.
 
 On [the ML
 timeline](https://softwarewrighter.github.io/X_eTaL-ML/ml-timeline/#2017-06),
@@ -35,6 +38,7 @@ From a clone of this repository (Rust, git and `just`):
 ```bash
 just xetal                   # fetch and build the pinned X_eTaL (once)
 just run model-lab           # the recipe checked and counted, 600 Adam steps, the scores
+bin/xetal run demos/model-lab/sweep.xtl   # the sweep, every run from three seeds (about 40 s)
 just serve model-lab         # the web app at http://127.0.0.1:8435/
 just test-demo model-lab     # its CLI and browser baselines and the web app's tests
 ```
@@ -69,6 +73,55 @@ u:s_tep := { (k, w, m, v, ls) ->
   (w1, m1, v1) := (0.03, f_loat k) op:a_dam (w, m, v, g)
   (k + 1, w1, m1, v1, ls c_at l) }
 ```
+
+## The sweep
+
+`sweep.xtl` runs the same task, recipe and training (the lines of
+`model-lab.xtl` up to the end of its core, the same text; a test checks
+it) and then a sweep, with the [Sweep](../../libs/Sweep/docs/README.md)
+library:
+
+- **Expansion.** The recipe is coded as one Int row (`bk:c_ode`) and
+  varied one factor at a time (`sw:o_neAtATime`): the width 6 and 16,
+  attention with 2 and with 3 heads, the MLP's activation relu and
+  silu, 32 units, attention without its residual. Of the 9 runs the
+  check refuses one, with its reason (3 heads do not split a width of
+  8); the other 8 are queued cheapest first by multiply-adds, each
+  named by a hash of its code.
+- **Runs.** Each run trains from seeds 1, 2 and 3 for 120 steps, in
+  chunks of 20 (`u:c_hunk`): its result is the last chunk's mean loss,
+  the share of held-out and of training tokens right, and the curve
+  (every chunk's mean loss). The results go to
+  `work/model-lab-sweep.xtln` (the queue, and a row per run and seed).
+- **Comparison.** A table of the runs (`u:r_eport`, set by Format's
+  `ft:t_able`): multiply-adds, the mean loss, the held-out share's
+  mean, lowest and highest over the seeds, the Pareto front of cost
+  against held-out mean (`sw:p_areto`), and what differs from the base.
+- **Successive halving.** Every run from seed 1 for 40 steps, the
+  better half by loss kept (`sw:h_alve`): runs 6, 8, 3 and 7.
+
+Measured, on the pinned X_eTaL: the cheapest run (width 6, 474
+multiply-adds) gets 0.80 of the held-out tokens on average; the base
+0.99; silu instead of gelu (run 5) 1.00 from every seed, on the front
+with the width-6 run. Wider (16, 1904 multiply-adds) is not better here
+(0.94): the task is small. A null result, recorded as one.
+
+On the page the sweep runs the same pieces of `sweep.xtl` in your
+browser. The page asks X_eTaL to expand the sweep, then runs one
+(run, seed) a chunk of 20 steps per frame. It keeps the queue (each
+run's state, Adam's averages included, as X_eTaL printed them) in the
+browser's storage, so it can be paused, resumed, canceled, and resumed
+after a reload. It then compares the runs done with
+`sweep.xtl`'s own comparison lines. The page's numbers are the
+command line's: a test runs run 1 from seed 1 in chunks as the page
+does and checks every number against the CLI's baseline, and another
+checks that halving keeps the same runs.
+
+What the queue does not do yet: sweep your edited recipe (it sweeps
+the program's), choose the axes, a grid or samples on the page (the
+library has `sw:g_rid` and `sw:s_amples`), run in a worker (each chunk
+runs between frames, a few hundred milliseconds), or export the
+results from the browser (the command line writes them).
 
 ## How the page works
 
