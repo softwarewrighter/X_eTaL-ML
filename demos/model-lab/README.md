@@ -123,6 +123,73 @@ library has `sw:g_rid` and `sw:s_amples`), run in a worker (each chunk
 runs between frames, a few hundred milliseconds), or export the
 results from the browser (the command line writes them).
 
+## Adaptation
+
+`adapt.xtl` runs the same task, recipe and training (model-lab.xtl's
+core, the same text; a test checks it) and then works on the trained
+model's numbers with the [Adapt](../../libs/Adapt/docs/README.md)
+library, every fit 300 steps of Adam at 0.03 (the base 600):
+
+- **The tasks.** Task A is the program's (each token the one two places
+  back). Task B gives the same inputs other answers (the token two
+  places back plus 1, over the 5 tokens); task C plus 2. Each has its
+  own held-out sequences.
+- **Adapted to B.** The base trained further on B: every parameter,
+  only the MLP's and the head's (`ad:m_ask` on the gradient), or a LoRA
+  of rank 2 on those matrices (122 numbers trained of 672:
+  `ad:l_oraInit`, `ad:l_oraApply`, `ad:l_oraGrad`), against a model
+  trained on B from scratch (the control). Each is scored on A, B and C.
+- **Damaged and repaired.** The attention block reset to fresh starting
+  values (`ad:c_opy` from a newly initialized model; zeros would sit at
+  a saddle), then repaired by copying it back from the base, by
+  training on A's data, or by distilling from the undamaged base (its
+  predicted distribution as soft targets: Blocks' `bk:p_robs`,
+  `bk:g_radSoft`).
+- **Task vectors.** What 300 steps on B, and on C, added to the base
+  (`pB - pA`): added back at full and at half scale, subtracted from
+  the B model, and merged by the mean (`ad:m_ean`) and by sign
+  election (`ad:s_ignMerge`, after TIES-merging).
+
+Measured, on the pinned X_eTaL, the share of each task's held-out
+tokens right:
+
+| model | numbers trained | task A | task B | task C |
+| ----- | --------------- | ------ | ------ | ------ |
+| the base, on A | 672 | 0.88 | 0.13 | 0.06 |
+| all, on B | 672 | 0.03 | 0.38 | 0.22 |
+| MLP and head, on B | 296 | 0.03 | 0.44 | 0.28 |
+| LoRA rank 2, on B | 122 | 0.03 | 0.44 | 0.19 |
+| from scratch, on B | 672 | 0.00 | 0.88 | 0.06 |
+| damaged | 0 | 0.03 | 0.25 | 0.19 |
+| copied back | 256 | 0.88 | 0.13 | 0.06 |
+| trained on A | 672 | 0.88 | 0.06 | 0.03 |
+| distilled from the base | 672 | 0.94 | 0.13 | 0.03 |
+
+What it shows, and what it does not:
+
+- B contradicts A on every input, so every adaptation forgets A; in 300
+  steps none reaches what training from scratch reaches (0.88). LoRA
+  with 122 numbers does as well as the full fine-tune here. A null
+  result for adaptation at this size, recorded as one.
+- How far the full fine-tune gets is fragile: in Chromium the same fit
+  reached 0.84 of B (and its task vector's rows moved with it), from
+  last-bit differences in the browser's exp and ln alone (ask M23).
+  The MLP-and-head and LoRA rows, and the repairs, come out the same in
+  both.
+- Copying the block back restores the base exactly. Training on A and
+  distilling both repair it (0.88 and 0.94 of A); the distilled model
+  predicts what the base predicts on 46 of A's 56 held-out next tokens,
+  against 43 for training on the data.
+- B's and C's task vectors interfere: added alone, each gives back its
+  own fine-tuned model; half of B's vector gives neither task; both
+  merges score lower than either vector does on its own task.
+
+On the page an adaptation panel runs the same fits, a chunk of 20 steps
+a frame (about 40 s in all), then the program's own last lines print
+the tables. A native test runs the same chunks and gets every line of
+`reg/cli-adapt.out` exactly; the browser's numbers can differ in the
+rows named above (M23).
+
 ## How the page works
 
 Every number on the page is X_eTaL's. The page writes your recipe into
@@ -150,6 +217,11 @@ The diagram, the cards and the table are drawn by the page's Rust; it
 computes none of their numbers.
 
 ## Workarounds
+
+- M23 ([`docs/xetal-asks.md`](../../docs/xetal-asks.md)): the
+  browser's `e_xp`, `l_og` and `t_anh` can differ in the last bit from
+  the command line's. The parity tests run natively, and the page says
+  so.
 
 - M22 ([`docs/xetal-asks.md`](../../docs/xetal-asks.md)): `[]X_GET`
   inside a library function resolves a relative path beside the

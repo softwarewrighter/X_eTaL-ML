@@ -1,0 +1,166 @@
+## Adapt: weight-space programs on a flat parameter vector: masks of chosen tensors, damage and copy, LoRA on any of its matrices, task vectors, merges by the mean and by sign election
+## Import it with an alias of your choice: "ad:" u_se< "Adapt".
+## Put libs/Adapt/src on XETAL_PATH ("just path"); the reference is libs/Adapt/docs.
+## Names with l: are exported; h: names are private to this file.
+##
+## A model's parameters are one Float vector, its tensors one after
+## another, each described by a row of a shape table S (rows, columns,
+## and a third column the table's owner may use): the Blocks library's
+## `bk:s_hapes` is one, and `bk:b_lockTensors` says which tensors make a
+## block. Tensors are named by their index in S, from 1. What this
+## library computes is the same for any model so laid out:
+##
+## - a mask of chosen tensors, to train only those (multiply the
+##   gradient by it), to damage them (zero them) or to copy them back
+##   from a reference (repair by copying);
+## - LoRA on any of the matrices (Hu et al. 2021): each chosen tensor W
+##   (m by n) gains a product A B (m by k, k by n) times a scale, A
+##   drawn from a seed and B zero, so the adapted model starts as the
+##   base; only the adapter's numbers train, their gradient made from
+##   the full gradient of the model at W (dA = s G B', dB = s A' G);
+## - task vectors (Ilharco et al. 2023): what fine-tuning added to the
+##   base, added back at any scale, or subtracted;
+## - merges of several task vectors: their mean, and sign election
+##   (TIES-merging, Yadav et al. 2023, without its trimming): at each
+##   parameter the sign of the sum is elected, and the vectors that
+##   agree with it are averaged.
+##
+## Written for X_eTaL-ML's Model Lab (docs/model-lab-plan.md, 3.4);
+## each method reimplemented from its paper's definition.
+
+"r:" u_se< "Random"
+
+### Helpers (private)
+
+## Each tensor's number of parameters.
+h:s_izes := { S -> '* r_/_2 o_\ 2 t_ake o_\ S }
+
+## Where each tensor starts in the flat vector (from 0).
+h:s_tarts := { S -> n := h:s_izes S; ('+ s_\ n) - n }
+
+## Tensor j of p as a matrix.
+h:t_ensor := { S (j, p) ->
+  s := 2 t_ake j s_elect S
+  s r_eshape ('* r_/ s) t_ake (j s_elect h:s_tarts S) d_rop p }
+
+## A matrix product.
+h:m_m := { a b -> a '+ '* i_nner b }
+
+## A matrix's transpose.
+h:t_r := { M -> 2 1 t_ranspose M }
+
+## The flat vector of S's layout that is matrix M at tensor j and 0
+## elsewhere.
+h:p_lace := { S (j, M) ->
+  o := j s_elect h:s_tarts S
+  ((o r_eshape 0.0) c_at r_avel M) c_at ((('+ r_/ h:s_izes S) - o) - '* r_/ s_hape M) r_eshape 0.0 }
+
+## The adapter's matrices for its i-th target (tensor i s_elect js),
+## A then B, cut from adapter a; k the rank.
+h:a_b := { (S, js, k) (i, a) ->
+  m := '{ j -> k * '+ r_/ 2 t_ake j s_elect S } e_ach js
+  o := (i s_elect ('+ s_\ m) - m)
+  sh := 2 t_ake (i s_elect js) s_elect S
+  h := 1 s_elect sh
+  A := (h c_at k) r_eshape (h * k) t_ake o d_rop a
+  B := (k c_at 2 s_elect sh) r_eshape (k * 2 s_elect sh) t_ake (o + h * k) d_rop a
+  (A, B) }
+
+### Masks, damage and copy
+
+## 1.0 at the parameters of tensors js, 0.0 elsewhere.
+## >> "ad:" u_se< "Adapt"
+## >> (3 3 r_eshape 1 2 1 2 2 1 1 1 2) ad:m_ask 2
+## 0.0 0.0 1.0 1.0 1.0 1.0 0.0
+l:m_ask := { S js -> f_loat ((h:s_izes S) r_eplicate r_ange t_ally S) m_ember? js }
+
+## Parameters p with tensors js set to zero: a damaged model.
+## >> "ad:" u_se< "Adapt"
+## >> (3 3 r_eshape 1 2 1 2 2 1 1 1 2) ad:d_amage (2, 1.0 2.0 3.0 4.0 5.0 6.0 7.0)
+## 1.0 2.0 0.0 0.0 0.0 0.0 7.0
+l:d_amage := { S (js, p) -> p * 1.0 - S l:m_ask js }
+
+## Parameters p with tensors js copied from reference q: a repair by
+## copying.
+## >> "ad:" u_se< "Adapt"
+## >> (3 3 r_eshape 1 2 1 2 2 1 1 1 2) ad:c_opy (2, 1.0 2.0 0.0 0.0 0.0 0.0 7.0, 7 r_eshape 9.0)
+## 1.0 2.0 9.0 9.0 9.0 9.0 7.0
+l:c_opy := { S (js, p, q) -> m := S l:m_ask js; (p * 1.0 - m) + q * m }
+
+### LoRA on any matrix of the vector
+
+## How many numbers an adapter of rank k on tensors js has: k (m + n)
+## for each m by n tensor.
+## >> "ad:" u_se< "Adapt"
+## >> (3 3 r_eshape 5 4 1 4 4 1 4 5 1) ad:l_oraSize (2 3, 2)
+## 34
+l:l_oraSize := { S (js, k) -> '+ r_/ '{ j -> k * '+ r_/ 2 t_ake j s_elect S } e_ach js }
+
+## A new adapter of rank k on tensors js from seed s: each A uniform in
+## (-1, 1) over the square root of its rows (the Random library's
+## Philox, stream 13), each B zero, so that it changes nothing yet.
+## >> "ad:" u_se< "Adapt"
+## >> S := 3 3 r_eshape 5 4 1 4 4 1 4 5 1
+## >> a := 7 ad:l_oraInit (S, 2 3, 2)
+## >> (t_ally a) c_at '+ r_/ 0.0 = a
+## 34 18
+l:l_oraInit := { s (S, js, k) ->
+  n := S l:l_oraSize (js, k)
+  u := -1.0 + 2.0 * s r:s_amples o_\ (4 c_at n) r_eshape (o_ffsets n) c_at (n r_eshape 13) c_at (2 * n) r_eshape 0
+  (_, a) := (t_ally js) '{ (i, a) ->
+    sh := 2 t_ake (i s_elect js) s_elect S
+    A := ((1 s_elect sh) * k) t_ake (t_ally a) d_rop u
+    (i + 1, (a c_at A / (f_loat 1 s_elect sh) ^ 0.5) c_at (k * 2 s_elect sh) r_eshape 0.0) } p_ower (1, 0 r_eshape 0.0)
+  a }
+
+## The base p with adapter a added: each target tensor W becomes
+## W + c A B (k the rank, c the scale, usually alpha over k).
+## >> "ad:" u_se< "Adapt"
+## >> S := 2 3 r_eshape 1 2 1 2 2 1
+## >> (S, 2, 1, 1.0) ad:l_oraApply (6 r_eshape 0.0, 1.0 2.0 3.0 4.0)
+## 0.0 0.0 3.0 4.0 6.0 8.0
+l:l_oraApply := { (S, js, k, c) (p, a) ->
+  (_, q) := (t_ally js) '{ (i, q) -> (A, B) := (S, js, k) h:a_b (i, a)
+    (i + 1, q + S h:p_lace (i s_elect js, c * A h:m_m B)) } p_ower (1, p)
+  q }
+
+## The adapter's gradient from the model's full gradient g at the
+## adapted parameters: for each target, dA = c G B' and dB = c A' G,
+## G the gradient at W.
+## >> "ad:" u_se< "Adapt"
+## >> S := 2 3 r_eshape 1 2 1 2 2 1
+## >> (S, 2, 1, 1.0) ad:l_oraGrad (1.0 2.0 3.0 4.0, 0.0 0.0 1.0 0.0 0.0 1.0)
+## 3.0 4.0 1.0 2.0
+l:l_oraGrad := { (S, js, k, c) (a, g) ->
+  (_, d) := (t_ally js) '{ (i, d) -> (A, B) := (S, js, k) h:a_b (i, a)
+    G := S h:t_ensor (i s_elect js, g)
+    (i + 1, (d c_at r_avel c * G h:m_m h:t_r B) c_at r_avel c * (h:t_r A) h:m_m G) } p_ower (1, 0 r_eshape 0.0)
+  d }
+
+### Task vectors and merges
+
+## The base plus task vector t at scale c: c 1 adds the task, -1
+## subtracts it (Ilharco et al.'s task arithmetic).
+## >> "ad:" u_se< "Adapt"
+## >> ad:a_dd (1.0 1.0, 2.0 -2.0, 0.5)
+## 2.0 0.0
+l:a_dd := { (p, t, c) -> p + c * t }
+
+## The base plus the mean of task vectors T (a row each).
+## >> "ad:" u_se< "Adapt"
+## >> ad:m_ean (0.0 0.0 0.0, 2 3 r_eshape 1.0 2.0 -4.0 3.0 -2.0 2.0)
+## 2.0 0.0 -1.0
+l:m_ean := { (p, T) -> p + ('+ r_/ T) / f_loat t_ally T }
+
+## The base plus task vectors T (a row each) merged by sign election:
+## at each parameter the sign of their sum is elected and the vectors
+## that agree with it are averaged (0 where none does); TIES-merging
+## without its trimming.
+## >> "ad:" u_se< "Adapt"
+## >> ad:s_ignMerge (0.0 0.0 0.0, 3 3 r_eshape 1.0 2.0 -4.0 3.0 -2.0 2.0 2.0 1.0 0.0)
+## 2.0 1.5 -4.0
+l:s_ignMerge := { (p, T) ->
+  e := (s_hape T) r_eshape ('+ r_/ T) >= 0.0
+  agree := ((T > 0.0) = e) & n_ot T = 0.0
+  k := '+ r_/ f_loat agree
+  p + ('+ r_/ T * f_loat agree) / 1.0 m_ax k }

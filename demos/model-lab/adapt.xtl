@@ -1,0 +1,198 @@
+#!/usr/bin/env xetal
+## The Model Lab's adaptation: a base trained on one task, then adapted, repaired and merged in weight space.
+##
+## The task, the recipe and the training are model-lab.xtl's own (the
+## lines up to the end of its core, the same text). A base is trained
+## on task A (each token the one two places back), and then, with equal
+## steps of Adam each (the Adapt library on Blocks' flat parameters):
+##
+## - adapted to task B (each token the one two places back, plus 1:
+##   the same inputs as A, other answers): all the parameters trained,
+##   the MLP's and the head's alone, or a LoRA of rank 2 on the MLP and
+##   head matrices, against a model trained on B from scratch (the
+##   control); each measured on B and on A (what it kept);
+## - damaged (the attention block reset to fresh starting values) and
+##   repaired: by copying the block back from the base, by training on
+##   A's data, or by distilling from the undamaged base (its
+##   predictions as soft targets);
+## - turned into task vectors (what training on B, and on task C, each
+##   token the one two places back plus 2, added to the base), added
+##   back at a scale, subtracted, and merged by the mean and by sign
+##   election.
+##
+## Every number is measured on the 8 held-out sequences of each task
+## (32 tokens scored), from fixed seeds.
+
+"ad:" u_se< "Adapt"
+"ft:" u_se< "Format"
+"bk:" u_se< "Blocks"
+"op:" u_se< "Optim"
+"nn:" u_se< "NN"
+"r:" u_se< "Random"
+
+# -- the task
+## The vocabulary and the number of sequences.
+V := 5
+n := 40
+
+## 2 n numbers uniform in (0, 1) from seed 7 (the Random library's Philox).
+u := 7 r:s_amples o_\ (4 c_at 2 * n) r_eshape (o_ffsets 2 * n) c_at ((2 * n) r_eshape 9) c_at (4 * n) r_eshape 0
+
+## Each sequence's a and b, tokens 1 to V.
+pair := (n c_at 2) r_eshape 1 + r_ound -0.5 + (f_loat V) * u
+
+## The sequences, a row each: a b a b a b a b.
+seqs := pair c_at_2 pair c_at_2 pair c_at_2 pair
+
+# -- the recipe
+## The recipe, as a .xtln file holds it: a norm, attention with one
+## head, a norm and a gelu MLP of 16, each with its residual.
+recipe := (("vocabulary", 5), ("width", 8), ("positions", 8), ("blocks", 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 16 2 1))
+
+## The recipe as Blocks takes it: (V, d, T, B).
+r := bk:f_rom recipe
+
+# -- the training
+## One Adam step of recipe q at rate 0.03 on training sequence k
+## (cycling through the 32): the loss before it, and the new state
+## (k, w, m, v).
+u:s_tep := { q (k, w, m, v, ls) ->
+  row := (1 + (k - 1) m_od 32) s_elect seqs
+  (l, g) := q bk:g_rad (7 t_ake row, 1 d_rop row, w)
+  (w1, m1, v1) := (0.03, f_loat k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+## What recipe q with parameters p predicts after each of sequence i's
+## first 7 tokens.
+u:p_redict := { (q, p) i -> nn:a_rgmax q bk:l_ogits (7 t_ake i s_elect seqs, p) }
+
+## How many of sequence i's last four tokens (q, p) predicts.
+u:r_ight := { (q, p) i -> '+ r_/ (4 d_rop i s_elect seqs) = 3 d_rop (q, p) u:p_redict i }
+
+## How many tokens (q, p) predicts in the sequences ids.
+u:s_core := { (q, p) ids ->
+  (_, s) := (t_ally ids) '{ (j, s) -> (j + 1, s + (q, p) u:r_ight j s_elect ids) } p_ower (1, 0)
+  s }
+
+## The bench's micro rung as a recipe (attention and an MLP of 64 at
+## width 16, a vocabulary of 27, 64 positions), whose training step on
+## 64 tokens took 160 ms on the bench's machine (just lab-ladder;
+## docs/model-lab-plan.md, section 2).
+bench := (27, 16, 64, 2 4 r_eshape 2 1 0 1 3 64 1 1)
+
+## An estimate of one training step of recipe q, in milliseconds: that
+## step scaled by the multiply-adds of a step here (7 tokens).
+u:e_stimate := { q -> 160.0 * (f_loat 7 * bk:m_acs q) / f_loat 64 * bk:m_acs bench }
+
+# -- end of the core
+
+# -- the tasks
+## Tasks B and C: each token is the one two places back plus 1 (B) or
+## plus 2 (C), over the 5 tokens (5 plus 1 is 1); task A is plus 0.
+## Each sequence's first two tokens are drawn from seeds 8 and 9 the
+## way task A's are.
+u:t_ask := { (s, k) ->
+  v := s r:s_amples o_\ (4 c_at 2 * n) r_eshape (o_ffsets 2 * n) c_at ((2 * n) r_eshape 9) c_at (4 * n) r_eshape 0
+  P := (n c_at 2) r_eshape 1 + r_ound -0.5 + (f_loat V) * v
+  M := 2 1 t_ranspose (1 2 1 2 1 2 1 2) s_elect o_\ P
+  1 + ((M - 1) + (s_hape M) r_eshape k * 0 0 1 1 2 2 3 3) m_od V }
+seqsB := u:t_ask (8, 1)
+seqsC := u:t_ask (9, 2)
+# -- end of the tasks
+
+# -- adapting
+## The layout of the parameters (Blocks' shapes), the attention
+## block's tensors, and the MLP's with the head's (the last tensor).
+S := bk:s_hapes r
+att := r bk:b_lockTensors 2
+out := (r bk:b_lockTensors 4) c_at t_ally S
+
+## How many of the last four tokens of sequence i of data D recipe q
+## with parameters p predicts, and how many in the sequences ids.
+u:r_ightOn := { (q, p, D) i -> '+ r_/ (4 d_rop i s_elect D) = 3 d_rop nn:a_rgmax q bk:l_ogits (7 t_ake i s_elect D, p) }
+u:s_coreOn := { (q, p, D) ids ->
+  (_, s) := (t_ally ids) '{ (j, s) -> (j + 1, s + (q, p, D) u:r_ightOn j s_elect ids) } p_ower (1, 0)
+  s }
+
+## The share of the 32 held-out tokens of data D that p gets right.
+u:h_eld := { (p, D) -> (f_loat (r, p, D) u:s_coreOn 32 + r_ange 8) / 32.0 }
+
+## One Adam step at rate lr of the numbers w on training sequence k of
+## data D (cycling through its 32), the loss and gradient from g_r
+## (given the tokens, the next tokens and w).
+u:t_rain := { (g_r, D, lr) (k, w, m, v, ls) ->
+  row := (1 + (k - 1) m_od 32) s_elect D
+  (l, g) := g_r (7 t_ake row, 1 d_rop row, w)
+  (w1, m1, v1) := (lr, f_loat k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+## n steps from Adam's start, on numbers w0: the numbers trained and the
+## mean loss of the last 20 steps.
+u:f_it := { (g_r, D, lr, w0, n) ->
+  z := (t_ally w0) r_eshape 0.0
+  (_, w, _, _, ls) := n '{ x -> (g_r, D, lr) u:t_rain x } p_ower (1, w0, z, z, 0 r_eshape 0.0)
+  (w, ('+ r_/ -20 t_ake ls) / 20.0) }
+
+## The gradients the methods train with: every parameter's; only those
+## of tensors js; a LoRA adapter's (rank 2, scale 1, on tensors js of
+## the base); distillation's, against the teacher's predictions.
+u:a_ll := { (ids, ys, w) -> r bk:g_rad (ids, ys, w) }
+u:o_nly := { js (ids, ys, w) -> (l, g) := r bk:g_rad (ids, ys, w); (l, g * S ad:m_ask js) }
+u:l_ora := { (js, base) (ids, ys, a) ->
+  (l, g) := r bk:g_rad (ids, ys, (S, js, 2, 1.0) ad:l_oraApply (base, a))
+  (l, (S, js, 2, 1.0) ad:l_oraGrad (a, g)) }
+u:d_istill := { teacher (ids, ys, w) -> _ := ys; r bk:g_radSoft (ids, r bk:p_robs (ids, teacher), w) }
+# -- end of adapting
+
+# -- comparing
+## A loss as a cell of the table: "-" for a model not trained.
+u:l_ossCell := { l -> l < 0.0 ? 1 r_eshape e_nclose "-"; 2 ft:f_ixed l }
+
+## A row of the results: what was trained, how many numbers, the mean
+## loss of its last 20 steps, then the held-out share on each task.
+u:r_ow := { (what, k, l, p) -> (e_nclose what) c_at (e_nclose f_ormat k) c_at (u:l_ossCell l) c_at 2 ft:f_ixed (u:h_eld (p, seqs)) c_at (u:h_eld (p, seqsB)) c_at u:h_eld (p, seqsC) }
+
+## The results as a table (Format's t_able), a row of texts each.
+u:t_able := { rows -> ft:t_able ((1 6 r_eshape "model" "numbers trained" "last loss" "task A" "task B" "task C") c_at (((t_ally rows) d_iv 6) c_at 6) r_eshape rows) }
+
+## How many numbers tensors js hold.
+u:s_ize := { js -> '+ r_/ '* r_/_2 o_\ 2 t_ake o_\ js s_elect S }
+## How often parameters p predict what the base q predicts, of the 56
+## next tokens of task A's held-out sequences.
+u:a_gree := { q p -> (_, s) := 8 '{ (j, s) -> i := 32 + j
+  (j + 1, s + '+ r_/ (nn:a_rgmax r bk:l_ogits (7 t_ake i s_elect seqs, p)) = nn:a_rgmax r bk:l_ogits (7 t_ake i s_elect seqs, q)) } p_ower (1, 0)
+  s }
+# -- end of comparing
+
+# -- the run
+## The base: task A, 600 steps at 0.03 from seed 1 (model-lab.xtl's run).
+(pA, lA) := u:f_it ('u:a_ll, seqs, 0.03, 1 bk:i_nit r, 600)
+N := t_ally pA
+
+"adapted to task B, 300 steps at 0.03 each: all the parameters, the MLP and head alone, a LoRA of rank 2 on them, and a model trained on B from scratch"
+(pB, lB) := u:f_it ('u:a_ll, seqsB, 0.03, pA, 300)
+(pO, lO) := u:f_it ('{ x -> out u:o_nly x }, seqsB, 0.03, pA, 300)
+a0 := 5 ad:l_oraInit (S, out, 2)
+(aB, lL) := u:f_it ('{ x -> (out, pA) u:l_ora x }, seqsB, 0.03, a0, 300)
+pL := (S, out, 2, 1.0) ad:l_oraApply (pA, aB)
+(p0, l0) := u:f_it ('u:a_ll, seqsB, 0.03, 1 bk:i_nit r, 300)
+adapted := (u:r_ow ("the base, on A", N, lA, pA)) c_at (u:r_ow ("all, on B", N, lB, pB)) c_at (u:r_ow ("MLP and head, on B", u:s_ize out, lO, pO)) c_at (u:r_ow ("LoRA rank 2, on B", t_ally a0, lL, pL)) c_at u:r_ow ("from scratch, on B", N, l0, p0)
+u:t_able adapted
+
+"damaged (the attention block reset to seed 3's starting values), then repaired: copied back from the base, or 300 steps at 0.03 of training on A or of distilling from the base"
+pD := S ad:c_opy (att, pA, 3 bk:i_nit r)
+pR := S ad:c_opy (att, pD, pA)
+(pF, lF) := u:f_it ('u:a_ll, seqs, 0.03, pD, 300)
+(pK, lK) := u:f_it ('{ x -> pA u:d_istill x }, seqs, 0.03, pD, 300)
+repaired := (u:r_ow ("damaged", 0, -1.0, pD)) c_at (u:r_ow ("copied back", u:s_ize att, -1.0, pR)) c_at (u:r_ow ("trained on A", N, lF, pF)) c_at u:r_ow ("distilled from the base", N, lK, pK)
+u:t_able repaired
+"how often the repaired models predict what the base predicts, of the 56 next tokens of A's held-out sequences"
+(pA u:a_gree pF) c_at pA u:a_gree pK
+
+"task vectors (what 300 steps on B, and on C, added to the base), added, subtracted, merged"
+(pC, lC) := u:f_it ('u:a_ll, seqsC, 0.03, pA, 300)
+tB := pB - pA
+tC := pC - pA
+T := (2 c_at N) r_eshape tB c_at tC
+merged := (u:r_ow ("base + B's vector", N, -1.0, ad:a_dd (pA, tB, 1.0))) c_at (u:r_ow ("base + half of it", N, -1.0, ad:a_dd (pA, tB, 0.5))) c_at (u:r_ow ("base + C's vector", N, -1.0, ad:a_dd (pA, tC, 1.0))) c_at (u:r_ow ("B minus B's vector", N, -1.0, ad:a_dd (pB, tB, -1.0))) c_at (u:r_ow ("merged: the mean", N, -1.0, ad:m_ean (pA, T))) c_at u:r_ow ("merged: sign election", N, -1.0, ad:s_ignMerge (pA, T))
+u:t_able merged

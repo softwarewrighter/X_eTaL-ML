@@ -385,7 +385,7 @@ h:r_owCount := { (d, n) row -> '+ r_/ '* r_/_2 o_\ 2 t_ake o_\ (d, n) h:b_lockSh
 ## >> "bk:" u_se< "Blocks"
 ## >> bk:b_lockCounts (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
 ## 4 48
-l:b_lockCounts := { (V, d, T, B) ->
+l:b_lockCounts := { (_, d, _, B) ->
   n := h:s_treams B
   (_, c) := (t_ally B) '{ (i, c) -> (i + 1, c c_at (d, n) h:r_owCount i s_elect B) } p_ower (1, 0 r_eshape 0)
   c }
@@ -464,6 +464,13 @@ l:i_nit := { s r ->
   (_, p) := (t_ally S) '{ (j, p) -> (j + 1, p c_at r_avel h:s_tart (s, j, j s_elect S)) } p_ower (1, 0 r_eshape 0.0)
   p }
 
+## Which tensors (indices in the order of `s_hapes`) belong to block
+## row i: for adapting, damaging or copying one block.
+## >> "bk:" u_se< "Blocks"
+## >> (5, 8, 8, 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 16 2 1) bk:b_lockTensors 2
+## 4 5 6 7
+l:b_lockTensors := { (_, _, _, B) i -> (i s_elect h:s_tarts B) + o_ffsets h:c_ountOf i s_elect B }
+
 ## Tensor j (from 1, in the order of `s_hapes`) of parameters p.
 l:t_ensor := { r (j, p) -> S := l:s_hapes r; (S, h:o_ffsets S) h:s_lice (j, p) }
 
@@ -479,9 +486,11 @@ l:l_ogits := { r (ids, p) ->
 ## The mean cross-entropy of predicting ys (the next tokens) from ids.
 l:l_oss := { r (ids, ys, p) -> (V, _, _, _) := r; (V nn:o_neHot ys) nn:c_rossEntropy nn:s_oftmax r l:l_ogits (ids, p) }
 
-## The loss and its gradient with respect to every parameter, in the
-## layout of `s_hapes`: (loss, dp).
-l:g_rad := { r (ids, ys, p) ->
+## The loss and its gradient against target rows Y (one per position,
+## V wide, each a distribution over the next token): (loss, dp), in
+## the layout of `s_hapes`. The cross-entropy's gradient at the logits
+## is (softmax - Y) over the positions, whatever Y is.
+h:g_radY := { r (ids, Y, p) ->
   n_ot l:r_unnable? r ? "recipe" []S_IGNAL l:c_heck r
   (V, d, T, B) := r
   S := l:s_hapes r
@@ -490,7 +499,6 @@ l:g_rad := { r (ids, ys, p) ->
   (t, n) := (t_ally ids, h:s_treams B)
   (Xs, x) := r h:r_un (ids, p)
   W := L h:s_lice (t_ally S, p)
-  Y := V nn:o_neHot ys
   Pr := nn:s_oftmax x h:m_m W
   dz := (Pr - Y) / f_loat t
   dXn := (n c_at t * d) r_eshape (r_avel dz h:m_m o_\ W) / f_loat n
@@ -501,6 +509,34 @@ l:g_rad := { r (ids, ys, p) ->
   dE := r_avel (o_\ V nn:o_neHot ids) h:m_m dx0
   dP := r_avel dx0 c_at ((T - t) c_at d) r_eshape 0.0
   (Y nn:c_rossEntropy Pr, dE c_at dP c_at g) }
+
+## The loss and its gradient with respect to every parameter, in the
+## layout of `s_hapes`: (loss, dp).
+l:g_rad := { r (ids, ys, p) -> (V, _, _, _) := r; r h:g_radY (ids, V nn:o_neHot ys, p) }
+
+## What the model predicts after each of tokens ids: a row per
+## position, the probability of each next token (a teacher's targets
+## for `g_radSoft`).
+## >> "bk:" u_se< "Blocks"
+## >> r := (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
+## >> s_hape r bk:p_robs (1 2, 1 bk:i_nit r)
+## 2 5
+l:p_robs := { r (ids, p) -> nn:s_oftmax r l:l_ogits (ids, p) }
+
+## The mean cross-entropy of the model's predictions against soft
+## targets Q (a row per position, V wide): distillation's loss, which
+## is the KL divergence from Q plus Q's own entropy, a constant.
+l:l_ossSoft := { r (ids, Q, p) -> Q nn:c_rossEntropy r l:p_robs (ids, p) }
+
+## The loss against soft targets Q (a teacher's `p_robs`) and its
+## gradient: distillation. With one-hot Q it is `g_rad`.
+## >> "bk:" u_se< "Blocks"
+## >> r := (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
+## >> p := 1 bk:i_nit r
+## >> "nn:" u_se< "NN"
+## >> (r bk:g_radSoft (1 2, 5 nn:o_neHot 2 3, p)) m_atch r bk:g_rad (1 2, 2 3, p)
+## 1
+l:g_radSoft := { r (ids, Q, p) -> r h:g_radY (ids, Q, p) }
 
 ### Recipes as data
 

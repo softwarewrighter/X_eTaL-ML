@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-26
+
+- 12:50 `feat` The Model Lab's adaptation (demos/model-lab/adapt.xtl, Model Lab step 5): the trained base adapted to a contradicting task B (every parameter, the MLP and head alone, a LoRA of rank 2 on them) against a model trained on B from scratch; the attention block damaged and repaired (copied back, trained on A, distilled from the base with soft targets); task vectors for B and C added, halved, subtracted and merged by the mean and by sign election; measured and recorded, null results included. On the page an adaptation panel runs the same fits in chunks and prints the program's tables. New library Adapt (`ad:`); Blocks gains `bk:p_robs`, `bk:l_ossSoft`, `bk:g_radSoft`, `bk:b_lockTensors`. Ask M23 filed: the browser's exp, ln and tanh round differently from the command line's, so the pages' parity is checked natively and the pages say so. The libraries site groups Blocks, Sweep and Adapt as The Model Lab and takes `.xtln` data files beside a demo (Blocks' assemble ran there without its recipes).
+
 ## 2026-12-23
 
 - 14:20 `feat` The Model Lab's sweep (demos/model-lab/sweep.xtl, Model Lab step 4): the recipe varied one factor at a time, refused runs with their reasons, the queue cheapest first, every run from three seeds in chunks of 20 steps, a comparison table (loss, held-out mean, lowest and highest, the Pareto front, what differs), successive halving, results to work/model-lab-sweep.xtln; on the page the queue runs a chunk a frame, kept in the browser's storage (pause, resume, cancel, a reload resumes), the table sorted by X_eTaL's orders, the curves and Pareto chart, a two-run diff, the same numbers as the CLI (a test). New library Sweep (`sw:`); Blocks gains `bk:c_ode`, `bk:r_ecipe`, `bk:p_lace`.

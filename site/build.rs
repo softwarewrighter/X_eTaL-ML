@@ -53,9 +53,10 @@ fn main() {
             .map(|d| d.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "xtl")).collect())
             .unwrap_or_default();
         demos.sort();
-        // Data files beside the demos (a demo builds them in with i_nclude<).
+        // Data files beside the demos (a demo builds them in with i_nclude<,
+        // or reads them with []X_GET).
         let mut data: Vec<PathBuf> = fs::read_dir(dir.join("demos"))
-            .map(|d| d.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "csv")).collect())
+            .map(|d| d.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "csv" || x == "xtln")).collect())
             .unwrap_or_default();
         data.sort();
         let data: Vec<(String, String)> = data

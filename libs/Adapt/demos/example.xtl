@@ -1,0 +1,26 @@
+#!/usr/bin/env xetal
+# Adapt in use: two fine-tunes of one base as task vectors, merged two
+# ways, and LoRA's numbers for a model of Blocks'. Run with
+# "just demo Adapt example".
+"ad:" u_se< "Adapt"
+"bk:" u_se< "Blocks"
+
+## A base and two fine-tunes of it (made-up numbers: what training on
+## two tasks moved).
+base := 1.0 1.0 1.0 1.0
+ta := 0.5 -0.2 0.0 0.3
+tb := 0.4 0.3 -0.1 -0.3
+T := 2 4 r_eshape ta c_at tb
+"task A alone, then A without B (subtracting B's vector)"
+ad:a_dd (base, ta, 1.0)
+ad:a_dd (ad:a_dd (base, ta, 1.0), tb, -1.0)
+"merged by the mean, then by sign election (where they disagree, the side with the larger sum wins)"
+ad:m_ean (base, T)
+ad:s_ignMerge (base, T)
+
+"a model of Blocks' and what LoRA of rank 2 on its attention costs against training the block"
+r := (5, 8, 8, 2 4 r_eshape 2 1 0 1 3 16 2 1)
+S := bk:s_hapes r
+js := r bk:b_lockTensors 1
+S ad:l_oraSize (js, 2)
+'+ r_/ S ad:m_ask js

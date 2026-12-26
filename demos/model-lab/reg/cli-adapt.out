@@ -1,0 +1,26 @@
+adapted to task B, 300 steps at 0.03 each: all the parameters, the MLP and head alone, a LoRA of rank 2 on them, and a model trained on B from scratch
+model               numbers trained  last loss  task A  task B  task C
+------------------  ---------------  ---------  ------  ------  ------
+the base, on A                  672       0.30    0.88    0.13    0.06
+all, on B                       672       1.24    0.03    0.38    0.22
+MLP and head, on B              296       1.28    0.03    0.44    0.28
+LoRA rank 2, on B               122       1.36    0.03    0.44    0.19
+from scratch, on B              672       0.59    0.00    0.88    0.06
+damaged (the attention block reset to seed 3's starting values), then repaired: copied back from the base, or 300 steps at 0.03 of training on A or of distilling from the base
+model                    numbers trained  last loss  task A  task B  task C
+-----------------------  ---------------  ---------  ------  ------  ------
+damaged                                0          -    0.03    0.25    0.19
+copied back                          256          -    0.88    0.13    0.06
+trained on A                         672       0.19    0.88    0.06    0.03
+distilled from the base              672       0.27    0.94    0.13    0.03
+how often the repaired models predict what the base predicts, of the 56 next tokens of A's held-out sequences
+43 46
+task vectors (what 300 steps on B, and on C, added to the base), added, subtracted, merged
+model                  numbers trained  last loss  task A  task B  task C
+---------------------  ---------------  ---------  ------  ------  ------
+base + B's vector                  672          -    0.03    0.38    0.22
+base + half of it                  672          -    0.41    0.13    0.25
+base + C's vector                  672          -    0.00    0.09    0.88
+B minus B's vector                 672          -    0.88    0.13    0.06
+merged: the mean                   672          -    0.03    0.25    0.53
+merged: sign election              672          -    0.06    0.28    0.34

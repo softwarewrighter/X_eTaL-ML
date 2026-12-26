@@ -42,6 +42,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
     ("Fine-tuning", &["LoRA", "MoE"]),
     ("Classic machine learning", &["Learn", "Embed"]),
     ("Mathematics", &["Integrals"]),
+    ("The Model Lab", &["Blocks", "Sweep", "Adapt"]),
 ];
 
 /// A program after macro expansion, as `xetal expand` gives it (the

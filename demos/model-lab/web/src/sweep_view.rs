@@ -433,7 +433,7 @@ pub fn sweep_panel() -> Html {
             move || drop(t)
         });
     }
-    let intro = "The program's recipe (the base) varied one factor at a time, as sweep.xtl does: the width 6 and 16, attention with 2 and 3 heads, the MLP's activation relu and silu, 32 units, attention without its residual. X_eTaL drops a run the check refuses, with the reason, queues the rest cheapest first, and trains each from its seeds, a chunk of 20 steps a frame; the queue is kept in this browser's storage, so a reload resumes it. The same runs give the same numbers on the command line (xetal run sweep.xtl; a test checks them).";
+    let intro = "The program's recipe (the base) varied one factor at a time, as sweep.xtl does: the width 6 and 16, attention with 2 and 3 heads, the MLP's activation relu and silu, 32 units, attention without its residual. X_eTaL drops a run the check refuses, with the reason, queues the rest cheapest first, and trains each from its seeds, a chunk of 20 steps a frame; the queue is kept in this browser's storage, so a reload resumes it. Run natively, the same chunks give the numbers of xetal run sweep.xtl (a test checks them); in a browser the built-in exp, ln and tanh can round their last bit differently (ask M23), so a number here can differ in its last digits.";
     let body = match &m.expansion {
         None => html! { <>
             <p class="note">{intro}</p>

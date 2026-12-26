@@ -1,0 +1,18 @@
+masks: block 1's tensors, then their parameters
+3 4 5 6
+64.0
+damage zeroes them, copy brings them back
+ok: damage zeroes exactly the masked parameters
+ok: copy restores the base
+LoRA of rank 2 on block 2's first matrix and on the head
+38
+ok: a new adapter changes nothing
+ok: the adapter's gradient against central differences, within 1e-6 of the largest
+task vectors and merges
+ok: adding then subtracting a task gives the base
+ok: the mean of one task vector is adding it
+ok: sign election of agreeing vectors is their mean
+2.0 1.5 -4.0
+the reference page's examples
+0.0 0.0 1.0 1.0 1.0 1.0 0.0
+2.0 0.0 -1.0

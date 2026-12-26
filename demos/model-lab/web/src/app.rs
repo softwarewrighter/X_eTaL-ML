@@ -8,6 +8,7 @@ use yew::prelude::*;
 
 use microscope::chrome::{footer, header, notice, panel, picture};
 
+use crate::adapt_view::AdaptPanel;
 use crate::diagram::diagram;
 use crate::micro::{Inspected, Priced, HELD, LENGTH, SCORED, TRAIN};
 use crate::model::{Action, Model, CHUNK, LIMIT};
@@ -177,6 +178,7 @@ pub fn app() -> Html {
                 </div>
             </div>
             <SweepPanel />
+            <AdaptPanel />
         </> },
         None => html! {},
     };

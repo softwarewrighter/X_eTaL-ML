@@ -71,6 +71,10 @@ recommended alias.
 | `r bk:g_enerate (ids, k, p)` | `(Int, Int, Int, Int) -> (Int, Int, Float) -> (Int, Float)` | greedy generation of k tokens after the prompt ids with a key and value cache: (every token, the last position's logits) |
 | `bk:s_chema 0` | `a -> ((Char, b), (Char, c), (Char, d), (Char, e))` | the example a `.xtln` recipe is read with |
 | `bk:f_rom o` | `((a, b), (c, d), (e, f), (g, h)) -> (b, d, f, h)` | the recipe from an object read with `s_chema` |
+| `r bk:b_lockTensors i` | `(a, b, c, Int) -> Int -> Int` | which tensors (indices in the order of `s_hapes`) belong to block row i |
+| `r bk:p_robs (ids, p)` | `(Int, Int, Int, Int) -> (Int, Float) -> Float` | the probability of each next token after each of tokens ids: a teacher's targets |
+| `r bk:l_ossSoft (ids, Q, p)` | `(Int, Int, Int, Int) -> (Int, Float, Float) -> Float` | the mean cross-entropy against soft targets Q: distillation's loss |
+| `r bk:g_radSoft (ids, Q, p)` | `(Int, Int, Int, Int) -> (Int, Float, Float) -> (Float, Float)` | that loss and its gradient (with one-hot Q it is `g_rad`; checked against central differences) |
 | `bk:c_ode r` | `(Int, Int, Int, Int) -> Int` | the recipe coded as one Int vector for a sweep: V, d, T, the number of block rows, then the rows |
 | `bk:r_ecipe c` | `Int -> (Int, Int, Int, Int)` | the recipe a code holds (the reverse of `c_ode`) |
 | `bk:p_lace (i, j)` | `Num a => (a, a) -> a` | where column j (1 kind, 2 a, 3 b, 4 residual) of block row i is in a code: 4 i + j |

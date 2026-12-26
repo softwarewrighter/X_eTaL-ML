@@ -1,0 +1,49 @@
+#!/usr/bin/env xetal
+# Adapt: the basics. Run with "just run Adapt basics".
+"ad:" u_se< "Adapt"
+"bk:" u_se< "Blocks"
+"k:" u_se< "Check"
+
+## A small model of Blocks' and its layout.
+r := (5, 4, 4, 2 4 r_eshape 2 1 0 1 3 6 2 1)
+S := bk:s_hapes r
+p := 7 bk:i_nit r
+ids := 1 3 2 4
+ys := 3 2 4 1
+
+"masks: block 1's tensors, then their parameters"
+js := r bk:b_lockTensors 1
+js
+'+ r_/ S ad:m_ask js
+"damage zeroes them, copy brings them back"
+q := S ad:d_amage (js, p)
+"damage zeroes exactly the masked parameters" k:t_est k:t_rue (0.0 = '+ r_/ a_bs q * S ad:m_ask js) & ('+ r_/ a_bs (q - p) * 1.0 - S ad:m_ask js) = 0.0
+"copy restores the base" k:t_est k:t_rue p = S ad:c_opy (js, q, p)
+
+"LoRA of rank 2 on block 2's first matrix and on the head"
+T := (r bk:b_lockTensors 2) c_at t_ally S
+tg := (1 t_ake T) c_at -1 t_ake T
+a := 3 ad:l_oraInit (S, tg, 2)
+t_ally a
+"a new adapter changes nothing" k:t_est k:t_rue p = (S, tg, 2, 1.0) ad:l_oraApply (p, a)
+
+## An adapter with B nonzero too, for the gradient check.
+b := a + 0.1 * 3 ad:l_oraInit (S, tg, 2)
+## The loss of the base with adapter x.
+u:l_oss := { x -> r bk:l_oss (ids, ys, (S, tg, 2, 0.5) ad:l_oraApply (p, x)) }
+(_, g) := r bk:g_rad (ids, ys, (S, tg, 2, 0.5) ad:l_oraApply (p, b))
+da := (S, tg, 2, 0.5) ad:l_oraGrad (b, g)
+h := 1e-5
+u:b_ump := { j -> (f_loat j = r_ange t_ally b) * h }
+num := '{ j -> ((u:l_oss b + u:b_ump j) - u:l_oss b - u:b_ump j) / 2 * h } e_ach r_ange t_ally b
+"the adapter's gradient against central differences, within 1e-6 of the largest" k:t_est k:t_rue 1e-6 > ('m_ax r_/ a_bs da - num) / 'm_ax r_/ a_bs da
+
+"task vectors and merges"
+t1 := 1.0 -2.0 0.0
+"adding then subtracting a task gives the base" k:t_est k:t_rue 1.0 1.0 1.0 = ad:a_dd (ad:a_dd (1.0 1.0 1.0, t1, 1.0), t1, -1.0)
+"the mean of one task vector is adding it" k:t_est k:t_rue (ad:a_dd (0.0 0.0 0.0, t1, 1.0)) = ad:m_ean (0.0 0.0 0.0, 1 3 r_eshape t1)
+"sign election of agreeing vectors is their mean" k:t_est k:t_rue (ad:m_ean (0.0 0.0 0.0, 2 3 r_eshape 1.0 2.0 3.0 3.0 2.0 1.0)) = ad:s_ignMerge (0.0 0.0 0.0, 2 3 r_eshape 1.0 2.0 3.0 3.0 2.0 1.0)
+ad:s_ignMerge (0.0 0.0 0.0, 3 3 r_eshape 1.0 2.0 -4.0 3.0 -2.0 2.0 2.0 1.0 0.0)
+"the reference page's examples"
+(3 3 r_eshape 1 2 1 2 2 1 1 1 2) ad:m_ask 2
+ad:m_ean (0.0 0.0 0.0, 2 3 r_eshape 1.0 2.0 -4.0 3.0 -2.0 2.0)

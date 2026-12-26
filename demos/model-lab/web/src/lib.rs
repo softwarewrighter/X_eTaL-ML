@@ -5,8 +5,11 @@
 //! page edits, `micro` the programs it runs (both tested natively),
 //! `diagram` the drawing, `model` the state, the rest the page. The
 //! sweep: `sweep` its programs (from sweep.xtl), `queue` the runs and
-//! their storage, `sweep_view` its part of the page.
+//! their storage, `sweep_view` its part of the page. Adaptation:
+//! `adapt` its programs (from adapt.xtl), `adapt_view` its part.
 
+pub mod adapt;
+pub mod adapt_view;
 pub mod app;
 pub mod diagram;
 pub mod micro;
