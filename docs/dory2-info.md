@@ -4,8 +4,9 @@ Read at source on 2026-12-27: NVIDIA's page "Dory2.0 4B: A Looped
 Language Model That Teaches Itself" (Ladhak, Acharya and others,
 published 2026-12-22, <https://research.nvidia.com/labs/nemotron/dory2.0/>),
 as a PDF the user gave (not kept here). Its paper, "One Model to Loop
-Them All: Elastic Latent Recurrence for Language Models", is linked
-from the page and NOT read yet. Every number below is NVIDIA's, for a
+Them All: Elastic Latent Recurrence for Language Models" (arXiv
+2610.12582), has since been read at source: docs/loop-model-info.md
+gives the exact gate, conditioning and ablations. Every number below is NVIDIA's, for a
 4B model trained on 7T tokens; nothing here claims it holds at the
 Model Lab's sizes. This is the source for docs/plan.md Saga 12 row 9b
 (agentrail step 35, lab-looping).
@@ -125,10 +126,8 @@ Model Lab's sizes. This is the source for docs/plan.md Saga 12 row 9b
 
 ## Still needed
 
-- The paper "One Model to Loop Them All": the exact form of beta (the
-  gate from s~_i and the exit gate), the entry modulation's weight, the
-  conditioner's sizes and the low-rank correction's rank, the loss
-  under mixed depth, and its ablations (which part buys what).
+- (Read since: the paper "One Model to Loop Them All", in
+  docs/loop-model-info.md.)
 - Gated DeltaProduct's definition (its own paper), if the Model Lab's
   core is to use it rather than Blocks' kind 7, the simpler gated
   state space.
