@@ -55,7 +55,8 @@ execution keeping its own cache slot. MoR (docs/plan.md Saga 10) is
 then a routing policy over the same row. The background is
 docs/research-looping.txt (a chat model's comparison of Dory 2.0,
 Inkling 2 Mini and MoR; archival, its figures unchecked); the step is
-docs/plan.md Saga 12 row 9b.
+docs/plan.md Saga 12 row 9b; what Dory 2.0's own page says, read at
+source, is docs/dory2-info.md.
 
 Engram, read at source (2026-12-27): the paper (Cheng and others,
 "Conditional Memory via Scalable Lookup: A New Axis of Sparsity for
