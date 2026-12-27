@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-27
+
+- 08:22 `lib` Blocks gains four block kinds (Model Lab step 6, in progress): 6 grouped attention (query heads sharing key and value groups), 7 a selective state space (a diagonal linear recurrence whose decay depends on the input), 8 Engram (hashed n-gram tables, the gate of RMSNorm'd query and key, a short causal convolution; DeepSeek's paper and code read at source), 9 a key-value memory of learned slots; each with its forward and backward (checked against central differences), counts, multiply-adds, reasons, and generation's cache (now a slot per block, checked against recomputing). Every block now sees the tokens.
+
 ## 2026-12-26
 
 - 12:50 `feat` The Model Lab's adaptation (demos/model-lab/adapt.xtl, Model Lab step 5): the trained base adapted to a contradicting task B (every parameter, the MLP and head alone, a LoRA of rank 2 on them) against a model trained on B from scratch; the attention block damaged and repaired (copied back, trained on A, distilled from the base with soft targets); task vectors for B and C added, halved, subtracted and merged by the mean and by sign election; measured and recorded, null results included. On the page an adaptation panel runs the same fits in chunks and prints the program's tables. New library Adapt (`ad:`); Blocks gains `bk:p_robs`, `bk:l_ossSoft`, `bk:g_radSoft`, `bk:b_lockTensors`. Ask M23 filed: the browser's exp, ln and tanh round differently from the command line's, so the pages' parity is checked natively and the pages say so. The libraries site groups Blocks, Sweep and Adapt as The Model Lab and takes `.xtln` data files beside a demo (Blocks' assemble ran there without its recipes).

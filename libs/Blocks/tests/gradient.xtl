@@ -36,6 +36,35 @@ u:g_ap (5, 4, 4, 4 4 r_eshape 5 3 0 0 1 0 0 2 2 2 0 2 3 6 2 2)
 "2 mHC streams: attention, MoE"
 u:g_ap (5, 4, 4, 3 4 r_eshape 5 2 0 0 2 1 0 3 4 2 1 3)
 
+## The same away from the starting values: p moved by 0.05 times the
+## sine of each parameter's place, so that a tensor that starts at zero
+## (Engram's convolution) is not zero.
+u:g_apMoved := { r ->
+  p := (7 bk:i_nit r) + 0.05 * s_in f_loat r_ange t_ally 7 bk:i_nit r
+  ids := 1 3 2 4
+  ys := 3 2 4 1
+  (_, g) := r bk:g_rad (ids, ys, p)
+  h := 1e-5
+  n := t_ally p
+  b_ump := { j -> (f_loat j = r_ange n) * h }
+  num := '{ j -> ((r bk:l_oss (ids, ys, p + b_ump j)) - r bk:l_oss (ids, ys, p - b_ump j)) / 2 * h } e_ach r_ange n
+  (1e-6 > ('m_ax r_/ a_bs g - num) / 'm_ax r_/ a_bs g) c_at n }
+
+"grouped attention, 4 heads in 2 groups, with its residual"
+u:g_ap (5, 4, 4, 1 4 r_eshape 6 4 2 1)
+"multi-query attention (2 heads, 1 group), then a norm"
+u:g_ap (5, 4, 4, 2 4 r_eshape 6 2 1 0 1 0 0 0)
+"a state space of 3 with its residual, one of 5 without"
+u:g_ap (5, 4, 4, 2 4 r_eshape 7 3 0 1 7 5 0 0)
+"a memory of 5 slots"
+u:g_ap (5, 4, 4, 1 4 r_eshape 9 5 0 1)
+"Engram, 7 rows, orders 2 and 3, away from its start"
+u:g_apMoved (5, 4, 4, 1 4 r_eshape 8 7 3 1)
+"Engram of order 2 with no residual, then attention, away from its start"
+u:g_apMoved (5, 4, 4, 2 4 r_eshape 8 5 2 0 2 1 0 1)
+"2 mHC streams: a state space, Engram, a memory, away from the start"
+u:g_apMoved (5, 4, 4, 4 4 r_eshape 5 2 0 0 7 3 0 3 8 5 2 3 9 3 0 3)
+
 "nn:" u_se< "NN"
 
 ## The same against soft targets (distillation, g_radSoft): Q a

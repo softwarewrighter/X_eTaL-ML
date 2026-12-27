@@ -14,7 +14,7 @@ its shapes
 64 16 1
 16 27 1
 an unknown kind, heads that do not split the width, a bad activation, a bad residual
-block 1: kind 7 is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams); block 2: the width 16 does not split into 3 heads; block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0, 1, 2 (HC) or 3 (mHC); 
+block 1: kind 10 is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams, 6 grouped attention, 7 state space, 8 Engram, 9 memory); block 2: the width 16 does not split into 3 heads; block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0, 1, 2 (HC) or 3 (mHC); 
 experts: none, and more chosen than there are
 block 1: a mixture needs 1 or more experts; block 2: each token takes 1 to 2 of its experts, not 3; 
 HC without streams; streams with a plain residual; a second streams row
@@ -50,3 +50,9 @@ the logits of a good recipe: one row per position, one column per token
 the same seed gives the same parameters: all equal (1); seed 2 against 1: how many equal (the gain's 16 ones only)
 1
 16
+the new kinds' faults: 4 heads in 3 groups, no groups, no state, a table of 1 row with order 4, no memory slots
+block 1: the 4 heads do not split into 3 groups; block 2: grouped attention needs 1 or more key and value groups; block 3: a state-space block needs a state of 1 or more; block 4: Engram's tables need 2 or more rows; block 5: a memory needs 1 or more slots; 
+a good recipe of the new kinds: no reasons, each block's parameters, the multiply-adds of a token
+0
+192 144 792 80
+1336

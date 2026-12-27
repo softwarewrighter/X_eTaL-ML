@@ -14,6 +14,20 @@ a top-2 MoE of 3 experts, no residual
 1 217
 2 mHC streams: attention, MoE
 1 176
+grouped attention, 4 heads in 2 groups, with its residual
+1 104
+multi-query attention (2 heads, 1 group), then a norm
+1 108
+a state space of 3 with its residual, one of 5 without
+1 152
+a memory of 5 slots
+1 96
+Engram, 7 rows, orders 2 and 3, away from its start
+1 324
+Engram of order 2 with no residual, then attention, away from its start
+1 252
+2 mHC streams: a state space, Engram, a memory, away from the start
+1 272
 soft targets: norm, attention, a relu MLP, each with its residual
 1 172
 soft targets: 2 mHC streams, attention, MoE
