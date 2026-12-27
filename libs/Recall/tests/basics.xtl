@@ -1,0 +1,73 @@
+#!/usr/bin/env xetal
+# Recall: the basics. Run with "just run Recall basics".
+"rc:" u_se< "Recall"
+"bk:" u_se< "Blocks"
+"nn:" u_se< "NN"
+"k:" u_se< "Check"
+
+"writing: an empty memory, then records, the newest kept"
+M0 := rc:e_mpty 2
+rc:s_ize M0
+K := 4 2 r_eshape 0.0 0.0 1.0 0.0 0.0 1.0 5.0 5.0
+v := 3 1 2 4
+M := 10 rc:w_rite (M0, K, v)
+rc:s_ize M
+(K3, v3) := 3 rc:w_rite (M, 1 2 r_eshape 9.0 9.0, 1 r_eshape 5)
+v3
+"a cap of 3 keeps the newest 3 tokens" k:t_est k:t_rue 2 4 5 = v3
+"and their keys" k:t_est k:t_rue (r_avel K3) = 0.0 1.0 5.0 5.0 9.0 9.0
+
+"reading: a key itself is read as its token (k 1)"
+Q := (5, 1, 1.0) rc:r_ead (M, K)
+Q
+"each key's own token, with weight 1" k:t_est k:t_rue (r_avel Q) = r_avel 5 nn:o_neHot v
+"an empty memory reads as uniform" k:t_est k:t_rue (r_avel 0.2 + 2 5 r_eshape 0.0) = r_avel (5, 3, 1.0) rc:r_ead (M0, 2 2 r_eshape 1.0)
+"every read row sums to 1" k:t_est k:t_rue 1e-12 > 'm_ax r_/ a_bs 1.0 - '+ r_/_2 (5, 3, 0.5) rc:r_ead (M, 3 2 r_eshape 0.1 0.2 0.9 0.4 3.0 2.0)
+
+"k 2 between two keys at equal distance: half each"
+(5, 2, 1.0) rc:r_ead (M, 1 2 r_eshape 0.5 0.0)
+"half to token 3, half to token 1" k:t_est k:t_rue (r_avel (5, 2, 1.0) rc:r_ead (M, 1 2 r_eshape 0.5 0.0)) = 0.5 0.0 0.5 0.0 0.0
+
+"the temperature: the nearer key gets more as t falls"
+H1 := 1 2 r_eshape 0.4 0.0
+(5, 2, 1.0) rc:r_ead (M, H1)
+(5, 2, 0.1) rc:r_ead (M, H1)
+"at t 0.1 token 3 (at 0.4) gets more than at t 1" k:t_est k:t_rue (3 s_elect r_avel (5, 2, 0.1) rc:r_ead (M, H1)) > 3 s_elect r_avel (5, 2, 1.0) rc:r_ead (M, H1)
+
+"mixing: c 0 is the model, c 1 the memory"
+P := 1 5 r_eshape 0.2 0.2 0.2 0.2 0.2
+"c 0" k:t_est k:t_rue (r_avel P) = r_avel 0.0 rc:m_ix (P, 1 t_ake Q)
+"c 1" k:t_est k:t_rue (r_avel 1 t_ake Q) = r_avel 1.0 rc:m_ix (P, 1 t_ake Q)
+
+"hard examples: the rows where the true token has less than c"
+Pm := 4 5 r_eshape 0.9 0.1 0.0 0.0 0.0 0.5 0.5 0.0 0.0 0.0 0.0 0.0 0.1 0.9 0.0 0.0 0.0 0.0 0.0 1.0
+(Kh, vh) := 0.6 rc:h_ard (K, 1 2 3 5, Pm)
+vh
+"rows 2 and 3 are hard" k:t_est k:t_rue 2 3 = vh
+"with their keys" k:t_est k:t_rue (r_avel Kh) = 1.0 0.0 0.0 1.0
+
+"saving: a memory written and read back is the same, empty too"
+_ := "../../../work/recall-test.xtln" []X_PUT ("memory", rc:r_ecord M)
+(K2, v2) := rc:f_rom ("../../../work/recall-test.xtln", "memory") []X_GET rc:s_chema 2
+"the keys come back exactly" k:t_est k:t_rue (r_avel K2) = r_avel K
+"and the tokens" k:t_est k:t_rue v2 = v
+_ := "../../../work/recall-test.xtln" []X_PUT ("empty", rc:r_ecord M0)
+(K4, v4) := rc:f_rom ("../../../work/recall-test.xtln", "empty") []X_GET rc:s_chema 2
+"an empty memory comes back empty" k:t_est k:t_rue (0 = t_ally v4) & (0 2 = s_hape K4)
+
+"with a model: the keys are Blocks' hidden states, the head's input"
+r := (5, 4, 4, 2 4 r_eshape 2 1 0 1 3 6 2 1)
+p := 7 bk:i_nit r
+ids := 1 3 2 4
+Hm := r bk:h_idden (ids, p)
+s_hape Hm
+W := r bk:t_ensor (t_ally bk:s_hapes r, p)
+"the logits are the hidden states times the head" k:t_est k:t_rue 1e-12 > 'm_ax r_/ a_bs r_avel (r bk:l_ogits (ids, p)) - Hm '+ '* i_nner W
+Mm := 100 rc:w_rite (rc:e_mpty 4, Hm, 3 2 4 1)
+"the model's own positions are recalled (k 1)" k:t_est k:t_rue 3 2 4 1 = nn:a_rgmax (5, 1, 1.0) rc:r_ead (Mm, Hm)
+
+
+"the reference page's examples"
+(_, kept) := 2 rc:w_rite (rc:e_mpty 1, 3 1 r_eshape 1.0 2.0 3.0, 4 5 6)
+kept
+0.25 rc:m_ix (1 2 r_eshape 1.0 0.0, 1 2 r_eshape 0.0 1.0)

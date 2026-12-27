@@ -224,6 +224,19 @@ sequence-mixer axis.
 | where | the browser's storage (IndexedDB), a downloaded `.xtln`, or a folder for the CLI |
 | external memory written | during inference (facts the model was told), during training (the hard examples), or never |
 
+Built (`demos/model-lab/memory.xtl`, the Recall library): a memory of
+(key, token) records, the key the hidden state of the head's input,
+read by its nearest keys (kNN-LM, Khandelwal et al. 2020) and mixed
+with the model's distribution; written while the model is told facts
+and with the hard examples of training. A model (recipe and
+parameters), a LoRA adapter and a memory each have a `.xtln` record
+(`bk:m_odel`, `ad:a_dapter`, `rc:r_ecord`, with a template to read each
+back); floats come back exactly. The page keeps them in the browser's
+storage (localStorage, not IndexedDB: three small files) and offers
+them as downloads. Not yet: a task vector's or Engram's tables' own
+record (both are parameter vectors, saved with the model), and an
+approximate index for large memories.
+
 ### 3.6 Inference and testing
 
 | Axis | Choices |

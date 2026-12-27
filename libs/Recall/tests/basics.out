@@ -1,0 +1,39 @@
+writing: an empty memory, then records, the newest kept
+0
+4
+2 4 5
+ok: a cap of 3 keeps the newest 3 tokens
+ok: and their keys
+reading: a key itself is read as its token (k 1)
+0.0 0.0 1.0 0.0 0.0
+1.0 0.0 0.0 0.0 0.0
+0.0 1.0 0.0 0.0 0.0
+0.0 0.0 0.0 1.0 0.0
+ok: each key's own token, with weight 1
+ok: an empty memory reads as uniform
+ok: every read row sums to 1
+k 2 between two keys at equal distance: half each
+0.5 0.0 0.5 0.0 0.0
+ok: half to token 3, half to token 1
+the temperature: the nearer key gets more as t falls
+0.4501660026875221 0.0 0.5498339973124778 0.0 0.0
+0.1192029220221176 0.0 0.8807970779778823 0.0 0.0
+ok: at t 0.1 token 3 (at 0.4) gets more than at t 1
+mixing: c 0 is the model, c 1 the memory
+ok: c 0
+ok: c 1
+hard examples: the rows where the true token has less than c
+2 3
+ok: rows 2 and 3 are hard
+ok: with their keys
+saving: a memory written and read back is the same, empty too
+ok: the keys come back exactly
+ok: and the tokens
+ok: an empty memory comes back empty
+with a model: the keys are Blocks' hidden states, the head's input
+4 4
+ok: the logits are the hidden states times the head
+ok: the model's own positions are recalled (k 1)
+the reference page's examples
+5 6
+0.75 0.25

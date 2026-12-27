@@ -763,6 +763,18 @@ l:l_ogits := { r (ids, p) ->
   (_, x) := r h:r_un (ids, p)
   x h:m_m r l:t_ensor (t_ally l:s_hapes r, p) }
 
+## The hidden state at each position of tokens ids, a row of d each:
+## the input of the head (the streams' mean with HC or mHC), the key a
+## memory of the Recall library stores.
+## >> "bk:" u_se< "Blocks"
+## >> r := (5, 4, 4, 1 4 r_eshape 2 1 0 1)
+## >> s_hape r bk:h_idden (1 3 2, 7 bk:i_nit r)
+## 3 4
+l:h_idden := { r (ids, p) ->
+  n_ot l:r_unnable? r ? "recipe" []S_IGNAL l:c_heck r
+  (_, x) := r h:r_un (ids, p)
+  x }
+
 ## The mean cross-entropy of predicting ys (the next tokens) from ids.
 l:l_oss := { r (ids, ys, p) -> (V, _, _, _) := r; (V nn:o_neHot ys) nn:c_rossEntropy nn:s_oftmax r l:l_ogits (ids, p) }
 
@@ -835,6 +847,30 @@ l:s_chema := { _u -> (("vocabulary", 0), ("width", 0), ("positions", 0), ("block
 ## >> bk:c_ount bk:f_rom (("vocabulary", 5), ("width", 4), ("positions", 3), ("blocks", 1 4 r_eshape 1 0 0 0))
 ## 56
 l:f_rom := { ((_, V), (_, d), (_, T), (_, B)) -> (V, d, T, B) }
+
+## A model, recipe r and parameters p, as the (name, value) pairs a
+## .xtln file holds: the recipe's fields as `s_chema` has them, then
+## the parameters; `"m.xtln" []X_PUT ("model", bk:m_odel (r, p))`.
+## >> "bk:" u_se< "Blocks"
+## >> (_, _, _, _, (n, p)) := bk:m_odel ((5, 4, 3, 1 4 r_eshape 1 0 0 0), 0.5 1.5)
+## >> n
+## parameters
+l:m_odel := { ((V, d, T, B), p) -> (("vocabulary", V), ("width", d), ("positions", T), ("blocks", B), ("parameters", p)) }
+
+## The template []X_GET reads a saved model by:
+## `bk:f_romModel ("m.xtln", "model") []X_GET bk:m_odelSchema 0`.
+## >> "bk:" u_se< "Blocks"
+## >> (r, p) := bk:f_romModel bk:m_odelSchema 0
+## >> t_ally p
+## 1
+l:m_odelSchema := { _u -> (("vocabulary", 0), ("width", 0), ("positions", 0), ("blocks", 1 1 r_eshape 0), ("parameters", 1 r_eshape 0.0)) }
+
+## The model (recipe, parameters) from the pairs []X_GET read.
+## >> "bk:" u_se< "Blocks"
+## >> (r, p) := bk:f_romModel (("vocabulary", 5), ("width", 4), ("positions", 3), ("blocks", 1 4 r_eshape 1 0 0 0), ("parameters", 0.5 1.5))
+## >> bk:c_ount r
+## 56
+l:f_romModel := { ((_, V), (_, d), (_, T), (_, B), (_, p)) -> ((V, d, T, B), p) }
 
 ## Recipe r coded as one Int vector, for a sweep (the Sweep library):
 ## V, d, T, the number of block rows, then the rows one after another.

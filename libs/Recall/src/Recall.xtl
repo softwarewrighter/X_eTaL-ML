@@ -1,0 +1,137 @@
+## Recall: an external memory of (key, token) records, written while a model runs and read by its nearest keys (kNN-LM), mixed with the model's own prediction; hard examples picked to write; the memory as a .xtln record
+## Import it with an alias of your choice: "rc:" u_se< "Recall".
+## Put libs/Recall/src on XETAL_PATH ("just path"); the reference is libs/Recall/docs.
+## Names with l: are exported; h: names are private to this file.
+##
+## A memory is a tuple (K, v): K the keys, a row of d numbers each
+## (a model's hidden state at a position: the input of its head, as
+## the Blocks library's `bk:h_idden` gives it), v the tokens that
+## followed them (Int, from 1). It is not a parameter: nothing trains
+## it, it is written while the model runs.
+##
+## - Written: during inference (what the model was told, so it can say
+##   it again), or during training (the examples it gets wrong, picked
+##   by `h_ard`), keeping the newest n records.
+## - Read: for each query row, its k nearest keys by squared distance,
+##   weighted by the softmax of minus the distance over a temperature,
+##   their tokens' weights summed into a distribution over the V
+##   tokens; an empty memory reads as the uniform distribution.
+## - Mixed: (1 - c) times the model's distribution plus c times the
+##   memory's, as kNN-LM interpolates (Khandelwal et al. 2020,
+##   "Generalization through Memorization: Nearest Neighbor Language
+##   Models"); c 0 is the model alone.
+## - Saved: `r_ecord` makes the (name, value) pairs []X_PUT writes,
+##   `s_chema` the template []X_GET reads them back by, `f_rom` the
+##   memory again; floats come back exactly.
+##
+## Written for X_eTaL-ML's Model Lab (docs/model-lab-plan.md, 3.5),
+## reimplemented from the kNN-LM paper's definition.
+
+"nn:" u_se< "NN"
+
+### Writing
+
+## An empty memory for keys of d numbers.
+## >> "rc:" u_se< "Recall"
+## >> (K, _) := rc:e_mpty 3
+## >> s_hape K
+## 0 3
+l:e_mpty := { d -> ((0 c_at d) r_eshape 0.0, 0 r_eshape 0) }
+
+## The number of records in memory M.
+## >> "rc:" u_se< "Recall"
+## >> rc:s_ize (2 2 r_eshape 1.0 2.0 3.0 4.0, 5 6)
+## 2
+l:s_ize := { (_, v) -> t_ally v }
+
+## Memory M with the rows of H written as keys, ys their tokens,
+## keeping its newest n records.
+## >> "rc:" u_se< "Recall"
+## >> (_, v) := 2 rc:w_rite (rc:e_mpty 1, 3 1 r_eshape 1.0 2.0 3.0, 4 5 6)
+## >> v
+## 5 6
+l:w_rite := { n ((K, v), H, ys) ->
+  (K1, v1) := (K c_at H, v c_at ys)
+  m := n m_in t_ally v1
+  ((n_eg m) t_ake K1, (n_eg m) t_ake v1) }
+
+## The rows of H, with their tokens ys, where the model's distribution
+## P (a row each) gives the true token less than c: the hard examples,
+## to write while training.
+## >> "rc:" u_se< "Recall"
+## >> (_, ys) := 0.5 rc:h_ard (2 1 r_eshape 1.0 2.0, 1 2, 2 2 r_eshape 0.9 0.1 0.9 0.1)
+## >> ys
+## 2
+l:h_ard := { c (H, ys, P) ->
+  V := 2 s_elect s_hape P
+  q := '+ r_/_2 P * f_loat V nn:o_neHot ys
+  j := w_here q < c
+  (j s_elect H, j s_elect ys) }
+
+### Reading
+
+## Matrix M's shape filled row by row from v: v's i-th number across
+## row i.
+h:b_yRow := { v M ->
+  n := 2 s_elect s_hape M
+  (s_hape M) r_eshape ((t_ally v) r_eshape n) r_eplicate v }
+
+## The squared distance of every row of H to every key of K, a row for
+## each row of H.
+h:d_istances := { (K, H) ->
+  G := H '+ '* i_nner o_\ K
+  (('+ r_/_2 H * H) h:b_yRow G) + ((s_hape G) r_eshape '+ r_/_2 K * K) - 2.0 * G }
+
+## A 1 at each row's k smallest numbers of D, 0 elsewhere; numbers
+## tied when chosen are all chosen, so a row can have more than k.
+h:n_earest := { k D ->
+  (_, M) := k '{ (E, M) ->
+    short := f_loat ('+ r_/_2 M) < f_loat k
+    m := (f_loat E = ('m_in r_/_2 E) h:b_yRow E) * short h:b_yRow E
+    (E + 1e300 * m, M + m)
+  } p_ower (D, 0.0 * D)
+  1.0 m_in M }
+
+## For each row of H, memory M's distribution over the V tokens: its
+## k nearest keys, weighted by the softmax of minus their squared
+## distance over temperature t; uniform when M is empty.
+## >> "rc:" u_se< "Recall"
+## >> (3, 1, 1.0) rc:r_ead ((2 1 r_eshape 0.0 10.0, 2 3), 1 1 r_eshape 9.0)
+## 0.0 0.0 1.0
+l:r_ead := { (V, k, t) ((K, v), H) ->
+  m := 1 s_elect s_hape H
+  0 = t_ally v ? (m c_at V) r_eshape 1.0 / f_loat V
+  D := h:d_istances (K, H)
+  W := (((k m_in t_ally v) h:n_earest D) * e_xp n_eg (D - ('m_in r_/_2 D) h:b_yRow D) / t)
+  (W / ('+ r_/_2 W) h:b_yRow W) '+ '* i_nner f_loat V nn:o_neHot v }
+
+## The model's distribution P and the memory's Q mixed: (1 - c) P + c Q.
+## >> "rc:" u_se< "Recall"
+## >> 0.25 rc:m_ix (1 2 r_eshape 1.0 0.0, 1 2 r_eshape 0.0 1.0)
+## 0.75 0.25
+l:m_ix := { c (P, Q) -> ((1.0 - c) * P) + c * Q }
+
+### Saving
+
+## Memory M as the (name, value) pairs a .xtln file holds:
+## `"m.xtln" []X_PUT ("memory", rc:r_ecord M)`.
+## >> "rc:" u_se< "Recall"
+## >> (_, (n, _)) := rc:r_ecord (1 1 r_eshape 0.5, 1 r_eshape 4)
+## >> n
+## tokens
+l:r_ecord := { (K, v) -> (("keys", K), ("tokens", v)) }
+
+## The template []X_GET reads a memory of keys of d numbers by:
+## `rc:f_rom ("m.xtln", "memory") []X_GET rc:s_chema d`.
+## >> "rc:" u_se< "Recall"
+## >> ((n, _), _) := rc:s_chema 3
+## >> n
+## keys
+l:s_chema := { d -> (("keys", (1 c_at d) r_eshape 0.0), ("tokens", 1 r_eshape 0)) }
+
+## The memory from the pairs []X_GET read.
+## >> "rc:" u_se< "Recall"
+## >> (_, v) := rc:f_rom (("keys", 1 1 r_eshape 0.5), ("tokens", 1 r_eshape 4))
+## >> v
+## 4
+l:f_rom := { ((_, K), (_, v)) -> (K, v) }

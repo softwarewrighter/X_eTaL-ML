@@ -1,0 +1,17 @@
+told five facts (after a comes f a), each a sequence run through the base: the records written
+35
+the base alone, with the memory mixed in at weight c, and a LoRA of rank 2 trained 160 steps at 0.03 on the five sequences instead
+model              D: second of 8  D: last four of 32  A: second of 8  A: last four of 32
+-----------------  --------------  ------------------  --------------  ------------------
+the base                        0                  31               2                  31
++ memory, c 0.25                4                  31               1                  31
++ memory, c 0.5                 8                  32               2                  32
++ memory, c 1                   8                  32               2                  32
+LoRA on the facts               8                  32               2                  32
+hard examples: of the 224 training positions, how many at each position (1 to 7; at 1 the second token is predicted) the base gives the true token under one half, and the records written
+25 7 3 2 2 2 3
+44
+the second tokens right, of the 32 training sequences (the base, then with the hard examples mixed in at c 0.5) and of the 8 held out (the same two): sequences with the same first token have one key and different answers
+12 16 2 0
+saved to work/ and read back: the model, the adapter, the memory; the same logits and the same reads
+1 1

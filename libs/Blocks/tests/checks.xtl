@@ -2,6 +2,7 @@
 ## none, and the parameter count and layout follow the recipe.
 
 "bk:" u_se< "Blocks"
+"k:" u_se< "Check"
 
 "a good recipe: reasons, runnable, parameters"
 good := (27, 16, 8, 3 4 r_eshape 1 0 0 1 2 1 0 1 3 64 2 1)
@@ -39,3 +40,14 @@ n := (27, 8, 8, 4 4 r_eshape 6 4 2 1 7 6 0 1 8 7 3 1 9 5 0 1)
 t_ally bk:c_heck n
 bk:b_lockCounts n
 bk:m_acs n
+
+"saving a model: the recipe and parameters written and read back"
+p := 7 bk:i_nit n
+_ := "../../../work/blocks-test.xtln" []X_PUT ("model", bk:m_odel (n, p))
+(n2, p2) := bk:f_romModel ("../../../work/blocks-test.xtln", "model") []X_GET bk:m_odelSchema 0
+bk:c_ode n2
+"the same recipe" k:t_est k:t_rue (bk:c_ode n2) = bk:c_ode n
+"the parameters exactly" k:t_est k:t_rue p2 = p
+"the same logits" k:t_est k:t_rue (r_avel n bk:l_ogits (1 2 3, p)) = r_avel n2 bk:l_ogits (1 2 3, p2)
+"the hidden states of 3 tokens, a row of 8 each"
+s_hape n bk:h_idden (1 2 3, p)

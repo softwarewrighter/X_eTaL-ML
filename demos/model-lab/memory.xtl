@@ -1,0 +1,216 @@
+#!/usr/bin/env xetal
+## The Model Lab's external memory: a trained model told facts it cannot infer, recalling them from a memory of its own hidden states, and the model, an adapter and the memory saved and loaded.
+##
+## The task, the recipe and the training are model-lab.xtl's own (the
+## lines up to the end of its core, the same text). A base is trained
+## on task A (a b a b a b a b, a and b drawn at random), so it predicts
+## every token from the third on, and the second (b) only by chance:
+## nothing before it says what b is.
+##
+## - Told: five facts, "after a comes f a" for a permutation f, each
+##   as one sequence a (f a) a (f a) ... run through the base; every
+##   position's hidden state (the head's input, Blocks' `h_idden`) is
+##   written to a memory (the Recall library) with the token that
+##   followed it. Nothing is trained.
+## - Recalled: on 8 held-out sequences whose b is f a (task D), the
+##   memory's distribution (the nearest key, kNN-LM) mixed with the
+##   base's at a weight c, against the base alone; and on task A's 8
+##   held-out sequences, whether the memory hurts what the base knew.
+##   A LoRA of rank 2 trained on the five sequences instead is the
+##   comparison: it learns the facts in its weights.
+## - Hard examples: the training positions where the base gives the
+##   true token under one half, written to a memory as training would;
+##   most are where the second token is predicted. Recalled, they help
+##   only some training sequences and hurt the held-out ones: the 32
+##   sequences share 5 first tokens, so one key holds several answers,
+##   and a memory recalls, it does not generalize.
+## - Saved: the model, the adapter and the memory written to .xtln
+##   files in work/ and read back, with the same logits and reads.
+##
+## Every number is measured from fixed seeds.
+
+"rc:" u_se< "Recall"
+"ad:" u_se< "Adapt"
+"ft:" u_se< "Format"
+"bk:" u_se< "Blocks"
+"op:" u_se< "Optim"
+"nn:" u_se< "NN"
+"r:" u_se< "Random"
+
+# -- the task
+## The vocabulary and the number of sequences.
+V := 5
+n := 40
+
+## 2 n numbers uniform in (0, 1) from seed 7 (the Random library's Philox).
+u := 7 r:s_amples o_\ (4 c_at 2 * n) r_eshape (o_ffsets 2 * n) c_at ((2 * n) r_eshape 9) c_at (4 * n) r_eshape 0
+
+## Each sequence's a and b, tokens 1 to V.
+pair := (n c_at 2) r_eshape 1 + r_ound -0.5 + (f_loat V) * u
+
+## The sequences, a row each: a b a b a b a b.
+seqs := pair c_at_2 pair c_at_2 pair c_at_2 pair
+
+# -- the recipe
+## The recipe, as a .xtln file holds it: a norm, attention with one
+## head, a norm and a gelu MLP of 16, each with its residual.
+recipe := (("vocabulary", 5), ("width", 8), ("positions", 8), ("blocks", 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 16 2 1))
+
+## The recipe as Blocks takes it: (V, d, T, B).
+r := bk:f_rom recipe
+
+# -- the training
+## One Adam step of recipe q at rate 0.03 on training sequence k
+## (cycling through the 32): the loss before it, and the new state
+## (k, w, m, v).
+u:s_tep := { q (k, w, m, v, ls) ->
+  row := (1 + (k - 1) m_od 32) s_elect seqs
+  (l, g) := q bk:g_rad (7 t_ake row, 1 d_rop row, w)
+  (w1, m1, v1) := (0.03, f_loat k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+## What recipe q with parameters p predicts after each of sequence i's
+## first 7 tokens.
+u:p_redict := { (q, p) i -> nn:a_rgmax q bk:l_ogits (7 t_ake i s_elect seqs, p) }
+
+## How many of sequence i's last four tokens (q, p) predicts.
+u:r_ight := { (q, p) i -> '+ r_/ (4 d_rop i s_elect seqs) = 3 d_rop (q, p) u:p_redict i }
+
+## How many tokens (q, p) predicts in the sequences ids.
+u:s_core := { (q, p) ids ->
+  (_, s) := (t_ally ids) '{ (j, s) -> (j + 1, s + (q, p) u:r_ight j s_elect ids) } p_ower (1, 0)
+  s }
+
+## The bench's micro rung as a recipe (attention and an MLP of 64 at
+## width 16, a vocabulary of 27, 64 positions), whose training step on
+## 64 tokens took 160 ms on the bench's machine (just lab-ladder;
+## docs/model-lab-plan.md, section 2).
+bench := (27, 16, 64, 2 4 r_eshape 2 1 0 1 3 64 1 1)
+
+## An estimate of one training step of recipe q, in milliseconds: that
+## step scaled by the multiply-adds of a step here (7 tokens).
+u:e_stimate := { q -> 160.0 * (f_loat 7 * bk:m_acs q) / f_loat 64 * bk:m_acs bench }
+
+# -- end of the core
+
+# -- the facts
+## The permutation f: after token a comes f a.
+f := 2 4 1 5 3
+
+## The five told sequences, a row each: a (f a) a (f a) ... for a 1 to 5.
+told := 2 1 t_ranspose (1 2 1 2 1 2 1 2) s_elect 2 5 r_eshape (r_ange 5) c_at f
+
+## Task D's 8 held-out sequences: task A's held-out a, and b = f a.
+aD := 1 s_elect o_\ (32 + r_ange 8) s_elect seqs
+seqsD := 2 1 t_ranspose (1 2 1 2 1 2 1 2) s_elect 2 8 r_eshape aD c_at aD s_elect f
+# -- end of the facts
+
+# -- remembering
+## The memory of sequences D (rows) as recipe r with parameters p
+## reads them: each of a row's first 7 positions, its hidden state and
+## the token that followed it, written to memory M.
+u:t_ell := { (p, D) M ->
+  (_, M1) := (t_ally D) '{ (i, M) -> row := i s_elect D
+    (i + 1, 1000 rc:w_rite (M, r bk:h_idden (7 t_ake row, p), 1 d_rop row)) } p_ower (1, M)
+  M1 }
+
+## The next-token distributions recipe r with parameters p gives after
+## each of tokens ids, mixed with memory M's (the nearest key) at
+## weight c.
+u:m_ixed := { (p, M, c) ids -> c rc:m_ix (r bk:p_robs (ids, p), (V, 1, 1.0) rc:r_ead (M, r bk:h_idden (ids, p))) }
+
+## How many of sequences D's second tokens, and how many of their last
+## four, (p, M, c) predicts.
+u:s_econd := { (p, M, c, D) -> '+ r_/ '{ i -> row := i s_elect D; (2 s_elect row) = 1 s_elect nn:a_rgmax (p, M, c) u:m_ixed 7 t_ake row } e_ach r_ange t_ally D }
+u:l_ast := { (p, M, c, D) -> '+ r_/ '{ i -> row := i s_elect D; '+ r_/ (4 d_rop row) = 3 d_rop nn:a_rgmax (p, M, c) u:m_ixed 7 t_ake row } e_ach r_ange t_ally D }
+# -- end of remembering
+
+# -- training
+## The layout of the parameters (Blocks' shapes), and the MLP's
+## tensors with the head's (the last tensor): what the LoRA adapts.
+S := bk:s_hapes r
+out := (r bk:b_lockTensors 4) c_at t_ally S
+
+## One Adam step at rate lr of the numbers w on sequence k of data D
+## (cycling through its rows), the loss and gradient from g_r.
+u:t_rain := { (g_r, D, lr) (k, w, m, v, ls) ->
+  row := (1 + (k - 1) m_od t_ally D) s_elect D
+  (l, g) := g_r (7 t_ake row, 1 d_rop row, w)
+  (w1, m1, v1) := (lr, f_loat k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+## n steps from Adam's start on numbers w0: the numbers trained and the
+## mean loss of the last 20 steps.
+u:f_it := { (g_r, D, lr, w0, n) ->
+  z := (t_ally w0) r_eshape 0.0
+  (_, w, _, _, ls) := n '{ x -> (g_r, D, lr) u:t_rain x } p_ower (1, w0, z, z, 0 r_eshape 0.0)
+  (w, ('+ r_/ -20 t_ake ls) / 20.0) }
+
+## The gradients: every parameter's, and a LoRA adapter's (rank 2,
+## scale 1, on tensors js of the base).
+u:a_ll := { (ids, ys, w) -> r bk:g_rad (ids, ys, w) }
+u:l_ora := { (js, base) (ids, ys, a) ->
+  (l, g) := r bk:g_rad (ids, ys, (S, js, 2, 1.0) ad:l_oraApply (base, a))
+  (l, (S, js, 2, 1.0) ad:l_oraGrad (a, g)) }
+# -- end of training
+
+# -- comparing
+## Task A's held-out sequences and its training sequences.
+heldA := (32 + r_ange 8) s_elect seqs
+trainA := (r_ange 32) s_elect seqs
+
+## A row of the results: the model, then its second tokens right of 8
+## and last four right of 32 on task D's held-out sequences, then the
+## same on task A's.
+u:r_ow := { (what, p, M, c) -> (e_nclose what) c_at (e_nclose f_ormat u:s_econd (p, M, c, seqsD)) c_at (e_nclose f_ormat u:l_ast (p, M, c, seqsD)) c_at (e_nclose f_ormat u:s_econd (p, M, c, heldA)) c_at e_nclose f_ormat u:l_ast (p, M, c, heldA) }
+
+## The results as a table (Format's t_able), a row of texts each.
+u:t_able := { rows -> ft:t_able ((1 5 r_eshape "model" "D: second of 8" "D: last four of 32" "A: second of 8" "A: last four of 32") c_at (((t_ally rows) d_iv 5) c_at 5) r_eshape rows) }
+
+## Every position of sequences D as the base p reads them, a row per
+## position, the sequences one after another: the hidden states and
+## the distributions.
+u:s_tack := { p D ->
+  (_, H, P) := (t_ally D) '{ (i, H, P) -> ids := 7 t_ake i s_elect D
+    (i + 1, H c_at r bk:h_idden (ids, p), P c_at r bk:p_robs (ids, p)) } p_ower (1, 0 8 r_eshape 0.0, 0 5 r_eshape 0.0)
+  (H, P) }
+# -- end of comparing
+
+# -- the run
+## The base: task A, 600 steps at 0.03 from seed 1 (model-lab.xtl's run).
+(pA, lA) := u:f_it ('u:a_ll, seqs, 0.03, 1 bk:i_nit r, 600)
+empty := rc:e_mpty 8
+
+"told five facts (after a comes f a), each a sequence run through the base: the records written"
+M := (pA, told) u:t_ell empty
+rc:s_ize M
+
+"the base alone, with the memory mixed in at weight c, and a LoRA of rank 2 trained 160 steps at 0.03 on the five sequences instead"
+a0 := 5 ad:l_oraInit (S, out, 2)
+(aL, lL) := u:f_it ('{ x -> (out, pA) u:l_ora x }, told, 0.03, a0, 160)
+pL := (S, out, 2, 1.0) ad:l_oraApply (pA, aL)
+u:t_able (u:r_ow ("the base", pA, empty, 0.0)) c_at (u:r_ow ("+ memory, c 0.25", pA, M, 0.25)) c_at (u:r_ow ("+ memory, c 0.5", pA, M, 0.5)) c_at (u:r_ow ("+ memory, c 1", pA, M, 1.0)) c_at u:r_ow ("LoRA on the facts", pL, empty, 0.0)
+
+"hard examples: of the 224 training positions, how many at each position (1 to 7; at 1 the second token is predicted) the base gives the true token under one half, and the records written"
+(H, P) := pA u:s_tack trainA
+ys := r_avel o_\ 1 d_rop o_\ trainA
+pos := 224 1 r_eshape 224 r_eshape r_ange 7
+(hp, _) := 0.5 rc:h_ard (pos, ys, P)
+'{ j -> '+ r_/ j = r_avel hp } e_ach r_ange 7
+(Hh, yh) := 0.5 rc:h_ard (H, ys, P)
+Mh := 10000 rc:w_rite (empty, Hh, yh)
+rc:s_ize Mh
+"the second tokens right, of the 32 training sequences (the base, then with the hard examples mixed in at c 0.5) and of the 8 held out (the same two): sequences with the same first token have one key and different answers"
+(u:s_econd (pA, empty, 0.0, trainA)) c_at (u:s_econd (pA, Mh, 0.5, trainA)) c_at (u:s_econd (pA, empty, 0.0, heldA)) c_at u:s_econd (pA, Mh, 0.5, heldA)
+
+"saved to work/ and read back: the model, the adapter, the memory; the same logits and the same reads"
+_ := "../../work/model-lab-model.xtln" []X_PUT ("model", bk:m_odel (r, pA))
+_ := "../../work/model-lab-adapter.xtln" []X_PUT ("adapter", ad:a_dapter (out, 2, 1.0, aL))
+_ := "../../work/model-lab-memory.xtln" []X_PUT ("memory", rc:r_ecord M)
+(r2, p2) := bk:f_romModel ("../../work/model-lab-model.xtln", "model") []X_GET bk:m_odelSchema 0
+(js2, k2, c2, a2) := ad:f_romAdapter ("../../work/model-lab-adapter.xtln", "adapter") []X_GET ad:a_dapterSchema 0
+M2 := rc:f_rom ("../../work/model-lab-memory.xtln", "memory") []X_GET rc:s_chema 8
+ids := 7 t_ake 1 s_elect seqsD
+L := r bk:l_ogits (ids, (S, out, 2, 1.0) ad:l_oraApply (pA, aL))
+L2 := r2 bk:l_ogits (ids, (bk:s_hapes r2, js2, k2, c2) ad:l_oraApply (p2, a2))
+('m_in r_/ (r_avel L) = r_avel L2) c_at 'm_in r_/ (r_avel (V, 1, 1.0) rc:r_ead (M, r bk:h_idden (ids, pA))) = r_avel (V, 1, 1.0) rc:r_ead (M2, r2 bk:h_idden (ids, p2))

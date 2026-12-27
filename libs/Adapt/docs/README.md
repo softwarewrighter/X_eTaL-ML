@@ -54,6 +54,9 @@ reference), as the Model Lab does.
 | `ad:a_dd (p, t, c)` | `Num a => (a, a, a) -> a` | the base plus task vector t at scale c |
 | `ad:m_ean (p, T)` | `(Float, Float) -> Float` | the base plus the mean of task vectors T (a row each) |
 | `ad:s_ignMerge (p, T)` | `(Float, Float) -> Float` | the base plus T merged by sign election |
+| `ad:a_dapter (js, k, c, a)` | `(a, b, c, d) -> ((Char, a), ..., (Char, d))` | a LoRA adapter (tensors, rank, scale, numbers) as the pairs a `.xtln` file holds |
+| `ad:a_dapterSchema 0` | `a -> ((Char, b), (Char, c), (Char, Float), (Char, Float))` | the template `[]X_GET` reads a saved adapter by |
+| `ad:f_romAdapter o` | `((a, b), ..., (g, h)) -> (b, d, f, h)` | the adapter (js, k, c, a) from the pairs read; its numbers come back exactly |
 
 ## Examples
 

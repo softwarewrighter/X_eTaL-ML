@@ -5,6 +5,9 @@ l:l_oraSize : Num a => a -> (Int, a) -> a
 l:l_oraInit : Int -> (Int, Int, Int) -> Float
 l:l_oraApply : (Int, Int, Int, Float) -> (Float, Float) -> Float
 l:l_oraGrad : (Int, Int, Int, Float) -> (Float, Float) -> Float
+l:a_dapter : (Any a, Any b, Any c, Any d) => (a, b, c, d) -> ((Char, a), (Char, b), (Char, c), (Char, d))
+l:a_dapterSchema : (Any a, Num b, Num c) => a -> ((Char, b), (Char, c), (Char, Float), (Char, Float))
+l:f_romAdapter : (Any a, Any b, Any c, Any d, Any e, Any f, Any g, Any h) => ((a, b), (c, d), (e, f), (g, h)) -> (b, d, f, h)
 l:a_dd : Num a => (a, a, a) -> a
 l:m_ean : (Float, Float) -> Float
 l:s_ignMerge : (Float, Float) -> Float

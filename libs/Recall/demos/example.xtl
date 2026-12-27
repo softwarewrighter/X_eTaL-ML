@@ -1,0 +1,26 @@
+#!/usr/bin/env xetal
+# Recall in use: a memory of four records, read near and between its
+# keys, mixed with a model's guess, picked for hard examples and saved.
+# Run with "just demo Recall example".
+"rc:" u_se< "Recall"
+
+## Four records: keys of two numbers and the tokens that followed them.
+K := 4 2 r_eshape 0.0 0.0 1.0 0.0 0.0 1.0 5.0 5.0
+v := 3 1 2 4
+M := 100 rc:w_rite (rc:e_mpty 2, K, v)
+"three queries: on a key, between two keys, far from all; the nearest 2, at temperatures 1 and 0.1"
+H := 3 2 r_eshape 1.0 0.0 0.5 0.5 9.0 9.0
+(5, 2, 1.0) rc:r_ead (M, H)
+(5, 2, 0.1) rc:r_ead (M, H)
+
+"a model that guesses evenly, mixed with the memory a quarter, then all the way"
+P := 3 5 r_eshape 0.2
+0.25 rc:m_ix (P, (5, 1, 1.0) rc:r_ead (M, H))
+1.0 rc:m_ix (P, (5, 1, 1.0) rc:r_ead (M, H))
+
+"the records a model with these guesses gets wrong (its true token under one half): what to write while training"
+(_, vh) := 0.5 rc:h_ard (H, 1 1 4, 3 5 r_eshape 0.9 0.1 0.0 0.0 0.0)
+vh
+
+"saved as a .xtln record"
+rc:r_ecord M

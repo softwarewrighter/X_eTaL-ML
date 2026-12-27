@@ -46,3 +46,10 @@ pub fn names() -> Vec<&'static str> {
 pub fn add(path: &str, text: &str) {
     let _ = store().put(path, text);
 }
+
+/// A file's text from the store: one a page's program wrote with
+/// `[]X_PUT` or `[]N_PUT` (a model it saved), or one added; None when
+/// there is none.
+pub fn get(path: &str) -> Option<String> {
+    store().get(path).ok()
+}

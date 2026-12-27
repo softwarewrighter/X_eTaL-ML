@@ -236,6 +236,52 @@ attention, a state space, Engram of order 2 or 3, a memory), each
 checked and priced by X_eTaL like the others; 4 heads in 3 groups is
 a misfit card, with its reason.
 
+## Memory and saving
+
+`memory.xtl` runs the same task, recipe and training (model-lab.xtl's
+core, the same text; a test checks it). The base, trained on task A,
+predicts every token from the third on and the second only by chance:
+nothing before it says what b is. Then, with the
+[Recall](../../libs/Recall/docs/README.md) library:
+
+- **Told.** Five facts, "after a comes f a" for a permutation f, each
+  as one sequence run through the base. Every position's hidden state
+  (the head's input, Blocks' `bk:h_idden`) is written to a memory with
+  the token that followed it: 35 records. Nothing is trained.
+- **Recalled.** On 8 held-out sequences whose b is f a (task D), the
+  memory's nearest record (kNN-LM) is mixed with the base's
+  prediction at a weight c, against a LoRA of rank 2 trained 160 steps
+  on the five sequences instead.
+- **Hard examples.** The training positions where the base gives the
+  true token under one half are written to a memory, as training
+  would.
+- **Saved.** The model (`bk:m_odel`), the adapter (`ad:a_dapter`) and
+  the memory (`rc:r_ecord`) are written to `.xtln` files in `work/`,
+  read back, and give the same logits and reads.
+
+Measured (`reg/cli-memory.out`):
+
+| Model | D: second of 8 | D: last four of 32 | A: second of 8 | A: last four of 32 |
+| ----- | -------------- | ------------------ | -------------- | ------------------ |
+| the base | 0 | 31 | 2 | 31 |
+| + memory, c 0.25 | 4 | 31 | 1 | 31 |
+| + memory, c 0.5 | 8 | 32 | 2 | 32 |
+| + memory, c 1 | 8 | 32 | 2 | 32 |
+| LoRA on the facts | 8 | 32 | 2 | 32 |
+
+The memory learns the facts without training and, at these weights,
+costs task A nothing. Of the 224 training positions the base gets 44
+wrong, 25 of them where the second token is predicted. Recalled at
+c 0.5, they raise the training sequences' second tokens from 12 to 16
+of 32 and lower the held-out ones from 2 to 0. The 32 sequences share
+5 first tokens, so one key holds several answers, and a memory
+recalls: it does not generalize.
+
+On the page the two fits run a chunk a frame, as the adaptation's do,
+and the run's own lines print the tables. The saved files can be kept
+in the browser's storage, downloaded, and read back by a program the
+page shows.
+
 ## How the page works
 
 Every number on the page is X_eTaL's. The page writes your recipe into

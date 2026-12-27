@@ -137,6 +137,32 @@ l:l_oraGrad := { (S, js, k, c) (a, g) ->
     (i + 1, (d c_at r_avel c * G h:m_m h:t_r B) c_at r_avel c * (h:t_r A) h:m_m G) } p_ower (1, 0 r_eshape 0.0)
   d }
 
+### Saving an adapter
+
+## A LoRA adapter on tensors js, of rank k and scale c, with its numbers
+## a, as the (name, value) pairs a .xtln file holds:
+## `"a.xtln" []X_PUT ("adapter", ad:a_dapter (js, k, c, a))`.
+## >> "ad:" u_se< "Adapt"
+## >> (_, (n, k), _, _) := ad:a_dapter (2 3, 2, 1.0, 0.5 0.25)
+## >> n c_at " " c_at f_ormat k
+## rank 2
+l:a_dapter := { (js, k, c, a) -> (("tensors", js), ("rank", k), ("scale", c), ("numbers", a)) }
+
+## The template []X_GET reads a saved adapter by:
+## `ad:f_romAdapter ("a.xtln", "adapter") []X_GET ad:a_dapterSchema 0`.
+## >> "ad:" u_se< "Adapt"
+## >> (js, k, c, a) := ad:f_romAdapter ad:a_dapterSchema 0
+## >> k
+## 0
+l:a_dapterSchema := { _u -> (("tensors", 1 r_eshape 0), ("rank", 0), ("scale", 0.0), ("numbers", 1 r_eshape 0.0)) }
+
+## The adapter (js, k, c, a) from the pairs []X_GET read.
+## >> "ad:" u_se< "Adapt"
+## >> (js, k, c, a) := ad:f_romAdapter (("tensors", 2 3), ("rank", 2), ("scale", 1.0), ("numbers", 0.5 0.25))
+## >> js
+## 2 3
+l:f_romAdapter := { ((_, js), (_, k), (_, c), (_, a)) -> (js, k, c, a) }
+
 ### Task vectors and merges
 
 ## The base plus task vector t at scale c: c 1 adds the task, -1

@@ -10,6 +10,7 @@ use microscope::chrome::{footer, header, notice, panel, picture};
 
 use crate::adapt_view::AdaptPanel;
 use crate::diagram::diagram;
+use crate::memory_view::MemoryPanel;
 use crate::micro::{Inspected, Priced, HELD, LENGTH, SCORED, TRAIN};
 use crate::model::{Action, Model, CHUNK, LIMIT};
 use crate::recipe::{describe, Slot};
@@ -179,6 +180,7 @@ pub fn app() -> Html {
             </div>
             <SweepPanel />
             <AdaptPanel />
+            <MemoryPanel />
         </> },
         None => html! {},
     };

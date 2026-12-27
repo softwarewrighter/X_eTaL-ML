@@ -47,3 +47,8 @@ ad:s_ignMerge (0.0 0.0 0.0, 3 3 r_eshape 1.0 2.0 -4.0 3.0 -2.0 2.0 2.0 1.0 0.0)
 "the reference page's examples"
 (3 3 r_eshape 1 2 1 2 2 1 1 1 2) ad:m_ask 2
 ad:m_ean (0.0 0.0 0.0, 2 3 r_eshape 1.0 2.0 -4.0 3.0 -2.0 2.0)
+"saving an adapter: written and read back, the same numbers"
+_ := "../../../work/adapt-test.xtln" []X_PUT ("adapter", ad:a_dapter (tg, 2, 0.5, b))
+(tg2, k2, c2, b2) := ad:f_romAdapter ("../../../work/adapt-test.xtln", "adapter") []X_GET ad:a_dapterSchema 0
+"the tensors, rank and scale" k:t_est k:t_rue (tg2 = tg) & (k2 = 2) & c2 = 0.5
+"the numbers exactly" k:t_est k:t_rue b2 = b

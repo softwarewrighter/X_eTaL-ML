@@ -82,11 +82,15 @@ recommended alias.
 | `s bk:i_nit r` | `Int -> (Int, Int, Int, Int) -> Float` | the flat parameters from seed s |
 | `r bk:t_ensor (j, p)` | `(Int, Int, Int, Int) -> (Int, a) -> a` | tensor j (from 1) of parameters p, shaped |
 | `r bk:l_ogits (ids, p)` | `(Int, Int, Int, Int) -> (Int, Float) -> Float` | the logits, one row of V per position |
+| `r bk:h_idden (ids, p)` | `(Int, Int, Int, Int) -> (Int, Float) -> Float` | the hidden state at each position, a row of d each: the head's input (the streams' mean with HC or mHC), the key the Recall library stores |
 | `r bk:l_oss (ids, ys, p)` | `(Int, Int, Int, Int) -> (Int, Int, Float) -> Float` | the mean cross-entropy of predicting ys from ids |
 | `r bk:g_rad (ids, ys, p)` | `(Int, Int, Int, Int) -> (Int, Int, Float) -> (Float, Float)` | the loss and its gradient for every parameter |
 | `r bk:g_enerate (ids, k, p)` | `(Int, Int, Int, Int) -> (Int, Int, Float) -> (Int, Float)` | greedy generation of k tokens after the prompt ids with a key and value cache: (every token, the last position's logits) |
 | `bk:s_chema 0` | `a -> ((Char, b), (Char, c), (Char, d), (Char, e))` | the example a `.xtln` recipe is read with |
 | `bk:f_rom o` | `((a, b), (c, d), (e, f), (g, h)) -> (b, d, f, h)` | the recipe from an object read with `s_chema` |
+| `bk:m_odel (r, p)` | `((a, b, c, d), e) -> ((Char, a), ..., (Char, e))` | a model, recipe and parameters, as the pairs a `.xtln` file holds: `"m.xtln" []X_PUT ("model", bk:m_odel (r, p))` |
+| `bk:m_odelSchema 0` | `a -> ((Char, b), ..., (Char, Float))` | the template `[]X_GET` reads a saved model by |
+| `bk:f_romModel o` | `((a, b), ..., (i, j)) -> ((b, d, f, h), j)` | the model (recipe, parameters) from the pairs read: `bk:f_romModel ("m.xtln", "model") []X_GET bk:m_odelSchema 0`; the parameters come back exactly |
 | `r bk:b_lockTensors i` | `(a, b, c, Int) -> Int -> Int` | which tensors (indices in the order of `s_hapes`) belong to block row i |
 | `r bk:p_robs (ids, p)` | `(Int, Int, Int, Int) -> (Int, Float) -> Float` | the probability of each next token after each of tokens ids: a teacher's targets |
 | `r bk:l_ossSoft (ids, Q, p)` | `(Int, Int, Int, Int) -> (Int, Float, Float) -> Float` | the mean cross-entropy against soft targets Q: distillation's loss |
