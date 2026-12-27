@@ -56,7 +56,10 @@ then a routing policy over the same row. The background is
 docs/research-looping.txt (a chat model's comparison of Dory 2.0,
 Inkling 2 Mini and MoR; archival, its figures unchecked); the step is
 docs/plan.md Saga 12 row 9b; what Dory 2.0's own page says, read at
-source, is docs/dory2-info.md.
+source, is docs/dory2-info.md. Looping across tokens rather than over
+depth, the Recurrent Looped Transformer (a decoder's final output fed
+back into the next token's input), is read at source in
+docs/rlt-info.md; a candidate step, not planned.
 
 Engram, read at source (2026-12-27): the paper (Cheng and others,
 "Conditional Memory via Scalable Lookup: A New Axis of Sparsity for

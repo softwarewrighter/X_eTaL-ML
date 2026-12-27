@@ -25,6 +25,7 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 | Engram | Transformer architecture | 2026/01 | X_eTaL-ML (done) |
 | Dory 2.0 | Transformer architecture | 2026/12 | X_eTaL-ML (planned) |
 | Inkling 2 Mini | Transformer architecture | 2026 | X_eTaL-ML (planned) |
+| RLT | Transformer architecture | 2026/10 | not yet (a candidate) |
 | MoR | Looped and recursive transformers | 2025/07 | X_eTaL-ML (planned) |
 | InfuseLoop | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
 | MoR4Rec | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
@@ -62,6 +63,7 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 | Engram: Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models | 2026/01 | Hashed n-gram embedding tables looked up per token and gated by the hidden state into the residual, a memory to set beside mixture-of-experts computation; DeepSeek report gains at equal parameters and compute. | github.com/deepseek-ai/Engram (the paper's PDF and demo code, read at source 2026-12-27) | X_eTaL-ML (done: Blocks' kind 8, libs/Blocks/docs/README.md; the Model Lab's blocks.xtl) |
 | Dory 2.0: One Model to Loop Them All: Elastic Latent Recurrence for Language Models | 2026/12 | A 4B hybrid (Gated DeltaProduct and attention) whose shared middle block runs 1 to 4 times, chosen per request, with input reinjection, an adaptive-delta update, loop conditioning and depth self-distillation; NVIDIA report large gains from 1 to 4 loops. | NVIDIA's page, research.nvidia.com/labs/nemotron/dory2.0/ (read at source 2026-12-27, summarized in docs/dory2-info.md); the paper "One Model to Loop Them All" not read yet | X_eTaL-ML (planned: Saga 12 row 9b, lab-looping) |
 | Inkling 2 Mini | 2026 | A 26.4B sparse mixture of experts (8 of 128) whose middle 12 layers run 3 times with shared weights, the router choosing afresh each pass, with cross-loop residual gates. | Thinking Machines Lab's announcement and Hugging Face implementation (not read at source yet: known only through docs/research-looping.txt) | X_eTaL-ML (planned: Saga 12 row 9b, lab-looping, the looped-MoE variant) |
+| Recurrent Looped Transformer (RLT) | 2026/10 | A causal encoder run in parallel and a Transformer decoder whose final output is fed back, gated, into the next token's input, so the computation path grows with the sequence; trained short, it holds parity to 256 bits and swap-based S5 to 8 times its training length where a Transformer is at chance. | arXiv 2610.07591 (read at source 2026-12-27, summarized in docs/rlt-info.md) | X_eTaL-ML (a candidate Model Lab step, not planned; docs/rlt-info.md) |
 
 ## Looped and recursive transformers
 
