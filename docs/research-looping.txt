@@ -1,0 +1,1122 @@
+
+     You said:
+                                                                  I am building a "model lab" for constructing different LLM runtimes to mix and match architectures
+                                                                  and techniques that aim to reduce LLM memory needs, speed up LLMs, or improve quality/accuracy
+                                                                  of responses. The lab includes things like Engram, Mamba, MoE, MoR, and mHC. I want to add
+                                                                  "looping transformer" to the mix, so research Inkling2 and Dory2 LLMs to see how they do that and
+                                                                  suggest how my model lab could add this capability. How do looping transformers differ from Mixture
+                                                                  of Recursion (MoR) techniques?
+
+     ChatGPT said:
+     Adding looping transformers to your Model Lab
+     I would add looping transformers as a first-class architectural capability, rather than as a special case of Mixture of Recursion (MoR). The
+     two are closely related, and ideally should share much of their runtime infrastructure, but they represent different architectural decisions.
+     Your Model Lab is particularly well suited to investigating these techniques because you want to independently combine mechanisms that
+     address different bottlenecks:
+     Technique                                           Primary architectural contribution
+     Engram                                              Conditional retrieval of learned memory
+     Mamba                                               State-space sequence processing
+     MoE                                                 Conditional activation of parameter subsets
+     MoR                                                 Conditional allocation of recursive computation
+     mHC                                                 Constrained mixing of multiple residual streams
+     Looping transformer                                 Repeated application of shared neural network layers
+     Conventional transformer                            Baseline attention and feed-forward processing
+
+12/27/26, 8:40 AM                                                         Compare Looping Transformers and MoR
+
+     The important distinction is that looping transformers decouple parameter count from computational depth, whereas MoR additionally
+     makes computational depth conditional on the input, typically at token granularity.
+     This could be particularly valuable given your heterogeneous hardware environment, with substantial Xeon CPU and system RAM resources
+     but comparatively limited GPU VRAM. Reusing weights potentially allows a model to achieve greater effective computational depth without
+     requiring proportionally more GPU-resident parameters. It does not, however, automatically reduce computation or KV-cache requirements.
+     1. Inkling 2 Mini and Dory 2.0
+     These two models are particularly interesting because they demonstrate looping in conjunction with very different underlying architectures.
+         Inkling 2 Mini: looping combined with sparse Mixture of Experts, attention residuals, and hybrid attention.
+         Dory 2.0: looping combined with recurrent sequence processing, adaptive latent-state updates, and configurable inference-time
+         computational budgets.
+     Together with MoR, they provide three useful reference architectures for your lab.
+     Architecture comparison
+     Characteristic                    Inkling 2 Mini          Dory 2.0 4B                        MoR
+     Developer                         Thinking Machines Lab   NVIDIA                             Research collaboration
+     Parameters                        26.4B                   4B                                 Architecture-dependent
+     Architecture                      Sparse MoE              Dense hybrid                       Recursive transformer
+     Input layers                      6                       14                                 Configurable
+     Shared recurrent layers           12                      24                                 Configurable
+     Output layers                     6                       14                                 Configurable
+     Loop count                        3                       1–4                                Token-dependent
+
+12/27/26, 8:40 AM                                                            Compare Looping Transformers and MoR
+
+     Effective depth                   48                         52–124                             Token-dependent
+     Sequence processing               Local/global attention     Gated DeltaProduct and             Attention
+                                                                  attention
+     Conditional                       Expert selection           Adaptive state updates             Recursive depth
+     computation                                                                                     selection
+     Variable inference                Not a documented primary   Yes                                Yes
+     budget                            feature
+     Context length                    512K                       256K                               Model-dependent
+     Sources: Hugging Fa… +3
+     Note that the layer counts are not directly comparable. Dory counts individual attention, GDP, and MLP sublayers separately, whereas Inkling
+     counts complete decoder layers.
+     2. Understanding the architectural differences
+
+12/27/26, 8:40 AM                                            Compare Looping Transformers and MoR
+
+         Four ways to organize model depth
+
+12/27/26, 8:40 AM                                                    Compare Looping Transformers and MoR
+
+             Conventional transformer
+                   L1         L2          L3                                         L4                      L5    L6
+                Every layer has its own weights
+             Looping transformer
+                   In        R₁         R₂        R₁                                                         R₂    Out
+                Same recurrent weights used twice
+             Mixture of Recursion (MoR)
+              Token 1                                        R   R                  R                        R
+              Token 2                                        R   R                 Skip                     Skip
+12/27/26, 8:40 AM                                                                   Compare Looping Transformers and MoR
+
+              Token 3                                        R              R                        R                     Skip
+             Mixture of Experts (MoE)
+                 Router             E1            E2         E3                                                                   E4
+                Select different weights, rather than repeated depth
+         Purple blocks represent shared recurrent weights. Green blocks represent selected experts.
+
+     There are actually several independent axes of recurrence and conditional computation that your lab should expose.
+     Axis                                              Mechanism            Question answered
+     Horizontal recurrence                             Mamba, GDP           What state persists across tokens?
+     Vertical recurrence                               Looped transformer   How often are layers reused?
+     Conditional vertical recurrence                   MoR                  Which tokens need more processing?
+     Conditional width                                 MoE                  Which parameters process a token?
+     Residual stream mixing                            mHC                  How do information streams interact?
+     External retrieval                                Engram               What stored information should be retrieved?
+     This decomposition is more useful for your Model Lab than treating every published architecture as a mutually exclusive model type.
+
+12/27/26, 8:40 AM                                                                Compare Looping Transformers and MoR
+
+     3. Inkling 2 Mini: looping with MoE
+     Total parameters                                        Effective active parameters                                Effective decoder depth
+     26.4B                                                   5.4B                                                       48
+     Inkling has 24 physical decoder layers. Its middle 12 layers execute three times using the same weights. Each MoE layer routes a token to 8
+     of 128 experts. Hugging Face +1
+
+12/27/26, 8:40 AM                                                           Compare Looping Transformers and MoR
+
+                                                                      Token embeddings
+                                                                      Prelude · 6 layers
+                                                               Shared core · 12 layers
+                                                             Pass 1         Pass 2                          Pass 3   ×3
+                                                              MoE            MoE                               MoE
+
+                                                                       Coda · 6 layers
+                                                                          LM head
+12/27/26, 8:40 AM                                                                 Compare Looping Transformers and MoR
+
+         Inkling 2 Mini: 6 + (12 × 3) + 6 = 48 decoder-layer executions using 24 distinct layers.
+
+     3.1 Repeated expert routing
+     One particularly interesting aspect of combining looping with MoE is that the hidden representation changes after each pass. Consequently,
+     the expert router can make different selections on subsequent passes.
+     Consider this illustrative example, using two selected experts instead of eight:
+     Token                  First pass                       Second pass                        Third pass
+     A                      Experts 3, 17                    Experts 8, 17                      Experts 8, 42
+     B                      Experts 1, 24                    Experts 1, 39                      Experts 12, 39
+     C                      Experts 7, 11                    Experts 7, 11                      Experts 7, 11
+     The same physical expert pool is reused, but the computational path through it can change.
+     This potentially allows a sequence of specialized transformations without needing an entirely new set of experts at every depth.
+     3.2 Cross-loop residual messages
+     Inkling's Hugging Face implementation exposes additional features beyond simply repeating layers:
+     Configuration                                                                                                       Value
+      loop_layer_index_start                                                                                                 6
+      loop_layer_index_end                                                                                                  18
+      loop_num_passes                                                                                                        3
+      loop_gate_rank                                                                                                        64
+
+12/27/26, 8:40 AM                                                           Compare Looping Transformers and MoR
+
+      n_layers_per_attn_res_block                                                                                  6
+     Its loop message gates mix residual-block information from previous passes into subsequent passes. Hugging Face
+     This suggests that your Model Lab should distinguish at least three things:
+           The state propagated between loops.
+           Intermediate residual information preserved from previous loops.
+           The mechanism that selects and combines that information.
+     The third capability is especially interesting in conjunction with your existing mHC work. Attention residuals and mHC are different
+     mechanisms, but both motivate a configurable residual-stream subsystem rather than hard-coding a single residual connection.
+     Inkling resources
+     Resource                                                Link
+     Official announcement                                   Introducing Inkling 2 Mini
+     Downloadable base model                                 Inkling 2 Mini Base
+     Runtime architecture and configuration                  Hugging Face Transformers implementation
+
+     4. Dory 2.0: elastic latent recurrence
+     Dory 2.0, released December 22, 2026, is arguably the more important initial reference implementation for your Model Lab.
+     Its design explicitly targets running the same checkpoint at different inference-time computational budgets. It also incorporates techniques
+     that can reduce the cost of repeated computation. huggingface.co
+
+12/27/26, 8:40 AM                                                                        Compare Looping Transformers and MoR
+
+     Parameters                                                        Maximum trained loops                                    Maximum effective depth
+     4B                                                                4                                                        124
+     Its 52 distinct sublayers consist of 23 Gated DeltaProduct layers, 6 attention layers, and 23 MLP layers. Only three attention layers are in the
+     recurrent core. NVIDIA Nemotr…
+     This is a useful demonstration that the recurrent core does not have to consist exclusively of conventional transformer blocks.
+     4.1 Interactive Dory architecture
+         Requested inference loop budget
+           1 loop 2 loops 3 loops                            4 loops
+
+12/27/26, 8:40 AM                                                        Compare Looping Transformers and MoR
+
+                                                              Input block · 14 layers
+
+                           Loop 1                            Loop 2                       Loop 3                Loop 4
+                        24 layers                            24 layers                  24 layers               24 layers
+                                             Shared weights · conditioned latent updates
+                                                             Output block · 14 layers
+         Effective layer executions                                            Physical parameters
+         124                                                                   4B
+         Relative layer visits                                                 Raw BF16 weight storage
+         2.38×                                                                 ~8 GB
+         Physical depth
+
+12/27/26, 8:40 AM                                                                   Compare Looping Transformers and MoR
+
+         Effective computational depth
+         Layer visits are a depth metric, not a direct measurement of FLOPs or inference latency. Weight storage excludes runtime overhead.
+
+     4.2 Adaptive-delta updates
+     A naive looping transformer might simply do:
+                                                                              si+1 = Rθ (si )
+                                                                                     ​                   ​
+
+     Dory instead preserves the original representation produced by the input block, reinjects it during recurrence, and uses a learned update
+     gate.
+     A simplified representation is:
+                                                                                    h = I(x)
+
+                                                                                     s0 = h  ​
+
+                                                                         ri = Rθ (si−1 + h, ci )
+                                                                          ​              ​           ​           ​
+
+                                                                   si = si−1 + βi ⊙ (ri − si−1 )
+                                                                     ​          ​                ​           ​       ​
+
+     The learned gate βi controls how much of the proposed revision is incorporated into the current state.
+                                  ​
+
+     For intuition:
+
+12/27/26, 8:40 AM                                                                      Compare Looping Transformers and MoR
+
+                                           Illustrative gate value Effect
+                                                               0.0 Retain existing state
+                                                                0.1 Incorporate a small revision
+                                                               0.5 Incorporate half the revision
+                                                                1.0 Adopt the proposed state
+     The actual model's update includes additional learned scaling and conditioning; this table illustrates the underlying delta-update concept.
+
+         Adaptive state update demonstration
+
+                       Old state                                                                                              Proposed state
+
+                                                             Updated state
+         Update gate β                                                                                                                         0.35
+         One-dimensional illustration of what is actually a learned, high-dimensional update.
+
+12/27/26, 8:40 AM                                                       Compare Looping Transformers and MoR
+
+     This resembles iterative numerical refinement: each pass proposes a change rather than unconditionally replacing the solution.
+     However, a small update gate does not imply that the model skipped the expensive recurrent computation. That is a major distinction from
+     MoR.
+     4.3 Loop conditioning
+     Dory also gives the recurrent core information about its progress and total computational budget.
+                                                                       i                k
+                                                                τi =
+                                                                  ​     ​,       κ=         ​
+
+                                                                       k                K
+
+     Where:
+          i is the current pass.
+          k is the requested number of passes.
+          K is the maximum training loop count.
+
+     The second pass of a two-pass execution is therefore distinguishable from the second pass of a four-pass execution.
+     For your Model Lab, this suggests that every recurrent block should optionally receive a LoopContext containing its current iteration,
+     requested budget, normalized progress, and other conditioning information.
+     You could experiment with learned embeddings, sinusoidal embeddings, low-rank modulation, or no conditioning at all.
+     4.4 Depth distillation
+     Another feature worth implementing independently is self-distillation across computational depths.
+     The higher-loop execution acts as a teacher for the lower-loop execution of the same model.
+
+12/27/26, 8:40 AM                                                   Compare Looping Transformers and MoR
+
+                                                             Training example
+
+                                          Teacher                                                          Student
+                                            4 loops                                                         1 loop
+
+                                                             Distillation loss
+     Both execution paths use the same underlying checkpoint. The training objective encourages the cheaper path to approximate the more
+     computationally expensive path.
+     4.5 Reported accuracy improvements
+     NVIDIA reports substantial improvements when increasing the loop budget.
+
+12/27/26, 8:40 AM                                                                       Compare Looping Transformers and MoR
+
+         Accuracy by inference loop budget
+            1 loop 4 loops
+         AIME 2025
+                                                                                                                                      74.8
+                                                                                                                                        %
+                                                                                                                                      94.6
+                                                                                                                                        %
+         Improvement: +19.8 percentage points
+         SWE-bench Verified
+                                                                                                                                      47.1
+                                                                                                                                        %
+                                                                                                                                      65.5
+                                                                                                                                        %
+         Improvement: +18.4 percentage points
+         Source: NVIDIA's Dory 2.0 model card. Developer-reported results, not independently reproduced here.
+
+     The interesting observation is that increased latent computation can sometimes reduce the number of generated reasoning tokens. More
+     expensive individual tokens do not necessarily imply a more expensive completed task. huggingface.co
+     Dory resources
+     Resource                                                Link
+     Official architecture discussion                        Dory 2.0: A Looped Language Model That Teaches Itself
+     Model weights and benchmarks                            Dory 2.0 4B
+
+12/27/26, 8:40 AM                                                                      Compare Looping Transformers and MoR
+
+     Reference implementation                                 NVIDIA NeMo AutoModel Dory2 source documentation
+     The associated paper is titled One Model to Loop Them All: Elastic Latent Recurrence for Language Models.
+
+     5. How looping transformers differ from MoR
+     MoR is best understood as a specialization of the more general recursive-transformer architecture.
+     A looping transformer answers:
+       How can we perform more sequential computation without adding another set of weights?
+     MoR additionally answers:
+       How can we avoid performing that additional computation on tokens that do not need it?
+     The original MoR paper combines shared layers, learned token routing, and recursion-aware caching. It also investigates sharing KV data
+     across recursion depths. papers.neurips…
+     Reference: Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation.
+     5.1 Comparing execution patterns
+            Fixed loops          Adaptive delta              MoR
+
+12/27/26, 8:40 AM                                                Compare Looping Transformers and MoR
+
+                                                    Loop 1    Loop 2                     Loop 3         Loop 4
+             Token 1                                Execute    Skip                           Skip       Skip
+             Token 2                                Execute   Execute                     Execute       Execute
+             Token 3                                Execute   Execute                         Skip       Skip
+             Token 4                                Execute   Execute                     Execute       Execute
+             Token 5                                Execute    Skip                           Skip       Skip
+             Token 6                                Execute   Execute                     Execute        Skip
+             Token 7                                Execute   Execute                         Skip       Skip
+             Token 8                                Execute   Execute                     Execute       Execute
+
+12/27/26, 8:40 AM                                                                Compare Looping Transformers and MoR
+
+         Recurrent block executions                                                    Skipped block executions
+         21 / 32                                                                       34.4%
+         Individual tokens stop participating after their assigned recursion depth.
+         Illustrative workload, not a measured benchmark. Block execution savings do not translate directly into identical wall-clock savings.
+
+     5.2 Soft versus hard conditional computation
+     Feature                       Fixed looping                Dory-style adaptive delta      MoR
+     Shared weights                Yes                          Yes                            Yes
+     Repeated latent processing    Yes                          Yes                            Yes
+     Request-level loop budget     Possible                     Yes                            Possible
+     Token-specific state update   Ordinary block               Explicit learned gate          Yes
+                                   output
+     Token-specific executed depth No                           No, in standard Dory      Yes
+                                                                execution
+     Actually skips recurrent                     No            Not merely through gating Yes
+     computation
+     Requires sparse token                        No            No                             Yes
+     scheduling
+     Runtime complexity                           Low           Moderate                       High
+     GPU batching regularity                      High          High                           Lower without specialized
+                                                                                               scheduling
+     I would describe Dory's adaptive delta as soft control over state evolution, and MoR's routing as hard control over computational
+     participation.
+12/27/26, 8:40 AM                                                     Compare Looping Transformers and MoR
+
+     These mechanisms are potentially complementary. Your lab could investigate a model that combines both.
+
+     6. Proposed Model Lab architecture
+     I would avoid introducing a monolithic LoopingTransformer model class that duplicates the capabilities already present in your runtime.
+     Instead, introduce a depth-recurrence subsystem that can wrap an arbitrary sequence of compatible neural network blocks.
+     This makes it possible to implement Inkling-style, Dory-style, MoR-style, and experimental hybrid architectures using the same underlying
+     infrastructure.
+     6.1 High-level architecture
+
+12/27/26, 8:40 AM                                                       Compare Looping Transformers and MoR
+
+                                                     Declarative model specification
+                                                              Execution graph / planner
+                                                             Depth recurrence controller
+                                            Loop policy                                             State update
+                                            Conditioning                                            Depth router
+                                            Cache policy                                           Residual policy
+
+                                                             Composable neural blocks
+12/27/26, 8:40 AM                                                                Compare Looping Transformers and MoR
+
+                                 Attention                              Mamba / GDP                                            MoE
+                                Dense MLP                                 Engram                                               mHC
+
+                                                  Tensor operations / memory manager
+                                                             Weights · KV caches · recurrent states
+
+                     CPU / SIMD                                    CUDA                              Metal                      Hybrid
+         The depth-recurrence controller is independent of the neural blocks it executes and the hardware on which they run.
+
+     The central architectural decision is to make recurrence a property of the execution graph, not a property of an attention layer.
+     That permits experimentation with looped transformers, looped Mamba models, looped MoE models, and mixed architectures without
+     changing the recurrence engine.
+     6.2 Six independently configurable policies
+     Policy                           Initial implementations           Later experiments
+
+12/27/26, 8:40 AM                                                                Compare Looping Transformers and MoR
+
+     Loop budget                      Fixed, request-configurable      Adaptive per token, convergence-based
+     State update                     Replacement, additive residual   Adaptive delta, learned interpolation
+     Conditioning                     None, iteration embedding        Budget-aware conditioning, low-rank modulation
+     Routing                          All tokens                       MoR, learned halting
+     Residual mixing                  Standard, input reinjection      Attention residuals, mHC, cross-loop messages
+     Cache management                 Per-loop cache                   Last-loop cache, shared KV, sparse KV
+     You should be able to change any one of these policies while keeping the others unchanged. That is essential for controlled ablation
+     experiments.
+     6.3 Separate physical layers from logical layer executions
+     This is perhaps the most important low-level design requirement.
+     Do not assume:
+     physical layer ID == execution layer ID == cache ID
+
+     Instead, distinguish these concepts:
+     struct LayerId(u32);
+     struct BlockId(u32);
+     struct LoopId(u32);
+
+     struct ExecutionId {
+            layer: LayerId,
+            iteration: LoopId,
+     }
+
+12/27/26, 8:40 AM                                                       Compare Looping Transformers and MoR
+
+     For example:
+     Execution                                       Physical weights              Logical cache
+     Layer 7, loop 1                                 W7                            KV7.1
+     Layer 7, loop 2                                 W7                            KV7.2
+     Layer 7, loop 3                                 W7                            KV7.3
+     All three executions reference the same weight tensors. Whether they share cache storage is a separate policy decision.
+     Without this separation, adding looping to an existing inference runtime can accidentally duplicate weights, overwrite necessary recurrent
+     state, or produce incorrect attention results.
+     6.4 Proposed Rust interfaces
+     These are conceptual interfaces, rather than drop-in code for your existing repository.
+     pub struct LoopContext {
+            pub iteration: usize,
+            pub requested_loops: usize,
+            pub trained_max_loops: usize,
+            pub progress: f32,
+            pub budget_fraction: f32,
+     }
+
+     pub enum LoopPolicy {
+            Fixed(usize),
+
+            RequestBudget {
+                    min: usize,
+                    max: usize,
+
+12/27/26, 8:40 AM                                               Compare Looping Transformers and MoR
+
+            },
+
+            TokenAdaptive {
+                    max: usize,
+            },
+
+            Convergence {
+                    max: usize,
+                    threshold: f32,
+            },
+     }
+
+     pub enum StateUpdate {
+            Replace,
+            Additive,
+            Interpolate,
+            AdaptiveDelta,
+            MultiStream,
+     }
+
+     pub enum CachePolicy {
+            PerExecution,
+            LastLoop,
+            FirstLoopShared,
+            SparsePerExecution,
+            Recompute,
+     }
+
+     The controller itself could expose an interface such as:
+     pub trait RecurrenceController {
+            fn execute(
+                    &self,
+
+12/27/26, 8:40 AM                                                    Compare Looping Transformers and MoR
+
+                    block: &dyn NeuralBlock,
+                    input: &Tensor,
+                    context: &mut ExecutionContext,
+            ) -> Result<Tensor, RuntimeError>;
+     }
+
+     The execution context would provide access to weight storage, device placement, persistent sequence state, cache storage, routing masks,
+     and instrumentation.
+     For a Rust implementation, I would use declarative configuration and runtime polymorphism at block boundaries, while keeping tensor
+     kernels and inner numerical loops statically dispatched wherever practical.
+
+     7. Declarative model construction
+     Given your work with X_eTaL and array-oriented model descriptions, I would make the model specification serializable and independent of
+     the actual runtime implementation.
+     TOML would be a reasonable initial representation, with an eventual X_eTaL/XTLN frontend.
+     Example: Dory-inspired model
+     [model]
+     name = "lab-elastic-hybrid"
+     hidden_size = 1024
+
+     [prelude]
+     repeat = 2
+     blocks = ["gdp", "mlp", "attention", "mlp"]
+
+     [recurrent]
+     repeat = 4
+
+12/27/26, 8:40 AM                                            Compare Looping Transformers and MoR
+
+     blocks = ["gdp", "mlp", "attention", "mlp"]
+     share_weights = true
+
+     [recurrent.loop]
+     policy = "request_budget"
+     default = 2
+     minimum = 1
+     maximum = 4
+
+     [recurrent.state]
+     update = "adaptive_delta"
+     reinject_input = true
+
+     [recurrent.conditioning]
+     type = "progress_and_budget"
+     embedding_size = 128
+
+     [recurrent.cache]
+     policy = "per_execution"
+
+     [coda]
+     repeat = 2
+     blocks = ["gdp", "mlp", "attention", "mlp"]
+
+     Example: Inkling-inspired model
+     [recurrent]
+     repeat = 4
+     blocks = ["attention", "moe"]
+     share_weights = true
+
+     [recurrent.loop]
+     policy = "fixed"
+
+12/27/26, 8:40 AM                                            Compare Looping Transformers and MoR
+
+     count = 3
+
+     [recurrent.residual]
+     type = "cross_loop_messages"
+     gate_rank = 64
+
+     [moe]
+     experts = 16
+     active_experts = 2
+     route_each_pass = true
+
+     Example: MoR-inspired model
+     [recurrent]
+     repeat = 4
+     blocks = ["attention", "mlp"]
+     share_weights = true
+
+     [recurrent.loop]
+     policy = "token_adaptive"
+     maximum = 4
+
+     [recurrent.router]
+     type = "learned"
+     granularity = "token"
+     nested_routing = true
+
+     [recurrent.cache]
+     policy = "sparse_per_execution"
+
+12/27/26, 8:40 AM                                                      Compare Looping Transformers and MoR
+
+     Example: experimental combined architecture
+     [recurrent]
+     repeat = 4
+     blocks = ["mamba", "attention", "moe"]
+     share_weights = true
+
+     [recurrent.loop]
+     policy = "token_adaptive"
+     maximum = 4
+
+     [recurrent.state]
+     update = "adaptive_delta"
+     reinject_input = true
+
+     [recurrent.residual]
+     type = "mhc"
+     streams = 4
+
+     [recurrent.conditioning]
+     type = "progress_and_budget"
+
+     [recurrent.cache]
+     policy = "sparse_per_execution"
+
+     [engram]
+     enabled = true
+     placement = "prelude"
+
+     The final example is an experimental architecture, not a published model. Some combinations will require additional work to define correct
+     sequence-state and routing semantics, especially when mixing MoR with Mamba.
+
+12/27/26, 8:40 AM                                                      Compare Looping Transformers and MoR
+
+     The value of your lab is that it would allow these combinations to be expressed without requiring an entirely new inference engine for each
+     experiment.
+
+     8. Memory management and hardware implications
+     This is where I think looping transformers could become especially valuable for your hardware.
+     You have substantial CPU resources, including Xeon systems with hundreds of gigabytes of RAM, an M1 Ultra with 64GB of unified memory,
+     and NVIDIA GPUs ranging from older Pascal cards to an RTX 3090 and RTX 5060.
+     Looping gives you another way to trade computational time for parameter capacity.
+     8.1 Weight storage versus computational depth
+         Looped model weight-memory calculator
+         Physical parameter count                                                                                                            4B
+
+         Weight precision
+          4-bit 8-bit                 BF16
+         Weights belonging to recurrent core                                                                                               50%
+
+         Loop count                                                                                                                            4
+
+         Looped weight storage                                               Equivalent unshared storage
+12/27/26, 8:40 AM                                                            Compare Looping Transformers and MoR
+
+         2.0 GB                                                                    5.0 GB
+         Looped architecture
+
+         Unshared architecture with the same layer visits
+
+         Raw weight-storage reduction                                                                                                                 60.0%
+         Hypothetical comparison with identical block shapes and untied weights. This does not establish equivalent model quality. Quantization metadata,
+         activations, KV caches, and runtime workspace are excluded.
+
+     8.2 KV-cache management
+     Weight sharing does not automatically imply cache sharing.
+     Suppose the recurrent block contains three attention layers. Running it four times can produce twelve logical attention-layer executions,
+     each potentially requiring its own KV history.
+     Dory 2.0 supports a last-loop caching mode that reduces the attention-cache footprint. MoR instead offers selective caching and a first-
+     recursion KV-sharing variant.
+     Your lab should implement these as explicit alternatives rather than assume that all caches are interchangeable.
+
+         Illustrative recurrent attention KV-cache costs
+         Context length                                                                                                                   32,768 tokens
+
+         Loop count                                                                                                                                      4
+
+12/27/26, 8:40 AM                                                               Compare Looping Transformers and MoR
+
+         KV heads
+           2 4               8
+
+         Separate KV per loop                                                                                                                               1.88 GiB
+
+         One KV cache per physical layer                                                                                                                0.75 GiB
+         Assumptions: six physical attention layers, three inside the recurrent block, 128-dimensional heads, BF16 KV storage, batch size one. This is an
+         illustrative calculation, not Dory's measured memory usage.
+
+     This is one reason why Dory's hybrid GDP architecture is attractive. GDP, like other recurrent sequence-processing architectures, maintains
+     a fixed-size sequence state instead of a context-length-dependent KV cache for those layers.
+     However, GDP and Mamba states may still need separate logical storage for each loop.
+     8.3 CPU/GPU partitioning
+     I would investigate a placement strategy in which the repeatedly executed core remains GPU-resident while other components can be
+     placed in system RAM.
+
+12/27/26, 8:40 AM                                                      Compare Looping Transformers and MoR
+
+                                                             CPU / large system RAM
+                           Embeddings                                 Prelude                                 Coda / head
+                                                               Hidden-state transfers
+                                                               GPU / limited VRAM
+                                                              Resident recurrent core
+                                                       Repeat without reloading weights
+                                                      Local recurrent states and KV cache
+     The advantages are that the recurrent weights need not repeatedly cross PCIe, and a larger proportion of computation can occur within the
+     GPU-resident portion of the model.
+
+12/27/26, 8:40 AM                                                                       Compare Looping Transformers and MoR
+
+     The disadvantages are CPU-side latency, synchronization overhead, and potentially expensive MoE expert transfers if the expert pool cannot
+     remain resident.
+     For your hardware, I would prioritize the following experiments:
+     System                                          Experiment
+     RTX 3090 24GB                                   Full GPU-resident recurrent models; training small models
+     RTX 5060 16GB                                   Quantized recurrent inference and speculative decoding
+     RTX 3060 12GB                                   Small-footprint elastic inference
+     Dual P40 systems                                Quantized inference with persistent core placement
+     Dual P100 systems                               FP16-compatible recurrent kernels
+     Xeon servers with 512GB+ RAM                    Large MoE expert pools, CPU inference, weight offloading
+     M1 Ultra 64GB                                   Large unified-memory experiments without discrete PCIe weight transfers
+     Actual performance will depend heavily on backend support, memory bandwidth, quantization kernels, and CPU/GPU scheduling. The older
+     NVIDIA GPUs will need particular attention to kernel compatibility.
+
+     9. Self-speculative decoding
+     Another particularly interesting capability demonstrated by Dory is using different loop counts of the same model for speculative decoding.
+     Normally speculative decoding requires two models:
+         A small, fast draft model.
+         A larger, more accurate verification model.
+     With an elastic looping architecture, you can potentially use one checkpoint for both roles.
+
+12/27/26, 8:40 AM                                                              Compare Looping Transformers and MoR
+
+                                                                Shared model weights
+
+                                    Draft · 1 loop                                                         Verify · 4 loops
+                                   Propose tokens                                                            Check proposals
+
+                            The                              result                is                                 42           .
+                                               Accepted prefix                                                        Rejected suffix
+                                                             Correct and resume generation
+         Illustrative speculative decoding using two computational depths of the same checkpoint.
+     This should be a separate Model Lab capability, because it could also be combined with conventional early-exit models or MoR.
+     It potentially reduces:
+
+12/27/26, 8:40 AM                                                                      Compare Looping Transformers and MoR
+
+         Duplicate model-weight storage.
+         Draft model loading overhead.
+         Model deployment complexity.
+         Inference latency when draft acceptance is sufficiently high.
+     The important measurements will be acceptance rate, verification cost, cache duplication, and actual end-to-end throughput.
+     Depth distillation may be particularly valuable here because it can improve agreement between the cheap draft execution and the more
+     expensive verification execution.
+
+     10. Combining looping with your existing techniques
+     10.1 Looping + Engram
+     I would investigate three placements for Engram retrieval.
+     Placement                             Potential benefit                                        Risk
+     Before recurrent core                 Retrieve once and reuse                                  Cannot refine retrieval
+     Inside every loop                     Retrieve based on refined representations                Repeated retrieval cost
+     Selected iterations                   Balance cost and retrieval refinement                    Requires scheduling policy
+     This also ties into your previous interest in external neural memory and fast weights.
+     An interesting experiment would be to distinguish three kinds of weights:
+     Weight category                                          Lifetime
+     Base model weights                                       Persistent, normally frozen during inference
+     Recurrent core weights                                   Persistent, shared across depth
+
+12/27/26, 8:40 AM                                                                    Compare Looping Transformers and MoR
+
+     Fast external memory weights                            Mutable, potentially session-specific
+     The recurrence controller could provide hooks for reading or updating external memory at selected iteration boundaries.
+     The main challenge would be training a model to make effective use of such mutable memory without destabilizing the recurrence.
+     10.2 Looping + Mamba
+     This creates two independent recurrence dimensions.
+
+12/27/26, 8:40 AM                                                                Compare Looping Transformers and MoR
+
+                                                                       Sequence progression →
+                                                        Token 1             Token 2                         Token 3     Token 4
+             Loop 1                                          S1,1              S2,1                             S3,1     S4,1
+
+             Loop 2                                          S1,2             S2,2                             S3,2      S4,2
+
+             Loop 3                                          S1,3             S2,3                             S3,3      S4,3
+                                                             Vertical progression = latent depth
+                                                                    Sequence recurrence Depth recurrence
+
+12/27/26, 8:40 AM                                                       Compare Looping Transformers and MoR
+
+     Mamba's sequence state summarizes information across token positions. Depth recurrence repeatedly refines the representation at a given
+     computational depth.
+     The distinction must be preserved in your runtime. Otherwise, a second depth pass might incorrectly advance the sequence state as though
+     another token had arrived.
+     I would initially implement independent sequence-state slots for each logical depth and only later investigate sharing or compressing them.
+     10.3 Looping + MoE
+     Inkling establishes a practical precedent for this combination.
+     Experiments could include:
+          Recompute expert routing on every pass.
+          Preserve expert routing from the first pass.
+          Prefer experts not previously selected.
+          Assign specialized experts to early or late iterations.
+          Keep frequently used experts GPU-resident and others in CPU RAM.
+     Measure whether expert selections converge, diversify, or specialize by iteration.
+     10.4 Looping + mHC
+     This is an especially promising research direction for your lab.
+     Repeated application of shared transformations raises questions about preservation of information, convergence, and stability.
+     mHC provides a mechanism for constrained residual-stream mixing. You could investigate whether it improves the stability of repeatedly
+     applied neural blocks.
+     Potential comparisons include standard residuals, input reinjection, adaptive-delta updates, attention residuals, mHC, and combinations of
+     these mechanisms.
+
+12/27/26, 8:40 AM                                                      Compare Looping Transformers and MoR
+
+     You could also experiment with carrying multiple persistent residual streams across loop boundaries.
+     The key research question is whether multiple streams can preserve different aspects of a representation during repeated refinement.
+     10.5 Looping + MoR
+     MoR should eventually become a routing policy implemented on top of the recurrence engine.
+     This gives you a natural progression:
+     Fixed-depth recurrence
+                    ↓
+     Request-configurable recurrence
+                    ↓
+     Conditioned recurrence
+                    ↓
+     Adaptive latent-state updates
+                    ↓
+     Token-adaptive recurrence (MoR)
+                    ↓
+     Combined adaptive routing and state updates
+
+     This progression isolates the benefit and complexity of each mechanism.
+
+     11. Proposed experiments
+     I would organize the experimental work into a series of controlled comparisons rather than immediately attempting to train a large
+     competitive LLM.
+
+12/27/26, 8:40 AM                                                          Compare Looping Transformers and MoR
+
+     Experiment A: Parameter sharing versus depth
+     Train four small models with the same hidden dimension and block structure.
+     Model                                 Physical blocks   Effective blocks Sharing
+     Baseline A                                         12                 12 None
+     Baseline B                                         24                 24 None
+     Looped A                                           12                 24 Middle 6 repeated 3 times
+     Looped B                                           12                 36 Middle 6 repeated 5 times
+     Compare validation loss, parameter count, training cost, inference speed, and reasoning accuracy.
+     Use separate parameter-matched and compute-matched comparisons. Otherwise, it will be difficult to determine whether improvements
+     arise from sharing, additional computation, or model capacity.
+     Experiment B: Iterative reasoning tasks
+     Create synthetic problems where the required number of reasoning steps can be controlled.
+     Task                                                      Difficulty variable
+     Pointer chasing                                           Number of links
+     Graph reachability                                        Path length
+     Arithmetic                                                Number of operations
+     Variable substitution                                     Dependency depth
+     Maze solving                                              Number of required steps
+     Sorting                                                   Array length
+
+12/27/26, 8:40 AM                                                         Compare Looping Transformers and MoR
+
+     Cellular automata                                       Number of generations
+     Boolean circuit evaluation                              Circuit depth
+     These tasks are particularly well suited to X_eTaL-based data generation.
+     You can generate effectively unlimited training and evaluation examples with exact answers and precisely controlled complexity.
+     Experiment C: Recurrence convergence
+     Measure the hidden-state change between passes.
+                                                                           ∥si − si−1 ∥2
+                                                                  Δi =
+                                                                               ​           ​   ​
+
+                                                                           ∥si−1 ∥2 + ϵ
+                                                                      ​                            ​
+
+                                                                                   ​   ​
+
+         Illustrative latent-state convergence
+
+12/27/26, 8:40 AM                                                                  Compare Looping Transformers and MoR
+
+         Synthetic data illustrating a hypothesis to test, not results from a trained model.
+
+     This could lead to a convergence-based loop policy, which would be another alternative to MoR's learned routing.
+     However, latent-state convergence is not necessarily evidence of a correct answer. A model can converge to an incorrect representation.
+     You should measure the relationship between convergence, confidence, and actual correctness.
+     Experiment D: Loop generalization
+     Train with loop counts 1–4, then evaluate with counts 5–16.
+     Questions to investigate:
+          Does accuracy continue improving?
+          Does it plateau?
+          Does the model become unstable?
+          Does conditioning improve extrapolation?
+          Does mHC help preserve information?
+          Does adaptive delta prevent excessive revisions?
+     Do not assume that a model trained with four loops will benefit from sixteen.
+     Experiment E: Adaptive depth routing
+     Compare several routing policies.
+     Policy                                                  Purpose
+     Fixed depth                                             Baseline
+12/27/26, 8:40 AM                                                                   Compare Looping Transformers and MoR
+
+     Random depth                                              Control experiment
+     Request-level budget                                      Dory-style elasticity
+     Hidden-state convergence                                  Unsupervised stopping heuristic
+     Logit confidence                                          Confidence-based early exit
+     Learned token router                                      MoR
+     Oracle routing                                            Experimental upper-bound comparison
+     Oracle routing could use known answers or offline evaluations to estimate the potential benefit of a perfect depth selector. It would not be a
+     deployable inference policy.
+     Experiment F: Self-speculative decoding
+     Use the same model with different loop budgets.
+                                                 Draft loops                                                       Verification loops
+                                                           1                                                                        2
+                                                           1                                                                        4
+                                                           2                                                                        4
+                                                           2                                                                        8
+                                                           4                                                                        8
+     Evaluate acceptance rates before and after depth distillation, restricting loop counts to supported budgets unless explicitly testing
+     extrapolation.
+
+12/27/26, 8:40 AM                                                      Compare Looping Transformers and MoR
+
+     Experiment G: Cache strategy comparison
+     Evaluate per-execution caching, last-loop caching, shared first-loop caching, sparse recursion caching, and recomputation.
+     Measure not just memory consumption but also the accuracy impact of changing cache semantics.
+
+     12. Visualizations for the Model Lab
+     Given your interest in educational demonstrations and model introspection, I would make visualization a first-class requirement.
+     Visualization                                                  What it reveals
+     Physical versus logical execution graph                        Weight sharing
+     Token-by-loop heatmap                                          MoR routing decisions
+     Expert-by-loop heatmap                                         MoE specialization
+     Hidden-state trajectory                                        Latent refinement
+     Delta-gate distribution                                        Magnitude of state updates
+     Residual-stream mixing matrix                                  mHC behavior
+     Cache allocation timeline                                      Memory growth
+     CPU/GPU placement graph                                        Data movement
+     Accuracy versus loop budget                                    Inference-time scaling
+     Energy versus solved tasks                                     Practical efficiency
+
+     Example: token-level routing heatmap
+
+12/27/26, 8:40 AM                                                               Compare Looping Transformers and MoR
+
+                                                                       e r                     i r e s               e               s
+                                                         T h e    ans w                re   qu                th r e          st e p                .
+
+             Loop 1                                  1.00        1.00              1.00                   1.00            1.00                1.00
+
+             Loop 2                                  0.10        0.80             0.90                    0.80            0.90                0.05
+
+             Loop 3                                 0.00         0.65             0.80                    0.40            0.70                0.00
+
+             Loop 4                                 0.00         0.10              0.70                   0.00            0.50                0.00
+                                               Low                                                                           High
+         Illustrative routing or update-gate scores. The same visualization could display hard execution masks or soft adaptive-delta magnitudes.
+
+     A Rust/Yew/WASM dashboard would be a good fit for displaying this data, with the actual inference performed by local or remote Model Lab
+     runtimes.
+
+12/27/26, 8:40 AM                                                                     Compare Looping Transformers and MoR
+
+     I would define a structured execution-event format early so that all architectural components can contribute telemetry.
+     pub enum ExecutionEvent {
+            LoopStarted,
+            LoopCompleted,
+            TokenRouted,
+            TokenExited,
+            ExpertSelected,
+            StateUpdated,
+            CacheAllocated,
+            CacheReused,
+            TensorTransferred,
+     }
+
+     Each event should carry relevant layer, loop, token, device, timing, and memory identifiers.
+     This would let you reuse the instrumentation infrastructure across nearly all of your Model Lab experiments.
+
+     13. Nonfunctional requirements and evaluation metrics
+     I would explicitly avoid defining success solely as tokens per second.
+     A model that produces fewer tokens but takes longer per token may still solve more problems per minute.
+     Category                                    Metrics
+     Model capacity                              Unique parameters, active parameters
+     Memory                                      Peak RAM, peak VRAM, KV size, recurrent-state size
+     Latency                                     Time to first token, inter-token latency
+
+12/27/26, 8:40 AM                                                                      Compare Looping Transformers and MoR
+
+     Throughput                                  Prefill tokens/sec, decode tokens/sec
+     Computational cost                          FLOPs, block visits, expert visits
+     Reasoning quality                           Accuracy, pass@1, task completion
+     Token efficiency                            Generated tokens per solved problem
+     Task efficiency                             Correct answers per second
+     Energy efficiency                           Joules per solved problem
+     Stability                                   State norms, convergence, numerical failures
+     Data movement                               CPU/GPU bytes transferred
+     Training                                    Loss, gradient norms, activation memory
+     The most useful result would be a set of Pareto frontiers showing which architectures offer the best quality at different memory, latency,
+     and energy budgets.
+     That would directly support your goal of selecting architectures for different classes of hardware rather than looking for a single universally
+     optimal model.
+
+     14. Implementation roadmap
+     I would implement the work in the following order.
+       1 Shared-weight execution
+              Separate physical layers from logical executions. Implement prelude, recurrent core, and coda.
+              Deliverable: Fixed-loop transformer baseline
+       2 Elastic loop budgets
+              Allow per-request loop counts. Add loop context, instrumentation, and independent state slots.
+
+12/27/26, 8:40 AM                                                                  Compare Looping Transformers and MoR
+
+              Deliverable: Configurable inference depth
+       3 Dory-style recurrence
+              Add input reinjection, adaptive delta, budget conditioning, and mixed-depth training.
+              Deliverable: Elastic latent-recurrence model
+       4 Inkling-style recurrence
+              Integrate MoE routing and cross-loop residual messages.
+              Deliverable: Looped sparse-expert model
+       5 Memory optimization
+              Implement cache-sharing alternatives, CPU/GPU placement, and persistent recurrent weights.
+              Deliverable: Memory-constrained inference
+       6 MoR integration
+              Add token-level depth routing, sparse execution, and recursion-aware caching.
+              Deliverable: Conditional computational depth
+        7 Training and speculative decoding
+              Add depth distillation and same-checkpoint draft/verify execution.
+              Deliverable: Elastic inference optimization
+       8 Experimental hybrids
+              Combine mHC, Engram, Mamba, MoE, and MoR; run controlled ablations.
+              Deliverable: Architecture research platform
+     One important caveat is that you cannot simply take an arbitrary pretrained conventional transformer, loop some of its middle layers, and
+     expect Dory-like improvements. The model must generally be trained or adapted to operate correctly under recurrence.
+     You should support two distinct workflows:
+     Workflow                                                 Purpose
+     Import published recurrent checkpoints                   Validate runtime correctness against known models
+
+12/27/26, 8:40 AM                                                                            Compare Looping Transformers and MoR
+
+     Train small experimental recurrent models                            Investigate novel architectural combinations
+     For the first workflow, Dory's downloadable GGUF and BF16 formats provide useful starting points. For the second, I would begin with
+     models in the 10M–100M parameter range before scaling to larger experiments.
+
+     15. Additional architectural techniques worth including
+     While implementing depth recurrence, I would reserve extension points for several related research areas.
+     Technique                                               Relevance to Model Lab                                                 Priority
+     Universal Transformer                                   Early shared-depth transformer architecture                            High
+     Adaptive Computation Time (ACT)                         Learned stopping                                                       High
+     Huginn-style latent recurrence                          Recurrent-depth reasoning                                              High
+     LoopRes                                                 Residual information across loops                                      High
+     Deep Equilibrium Models (DEQ)                           Fixed-point computation                                                Medium
+     Ouro-style recurrence                                   Learned exit distributions                                             Medium
+     Mixture of Depths (MoD)                                 Conditional depth without mandatory weight sharing                     High
+     Layer-wise weight tying                                 Alternative sharing patterns                                           High
+     Depth-specific LoRA                                     Shared base weights with small depth-specific corrections              High
+     Multi-token prediction (MTP)                            Complementary decoding optimization                                    Medium
+     Recurrent-state compression                             Reduce state-memory growth                                             High
+     Fast-weight external memory                             Mutable memory across inference                                        High
+
+12/27/26, 8:40 AM                                                     Compare Looping Transformers and MoR
+
+     The LoopRes work you previously considered for X_eTaL-ML and moe-microscope would fit naturally into this same recurrence framework,
+     particularly as an alternative residual-management policy.
+     A broader architectural reference is Sebastian Raschka's Looped Transformer architecture gallery, which compares Dory, Inkling, and several
+     other recurrent-depth models.
+
+     16. Repository organization
+     Given your existing X_eTaL ecosystem, I would keep the reusable implementation inside Model Lab rather than create a new standalone
+     repository for each recurrent architecture.
+     A possible internal organization is:
+     model-lab/
+     ├── crates/
+     │      ├── model-spec/
+     │      ├── execution-graph/
+     │      ├── tensor-runtime/
+     │      ├── depth-recurrence/
+     │      ├── sequence-recurrence/
+     │      ├── residual-mixing/
+     │      ├── expert-routing/
+     │      ├── depth-routing/
+     │      ├── neural-memory/
+     │      ├── cache-manager/
+     │      ├── speculative-decoding/
+     │      └── telemetry/
+     │
+     ├── architectures/
+     │      ├── transformer/
+     │      ├── inkling2-inspired/
+     │      ├── dory2-inspired/
+
+12/27/26, 8:40 AM                                                    Compare Looping Transformers and MoR
+
+     │      ├── mor/
+     │      ├── loopres/
+     │      └── experimental/
+     │
+     ├── backends/
+     │      ├── cpu/
+     │      ├── cuda/
+     │      ├── metal/
+     │      └── hybrid/
+     │
+     ├── experiments/
+     │      ├── weight-sharing/
+     │      ├── adaptive-delta/
+     │      ├── loop-conditioning/
+     │      ├── depth-distillation/
+     │      ├── convergence/
+     │      ├── cache-strategies/
+     │      └── self-speculation/
+     │
+     ├── dashboard/
+     ├── benchmarks/
+     ├── examples/
+     └── docs/
+
+     These need not all become separate Cargo crates immediately. They can start as modules and be extracted into crates when their interfaces
+     stabilize.
+     I would use X_eTaL-ML for reusable array-oriented ML primitives, X_eTaL-fine-tuning for training and distillation experiments where
+     applicable, and Model Lab for architecture composition, execution, instrumentation, and comparative evaluation.
+     This is a proposed repository structure; I have not inspected your current Model Lab source tree, so it should be reconciled with the
+     interfaces and modules you already have.
+
+12/27/26, 8:40 AM                                                                  Compare Looping Transformers and MoR
+
+     17. Overall recommendation
+     The most important outcome of this research is that looping should become a general execution primitive in your Model Lab.
+     Do not treat Inkling, Dory, MoR, Mamba, MoE, and mHC as six mutually exclusive architectures. Instead, treat them as mechanisms operating
+     on different dimensions of the neural computation.
+     Dimension                                               Configurable mechanism
+     What computation occurs?                                Attention, Mamba, GDP, MLP
+     Which weights participate?                              Dense, MoE
+     How often are weights reused?                           Depth recurrence
+     Which tokens continue?                                  MoR
+     How does latent state evolve?                           Adaptive delta, residual updates
+     How are residual streams combined?                      mHC, attention residuals, LoopRes
+     What information is retrieved?                          Engram, external neural memory
+     What information persists?                              KV cache, sequence state, fast weights
+     Where does computation occur?                           CPU, GPU, unified memory, hybrid
+     How is inference accelerated?                           Quantization, speculative decoding, adaptive depth
+     I would start with Dory-style elastic recurrence, followed by Inkling-style looped MoE, then integrate MoR into the same execution
+     framework.
+     Dory is particularly attractive because its architecture demonstrates four capabilities relevant to your goals at once: weight sharing,
+     inference-time computational scaling, memory-efficient hybrid sequence processing, and self-speculative decoding.
+
+12/27/26, 8:40 AM                                                       Compare Looping Transformers and MoR
+
+     The longer-term research opportunity is to discover combinations that have not yet been adequately explored—for example, a small GPU-
+     resident recurrent core with CPU-resident MoE experts and external neural memory, using mHC to stabilize residual streams and MoR to
+     allocate additional computation selectively.
+     Such a model could exploit the hardware you already own in ways that a conventional large, GPU-centric transformer runtime cannot.
+        Suggested next step
+        I can turn this into a repository-ready technical design document, including the Rust interfaces, model specification schema, execution
+        semantics, cache invariants, testing requirements, experiment definitions, and phased implementation instructions for your local coding
+        agent.
+                                                             Create MODEL-LAB-RECURRENCE.md
+
+

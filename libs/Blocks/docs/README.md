@@ -31,6 +31,22 @@ recommended alias.
   each expert a d x d projection, every expert computed on every token
   with an unchosen one's gate 0 (the MoE library's dense form); 5, as
   the first row only, `(5, n, 0, 0)`: n residual streams.
+- The newer kinds: 6 grouped attention, `a` query heads sharing `b` key
+  and value heads (head h reads group 1 + (h - 1) / (a / b); Wq and Wo
+  d x d, Wk and Wv d x b d / a; b = a is kind 2's attention, b = 1
+  multi-query); 7 a selective state space of `a` channels, u = x Wu,
+  g the sigmoid of x Wg, h_t = g_t h_(t-1) + (1 - g_t) u_t from h_0 = 0,
+  y = h Wo (Wu and Wg d x a, Wo a x d); 8 Engram, n-gram tables of `a`
+  rows for the orders 2 to `b` (2 or 3) and two hash heads each, so 2
+  (b - 1) tables a x d, a multiplicative XOR hash of each n-gram's
+  tokens into its table, the looked-up rows side by side as e, the
+  gate the sigmoid of RMSNorm(x) . RMSNorm(e Wk) over the root of d,
+  the gated values v~ = gate (e Wv), and y = v~ + SiLU(Conv(RMSNorm(v~)))
+  with a 4-tap causal depthwise convolution dilated by b, which starts
+  at zero (Wk and Wv 2 (b - 1) d x d, three gains of d, the convolution
+  4 x d); 9 a key-value memory of `a` learned slots, y the softmax of
+  x K' over the root of d times V (K and V a x d). Engram is the only
+  block that reads the tokens; every block is given them.
 - The residual: 0 none, 1 the block's input added to its output. With
   streams every block takes 2, Hyper-Connections (H_pre and H_post 1 x
   n, H_res n x n, learned as they are, starting at 1 / n, ones and the
@@ -106,14 +122,27 @@ activation, one and two heads, top-1 and top-2 mixtures, with and
 without residuals, with HC and with mHC streams, and with no blocks at
 all; the largest gap is about 1e-9 of the largest derivative.
 
+The same test covers grouped attention (4 heads in 2 groups, and multi
+query), state spaces with and without a residual, a memory, Engram of
+orders 2 and 3 with and without a residual, and the three on 2 mHC
+streams; Engram's convolution starts at zero, so its cases start from
+parameters moved by 0.05 times the sine of each one's place, and the
+gradient through the convolution is checked too.
+
 `../tests/cache.xtl` checks generation with the cache against
 recomputing every position each time, for plain, multi-head, MoE, HC
-and mHC recipes: the same tokens, and the same last logits to 1e-9.
+and mHC recipes and the newer kinds (grouped attention, a state space,
+a memory, Engram, Engram and multi-query attention on mHC streams):
+the same tokens, and the same last logits to 1e-9.
 
-Generation runs one position at a time: each attention block appends
-this position's keys and values (of its input, or of the streams
-weighted by H_pre) to its cache and attends over them; every other
-block works on one position alone, so it needs no cache.
+Generation runs one position at a time with a cache row per position,
+a slot per block: attention appends this position's keys and values
+(of its input, or of the streams weighted by H_pre) and attends over
+them, 2 d numbers; grouped attention its groups' keys and values, 2 b
+d / a; the state space keeps its state, a, and steps it once; Engram
+keeps its gated values, d, hashes the n-grams ending here and runs its
+convolution over the cached ones; every other block works on one
+position alone and keeps nothing.
 
 ## Demos
 
@@ -136,6 +165,20 @@ mask (Vaswani and others, 2017), the activations as the Activations
 library has them, mixtures of experts with top-k gates renormalized
 over the chosen (Shazeer and others, 2017; Mixtral's renormalization,
 as the MoE library), Hyper-Connections (Zhu and others, 2024) and mHC
-(Xie and others, 2025, DeepSeek) through the HC library. The backward passes are derived by hand and checked by the
+(Xie and others, 2025, DeepSeek) through the HC library; grouped-query
+attention (Ainslie and others, 2023); the state space as a diagonal
+linear recurrence with an input-dependent decay, Mamba's selection (Gu
+and Dao, 2023) at one state a channel without its convolution and
+gate, in the form of minGRU (Feng and others, 2024); Engram (Cheng and
+others, DeepSeek, 2026, "Conditional Memory via Scalable Lookup"),
+read at source, the paper's equations 1 to 5 and its demo code
+(github.com/deepseek-ai/Engram at fb7f84a): its hash heads and tables
+(fixed multipliers a head here, one table size, no tokenizer
+compression), the gate of equation 4 (the demo code also takes a
+signed square root before the sigmoid; not here), the convolution of
+equation 5 with 4 taps dilated by the largest order and zero at the
+start (its section 3); and a key-value memory as the dense form of
+learned memory slots (Sukhbaatar and others, 2019; Lample and others,
+2019). The backward passes are derived by hand and checked by the
 gradient test. The flat parameter vector follows the common practice
 of optimizers over a single buffer. Nothing is copied.

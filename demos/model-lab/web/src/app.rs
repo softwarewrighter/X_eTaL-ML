@@ -165,7 +165,7 @@ pub fn app() -> Html {
                 <div class="col">
                     <section class="panel">
                         <h2>{"The recipe"}</h2>
-                        <p class="note">{"As a .xtln file holds it: the vocabulary, the width, the positions, and a row per block (kind, a, b, residual: kind 1 a norm, 2 attention with a heads, 3 an MLP of a units with activation b, 4 a experts of which each token takes b, 5 the streams; residual 0 none, 1 plain, 2 HC, 3 mHC)."}</p>
+                        <p class="note">{"As a .xtln file holds it: the vocabulary, the width, the positions, and a row per block (kind, a, b, residual: kind 1 a norm, 2 attention with a heads, 3 an MLP of a units with activation b, 4 a experts of which each token takes b, 5 the streams, 6 grouped attention with a heads in b groups, 7 a state space of a, 8 Engram with tables of a rows and n-grams up to order b, 9 a memory of a slots; residual 0 none, 1 plain, 2 HC, 3 mHC)."}</p>
                         { recipe_line(&model.recipe) }
                         { reasons(i) }
                     </section>

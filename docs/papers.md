@@ -22,6 +22,9 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 | Exo | Self-improving agents | 2026/11 | X_eTaL-RSI (done) |
 | Recursa | Self-improving agents | 2026/11 | X_eTaL-RSI (planned) |
 | cmHC | Transformer architecture | 2026/11 | not yet |
+| Engram | Transformer architecture | 2026/01 | X_eTaL-ML (done) |
+| Dory 2.0 | Transformer architecture | 2026/12 | X_eTaL-ML (planned) |
+| Inkling 2 Mini | Transformer architecture | 2026 | X_eTaL-ML (planned) |
 | MoR | Looped and recursive transformers | 2025/07 | X_eTaL-ML (planned) |
 | InfuseLoop | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
 | MoR4Rec | Looped and recursive transformers | 2026/11 | not yet (related: X_eTaL-RSI, X_eTaL-RET, X_eTaL-ML) |
@@ -56,6 +59,9 @@ lives under hardwarewrighter, the rest under softwarewrighter.
 | Paper | Date | Short abstract | Source | Repositories |
 | ----- | ---- | -------------- | ------ | ------------ |
 | cmHC: Balancing Stream Mixing in Hyper-Connections via Geometric Contraction | 2026/11 | Shows that doubly stochastic stream mixing in hyper-connections can mix too little or too much, and contracts the mixing matrices toward the interior of the Birkhoff polytope, with no new parameters, to balance the two. | arXiv 2611.27193 | not yet (listed only as a candidate to read in X_eTaL-manifolds docs/papers.md; the related mHC work is in X_eTaL-fine-tuning docs/mhc-plan.md and X_eTaL-manifolds demos/mhc-explorer) |
+| Engram: Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models | 2026/01 | Hashed n-gram embedding tables looked up per token and gated by the hidden state into the residual, a memory to set beside mixture-of-experts computation; DeepSeek report gains at equal parameters and compute. | github.com/deepseek-ai/Engram (the paper's PDF and demo code, read at source 2026-12-27) | X_eTaL-ML (done: Blocks' kind 8, libs/Blocks/docs/README.md; the Model Lab's blocks.xtl) |
+| Dory 2.0: One Model to Loop Them All: Elastic Latent Recurrence for Language Models | 2026/12 | A 4B hybrid (Gated DeltaProduct and attention) whose shared middle block runs 1 to 4 times, chosen per request, with input reinjection, an adaptive-delta update, loop conditioning and depth self-distillation; NVIDIA report large gains from 1 to 4 loops. | NVIDIA's model card and paper (not read at source yet: known only through docs/research-looping.txt, a chat model's account) | X_eTaL-ML (planned: Saga 12 row 9b, lab-looping) |
+| Inkling 2 Mini | 2026 | A 26.4B sparse mixture of experts (8 of 128) whose middle 12 layers run 3 times with shared weights, the router choosing afresh each pass, with cross-loop residual gates. | Thinking Machines Lab's announcement and Hugging Face implementation (not read at source yet: known only through docs/research-looping.txt) | X_eTaL-ML (planned: Saga 12 row 9b, lab-looping, the looped-MoE variant) |
 
 ## Looped and recursive transformers
 

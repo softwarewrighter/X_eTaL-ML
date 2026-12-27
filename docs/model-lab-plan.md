@@ -39,9 +39,44 @@ paper before anything is built on them (X_eTaL-manifolds' rule G12).
 | the trace | X_eTaL `xetal_play::trace` | each operation's value, for a "look inside" view |
 | reasoning | sw-ml-study/reasoning-from-scratch | reasoning lessons (its X_eTaL port to be read) |
 
-Not there yet: state-space blocks, Engram, grouped attention, task-vector merging, direct weight edits, a tokenizer
-beyond characters, and a general block interface. Section 8 lists them
-as asks.
+Not there yet: direct weight edits, a tokenizer beyond characters, and
+a general block interface. Section 8 lists them as asks. (State-space
+blocks, Engram, grouped attention and a key-value memory are Blocks'
+kinds 6 to 9; task-vector merging is the Adapt library.)
+
+Looping (2026-12-27, the user: "add looping capability (e.g., Like
+Dory2)"): a looped core is a recipe's property, not a block's: a loop
+row says that the next k blocks share their weights and run L times,
+L chosen per run from 1 to K, with the state update (replace,
+residual, or Dory's adaptive delta with the input reinjected) and
+loop conditioning as options. Every kind can sit in the core (a looped
+state space, looped experts as Inkling has, looped Engram), each
+execution keeping its own cache slot. MoR (docs/plan.md Saga 10) is
+then a routing policy over the same row. The background is
+docs/research-looping.txt (a chat model's comparison of Dory 2.0,
+Inkling 2 Mini and MoR; archival, its figures unchecked); the step is
+docs/plan.md Saga 12 row 9b.
+
+Engram, read at source (2026-12-27): the paper (Cheng and others,
+"Conditional Memory via Scalable Lookup: A New Axis of Sparsity for
+Large Language Models", Peking University and DeepSeek-AI) and its
+demo code, both in github.com/deepseek-ai/Engram (fb7f84a). What it
+is: suffix n-grams (orders 2 to 3) of canonicalized token ids, each
+hashed by K heads (multiplicative XOR, prime table sizes) into its own
+embedding table; the rows concatenated as e_t; a key e_t W_K and a
+value e_t W_V; the gate the sigmoid of RMSNorm(h_t) . RMSNorm(k_t) over
+the root of d (equation 4); the gated values refined by
+SiLU(Conv1D(RMSNorm(v~))) + v~, a depthwise causal convolution of 4
+taps dilated by the largest order, initialized to zero (equation 5,
+section 3); added into the residual at a few chosen layers, before
+attention. With mHC streams one table and W_V are shared and each
+stream has its own W_K (section 2.4). Its claims (the U-shaped
+allocation between MoE and memory, the gains of Engram-27B and 40B)
+are the paper's, at sizes far beyond here. What Blocks keeps: the
+block (any layer, any residual, streams included), two hash heads a
+order with fixed multipliers and one table size, no tokenizer
+compression, and not the demo code's signed square root before the
+sigmoid, which equation 4 does not have.
 
 ## 2. What runs in a browser: the size ladder
 

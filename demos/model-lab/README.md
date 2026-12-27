@@ -190,6 +190,52 @@ the tables. A native test runs the same chunks and gets every line of
 `reg/cli-adapt.out` exactly; the browser's numbers can differ in the
 rows named above (M23).
 
+## The new blocks
+
+`blocks.xtl` runs the same task, recipe and training (model-lab.xtl's
+core, the same text; a test checks it) and then swaps the recipe's
+attention block (block 2) for each other sequence mixer of the
+[Blocks](../../libs/Blocks/docs/README.md) library: grouped attention
+(2 query heads sharing 1 key and value head), a selective state space
+of 8 channels, Engram (tables of 16 rows, n-grams of orders 2 and 3),
+a key-value memory of 8 slots, or nothing (the control). Each is
+trained from seeds 1, 2 and 3 for 300 steps of Adam at 0.03.
+
+Measured, on the pinned X_eTaL, the share of the held-out sequences'
+32 scored tokens right:
+
+| mixer | parameters | multiply-adds | last loss | held-out | lowest | highest |
+| ----- | ---------- | ------------- | --------- | -------- | ------ | ------- |
+| attention, 1 head | 672 | 696 | 0.26 | 0.91 | 0.84 | 0.94 |
+| grouped, 2 heads in 1 group | 608 | 632 | 0.23 | 0.96 | 0.91 | 1.00 |
+| state space of 8 | 608 | 504 | 0.63 | 0.77 | 0.69 | 0.88 |
+| Engram, 16 rows, orders 2 and 3 | 1496 | 888 | 0.18 | 0.88 | 0.88 | 0.88 |
+| memory of 8 slots | 544 | 440 | 1.22 | 0.00 | 0.00 | 0.00 |
+| none (the control) | 416 | 312 | 1.21 | 0.00 | 0.00 | 0.00 |
+
+What it shows, and what it does not:
+
+- The task needs the token one place back from where the model
+  predicts. Every mixer that can see earlier positions learns some of
+  it; the memory, which reads each position alone, does no better than
+  having no mixer at all. On these held-out sequences neither gets a
+  token right.
+- Grouped attention with one shared key and value head is as good as
+  one-head attention here, with 64 fewer parameters and half the cache
+  per position in generation (the keys and values of 1 group of 4
+  columns, 8 numbers, against attention's 16).
+- Engram gets the same share from every seed: its order-2 n-gram already
+  holds the token it needs, so the hashed lookup does the work; it costs
+  the most parameters (its tables) and multiply-adds (its projections).
+- The state space learns the look-back only partly in 300 steps.
+- One task, one size and equal steps (not equal parameters or time):
+  no ranking of the mixers beyond this.
+
+On the page the palette offers the new blocks as cards (grouped
+attention, a state space, Engram of order 2 or 3, a memory), each
+checked and priced by X_eTaL like the others; 4 heads in 3 groups is
+a misfit card, with its reason.
+
 ## How the page works
 
 Every number on the page is X_eTaL's. The page writes your recipe into

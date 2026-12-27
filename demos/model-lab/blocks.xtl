@@ -1,0 +1,110 @@
+#!/usr/bin/env xetal
+## The Model Lab's new blocks: the program's recipe with its attention block swapped for each other sequence mixer, trained alike and compared.
+##
+## The task, the recipe and the training are model-lab.xtl's own (the
+## lines up to the end of its core, the same text). Then its attention
+## block (one head) is replaced by grouped attention (2 heads sharing 1
+## key and value head), a selective state space, Engram (hashed n-gram
+## tables of orders 2 and 3), a key-value memory of learned slots, or
+## nothing (the control: the norms and the MLP alone cannot look back).
+## Each recipe is trained from seeds 1, 2 and 3 for 300 steps of Adam at
+## 0.03 and tested on the 8 held-out sequences; the table gives its
+## parameters, multiply-adds, the mean loss of its last 20 steps, and the
+## held-out share right (mean, lowest and highest over the seeds).
+
+"ft:" u_se< "Format"
+"bk:" u_se< "Blocks"
+"op:" u_se< "Optim"
+"nn:" u_se< "NN"
+"r:" u_se< "Random"
+
+# -- the task
+## The vocabulary and the number of sequences.
+V := 5
+n := 40
+
+## 2 n numbers uniform in (0, 1) from seed 7 (the Random library's Philox).
+u := 7 r:s_amples o_\ (4 c_at 2 * n) r_eshape (o_ffsets 2 * n) c_at ((2 * n) r_eshape 9) c_at (4 * n) r_eshape 0
+
+## Each sequence's a and b, tokens 1 to V.
+pair := (n c_at 2) r_eshape 1 + r_ound -0.5 + (f_loat V) * u
+
+## The sequences, a row each: a b a b a b a b.
+seqs := pair c_at_2 pair c_at_2 pair c_at_2 pair
+
+# -- the recipe
+## The recipe, as a .xtln file holds it: a norm, attention with one
+## head, a norm and a gelu MLP of 16, each with its residual.
+recipe := (("vocabulary", 5), ("width", 8), ("positions", 8), ("blocks", 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 16 2 1))
+
+## The recipe as Blocks takes it: (V, d, T, B).
+r := bk:f_rom recipe
+
+# -- the training
+## One Adam step of recipe q at rate 0.03 on training sequence k
+## (cycling through the 32): the loss before it, and the new state
+## (k, w, m, v).
+u:s_tep := { q (k, w, m, v, ls) ->
+  row := (1 + (k - 1) m_od 32) s_elect seqs
+  (l, g) := q bk:g_rad (7 t_ake row, 1 d_rop row, w)
+  (w1, m1, v1) := (0.03, f_loat k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+## What recipe q with parameters p predicts after each of sequence i's
+## first 7 tokens.
+u:p_redict := { (q, p) i -> nn:a_rgmax q bk:l_ogits (7 t_ake i s_elect seqs, p) }
+
+## How many of sequence i's last four tokens (q, p) predicts.
+u:r_ight := { (q, p) i -> '+ r_/ (4 d_rop i s_elect seqs) = 3 d_rop (q, p) u:p_redict i }
+
+## How many tokens (q, p) predicts in the sequences ids.
+u:s_core := { (q, p) ids ->
+  (_, s) := (t_ally ids) '{ (j, s) -> (j + 1, s + (q, p) u:r_ight j s_elect ids) } p_ower (1, 0)
+  s }
+
+## The bench's micro rung as a recipe (attention and an MLP of 64 at
+## width 16, a vocabulary of 27, 64 positions), whose training step on
+## 64 tokens took 160 ms on the bench's machine (just lab-ladder;
+## docs/model-lab-plan.md, section 2).
+bench := (27, 16, 64, 2 4 r_eshape 2 1 0 1 3 64 1 1)
+
+## An estimate of one training step of recipe q, in milliseconds: that
+## step scaled by the multiply-adds of a step here (7 tokens).
+u:e_stimate := { q -> 160.0 * (f_loat 7 * bk:m_acs q) / f_loat 64 * bk:m_acs bench }
+
+# -- end of the core
+
+# -- the mixers
+## The program's blocks with row 2 (its attention) replaced by row m,
+## or removed when m is empty.
+u:w_ith := { m -> (V0, d0, T0, B0) := r; 0 = t_ally m ? (V0, d0, T0, 1 3 4 s_elect B0); (V0, d0, T0, (1 4 r_eshape 1 s_elect B0) c_at (1 4 r_eshape m) c_at 3 4 s_elect B0) }
+
+## The mixers compared: a name and a block row each.
+names := "attention, 1 head" "grouped, 2 heads in 1 group" "state space of 8" "Engram, 16 rows, orders 2 and 3" "memory of 8 slots" "none (the control)"
+rows := 6 4 r_eshape 2 1 0 1 6 2 1 1 7 8 0 1 8 16 3 1 9 8 0 1 0 0 0 0
+# -- end of the mixers
+
+# -- comparing
+## Recipe q trained from seed s for 300 steps: the mean loss of its
+## last 20 steps, then the held-out share right of its 32 tokens.
+u:r_un := { (q, s) ->
+  p0 := s bk:i_nit q
+  z := (t_ally p0) r_eshape 0.0
+  (_, p, _, _, ls) := 300 '{ x -> q u:s_tep x } p_ower (1, p0, z, z, 0 r_eshape 0.0)
+  (('+ r_/ -20 t_ake ls) / 20.0) c_at (f_loat (q, p) u:s_core 32 + r_ange 8) / 32.0 }
+
+## A row of the table for mixer i: its name, parameters, multiply-adds,
+## then over seeds 1 to 3 the mean last loss and the held-out share's
+## mean, lowest and highest.
+u:r_ow := { i ->
+  q := u:w_ith (4 * 0 = 1 s_elect i s_elect rows) d_rop i s_elect rows
+  R := 3 2 r_eshape (u:r_un (q, 1)) c_at (u:r_un (q, 2)) c_at u:r_un (q, 3)
+  (l, h) := (1 s_elect o_\ R, 2 s_elect o_\ R)
+  (1 r_eshape i s_elect names) c_at (e_nclose f_ormat bk:c_ount q) c_at (e_nclose f_ormat bk:m_acs q) c_at 2 ft:f_ixed (('+ r_/ l) / 3.0) c_at (('+ r_/ h) / 3.0) c_at ('m_in r_/ h) c_at 'm_ax r_/ h }
+# -- end of comparing
+
+"the mixers: how many reasons each recipe has (none)"
+'{ i -> t_ally bk:c_heck u:w_ith (4 * 0 = 1 s_elect i s_elect rows) d_rop i s_elect rows } e_ach r_ange 6
+"trained from seeds 1, 2 and 3, 300 steps each: held-out share right"
+T := (u:r_ow 1) c_at (u:r_ow 2) c_at (u:r_ow 3) c_at (u:r_ow 4) c_at (u:r_ow 5) c_at u:r_ow 6
+ft:t_able (1 7 r_eshape "mixer" "parameters" "multiply-adds" "last loss" "held-out" "lowest" "highest") c_at 6 7 r_eshape T

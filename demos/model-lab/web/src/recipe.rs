@@ -82,6 +82,13 @@ pub fn describe(row: &Row) -> String {
         2 => format!("attention, {a} head{}", if a == 1 { "" } else { "s" }),
         3 => format!("MLP, {a} {} units", act(b)),
         4 => format!("{a} experts, top {b}"),
+        6 => format!(
+            "grouped attention, {a} heads in {b} group{}",
+            if b == 1 { "" } else { "s" }
+        ),
+        7 => format!("state space of {a}"),
+        8 => format!("Engram, {a} rows, orders 2 to {b}"),
+        9 => format!("memory of {a} slots"),
         _ => format!("kind {k}"),
     }
 }
@@ -89,8 +96,9 @@ pub fn describe(row: &Row) -> String {
 /// The half of a block it is: mixing positions, or each position's own.
 pub fn mixer(row: &Row) -> &'static str {
     match row[0] {
-        2 => "sequence mixer",
+        2 | 6 | 7 | 8 => "sequence mixer",
         1 => "norm",
+        9 => "memory",
         _ => "channel mixer",
     }
 }
@@ -197,11 +205,12 @@ pub struct Card {
 }
 
 /// The blocks a slot can take, each with the stack's residual: the
-/// arena's choices of block (attention, MLP activations, experts), and
+/// arena's choices of block (attention, MLP activations, experts), the
+/// newer ones (grouped attention, a state space, Engram, a memory), and
 /// misfits among them whose reasons X_eTaL gives.
 pub fn block_cards(r: &Recipe, slot: Slot) -> Vec<Card> {
     let res = r.streams.residual();
-    let rows: [(&str, Row); 11] = [
+    let rows: [(&str, Row); 18] = [
         ("RMSNorm", [1, 0, 0, norm_residual(r.streams, 1)]),
         ("attention, 1 head", [2, 1, 0, res]),
         ("attention, 2 heads", [2, 2, 0, res]),
@@ -213,6 +222,13 @@ pub fn block_cards(r: &Recipe, slot: Slot) -> Vec<Card> {
         ("MLP, 16 gelu, no residual", [3, 16, 2, 0]),
         ("4 experts, top 1", [4, 4, 1, res]),
         ("4 experts, top 2", [4, 4, 2, res]),
+        ("grouped attention, 2 heads in 1 group", [6, 2, 1, res]),
+        ("grouped attention, 4 heads in 2 groups", [6, 4, 2, res]),
+        ("grouped attention, 4 heads in 3 groups", [6, 4, 3, res]),
+        ("state space of 8", [7, 8, 0, res]),
+        ("Engram, 16 rows, orders 2 and 3", [8, 16, 3, res]),
+        ("Engram, 16 rows, order 2", [8, 16, 2, res]),
+        ("memory of 8 slots", [9, 8, 0, res]),
     ];
     let at = match slot {
         Slot::Block(i) => i,
