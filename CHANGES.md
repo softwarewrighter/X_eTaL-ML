@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-27
 
+- 08:45 `plan` Saga 10 gains step 2b, loops-per-request (the user): a looped transformer trained to work at 1 to 4 loops, the count chosen per request, measured against the equal-weights and equal-compute baselines; the Model Lab's plan gains a depth axis. Inkling 2 and Dory 2, named by the user, wait to be read at source.
 - 08:22 `lib` Blocks gains four block kinds (Model Lab step 6, in progress): 6 grouped attention (query heads sharing key and value groups), 7 a selective state space (a diagonal linear recurrence whose decay depends on the input), 8 Engram (hashed n-gram tables, the gate of RMSNorm'd query and key, a short causal convolution; DeepSeek's paper and code read at source), 9 a key-value memory of learned slots; each with its forward and backward (checked against central differences), counts, multiply-adds, reasons, and generation's cache (now a slot per block, checked against recomputing). Every block now sees the tokens.
 
 ## 2026-12-26

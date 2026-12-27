@@ -586,10 +586,21 @@ has been read at source yet (step 1 reads them):
   states is the point rather than the routing, it goes to
   X_eTaL-manifolds instead, and its step here is dropped.
 
+The user, 2026-12-27: plan a looped transformer with a variable
+number of loops per request, 1 to 4, "typically 2 or 3 give the best
+results without diminishing returns", naming Inkling 2 and Dory 2 as
+examples of the approach. Neither is in any document here yet: step 1
+reads them at source (the user to give the papers or links), and the
+claim about 2 or 3 loops is the user's, to be measured here (step 2b),
+not assumed. It differs from MoR: one loop count for the whole request
+(every token, every position), chosen at inference, where MoR's
+router gives each token its own depth.
+
 | # | Step slug | Delivers |
 | - | --------- | -------- |
 | 1 | mor-sources | the papers read at source (the PDFs and their code if published). MoR: its two routers (expert-choice: each pass keeps its top share of tokens; token-choice: each token picks its depth once), the balance and auxiliary losses, recursion-wise KV caching against sharing the first pass's keys and values, its parameter-sharing schemes. MoR-ViT: what changes for patches (a class token, no causal mask). Recurloop: what state is carried, to which tokens, at what cost. EvoReasoner: its cascade and what geometry guides it, with HRM, TRM and GRAM as sources rows, and the decision recorded: a step here (8) or a note to X_eTaL-manifolds. The related papers as sources rows (Universal Transformers, ACT, Ouro, MoLT, InfuseLoop); docs/papers.md's rows corrected from the user's summaries to what was read; the sizes fixed (one shared block of micro-gpt's width, up to 3 passes) |
 | 2 | recursive-gpt | micro-gpt's block shared over N passes, no router: the trainer gains it, and the baselines of equal weights (one layer) and equal compute (N unshared layers); held-out loss for each over seeds; the forward pass in X_eTaL equal to the trainer's (1e-9) |
+| 2b | loops-per-request | the shared block of step 2 trained so that it works at every loop count L from 1 to 4 (L drawn per batch, so one set of weights serves each), then run at a count chosen per request: fixed L, and a rule picked by step 1 (the change in the logits from one loop to the next under a threshold, or a small predictor of L from the prompt). Measured: held-out loss and accuracy at each L over seeds against the equal-weights and equal-compute baselines, where the returns stop (the 2 or 3 the user expects, or not), compute per request under each rule; Blocks gains a loop row (the next k blocks repeated L times with shared weights, L a run's setting, not a parameter) so the Model Lab can build and price one |
 | 3 | mor-lib | a library (`libs/MoR`, `mr:`): both routers (expert-choice reusing MoE's top-k; token-choice), the active-token mask per pass, attention over the active tokens only equal to dense attention under that mask, the two KV schemes, the compute counted; checks against hand-written code and, for the router's gradient, finite differences. Written for a sequence of tokens whatever they stand for, so step 7's patches use it unchanged |
 | 4 | mor-train | the trainer trains MoR micro-gpt (expert-choice and token-choice, with their losses) beside step 2's baselines: held-out loss against compute, each letter's depth over the test names; data/ written: weights, depths, losses |
 | 5 | recurloop | Recurloop's carried state (as step 1 reads it) added to MoR's library as a function and to the trainer as a variant; the MoR Tiny GPT with and without it at equal compute, held-out loss over seeds, and what the carried state holds for the next letter; reported as found, including no gain |

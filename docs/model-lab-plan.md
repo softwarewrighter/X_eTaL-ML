@@ -107,6 +107,7 @@ axes, grouped by stage:
 | positions | learned; sinusoidal; rotary (Attention's `r_ope`) |
 | sequence mixer per block | attention (heads; full or grouped, ask); state-space (a diagonal linear recurrence, selective as in Mamba; ask); linear attention; convolution |
 | hybrid pattern | all one kind; alternating; one attention every k state-space blocks |
+| depth | each block once; looped: a span of blocks with shared weights run L times, L chosen per request (1 to 4; Saga 10 step 2b, the user 2026-12-27), or per token (MoR's router, Saga 10) |
 | channel mixer per block | dense MLP with an activation (relu, gelu, silu, swiglu, geglu, ...); MoE (experts E, top-k, shared expert, balance weight); ternary or integer weights |
 | norm | LayerNorm or RMSNorm; before or after |
 | residual | plain; hyper-connections (n streams); mHC (n streams, the Sinkhorn projection, iterations; static or dynamic tables) |
