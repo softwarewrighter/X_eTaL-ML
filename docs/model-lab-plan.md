@@ -136,8 +136,55 @@ axes, grouped by stage:
 
 | Axis | Choices |
 | ---- | ------- |
-| base | random (init scheme: uniform, He, Xavier, LeCun; seed); pretrained (micro names, mini text, later SmolLM2) |
+| base | random (init scheme: uniform, He, Xavier, LeCun; seed); pretrained (micro names, mini text, later SmolLM2); see 3.2a |
 | damage (for repair) | none; noise on chosen weights; zeroed heads or experts; quantized to ternary; a bad edit |
+
+### 3.2a Bases: custom from scratch, or a pretrained model
+
+The user, 2026-12-27: train from random weights (a custom model from
+scratch), or start from smaller pretrained models (SmolLM models, 1B
+or 2B models, and very small ones such as TRM, HRM and Baby Dragon
+Hatchling); and "my custom model can be: dense, MoE, and/or a
+reasoning model".
+
+A custom model is a recipe with random, seeded weights, in any of three
+families, which combine:
+
+- dense: norms, attention (any kind), MLPs;
+- mixture of experts: Blocks' kind 4 in place of an MLP, dense and MoE
+  layers mixed as the recipe says;
+- reasoning: a model trained to work through steps, in two forms.
+  Recursive reasoners in the manner of TRM and HRM, which refine an
+  answer by running a small network many times, are the loop row of
+  step 35 (one core, or HRM's two at two speeds, as read at source).
+  Reasoning in tokens (a trace, then an answer) is a training choice
+  on any recipe: reasoning-from-scratch's tasks and rewards, with the
+  harness of step 32.
+
+A pretrained base is a manifest (`.xtln`): its recipe in Blocks' kinds,
+its source and license, its tokenizer, where its weights come from (a
+file the trainer wrote here, or for a third party's weights a URL the
+user's browser or machine fetches, never committed) and their checksum.
+The loader reads the weights into the flat vector in the order of
+`bk:s_hapes`, refusing any shape that differs with a reason naming it,
+and the base is accepted only when its logits on fixed prompts match
+reference logits recorded with the source's own code (to 1e-4 in
+float32). Then it trains, tunes and tests like any recipe, at its
+rung's limits (section 2).
+
+The tiers, by the measured cost (125 to 350 ns a multiply-add in the
+interpreter):
+
+| Tier | Bases | Can do |
+| ---- | ----- | ------ |
+| 1 | random, any recipe (dense, MoE, reasoning) | everything, up to about 50,000 parameters live and 1M in a batch |
+| 2 | micro-gpt's names model (here), the mini text model (step 33) | train, tune and test |
+| 3 | TRM, then HRM if its size allows (read at source first: sizes, license, weights, tasks) | test on their puzzles; tune a little; TRM's recursion as the loop row |
+| 4 | SmolLM2-135M | test only, after X_eTaL's speed work (vector kernels or a GPU extension) |
+| later | SmolLM2-360M, 1B to 2B models | not in the interpreter: test-only through a native or GPU extension, if ever |
+
+Baby Dragon Hatchling is not read yet: its paper or repository is
+needed before it is placed in a tier.
 
 ### 3.3 Architecture
 
@@ -456,3 +503,10 @@ arrays, and a recipe is `.xtln` data.
    Rust agent (and the CLI batch runs), Emacs, opencode.
 9. **mini-and-small**: the mini base, then the small rung once speed
    allows; SmolLM2 inference after Saga 22 or a kernel extension.
+9b. **looping**: the loop row (docs/loop-model-info.md).
+9c. **bases**: section 3.2a: custom dense, MoE and reasoning recipes
+   from scratch as presets; the manifest and the loader; the missing
+   blocks a pretrained base needs (rotary positions, the SwiGLU MLP);
+   a byte-level BPE tokenizer; micro-gpt's names model as the first
+   loaded base, checked against its own run; TRM and HRM read at
+   source and the first that fits loaded.
