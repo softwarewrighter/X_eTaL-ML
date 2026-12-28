@@ -1,0 +1,128 @@
+## Harness: a model driven through a conversation with tools: the model writes tokens until it closes a tool call, the harness runs the tool and writes its result, and the model goes on until it stops; the protocol is data (its marker tokens), and a trace is scored call by call
+## Import it with an alias of your choice: "hn:" u_se< "Harness".
+## Put libs/Harness/src on XETAL_PATH ("just path"); the reference is libs/Harness/docs.
+## Names with l: are exported; h: names are private to this file.
+##
+## A protocol P is the tuple of its marker tokens (call, endCall,
+## result, endResult, stop), Ints of the model's vocabulary; the rest
+## of the vocabulary is the model's own. A transcript is a vector of
+## tokens: the prompt, then what the model wrote, with each tool's
+## result written in by the harness between result and endResult:
+##
+##   prompt ... call ARGUMENTS endCall result RESULT endResult ... stop
+##
+## The model is a function from a transcript to its next token (a
+## model's greedy choice, say); a tool is a function from a call's
+## argument tokens to its result tokens. The protocol, as the page,
+## a Rust agent, an Emacs package and opencode share it, is written
+## down in X_eTaL-ML's docs/harness-protocol.md.
+##
+## Written for X_eTaL-ML's Model Lab (docs/model-lab-plan.md,
+## section 6). The calculator is the first tool trained.
+
+### Running
+
+## After the model closed a call (y ends with endCall): the call's
+## arguments run through tool g and its result written in, between
+## result and endResult; a close with no call before it stays as
+## written. The transcript, whether it reached n tokens, and the calls
+## counted.
+h:t_ool := { (P, t_ool, n) (y, c) ->
+  (call, _, result, endResult, _) := P
+  0 = '+ r_/ call = y ? (y, n <= t_ally y, c)
+  j := 'm_ax r_/ w_here call = y
+  z := y c_at result c_at (t_ool -1 d_rop j d_rop y) c_at endResult
+  (z, n <= t_ally z, c + 1) }
+
+## One turn: the model's next token added; at a close of a call the
+## tool runs; at stop, or at n tokens, the run is done.
+h:t_urn := { (P, m_odel, t_ool, n) (x, c) ->
+  (_, endCall, _, _, stop) := P
+  t := m_odel x
+  y := x c_at t
+  t = endCall ? (P, t_ool, n) h:t_ool (y, c); (y, (t = stop) | n <= t_ally y, c) }
+
+## Prompt ids run under protocol P with a model (a function from a
+## transcript to its next token) and a tool (from a call's arguments to
+## its result) to a transcript of at most n tokens (a tool's result
+## may pass n; the model is not run again then): the transcript and how
+## many calls the tool answered. Here a scripted model, its next token
+## read from s by the transcript's length, asks the calculator 3 + 4.
+## >> "hn:" u_se< "Harness"
+## >> s := 0 0 0 0 13 4 11 5 14 0 0 0 0 1 8 17
+## >> (t, n) := ((13, 14, 15, 16, 17), '{ x -> (1 + t_ally x) s_elect s }, '{ a -> (11, 12, 99, 2) hn:c_alculator a }, 16) hn:r_un 4 11 5 12
+## >> t
+## 4 11 5 12 13 4 11 5 14 15 1 8 16 1 8 17
+## >> n
+## 1
+l:r_un := { (P, m_odel, t_ool, n) ids ->
+  (out, _, calls) := n '{ (x, d, c) -> d ? (x, d, c); (P, m_odel, t_ool, n) h:t_urn (x, c) } p_ower (ids, n <= t_ally ids, 0)
+  (out, calls) }
+
+### The calculator
+
+## The calculator as a tool: its arguments are two numbers in digit
+## tokens (a digit d is the token d + 1) around one operator token,
+## plus or times; its result the answer in w digit tokens, leading
+## zeros kept. Anything else, or an answer of more than w digits, is
+## the one token err. Here 7 + 5 (the tokens 8 11 6) is 12 (2 3), and
+## 7 times 5 is 35 (4 6).
+## >> "hn:" u_se< "Harness"
+## >> (11, 12, 99, 2) hn:c_alculator 8 11 6
+## 2 3
+## >> (11, 12, 99, 2) hn:c_alculator 8 12 6
+## 4 6
+## >> (11, 12, 99, 2) hn:c_alculator 8 6
+## 99
+l:c_alculator := { (plus, times, err, w) a ->
+  op := (a = plus) | a = times
+  digit := (a >= 1) & a <= 10
+  ok := (1 = '+ r_/ op) & (t_ally a) = '+ r_/ op | digit
+  ok ? (plus, times, err, w) h:c_ompute a; 1 r_eshape err }
+
+## The calculator's sum or product, once its arguments are known to be
+## a number, an operator and a number (either number may be empty: 0).
+h:c_ompute := { (plus, times, err, w) a ->
+  i := 1 s_elect w_here (a = plus) | a = times
+  x := 10 d_ecode -1 + (i - 1) t_ake a
+  y := 10 d_ecode -1 + i d_rop a
+  add := (i s_elect a) = plus
+  r := (add * x + y) + (1 - add) * x * y
+  r > 10 d_ecode w r_eshape 9 ? 1 r_eshape err
+  1 + (w r_eshape 10) e_ncode r }
+
+### Traces
+
+## Which of a transcript's next tokens the model wrote, a 1 for each of
+## tokens 2 to the last: not the prompt's first k tokens, and not what
+## a tool wrote (result, its tokens and endResult). Training multiplies
+## the loss by it, so a model learns to call the tool and use its
+## answer, not to compute the answer itself.
+## >> "hn:" u_se< "Harness"
+## >> (13, 14, 15, 16, 17) hn:w_ritten (2, 4 11 13 5 14 15 3 16 3 17)
+## 0 1 1 1 0 0 0 1 1
+l:w_ritten := { (_, _, result, endResult, _) (k, ids) ->
+  inside := ('+ s_\ ids = result) > 0 c_at -1 d_rop '+ s_\ ids = endResult
+  1 d_rop ((r_ange t_ally ids) > k) & n_ot inside }
+
+## The tokens of a transcript's answer: after the prompt's k tokens and
+## after the last tool result, up to stop (not included).
+## >> "hn:" u_se< "Harness"
+## >> (13, 14, 15, 16, 17) hn:a_nswer (2, 4 11 13 5 14 15 3 16 3 17)
+## 3
+l:a_nswer := { (_, _, _, endResult, stop) (k, ids) ->
+  e := k m_ax 'm_ax r_/ 0 c_at w_here endResult = ids
+  b := e d_rop ids
+  s := w_here stop = b
+  0 = t_ally s ? b; (-1 + 1 s_elect s) t_ake b }
+
+## The argument tokens of a transcript's first tool call, empty when it
+## made none.
+## >> "hn:" u_se< "Harness"
+## >> (13, 14, 15, 16, 17) hn:a_rgs 4 11 13 5 11 6 14 15 3 16 3 17
+## 5 11 6
+l:a_rgs := { (call, endCall, _, _, _) ids ->
+  0 = '+ r_/ (call = ids) | endCall = ids ? 0 r_eshape 0
+  i := 1 s_elect w_here call = ids
+  e := 1 s_elect (w_here endCall = ids) c_at t_ally ids
+  (e - i + 1) t_ake i d_rop ids }

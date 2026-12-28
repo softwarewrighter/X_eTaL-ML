@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-28
 
+- 18:22 `lib` libs/Harness (`hn:`), work in progress: a model driven with tools under a protocol of marker tokens (`r_un`: the model writes until it closes a call, the harness runs the tool and writes its result), the calculator as a tool, which tokens the model wrote (`w_ritten`, the training mask), a transcript's answer and first call's arguments; its doc examples run.
 - 18:19 `chore` Step 32 (lab-harness) begun: the protocol and the page's harness go in X_eTaL-ML, the Rust agent and Emacs package in a later X_eTaL-harness repository, and the calculator is the first tool trained (the user's choices).
 
 ## 2026-12-27
