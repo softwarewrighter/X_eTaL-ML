@@ -11,6 +11,7 @@ use microscope::chrome::{footer, header, notice, panel, picture};
 use crate::adapt_view::AdaptPanel;
 use crate::diagram::diagram;
 use crate::harness_view::HarnessPanel;
+use crate::looping_view::LoopPanel;
 use crate::mini_view::MiniPanel;
 use crate::memory_view::MemoryPanel;
 use crate::micro::{Inspected, Priced, HELD, LENGTH, SCORED, TRAIN};
@@ -185,6 +186,7 @@ pub fn app() -> Html {
             <MemoryPanel />
             <HarnessPanel />
             <MiniPanel />
+            <LoopPanel />
         </> },
         None => html! {},
     };

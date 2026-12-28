@@ -89,6 +89,7 @@ pub fn describe(row: &Row) -> String {
         7 => format!("state space of {a}"),
         8 => format!("Engram, {a} rows, orders 2 to {b}"),
         9 => format!("memory of {a} slots"),
+        10 => format!("loop of the next {a} blocks, up to {b} passes"),
         _ => format!("kind {k}"),
     }
 }
@@ -99,6 +100,7 @@ pub fn mixer(row: &Row) -> &'static str {
         2 | 6 | 7 | 8 => "sequence mixer",
         1 => "norm",
         9 => "memory",
+        10 => "loop",
         _ => "channel mixer",
     }
 }
@@ -206,11 +208,13 @@ pub struct Card {
 
 /// The blocks a slot can take, each with the stack's residual: the
 /// arena's choices of block (attention, MLP activations, experts), the
-/// newer ones (grouped attention, a state space, Engram, a memory), and
+/// newer ones (grouped attention, a state space, Engram, a memory), a
+/// loop of the next two blocks (its update the adaptive delta,
+/// conditioned; trained here at one pass), and
 /// misfits among them whose reasons X_eTaL gives.
 pub fn block_cards(r: &Recipe, slot: Slot) -> Vec<Card> {
     let res = r.streams.residual();
-    let rows: [(&str, Row); 18] = [
+    let rows: [(&str, Row); 19] = [
         ("RMSNorm", [1, 0, 0, norm_residual(r.streams, 1)]),
         ("attention, 1 head", [2, 1, 0, res]),
         ("attention, 2 heads", [2, 2, 0, res]),
@@ -229,6 +233,7 @@ pub fn block_cards(r: &Recipe, slot: Slot) -> Vec<Card> {
         ("Engram, 16 rows, orders 2 and 3", [8, 16, 3, res]),
         ("Engram, 16 rows, order 2", [8, 16, 2, res]),
         ("memory of 8 slots", [9, 8, 0, res]),
+        ("loop the next 2 blocks, up to 4 passes", [10, 2, 4, 13]),
     ];
     let at = match slot {
         Slot::Block(i) => i,

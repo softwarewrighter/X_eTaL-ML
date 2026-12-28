@@ -135,8 +135,8 @@ signal `recipe` with the check's reasons.
 From `../tests/checks.xtl`:
 
 ```
-      bk:c_heck (27, 16, 8, 4 4 r_eshape 10 0 0 0 2 3 0 1 3 8 5 1 1 0 0 4)
-block 1: kind 10 is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams, 6 grouped attention, 7 state space, 8 Engram, 9 memory); block 2: the width 16 does not split into 3 heads; block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0, 1, 2 (HC) or 3 (mHC);
+      bk:c_heck (27, 16, 8, 4 4 r_eshape 12 0 0 0 2 3 0 1 3 8 5 1 1 0 0 4)
+block 1: kind 12 is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams, 6 grouped attention, 7 state space, 8 Engram, 9 memory, 10 loop, 11 passes); block 2: the width 16 does not split into 3 heads; block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0, 1, 2 (HC) or 3 (mHC);
       bk:c_heck (27, 16, 8, 1 4 r_eshape 1 0 0 2)
 block 1: HC and mHC need streams: a first row (5, n, 0, 0);
 ```

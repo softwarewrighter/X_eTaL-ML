@@ -17,6 +17,8 @@ pub mod fits_view;
 pub mod harness;
 pub mod harness_view;
 pub mod memory;
+pub mod looping;
+pub mod looping_view;
 pub mod mini;
 pub mod mini_view;
 pub mod memory_view;

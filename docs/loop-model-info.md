@@ -127,6 +127,16 @@ complicates.
 
 ## What step 35 takes, at toy size
 
+Done in step 35 (demos/model-lab/README.md, Loops): the recipe row,
+the updates replace, residual and adaptive delta with re-injection,
+conditioning (reduced: features straight into one scale and shift at
+the core's entry), the zero-initialization identity as a test, one
+optimizer update holding a one-pass run (within-step mixing, the
+one-pass share every step), depth self-distillation, delayed mixed
+depth as a one-link curriculum at one pass, L above K reported. Not
+done: the plain delta, input re-injection on and off, fixed-depth
+upper bounds at each L, and conditioning grafted at a switch.
+
 - The recipe row: input, core, output; at L = 1 the recipe is exactly
   an ordinary Blocks recipe (counts equal), so the one-loop tax is
   measured against the same recipe unlooped, trained on the same data.

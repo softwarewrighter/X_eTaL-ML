@@ -25,6 +25,7 @@ fn fill(row: &Row) -> &'static str {
         7 => "#d1c4e9",
         8 => "#b2dfdb",
         9 => "#f8bbd0",
+        10 => "#fff59d",
         _ => "#ffcdd2",
     }
 }

@@ -1,0 +1,26 @@
+the rows: training, one-link, held out (none equal to a training row)
+6000 1500 200
+the held-out rows just loop-data saved (the page reads them) are these (1)
+1
+the parameters: the looped model (the same at every L), one core, three unshared cores
+2704 2288 4368
+multiply-adds a token: the looped model at 1 to 6 passes, then one core and three cores
+2304 4080 5856 7632 9408 11184
+1952 4800
+held-out accuracy, a row per number of links (1, 2, 3), a column per pass (1 to 6): the looped model trained with passes matched to links, seed 1
+0.99 0.04 0.07 0.13  0.2 0.15
+ 0.0 0.55 0.25 0.29 0.22 0.17
+ 0.0 0.29 0.48 0.36 0.27 0.21
+the same, seed 2
+0.98 0.05 0.12 0.19 0.21 0.12
+0.05 0.76 0.26 0.27 0.27 0.17
+0.02 0.17  0.6 0.41 0.31 0.14
+the looped model trained with passes drawn per row, the one-pass share and depth self-distillation
+0.74 0.74 0.75 0.75 0.67 0.55
+0.31 0.34 0.35 0.35 0.25 0.24
+0.42 0.46 0.46 0.47 0.38  0.3
+one core (the looped model's weights, once) and three unshared cores (three passes' work), a column per number of links
+0.67 0.34 0.37
+0.9 0.29 0.31
+how much each pass from the second to the sixth changes the answers' states, three links, seed 1
+1.034 0.656 0.547 1.221 1.097

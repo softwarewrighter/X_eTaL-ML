@@ -383,6 +383,64 @@ ones at a temperature and seed the reader picks, about 20 seconds in
 the browser; the program's run trains the LoRA a chunk a frame and
 prints the measurements.
 
+## Loops
+
+Blocks' loop row (10, k, K, update) runs the k blocks after it, a
+shared core, L times; L is the run's (`L bk:p_asses r`), so one set of
+weights serves every L and only the work grows with it (Blocks'
+reference page has the updates and the conditioning). `looping.xtl`
+measures it on chasing pointers: a row shows a cycle of 5 nodes as its
+5 links, a token per link ("a points to b"), shuffled, a token saying
+how many links m to follow (1 to 3), then every node once, and after
+each node the model names the node m links on. One pass of a core of a
+norm and two-head attention can follow one link, so m links take m
+passes, or m unshared cores. The held-out rows are drawn apart and none
+equals a training row.
+
+The models are trained by X_eTaL itself, from the program's own
+definitions, seeded:
+
+```bash
+just loop-data
+```
+
+trains five at once (about 25 minutes on 4 cores), each 1,500 steps on
+one-link rows at one pass, then 6,000 on rows of 1 to 3 links, and
+writes them into `data/loop-*.xtln` with the held-out rows. The looped
+model is trained two ways: with as many passes as a row has links (the
+depth chosen per request), and as the papers train it, a pass count
+drawn from 1 to 4 for each row, with a one-pass run in every update
+whose targets are half the answers and half the four-pass run's
+predictions (the one-loop share and depth self-distillation).
+
+Measured, held-out accuracy at L equal to the links (the program's
+table has every L from 1 to 6):
+
+| model | parameters | 1 link | 2 links | 3 links |
+|---|---|---|---|---|
+| looped, passes matched to links, seed 1 | 2,704 | 0.99 | 0.55 | 0.48 |
+| the same, seed 2 | 2,704 | 0.98 | 0.76 | 0.60 |
+| looped, passes drawn (best of L = 1 to 4) | 2,704 | 0.75 | 0.35 | 0.47 |
+| one core, unlooped (equal weights) | 2,288 | 0.67 | 0.34 | 0.37 |
+| three unshared cores (equal work) | 4,368 | 0.90 | 0.29 | 0.31 |
+
+The loop does best where its passes equal the links, and beats both
+unshared stacks there. Past that its accuracy falls rather than holding
+(two links, seed 1: 0.55 at two passes, 0.25 at three), as this
+training never ran more passes than a row needed; passes 5 and 6, past
+the budget K = 4, are worse still, and the state does not settle (each
+pass changes the answers' states by 0.5 to 1.2 times their size).
+Trained the papers' way the loop gains little from passes at this
+budget. The returns stop at the links because the task has as many
+steps as links. Two seeds, one size, one training budget: a small
+result.
+
+The page measures the two looped models at the L its slider sets, in
+the browser, on the saved held-out rows, and adds each measurement to
+a chart of accuracy against L that X_eTaL's Plot library draws. A loop
+card in the recipe palette loops the next two blocks (trained there at
+one pass).
+
 ## How the page works
 
 Every number on the page is X_eTaL's. The page writes your recipe into
