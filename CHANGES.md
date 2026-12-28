@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-28
 
+- 19:07 `test` The Model Lab's browser check finds the harness panel too ("The harness's program"), and its baseline is rebased: it had not been since the adaptation's text joined browser.txt (Saga 12 step 5), so it failed the affected gate; the page shows all three texts.
 - 18:43 `docs` The harness in the Model Lab's README (Tools and the harness: the task, the three models, the measured table, a held-out transcript), demo.toml, docs/model-lab-plan.md section 6 (the decision: the protocol and page here, X_eTaL-harness later; the calculator first), docs/plan.md Saga 12 row 8.
 - 18:40 `demo` harness.xtl measured, with its baseline (reg/cli-harness): through the harness on the 20 held-out additions, the tool model calls the calculator right 20 times and answers 20; the direct model answers 1 (13 of its 80 training sums); unplugged, the tool model still calls right 20 times and answers none. The page's harness panel and its native tests (core unchanged, two fits in whole chunks, the CLI's lines from the page's chunks), in progress.
 - 18:35 `demo` demos/model-lab/harness.xtl (work in progress, no baseline yet): single-digit additions, 20 of the 100 pairs held out; a direct model and a model trained to call the calculator (the loss only on what it writes), run through the harness and scored by calls and answers, the tool model also with the tool unplugged.
