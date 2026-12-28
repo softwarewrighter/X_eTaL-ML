@@ -95,6 +95,10 @@ icl-trained-data:
 icl-vs-finetune-data:
     scripts/icl-vs-finetune-data.sh
 
+# Fetch Tiny Shakespeare (char-rnn's data set, checked by its SHA-256) into work/ and train the Model Lab's mini base (about 8 minutes on 4 cores), writing it into demos/model-lab/data/
+mini-data STEPS="10000":
+    scripts/mini-data.sh {{STEPS}}
+
 # Train the world-model demo's network (1,936 states of a bouncing ball, a fifth held out; 25 s) and write its weights into data/
 world-model-data:
     cargo run --release -q --manifest-path demos/world-model/train/Cargo.toml

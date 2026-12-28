@@ -15,6 +15,10 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-28
 
+- 09:03 `feat` Step 33 (lab-mini-small) begun: demos/model-lab/train, the mini base's offline trainer (std-only Rust, fixed seeds, every core): a character model of Blocks' recipe (65, 64, 64: RMSNorm, attention of 4 heads, RMSNorm, a GELU MLP of 256), its 61,696 parameters in the order of bk:s_hapes, so the Blocks library reads its file as it is; the backward pass checked against central differences; Adam with a cosine rate. `just mini-data` fetches Tiny Shakespeare into work/ (its SHA-256 checked, never committed) and trains. X_eTaL's logits of the trainer's file match the trainer's to 7e-15.
+
+## 2026-12-27
+
 - 19:07 `test` The Model Lab's browser check finds the harness panel too ("The harness's program"), and its baseline is rebased: it had not been since the adaptation's text joined browser.txt (Saga 12 step 5), so it failed the affected gate; the page shows all three texts.
 - 18:43 `docs` The harness in the Model Lab's README (Tools and the harness: the task, the three models, the measured table, a held-out transcript), demo.toml, docs/model-lab-plan.md section 6 (the decision: the protocol and page here, X_eTaL-harness later; the calculator first), docs/plan.md Saga 12 row 8.
 - 18:40 `demo` harness.xtl measured, with its baseline (reg/cli-harness): through the harness on the 20 held-out additions, the tool model calls the calculator right 20 times and answers 20; the direct model answers 1 (13 of its 80 training sums); unplugged, the tool model still calls right 20 times and answers none. The page's harness panel and its native tests (core unchanged, two fits in whole chunks, the CLI's lines from the page's chunks), in progress.
@@ -25,9 +29,6 @@ refresh of the vendored X_eTaL.
 - 18:25 `test` libs/Harness tests (work in progress): the calculator against X_eTaL's arithmetic on all 100 digit pairs and its refusals, `r_un` with scripted models (a call answered, a model that never stops, a close never opened), the mask, answers and arguments; `a_rgs` fixed (a close with no call before it, which the tests found).
 - 18:22 `lib` libs/Harness (`hn:`), work in progress: a model driven with tools under a protocol of marker tokens (`r_un`: the model writes until it closes a call, the harness runs the tool and writes its result), the calculator as a tool, which tokens the model wrote (`w_ritten`, the training mask), a transcript's answer and first call's arguments; its doc examples run.
 - 18:19 `chore` Step 32 (lab-harness) begun: the protocol and the page's harness go in X_eTaL-ML, the Rust agent and Emacs package in a later X_eTaL-harness repository, and the calculator is the first tool trained (the user's choices).
-
-## 2026-12-27
-
 - 10:40 `chore` agentrail complete step 31 (lab-memory-saving).
 - 10:40 `feat` The Model Lab's external memory and saving (demos/model-lab/memory.xtl, Model Lab step 7): libs/Recall (`rc:`), a memory of (key, token) records written while a model runs, read by its nearest keys (kNN-LM) and mixed with the model, hard examples picked, saved as a .xtln record; Blocks gains `h_idden` and a model's record, Adapt an adapter's, each read back exactly. Told five facts it cannot infer, the base gets 0 of 8 held-out second tokens and 8 with the memory, task A unhurt, as a LoRA trained on the facts does; the hard examples help only some training sequences and hurt the held out (one key, several answers). Baseline cli-memory; the page's memory panel (keep, download, read back) on the adaptation's chunked runner, now shared (`fits`); a papers row for kNN-LM.
 - 09:00 `plan` The Model Lab's bases planned (the user: start from random weights, a custom model dense, MoE and/or reasoning, or from smaller pretrained models): docs/model-lab-plan.md section 3.2a (the families, a base manifest and loader checked against reference logits, tiers by measured cost), agentrail step 36 lab-bases (Saga 12 row 9c).
