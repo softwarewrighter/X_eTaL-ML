@@ -323,6 +323,66 @@ share (markers, tools, transcripts, the training mask, scoring) is
 the two fits run a chunk a frame, as the adaptation's do, and the
 run's own lines print the table and transcripts.
 
+## The mini base
+
+`mini.xtl` reads a base trained elsewhere. A character model of
+Blocks' recipe, 65 characters, width 64 and 64 positions (an RMSNorm,
+attention of 4 heads added to the state, an RMSNorm, a GELU MLP of 256
+added to it): 61,696 parameters, trained offline on Tiny Shakespeare
+(the char-rnn data set: public-domain plays, 1,115,394 characters, the
+last tenth held out) by `train/`, a std-only Rust trainer with fixed
+seeds:
+
+```bash
+just mini-data
+```
+
+fetches the text into `work/` (checking its SHA-256; it is never
+committed) and trains 10,000 Adam steps of 32 windows of 64
+characters, about 10 minutes on 4 cores, writing `data/`:
+`mini.xtln` (Blocks' model record, then the tokens: the 65 characters'
+code points), `mini-prompts.txt` and `mini-expected.txt` (three
+held-out prompts of 32 characters and the trainer's logits of them),
+`mini-loss.txt` (every 100 steps: the step, the training loss, the
+held-out loss, in nats per character) and `mini-baselines.txt` (the
+held-out loss of a uniform guess, of the counts of one character and
+of two).
+
+The program checks the base (`bk:c_heckModel` refuses parameters that
+do not fit the recipe), compares its logits with the trainer's,
+measures it, lets it write, and tunes it. Measured
+(`reg/cli-mini.out`):
+
+| | nats per character |
+| - | ------------------ |
+| uniform over 65 characters | 4.17 |
+| one character's counts | 3.35 |
+| two characters' counts | 2.48 |
+| the mini base, held out (the trainer's 64 windows) | 1.72 |
+| the mini base, the three prompts (X_eTaL) | 1.38 |
+
+After `ROMEO:` and a newline, the likeliest character each time gives
+`I have me to the shall the shall the shall the s`: a one-layer model
+soon repeats itself. Drawn at temperature 0.8 (the Random library's
+Philox numbers, seed 7, the same on the page) it gives `I have I shad
+I never love love gate` and a new line, `As you figh`: the plays'
+shape, little sense.
+
+Then a LoRA of rank 2 on the MLP and the head (1,538 numbers, the
+Adapt library) is trained 40 steps at 0.01 on windows of one sentence
+the base never read ("The lab trains a small model in your browser,
+..."). The sentence's loss falls from 1.74 to 0.48 and the base
+continues `The lab` with `in your browser`; the held-out prompts' loss
+rises from 1.38 to 2.45, worse than the two-character counts. Forty
+steps on one sentence make it forget: what step 29's adaptation
+measured on a task, here on a base trained elsewhere.
+
+On the page the reader types a prompt (the base's characters, at most
+16) and the base writes after it, the likeliest characters and drawn
+ones at a temperature and seed the reader picks, about 20 seconds in
+the browser; the program's run trains the LoRA a chunk a frame and
+prints the measurements.
+
 ## How the page works
 
 Every number on the page is X_eTaL's. The page writes your recipe into

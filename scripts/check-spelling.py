@@ -16,7 +16,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = ("vendor/", "pages/", ".agentrail/", ".agentrail-archive/")
-SKIP_FILES = ("scripts/check-spelling.py",)  # its patterns and samples are British on purpose
+# check-spelling.py's patterns and samples are British on purpose; the
+# mini base's baseline holds text a model trained on Shakespeare writes
+# ("labour"), its labels coming from mini.xtl, which is checked.
+SKIP_FILES = ("scripts/check-spelling.py", "demos/model-lab/reg/cli-mini.out")
 SKIP_SUFFIXES = (".png", ".ico", ".jpg", ".jpeg", ".gif", ".wasm", ".lock", ".tdb")
 
 # British form (a regex for the whole word, any case) and its American form.

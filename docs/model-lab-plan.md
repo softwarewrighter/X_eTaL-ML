@@ -96,7 +96,7 @@ products.
 | Rung | Shape | Parameters | One token generated | One training step, 64 tokens | In the browser |
 | ---- | ----- | ---------- | ------------------- | ---------------------------- | -------------- |
 | micro | d 16, 1 layer (micro-gpt's) | 3,500 | 1 ms | 0.16 s | train, tune and test live |
-| mini | d 64, 1 layer | 53,000 | 11 ms | 2.1 s | tune and test live; train in a batch |
+| mini | d 64, 1 layer | 53,000 (the built base: 61,696, an MLP of 256) | 11 ms | 2.1 s | tune and test live; train in a batch (built: trained offline, see below) |
 | small | d 128, 5 layers | 990,000 | 0.21 s | 48 s | test live; tune a few adapter steps |
 | SmolLM2-135M | d 576, 30 layers, vocabulary 49,152 | 134.5 M | about 39 s (30 layers at 0.98 s, the head 9.9 s) | not measured | not until fast kernels |
 
@@ -117,6 +117,24 @@ fixed, so with it only adapters and added modules can vary.
 
 `just lab-ladder` measures them again on another machine or pin; the
 table is updated when a pin moves.
+
+The mini base is built (demos/model-lab/mini.xtl, `just mini-data`):
+a character model of Blocks' recipe (65, 64, 64: an RMSNorm, attention
+of 4 heads, an RMSNorm, a GELU MLP of 256), trained offline by
+demos/model-lab/train (std-only Rust, every core, seed 1; 10,000 Adam
+steps of 32 windows of 64 characters, 10 minutes on 4 cores) on Tiny
+Shakespeare (the char-rnn data set, public-domain plays; fetched into
+work/, its SHA-256 checked, never committed). Its file is Blocks' own
+model record, read by `bk:f_romModel` and checked by `bk:c_heckModel`;
+X_eTaL's logits for three held-out prompts equal the trainer's (to
+7e-15 on the build machine; the program checks 1e-4). Held out it
+loses 1.72 nats per character, where a uniform guess loses 4.17 and
+the counts of one and two characters 3.35 and 2.48. A LoRA of rank 2
+on the MLP and head (1,538 numbers), 40 steps on one sentence, learns
+the sentence (1.74 to 0.48) and costs the held-out prompts 1.38 to
+2.45: forgetting, measured. The small rung needs a trainer of several
+layers and a weights form a page can carry (about 12 MB as decimal
+text); it is its own step. SmolLM2 waits, as above.
 
 ## 3. The degrees of freedom
 
