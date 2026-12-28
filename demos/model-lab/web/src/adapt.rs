@@ -12,6 +12,7 @@ pub const SOURCE: &str = include_str!("../../adapt.xtl");
 pub const PROGRAM: Program = Program {
     source: SOURCE,
     imports: "\"ad:\" u_se< \"Adapt\"\n\"ft:\" u_se< \"Format\"\n",
+    core: true,
     parts: &[
         ("# -- the tasks", "# -- end of the tasks"),
         ("# -- adapting", "# -- end of adapting"),

@@ -1,0 +1,46 @@
+the mini base: its recipe and parameters, checked
+61696
+its logits for the three held-out prompts, as the trainer computed them (within 1e-4: 1)
+1
+nats per character on those prompts here, then the trainer's last held-out loss (64 windows), then the baselines: a uniform guess, one character's counts, two characters'
+┌→─────────┐
+│ ┌→─────┐ │
+│ │1.3763│ │
+│ └──────┘ │
+└∊─────────┘
+┌→─────────┐
+│ ┌→─────┐ │
+│ │1.7167│ │
+│ └──────┘ │
+└∊─────────┘
+┌→───────────────────────────┐
+│ ┌→─────┐ ┌→─────┐ ┌→─────┐ │
+│ │4.1744│ │3.3473│ │2.4819│ │
+│ └──────┘ └──────┘ └──────┘ │
+└∊───────────────────────────┘
+the first prompt, then the likeliest characters after ROMEO: and drawn at temperature 0.8
+?
+
+GREMIO:
+Good morrow, neighbou
+ROMEO:
+I have me to the shall the shall the shall the s
+ROMEO:
+I have I shad I never love love gate
+As you figh
+tuned: a LoRA of rank 2 on the MLP and the head, 40 steps at 0.01 on the sentence's windows
+1538
+the sentence's loss before and after, then the held-out prompts' (what tuning cost)
+┌→──────────────────┐
+│ ┌→─────┐ ┌→─────┐ │
+│ │1.7410│ │0.4848│ │
+│ └──────┘ └──────┘ │
+└∊──────────────────┘
+┌→──────────────────┐
+│ ┌→─────┐ ┌→─────┐ │
+│ │1.3763│ │2.4473│ │
+│ └──────┘ └──────┘ │
+└∊──────────────────┘
+the likeliest characters after The lab, before and after
+The labour his shall the shall the shall the sh
+The lab in your browser, sham nowsram the small

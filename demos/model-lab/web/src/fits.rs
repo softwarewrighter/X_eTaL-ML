@@ -15,14 +15,17 @@ use crate::recipe::Recipe;
 /// Steps in a chunk.
 pub const STEPS: usize = 20;
 
-/// A program the page runs in chunks: its text, the imports it adds to
-/// model-lab's core, its sections of definitions (start and end
-/// markers), and the run's lines that only build a table (left out of
-/// what a job's starting numbers are computed from).
+/// A program the page runs in chunks: its text, its imports, whether its
+/// definitions follow model-lab's core (adapt.xtl's, memory.xtl's and
+/// harness.xtl's do; mini.xtl reads a base of its own), its sections of
+/// definitions (start and end markers), and the run's lines that only
+/// build a table (left out of what a job's starting numbers are
+/// computed from).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Program {
     pub source: &'static str,
     pub imports: &'static str,
+    pub core: bool,
     pub parts: &'static [(&'static str, &'static str)],
     pub tables: &'static [&'static str],
 }
@@ -95,15 +98,16 @@ pub struct Fit {
 }
 
 impl Program {
-    /// The definitions: the imports, model-lab's core, the program's
-    /// own sections.
+    /// The definitions: the imports, model-lab's core when the program
+    /// follows it, the program's own sections.
     pub fn defs(&self) -> String {
         let parts: String = self
             .parts
             .iter()
             .map(|(a, b)| section(self.source, a, b).to_owned() + "\n")
             .collect();
-        format!("{}{}{parts}", self.imports, head(&Recipe::default()))
+        let core = if self.core { head(&Recipe::default()) } else { String::new() };
+        format!("{}{core}{parts}", self.imports)
     }
 
     /// The run's lines: what follows `# -- the run`.

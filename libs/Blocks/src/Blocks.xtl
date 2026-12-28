@@ -861,6 +861,20 @@ l:f_rom := { ((_, V), (_, d), (_, T), (_, B)) -> (V, d, T, B) }
 ## parameters
 l:m_odel := { ((V, d, T, B), p) -> (("vocabulary", V), ("width", d), ("positions", T), ("blocks", B), ("parameters", p)) }
 
+## A model read from a file, checked before it runs: the recipe must be
+## runnable and the parameters as many as its tensors take, in the
+## order of `s_hapes` (a base trained elsewhere is loaded this way).
+## Gives the model unchanged; otherwise signals `model` with the reason.
+## >> "bk:" u_se< "Blocks"
+## >> (r, p) := bk:c_heckModel ((5, 4, 3, 1 4 r_eshape 1 0 0 0), 56 r_eshape 0.5)
+## >> t_ally p
+## 56
+l:c_heckModel := { (r, p) ->
+  n_ot l:r_unnable? r ? "model" []S_IGNAL l:c_heck r
+  n := l:c_ount r
+  n_ot n = t_ally p ? "model" []S_IGNAL "the recipe's tensors take " c_at (f_ormat n) c_at " parameters, the file has " c_at f_ormat t_ally p
+  (r, p) }
+
 ## The template []X_GET reads a saved model by:
 ## `bk:f_romModel ("m.xtln", "model") []X_GET bk:m_odelSchema 0`.
 ## >> "bk:" u_se< "Blocks"

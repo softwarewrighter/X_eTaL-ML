@@ -13,6 +13,7 @@ pub const SOURCE: &str = include_str!("../../harness.xtl");
 pub const PROGRAM: Program = Program {
     source: SOURCE,
     imports: "\"hn:\" u_se< \"Harness\"\n\"ft:\" u_se< \"Format\"\n",
+    core: true,
     parts: &[
         ("# -- the additions", "# -- end of the additions"),
         ("# -- training", "# -- end of training"),

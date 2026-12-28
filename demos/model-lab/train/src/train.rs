@@ -84,13 +84,14 @@ fn windows_at(text: &[usize], t: usize, n: usize) -> Vec<&[usize]> {
 }
 
 /// Adam (Kingma and Ba, 2014; beta 0.9, 0.999), the rate falling as a
-/// cosine to a tenth: the parameters, and the curve as text (step,
-/// training loss, held-out loss, nats per character).
+/// cosine to a tenth: the parameters, and the curve as text, a line
+/// every 100 steps: the step, the training loss (the mean of those 100
+/// steps) and the held-out loss, in nats per character.
 pub fn train(s: &Shape, run: &Run, text: &[usize], held: &[usize]) -> (Vec<f64>, String) {
     let mut p = init(s, run.seed);
     let (mut m, mut v) = (vec![0.0; p.len()], vec![0.0; p.len()]);
     let mut rng = Rng::new(run.seed + 1);
-    let mut curve = String::from("# step, training loss (mean of the last 100 steps), held-out loss: nats per character\n");
+    let mut curve = String::new();
     let mut recent = Vec::new();
     for k in 1..=run.steps {
         let ws: Vec<&[usize]> = (0..run.batch)
@@ -124,9 +125,10 @@ pub fn train(s: &Shape, run: &Run, text: &[usize], held: &[usize]) -> (Vec<f64>,
     (p, curve)
 }
 
-/// The held-out loss of the unigram and bigram counts of the training
-/// text (add-one smoothed): what a model of one character, or of the
-/// one before, gives.
+/// The held-out loss, in nats per character, of a uniform guess over the
+/// vocabulary, then of the unigram and the bigram counts of the training
+/// text (add-one smoothed): what a model of no character, of one
+/// character, or of the one before gives.
 pub fn baselines(v: usize, text: &[usize], held: &[usize]) -> String {
     let mut uni = vec![1.0; v];
     let mut bi = vec![vec![1.0; v]; v];
@@ -144,5 +146,5 @@ pub fn baselines(v: usize, text: &[usize], held: &[usize]) -> String {
         })
         .sum::<f64>()
         / (held.len() - 1) as f64;
-    format!("# held-out loss, nats per character: uniform over the vocabulary, unigram, bigram (add-one counts of the training text)\n{:.4} {u:.4} {b:.4}\n", (v as f64).ln())
+    format!("{:.4} {u:.4} {b:.4}\n", (v as f64).ln())
 }

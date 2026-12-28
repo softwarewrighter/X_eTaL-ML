@@ -15,6 +15,7 @@ pub const SOURCE: &str = include_str!("../../memory.xtl");
 pub const PROGRAM: Program = Program {
     source: SOURCE,
     imports: "\"rc:\" u_se< \"Recall\"\n\"ad:\" u_se< \"Adapt\"\n\"ft:\" u_se< \"Format\"\n",
+    core: true,
     parts: &[
         ("# -- the facts", "# -- end of the facts"),
         ("# -- remembering", "# -- end of remembering"),

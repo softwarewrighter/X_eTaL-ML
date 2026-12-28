@@ -1,0 +1,138 @@
+#!/usr/bin/env xetal
+## The Model Lab's mini base: a character model trained offline on Tiny Shakespeare, read and checked, measured on held-out text, made to write, and tuned with a LoRA on a sentence it never saw.
+##
+## The base is the file demos/model-lab/train writes (std-only Rust,
+## fixed seeds): Blocks' recipe (65, 64, 64: an RMSNorm, attention of 4
+## heads added to the state, an RMSNorm, a GELU MLP of 256 added to it),
+## its 61,696 parameters in the order of bk:s_hapes, and its tokens, the
+## 65 characters of the text. Nothing is trained to load it: Blocks
+## checks the recipe against the parameters (bk:c_heckModel), and the
+## logits X_eTaL computes for three held-out prompts are compared with
+## the trainer's. Then:
+##
+## - measured: the mean loss on those prompts, beside what the trainer
+##   recorded and the baselines a character model must beat (a uniform
+##   guess, the counts of one character, of two);
+## - writing: from a prompt, the likeliest character each time, then
+##   characters drawn at a temperature from seeded uniform numbers (the
+##   Random library's Philox), the same on the page;
+## - tuned: a LoRA of rank 2 on the MLP and the head (the Adapt
+##   library), trained 40 steps on windows of one sentence; its loss on
+##   the sentence and on the held-out prompts before and after.
+##
+## Every number is X_eTaL's, from the files in data/.
+
+"bk:" u_se< "Blocks"
+"ad:" u_se< "Adapt"
+"op:" u_se< "Optim"
+"nn:" u_se< "NN"
+"ft:" u_se< "Format"
+"r:" u_se< "Random"
+
+# -- the base
+## The mini base as the trainer wrote it, checked before it runs.
+(r, p) := bk:c_heckModel bk:f_romModel ("data/mini.xtln", "model") []X_GET bk:m_odelSchema 0
+## The tokens: token k is the k-th of these Unicode code points.
+cps := ("data/mini.xtln", "tokens") []X_GET 1 r_eshape 0
+
+## Text s as tokens.
+u:e_ncode := { s -> cps i_ndexOf []U_CS s }
+## Tokens as text.
+u:d_ecode := { ids -> []U_CHAR ids s_elect cps }
+# -- end of the base
+
+# -- measuring
+## Three prompts of 32 held-out characters, and the trainer's logits of
+## every position of them, a row each.
+P := 3 32 r_eshape f_loor n_umbers []N_GET "data/mini-prompts.txt"
+E := 96 65 r_eshape n_umbers []N_GET "data/mini-expected.txt"
+
+## The logits of every row of tokens Q under parameters w, one under
+## another.
+u:l_ogitsOf := { (Q, w) -> (_, L) := (t_ally Q) '{ (i, L) -> (i + 1, L c_at r bk:l_ogits (i s_elect Q, w)) } p_ower (1, (0 c_at 65) r_eshape 0.0)
+  L }
+
+## The mean loss, nats per character, of predicting each row of Q's
+## tokens from those before them, under parameters w.
+u:h_eld := { (Q, w) -> ('+ r_/ '{ i -> r bk:l_oss (-1 d_rop i s_elect Q, 1 d_rop i s_elect Q, w) } e_ach r_ange t_ally Q) / f_loat t_ally Q }
+# -- end of measuring
+
+# -- writing
+## The likeliest next character k times after prompt s (Blocks'
+## cached generation).
+u:g_reedy := { (w, k) s -> (ids, _) := r bk:g_enerate (u:e_ncode s, k, w)
+  u:d_ecode ids }
+
+## The next token after ids drawn at temperature tau with uniform u:
+## the first whose running total of probability passes u.
+u:d_raw := { (w, tau, u) ids -> lg := 1 s_elect -1 t_ake r bk:l_ogits (ids, w)
+  pr := r_avel nn:s_oftmax (1 c_at t_ally lg) r_eshape lg / tau
+  (t_ally pr) m_in 1 + '+ r_/ u > '+ s_\ pr }
+
+## k characters after prompt s, each drawn at temperature tau with the
+## Random library's uniform numbers of seed and counters 1 to k.
+u:s_ampled := { (w, tau, seed, k) s ->
+  C := o_\ (4 c_at k) r_eshape (r_ange k) c_at (3 * k) r_eshape 0
+  U := r_avel seed r:s_amples C
+  (_, ids) := k '{ (i, x) -> (i + 1, x c_at (w, tau, i s_elect U) u:d_raw x) } p_ower (1, u:e_ncode s)
+  u:d_ecode ids }
+# -- end of writing
+
+# -- tuning
+## A sentence the base never read.
+line := "The lab trains a small model in your browser, and every number it shows comes from the program."
+## The windows of 33 tokens of ids (32 to read, each next one to
+## predict), one starting every 4.
+u:w_indows := { ids -> st := 1 + 4 * -1 + r_ange 1 + ((t_ally ids) - 33) d_iv 4
+  (_, M) := (t_ally st) '{ (j, M) -> (j + 1, M c_at (1 c_at 33) r_eshape 33 t_ake (-1 + j s_elect st) d_rop ids) } p_ower (1, (0 c_at 33) r_eshape 0)
+  M }
+D := u:w_indows u:e_ncode line
+
+## The tensors the LoRA adapts: the MLP's (block 4) and the head.
+S := bk:s_hapes r
+out := (r bk:b_lockTensors 4) c_at t_ally S
+
+## A LoRA's loss and gradient on window row, the base p fixed.
+u:l_ora := { (row, a) ->
+  (l, g) := r bk:g_rad (-1 d_rop row, 1 d_rop row, (S, out, 2, 1.0) ad:l_oraApply (p, a))
+  (l, (S, out, 2, 1.0) ad:l_oraGrad (a, g)) }
+
+## One Adam step at rate lr of the numbers w on window k of D (cycling
+## through its rows), the loss and gradient from g_r.
+u:t_rain := { (g_r, D, lr) (k, w, m, v, ls) ->
+  row := (1 + (k - 1) m_od t_ally D) s_elect D
+  (l, g) := g_r (row, w)
+  (w1, m1, v1) := (lr, f_loat k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+## n steps from Adam's start on numbers w0: the numbers trained and the
+## mean loss of the last 20 steps.
+u:f_it := { (g_r, D, lr, w0, n) ->
+  z := (t_ally w0) r_eshape 0.0
+  (_, w, _, _, ls) := n '{ x -> (g_r, D, lr) u:t_rain x } p_ower (1, w0, z, z, 0 r_eshape 0.0)
+  (w, ('+ r_/ -20 t_ake ls) / 20.0) }
+# -- end of tuning
+
+# -- the run
+"the mini base: its recipe and parameters, checked"
+bk:c_ount r
+"its logits for the three held-out prompts, as the trainer computed them (within 1e-4: 1)"
+1e-4 > 'm_ax r_/ r_avel a_bs (u:l_ogitsOf (P, p)) - E
+"nats per character on those prompts here, then the trainer's last held-out loss (64 windows), then the baselines: a uniform guess, one character's counts, two characters'"
+4 ft:f_ixed u:h_eld (P, p)
+4 ft:f_ixed -1 t_ake n_umbers []N_GET "data/mini-loss.txt"
+4 ft:f_ixed n_umbers []N_GET "data/mini-baselines.txt"
+"the first prompt, then the likeliest characters after ROMEO: and drawn at temperature 0.8"
+u:d_ecode 1 s_elect P
+(p, 48) u:g_reedy "ROMEO:" c_at []U_CHAR 10
+(p, 0.8, 7, 48) u:s_ampled "ROMEO:" c_at []U_CHAR 10
+"tuned: a LoRA of rank 2 on the MLP and the head, 40 steps at 0.01 on the sentence's windows"
+(a1, l1) := u:f_it ('u:l_ora, D, 0.01, 5 ad:l_oraInit (S, out, 2), 40)
+p1 := (S, out, 2, 1.0) ad:l_oraApply (p, a1)
+t_ally a1
+"the sentence's loss before and after, then the held-out prompts' (what tuning cost)"
+4 ft:f_ixed (u:h_eld (D, p)) c_at u:h_eld (D, p1)
+4 ft:f_ixed (u:h_eld (P, p)) c_at u:h_eld (P, p1)
+"the likeliest characters after The lab, before and after"
+(p, 40) u:g_reedy "The lab"
+(p1, 40) u:g_reedy "The lab"

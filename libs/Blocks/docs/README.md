@@ -91,6 +91,7 @@ recommended alias.
 | `bk:m_odel (r, p)` | `((a, b, c, d), e) -> ((Char, a), ..., (Char, e))` | a model, recipe and parameters, as the pairs a `.xtln` file holds: `"m.xtln" []X_PUT ("model", bk:m_odel (r, p))` |
 | `bk:m_odelSchema 0` | `a -> ((Char, b), ..., (Char, Float))` | the template `[]X_GET` reads a saved model by |
 | `bk:f_romModel o` | `((a, b), ..., (i, j)) -> ((b, d, f, h), j)` | the model (recipe, parameters) from the pairs read: `bk:f_romModel ("m.xtln", "model") []X_GET bk:m_odelSchema 0`; the parameters come back exactly |
+| `bk:c_heckModel (r, p)` | `((Int, Int, Int, Int), a) -> ((Int, Int, Int, Int), a)` | a model read from a file, checked before it runs: its recipe runnable and the parameters as many as its tensors take; gives it unchanged, otherwise signals `model` naming both counts (the Model Lab loads its mini base so) |
 | `r bk:b_lockTensors i` | `(a, b, c, Int) -> Int -> Int` | which tensors (indices in the order of `s_hapes`) belong to block row i |
 | `r bk:p_robs (ids, p)` | `(Int, Int, Int, Int) -> (Int, Float) -> Float` | the probability of each next token after each of tokens ids: a teacher's targets |
 | `r bk:l_ossSoft (ids, Q, p)` | `(Int, Int, Int, Int) -> (Int, Float, Float) -> Float` | the mean cross-entropy against soft targets Q: distillation's loss |
