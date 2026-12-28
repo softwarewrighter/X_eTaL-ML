@@ -437,9 +437,16 @@ The lab shows how a scratchpad, a vote, a tool or a memory changes
 measured accuracy at a size where every weight can be inspected.
 
 The protocol (messages, tool schema, call and result markers) is data,
-written down once in a document the hosts share. The Rust agent and
-the Emacs package are their own repositories or components, decided
-with the user: they are larger than the lab.
+written down once in a document the hosts share,
+[harness-protocol.md](harness-protocol.md). Decided with the user
+(2026-12-28): the protocol, the page's harness (libs/Harness) and the
+lab's models stay here; the Rust agent and the Emacs package
+(`xetal-harness.el`) go in a new repository, X_eTaL-harness, that pins
+this one, built once they are needed; opencode is pointed at the Rust
+agent. The calculator is the first tool trained (built: harness.xtl,
+the tool model 20 of 20 held-out additions, the direct model 1);
+X_eTaL evaluation and memory lookup are in the protocol, not yet
+trained; reasoning markers are defined, not yet trained.
 
 ## 7. Running batches
 
@@ -474,7 +481,7 @@ arrays, and a recipe is `.xtln` data.
 | byte and small-BPE tokenizers | here, or an ask to X_eTaL-libraries if general |
 | matrix products near 1 ns per multiply-add in WebAssembly | X_eTaL speed (Saga 22, games #8), or a WebGPU kernel extension (X_eTaL-extensions, X_eTaL-graphics) |
 | host values passed into a run and read back without text, and a session kept between runs | X_eTaL Saga 23, decision D-HOST-BINDINGS (the run loop needs it to keep weights between steps without re-parsing) |
-| the harness protocol and hosts | the page here; a Rust agent and an Emacs package elsewhere (decided with the user) |
+| the harness protocol and hosts | the protocol and the page here (docs/harness-protocol.md, libs/Harness); a Rust agent and an Emacs package in X_eTaL-harness, later (decided with the user) |
 
 ## 9. Non-functional requirements
 

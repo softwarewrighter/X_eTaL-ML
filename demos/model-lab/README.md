@@ -282,6 +282,47 @@ and the run's own lines print the tables. The saved files can be kept
 in the browser's storage, downloaded, and read back by a program the
 page shows.
 
+## Tools and the harness
+
+`harness.xtl` runs model-lab.xtl's core (the same text; a test checks
+it) on a new task: single-digit addition, a + b for every pair of
+digits, 20 of the 100 pairs held out. Two models of the same recipe
+and steps are trained, then driven through the
+[Harness](../../libs/Harness/docs/README.md) library (`hn:r_un`), their
+next token their own greedy choice:
+
+- **Direct.** Trained on `a + b = s stop`: it must learn the sums.
+- **With the calculator.** Trained on `a + b = call a + b endCall
+  result s endResult s stop`, the loss only on what the model writes
+  (`hn:w_ritten`): the call, its arguments, the close, the copied
+  answer, stop. The calculator's result (`hn:c_alculator`) is written
+  by the harness, never learned.
+- **Unplugged.** The same tool model, its tool answering nothing.
+
+Measured (`reg/cli-harness.out`): a call is right when its arguments
+are the pair itself; an answer when its two digits are the sum.
+
+| Model | calls right, of 80 | answers right, of 80 | calls right, of 20 held out | answers right, of 20 held out |
+| ----- | ------------------ | -------------------- | --------------------------- | ----------------------------- |
+| direct | 0 | 13 | 0 | 1 |
+| calls the calculator | 80 | 80 | 20 | 20 |
+| calls it, unplugged | 80 | 0 | 20 | 0 |
+
+The direct model learns only some of its training sums in the same
+800 steps and almost none it has not seen: addition is not in a
+handful of examples. The tool model learns to ask and to copy, which
+are the same on every pair, so it answers the held-out ones as well;
+unplugged it still asks, and cannot answer. For 9 + 4 (held out) the
+transcripts are `9 + 4 = 1 1 stop` (wrong), then `9 + 4 = call 9 + 4
+endCall result 1 3 endResult 1 3 stop`, and unplugged it writes
+digits of its own after the empty result.
+
+The protocol the page, a Rust agent, an Emacs package and opencode
+share (markers, tools, transcripts, the training mask, scoring) is
+[docs/harness-protocol.md](../../docs/harness-protocol.md). On the page
+the two fits run a chunk a frame, as the adaptation's do, and the
+run's own lines print the table and transcripts.
+
 ## How the page works
 
 Every number on the page is X_eTaL's. The page writes your recipe into
