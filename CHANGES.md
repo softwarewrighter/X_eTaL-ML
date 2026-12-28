@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-28
 
+- 18:35 `demo` demos/model-lab/harness.xtl (work in progress, no baseline yet): single-digit additions, 20 of the 100 pairs held out; a direct model and a model trained to call the calculator (the loss only on what it writes), run through the harness and scored by calls and answers, the tool model also with the tool unplugged.
 - 18:31 `fix` Blocks' soft-target gradient was right only for target rows summing to 1: a row of zeros (a masked position) still pushed its logits down. The gradient at the logits is now softmax times the row's sum minus the targets, the exact gradient for any non-negative targets; a gradient check with a masked row and a row summing to 2 (it failed before) joins tests/gradient.xtl. Found by the harness's training mask (step 32).
 - 18:29 `lib` libs/Harness complete as a library: baselines (basics, pinned types, the demo), its reference page and README, in the libraries' site (The Model Lab) and the README's table.
 - 18:26 `docs` docs/harness-protocol.md (draft): the protocol the page, a Rust agent, an Emacs package and opencode share: five markers (token and text forms), the transcript, the three tools (calculator first trained; X_eTaL evaluation sandboxed outside a browser; memory lookup), reasoning markers, scoring by parts, a transcript as a .xtln record, the OpenAI-compatible endpoint, versioning; the Rust agent and Emacs package planned for a new X_eTaL-harness repository.

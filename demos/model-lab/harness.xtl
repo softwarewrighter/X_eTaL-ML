@@ -1,0 +1,198 @@
+#!/usr/bin/env xetal
+## The Model Lab's harness: small models trained to answer an addition directly or to call a calculator, run through the harness and scored, call by call, on additions they never saw.
+##
+## The lines up to the end of the core are model-lab.xtl's own, the
+## same text; this program uses only its imports. The task: a + b for
+## digits a and b, all 100 pairs, the 20 whose 3 a + 7 b is a multiple
+## of 5 held out (every digit is among them, on both sides). Tokens:
+## the digits 1 to 10 (digit d is d + 1), plus 11, equals 12, and the
+## protocol's markers call 13, endCall 14, result 15, endResult 16,
+## stop 17 (docs/harness-protocol.md).
+##
+## - The direct model is trained on a + b = s stop: it must learn the
+##   sums.
+## - The tool model is trained on a + b = call a + b endCall result s
+##   endResult s stop, the loss only on what it writes (the Harness
+##   library's w_ritten): the call, its arguments, the close, the copy
+##   of the answer, stop. The calculator's result is written by the
+##   harness, never learned.
+## - Each runs through the harness (hn:r_un) from the prompt a + b =,
+##   its next token its greedy choice, with the calculator as the tool;
+##   the tool model also with the tool unplugged (an empty result).
+##
+## The same recipe and steps for both, from fixed seeds; every number
+## is measured on the 80 training and the 20 held-out pairs.
+
+"hn:" u_se< "Harness"
+"ft:" u_se< "Format"
+"bk:" u_se< "Blocks"
+"op:" u_se< "Optim"
+"nn:" u_se< "NN"
+"r:" u_se< "Random"
+
+# -- the task
+## The vocabulary and the number of sequences.
+V := 5
+n := 40
+
+## 2 n numbers uniform in (0, 1) from seed 7 (the Random library's Philox).
+u := 7 r:s_amples o_\ (4 c_at 2 * n) r_eshape (o_ffsets 2 * n) c_at ((2 * n) r_eshape 9) c_at (4 * n) r_eshape 0
+
+## Each sequence's a and b, tokens 1 to V.
+pair := (n c_at 2) r_eshape 1 + r_ound -0.5 + (f_loat V) * u
+
+## The sequences, a row each: a b a b a b a b.
+seqs := pair c_at_2 pair c_at_2 pair c_at_2 pair
+
+# -- the recipe
+## The recipe, as a .xtln file holds it: a norm, attention with one
+## head, a norm and a gelu MLP of 16, each with its residual.
+recipe := (("vocabulary", 5), ("width", 8), ("positions", 8), ("blocks", 4 4 r_eshape 1 0 0 0 2 1 0 1 1 0 0 0 3 16 2 1))
+
+## The recipe as Blocks takes it: (V, d, T, B).
+r := bk:f_rom recipe
+
+# -- the training
+## One Adam step of recipe q at rate 0.03 on training sequence k
+## (cycling through the 32): the loss before it, and the new state
+## (k, w, m, v).
+u:s_tep := { q (k, w, m, v, ls) ->
+  row := (1 + (k - 1) m_od 32) s_elect seqs
+  (l, g) := q bk:g_rad (7 t_ake row, 1 d_rop row, w)
+  (w1, m1, v1) := (0.03, f_loat k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+## What recipe q with parameters p predicts after each of sequence i's
+## first 7 tokens.
+u:p_redict := { (q, p) i -> nn:a_rgmax q bk:l_ogits (7 t_ake i s_elect seqs, p) }
+
+## How many of sequence i's last four tokens (q, p) predicts.
+u:r_ight := { (q, p) i -> '+ r_/ (4 d_rop i s_elect seqs) = 3 d_rop (q, p) u:p_redict i }
+
+## How many tokens (q, p) predicts in the sequences ids.
+u:s_core := { (q, p) ids ->
+  (_, s) := (t_ally ids) '{ (j, s) -> (j + 1, s + (q, p) u:r_ight j s_elect ids) } p_ower (1, 0)
+  s }
+
+## The bench's micro rung as a recipe (attention and an MLP of 64 at
+## width 16, a vocabulary of 27, 64 positions), whose training step on
+## 64 tokens took 160 ms on the bench's machine (just lab-ladder;
+## docs/model-lab-plan.md, section 2).
+bench := (27, 16, 64, 2 4 r_eshape 2 1 0 1 3 64 1 1)
+
+## An estimate of one training step of recipe q, in milliseconds: that
+## step scaled by the multiply-adds of a step here (7 tokens).
+u:e_stimate := { q -> 160.0 * (f_loat 7 * bk:m_acs q) / f_loat 64 * bk:m_acs bench }
+
+# -- end of the core
+
+# -- the additions
+## The protocol's markers (docs/harness-protocol.md) and the vocabulary.
+P := (13, 14, 15, 16, 17)
+Vh := 17
+
+## Every pair of digits, a row each, and the 20 held out.
+as := -1 + (10 r_eshape 10) r_eplicate r_ange 10
+bs := -1 + 100 r_eshape r_ange 10
+pairs := 100 2 r_eshape r_avel o_\ 2 100 r_eshape as c_at bs
+held := 0 = ((3 * as) + 7 * bs) m_od 5
+train := w_here n_ot held
+test := w_here held
+
+## Pair v's sum in two digit tokens.
+u:s_um := { v -> 1 + 10 10 e_ncode '+ r_/ v }
+
+## Pair v's trace for the tool model: the prompt, the call, the result
+## the calculator gives, the answer copied, stop.
+u:t_oolTrace := { v -> q := (1 + 1 s_elect v) c_at 11 c_at 1 + 2 s_elect v
+  q c_at 12 c_at 13 c_at q c_at 14 c_at 15 c_at (u:s_um v) c_at 16 c_at (u:s_um v) c_at 17 }
+
+## Pair v's trace for the direct model: the prompt, the answer, stop.
+u:d_irectTrace := { v -> (1 + 1 s_elect v) c_at 11 c_at (1 + 2 s_elect v) c_at 12 c_at (u:s_um v) c_at 17 }
+
+## The traces t_race makes of every pair, w tokens each, a row each.
+u:t_races := { (t_race, w) -> (_, M) := 100 '{ (i, M) -> (i + 1, M c_at t_race i s_elect pairs) } p_ower (1, (0 c_at w) r_eshape 0)
+  M }
+TT := u:t_races ('u:t_oolTrace, 16)
+TD := u:t_races ('u:d_irectTrace, 7)
+# -- end of the additions
+
+# -- training
+## The recipe: a norm, attention with 2 heads, a norm and a gelu MLP of
+## 32 at width 16, 16 positions, each with its residual.
+rh := (17, 16, 16, 4 4 r_eshape 1 0 0 0 2 2 0 1 1 0 0 0 3 32 2 1)
+
+## The loss of trace row and its gradient at the numbers w, counting
+## only the tokens the model wrote (the rest of each row's targets
+## zero: a mask).
+u:m_asked := { (row, w) ->
+  ys := 1 d_rop row
+  mk := f_loat P hn:w_ritten (4, row)
+  Q := (Vh nn:o_neHot ys) * ((t_ally mk) c_at Vh) r_eshape ((t_ally mk) r_eshape Vh) r_eplicate mk
+  rh bk:g_radSoft (-1 d_rop row, Q, w) }
+
+## One Adam step at rate lr of the numbers w on trace k of D (cycling
+## through its rows), the loss and gradient from g_r.
+u:t_rain := { (g_r, D, lr) (k, w, m, v, ls) ->
+  row := (1 + (k - 1) m_od t_ally D) s_elect D
+  (l, g) := g_r (row, w)
+  (w1, m1, v1) := (lr, f_loat k) op:a_dam (w, m, v, g)
+  (k + 1, w1, m1, v1, ls c_at l) }
+
+## n steps from Adam's start on numbers w0: the numbers trained and the
+## mean loss of the last 20 steps.
+u:f_it := { (g_r, D, lr, w0, n) ->
+  z := (t_ally w0) r_eshape 0.0
+  (_, w, _, _, ls) := n '{ x -> (g_r, D, lr) u:t_rain x } p_ower (1, w0, z, z, 0 r_eshape 0.0)
+  (w, ('+ r_/ -20 t_ake ls) / 20.0) }
+# -- end of training
+
+# -- the harness
+## The model with numbers p as the harness runs it: its greedy next
+## token after transcript x.
+u:g_reedy := { p x -> 1 s_elect -1 t_ake nn:a_rgmax rh bk:l_ogits (x, p) }
+
+## The tools: the calculator (answers of 2 digits, its error token 99),
+## and the tool unplugged (an empty result).
+u:c_alc := { a -> (11, 12, 99, 2) hn:c_alculator a }
+u:u_nplugged := { a -> _ := a; 0 r_eshape 0 }
+
+## Pair i of the traces D run through the harness from its prompt with
+## numbers p and tool t_ool, transcripts of at most n tokens.
+u:t_ranscript := { (p, t_ool, n, D) i -> (t, _) := (P, '{ x -> p u:g_reedy x }, t_ool, n) hn:r_un 4 t_ake i s_elect D
+  t }
+
+## Whether pair i's transcript answered its sum.
+u:a_nswered := { (p, t_ool, n, D) i -> a := P hn:a_nswer (4, (p, t_ool, n, D) u:t_ranscript i)
+  (2 = t_ally a) & 2 = '+ r_/ (2 t_ake a) = u:s_um i s_elect pairs }
+
+## Whether pair i's transcript called the tool with the pair itself.
+u:c_alled := { (p, t_ool, n, D) i -> q := 3 t_ake i s_elect D
+  g := P hn:a_rgs (p, t_ool, n, D) u:t_ranscript i
+  (3 = t_ally g) & 3 = '+ r_/ (3 t_ake g) = q }
+# -- end of the harness
+
+# -- comparing
+## A row of the results: the model, then of the training and of the
+## held-out pairs, the calls right and the answers right.
+u:r_ow := { (what, p, t_ool, n, D) -> (e_nclose what) c_at (e_nclose f_ormat '+ r_/ '{ i -> (p, t_ool, n, D) u:c_alled i } e_ach train) c_at (e_nclose f_ormat '+ r_/ '{ i -> (p, t_ool, n, D) u:a_nswered i } e_ach train) c_at (e_nclose f_ormat '+ r_/ '{ i -> (p, t_ool, n, D) u:c_alled i } e_ach test) c_at e_nclose f_ormat '+ r_/ '{ i -> (p, t_ool, n, D) u:a_nswered i } e_ach test }
+
+## The results as a table (Format's t_able), a row of texts each.
+u:t_able := { rows -> ft:t_able ((1 5 r_eshape "model" "calls right, of 80" "answers right, of 80" "calls right, of 20 held out" "answers right, of 20 held out") c_at (((t_ally rows) d_iv 5) c_at 5) r_eshape rows) }
+# -- end of comparing
+
+# -- the run
+(pT, lT) := u:f_it ('u:m_asked, train s_elect TT, 0.01, 1 bk:i_nit rh, 800)
+(pD, lD) := u:f_it ('u:m_asked, train s_elect TD, 0.01, 1 bk:i_nit rh, 800)
+
+"the two models, 800 steps at 0.01 each from seed 1: the mean loss of the last 20 steps (on what each model writes)"
+2 ft:f_ixed lT c_at lD
+
+"through the harness, the calculator as the tool: the calls right (the pair itself as the arguments) and the answers right"
+u:t_able (u:r_ow ("direct", pD, 'u:c_alc, 7, TD)) c_at (u:r_ow ("calls the calculator", pT, 'u:c_alc, 16, TT)) c_at u:r_ow ("calls it, unplugged", pT, 'u:u_nplugged, 16, TT)
+
+"the transcripts of a held-out pair, 9 + 4 (the tokens 10 11 5 12): the direct model, the tool model with the calculator, unplugged"
+k := 1 s_elect w_here (9 = 1 s_elect o_\ test s_elect pairs) & 4 = 2 s_elect o_\ test s_elect pairs
+(pD, 'u:c_alc, 7, TD) u:t_ranscript k s_elect test
+(pT, 'u:c_alc, 16, TT) u:t_ranscript k s_elect test
+(pT, 'u:u_nplugged, 16, TT) u:t_ranscript k s_elect test
