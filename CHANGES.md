@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-28
+
+- 18:19 `chore` Step 32 (lab-harness) begun: the protocol and the page's harness go in X_eTaL-ML, the Rust agent and Emacs package in a later X_eTaL-harness repository, and the calculator is the first tool trained (the user's choices).
+
 ## 2026-12-27
 
 - 10:40 `chore` agentrail complete step 31 (lab-memory-saving).
