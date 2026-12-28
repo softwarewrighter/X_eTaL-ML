@@ -781,7 +781,9 @@ l:l_oss := { r (ids, ys, p) -> (V, _, _, _) := r; (V nn:o_neHot ys) nn:c_rossEnt
 ## The loss and its gradient against target rows Y (one per position,
 ## V wide, each a distribution over the next token): (loss, dp), in
 ## the layout of `s_hapes`. The cross-entropy's gradient at the logits
-## is (softmax - Y) over the positions, whatever Y is.
+## is (softmax times the row's sum, minus Y) over the positions, so a
+## row of zeros counts for nothing (a mask) and a distribution's row
+## gives softmax - Y.
 h:g_radY := { r (ids, Y, p) ->
   n_ot l:r_unnable? r ? "recipe" []S_IGNAL l:c_heck r
   (V, d, T, B) := r
@@ -792,7 +794,7 @@ h:g_radY := { r (ids, Y, p) ->
   (Xs, x) := r h:r_un (ids, p)
   W := L h:s_lice (t_ally S, p)
   Pr := nn:s_oftmax x h:m_m W
-  dz := (Pr - Y) / f_loat t
+  dz := ((Pr * (s_hape Y) r_eshape ((t_ally Y) r_eshape V) r_eplicate '+ r_/_2 Y) - Y) / f_loat t
   dXn := (n c_at t * d) r_eshape (r_avel dz h:m_m o_\ W) / f_loat n
   (_, dX0, g) := (t_ally B) '{ (i, dX, g) ->
     (dXi, gi) := (L, i s_elect J, i s_elect B, ids) h:b_lockBack (i s_elect Xs, dX, p)
@@ -821,7 +823,9 @@ l:p_robs := { r (ids, p) -> nn:s_oftmax r l:l_ogits (ids, p) }
 l:l_ossSoft := { r (ids, Q, p) -> Q nn:c_rossEntropy r l:p_robs (ids, p) }
 
 ## The loss against soft targets Q (a teacher's `p_robs`) and its
-## gradient: distillation. With one-hot Q it is `g_rad`.
+## gradient: distillation. With one-hot Q it is `g_rad`; a row of zeros
+## is a position not counted (the loss is still the mean over all the
+## positions), as a harness trace leaves out what a tool wrote.
 ## >> "bk:" u_se< "Blocks"
 ## >> r := (5, 4, 3, 2 4 r_eshape 1 0 0 0 3 6 2 1)
 ## >> p := 1 bk:i_nit r
