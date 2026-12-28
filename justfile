@@ -99,6 +99,10 @@ icl-vs-finetune-data:
 mini-data STEPS="10000":
     scripts/mini-data.sh {{STEPS}}
 
+# Train the Model Lab's loop models with X_eTaL (looping.xtl's definitions, seeded; five at once, about 40 minutes) into demos/model-lab/data/
+loop-data:
+    scripts/loop-data.sh
+
 # Train the world-model demo's network (1,936 states of a bouncing ball, a fifth held out; 25 s) and write its weights into data/
 world-model-data:
     cargo run --release -q --manifest-path demos/world-model/train/Cargo.toml
