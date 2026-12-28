@@ -47,6 +47,25 @@ recommended alias.
   4 x d); 9 a key-value memory of `a` learned slots, y the softmax of
   x K' over the root of d times V (K and V a x d). Engram is the only
   block that reads the tokens; every block is given them.
+- Loops. A loop row (10, k, K, update) runs the k blocks after it, a
+  shared core, L times; L is a setting of the run, not of the model,
+  set by `p_asses` as a passes row (11, L, 0, 0) (1 when there is none),
+  so a model's parameters are the same at every L and its work grows
+  with it. K is the budget the conditioning reads (L may exceed it).
+  The update between passes: 1 replace (s = R(s)); 2 residual (s = s +
+  R(s)); 3 the adaptive delta with the loop's input h re-injected, z =
+  s + h, s = s + beta (R(z) - s), beta = sigmoid(z W + b) softplus(g),
+  a step per position and channel (W d x d, b and g 1 x d, all zero, so
+  every step starts at 0.35). 10 more (11, 12, 13) conditions the
+  core's input on the pass: its features sin and cos of pi i / L and of
+  pi L / K, times Wl and Wm (4 x d each, zero), scale and shift it, so a
+  model starts as if unconditioned (to the last bit, tested). A reduced
+  form of Dory 2.0's conditioning (docs/dory2-info.md, docs/loop-model-
+  info.md): no MLP of the features, one modulation at the core's entry,
+  not one per layer. The gradient sums over the passes; generation
+  keeps a cache slot per pass for each sequence mixer of the core (the
+  cache's tokens and logits equal recomputing's at every L). A loop
+  needs one stream, and its core ordinary blocks.
 - The residual: 0 none, 1 the block's input added to its output. With
   streams every block takes 2, Hyper-Connections (H_pre and H_post 1 x
   n, H_res n x n, learned as they are, starting at 1 / n, ones and the
@@ -91,6 +110,7 @@ recommended alias.
 | `bk:m_odel (r, p)` | `((a, b, c, d), e) -> ((Char, a), ..., (Char, e))` | a model, recipe and parameters, as the pairs a `.xtln` file holds: `"m.xtln" []X_PUT ("model", bk:m_odel (r, p))` |
 | `bk:m_odelSchema 0` | `a -> ((Char, b), ..., (Char, Float))` | the template `[]X_GET` reads a saved model by |
 | `bk:f_romModel o` | `((a, b), ..., (i, j)) -> ((b, d, f, h), j)` | the model (recipe, parameters) from the pairs read: `bk:f_romModel ("m.xtln", "model") []X_GET bk:m_odelSchema 0`; the parameters come back exactly |
+| `L bk:p_asses r` | `(Num a, Any b, Any c, Any d) => a -> (b, c, d, a) -> (b, c, d, a)` | recipe r run with its loops' L passes: its passes row (11, L, 0, 0) replaced, or added after the blocks; the parameters are the same at every L, the multiply-adds are not (`bk:m_acs` prices each pass) |
 | `bk:c_heckModel (r, p)` | `((Int, Int, Int, Int), a) -> ((Int, Int, Int, Int), a)` | a model read from a file, checked before it runs: its recipe runnable and the parameters as many as its tensors take; gives it unchanged, otherwise signals `model` naming both counts (the Model Lab loads its mini base so) |
 | `r bk:b_lockTensors i` | `(a, b, c, Int) -> Int -> Int` | which tensors (indices in the order of `s_hapes`) belong to block row i |
 | `r bk:p_robs (ids, p)` | `(Int, Int, Int, Int) -> (Int, Float) -> Float` | the probability of each next token after each of tokens ids: a teacher's targets |

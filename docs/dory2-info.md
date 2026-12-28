@@ -133,3 +133,18 @@ Model Lab's sizes. This is the source for docs/plan.md Saga 12 row 9b
   state space.
 - Dory 1.0's description, for the replace update and last-loop caching
   as first published.
+
+## Inkling 2 Mini (not read at source)
+
+Its model card (thinkingmachines.ai/model-card/inkling-2-mini, and
+huggingface.co/thinkingmachines/Inkling-2-Mini) was found by a web
+search on 2026-12-28 but not read: the search returned fragments of it
+and secondary coverage. Known only so, none of it checked: a 24-layer
+decoder with sparse mixture-of-experts layers, released 2026-11-20
+under Apache 2.0, whose middle layers run three times for every token
+(the announcement, as reported; sources disagree on which blocks);
+26.4B parameters in all (active parameters reported as 3.4B or about
+5.4B). Step 35 took nothing from it; its looped experts are the reason
+Blocks lets a mixture sit in a loop's core. Read the card before
+building on any of this.
+
