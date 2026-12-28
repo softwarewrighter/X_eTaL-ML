@@ -1,0 +1,28 @@
+#!/usr/bin/env xetal
+# Harness in use: a scripted model asks the calculator for 7 + 5, a
+# model that does not use the tool, and the traces scored. Run with
+# "just demo Harness example".
+"hn:" u_se< "Harness"
+
+## The protocol: call, endCall, result, endResult and stop, after the
+## digit tokens 1 to 10, plus 11 and equals 12.
+P := (13, 14, 15, 16, 17)
+## The calculator, answers of 2 digits, its error token 99.
+u:c_alc := { a -> (11, 12, 99, 2) hn:c_alculator a }
+
+"a scripted model asked 7 + 5 = : it calls the calculator, then copies its answer"
+s := 0 0 0 0 13 8 11 6 14 0 0 0 0 2 3 17
+(t, n) := (P, '{ x -> (1 + t_ally x) s_elect s }, 'u:c_alc, 16) hn:r_un 8 11 6 12
+t
+"the calls answered, the call's arguments, the answer (12)"
+n
+P hn:a_rgs t
+P hn:a_nswer (4, t)
+"the tokens the model wrote (what training counts), not the prompt and not the tool's result"
+P hn:w_ritten (4, t)
+
+"a model that answers by itself (here wrongly, 13)"
+(u, m) := (P, '{ x -> 4 = t_ally x ? 2; 5 = t_ally x ? 4; 17 }, 'u:c_alc, 16) hn:r_un 8 11 6 12
+u
+m
+P hn:a_nswer (4, u)

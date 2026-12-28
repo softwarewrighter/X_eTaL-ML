@@ -1,0 +1,36 @@
+the calculator against X_eTaL's own arithmetic, every pair of digits
+ok: the 100 sums
+ok: the 100 products
+numbers of several digits: 12 + 34 and 9 times 11
+5 7
+10 10
+refused, each as the one token err: no operator, two, a token not a digit, an answer of 3 digits
+99
+99
+99
+99
+ok: refusals are err
+ok: an empty number is 0
+running: a scripted model (its next token read by the transcript's length) asks 3 + 4
+4 11 5 12 13 4 11 5 14 15 1 8 16 1 8 17
+ok: the transcript, with the tool's result
+ok: one call
+ok: its arguments
+ok: its answer
+which tokens the model wrote
+0 0 0 1 1 1 1 1 0 0 0 0 1 1 1
+ok: the model wrote the call and the answer, not the prompt or the result
+a model that never stops runs to n tokens; one that closes a call it never opened is not answered
+4 11 5 12 3 3 3 3 3
+ok: nine tokens, no call
+4 11 5 12 14 17
+ok: the close stays as written, no result
+ok: no call: no arguments, and the answer is all after the prompt
+ok: a call never closed: its arguments run to the end
+ok: a model that stops at once answers nothing
+the reference page's examples
+2 3
+4 6
+2 3
+4 6
+0 1 1 1 0 0 0 1 1
