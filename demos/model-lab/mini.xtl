@@ -49,7 +49,7 @@ E := 96 65 r_eshape n_umbers []N_GET "data/mini-expected.txt"
 
 ## The logits of every row of tokens Q under parameters w, one under
 ## another.
-u:l_ogitsOf := { (Q, w) -> (_, L) := (t_ally Q) '{ (i, L) -> (i + 1, L c_at r bk:l_ogits (i s_elect Q, w)) } p_ower (1, (0 c_at 65) r_eshape 0.0)
+u:l_ogitsOf := { (Q, w) -> (_, L) := (t_ally Q) '{ (i, L) -> (i + 1, L c_at r bk:l_ogits (i s_elect Q, w)) } p_ower (1, 0 65 r_eshape 0.0)
   L }
 
 ## The mean loss, nats per character, of predicting each row of Q's
@@ -84,7 +84,7 @@ line := "The lab trains a small model in your browser, and every number it shows
 ## The windows of 33 tokens of ids (32 to read, each next one to
 ## predict), one starting every 4.
 u:w_indows := { ids -> st := 1 + 4 * -1 + r_ange 1 + ((t_ally ids) - 33) d_iv 4
-  (_, M) := (t_ally st) '{ (j, M) -> (j + 1, M c_at (1 c_at 33) r_eshape 33 t_ake (-1 + j s_elect st) d_rop ids) } p_ower (1, (0 c_at 33) r_eshape 0)
+  (_, M) := (t_ally st) '{ (j, M) -> (j + 1, M c_at 1 33 r_eshape 33 t_ake (-1 + j s_elect st) d_rop ids) } p_ower (1, 0 33 r_eshape 0)
   M }
 D := u:w_indows u:e_ncode line
 
