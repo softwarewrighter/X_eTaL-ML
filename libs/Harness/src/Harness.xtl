@@ -116,13 +116,14 @@ l:a_nswer := { (_, _, _, endResult, stop) (k, ids) ->
   s := w_here stop = b
   0 = t_ally s ? b; (-1 + 1 s_elect s) t_ake b }
 
-## The argument tokens of a transcript's first tool call, empty when it
+## The argument tokens of a transcript's first tool call (to its first
+## close after it, or to the end when it was not closed), empty when it
 ## made none.
 ## >> "hn:" u_se< "Harness"
 ## >> (13, 14, 15, 16, 17) hn:a_rgs 4 11 13 5 11 6 14 15 3 16 3 17
 ## 5 11 6
 l:a_rgs := { (call, endCall, _, _, _) ids ->
-  0 = '+ r_/ (call = ids) | endCall = ids ? 0 r_eshape 0
+  0 = '+ r_/ call = ids ? 0 r_eshape 0
   i := 1 s_elect w_here call = ids
-  e := 1 s_elect (w_here endCall = ids) c_at t_ally ids
-  (e - i + 1) t_ake i d_rop ids }
+  e := 1 s_elect (w_here (endCall = ids) & i < r_ange t_ally ids) c_at 1 + t_ally ids
+  (e - (i + 1)) t_ake i d_rop ids }

@@ -1,0 +1,53 @@
+#!/usr/bin/env xetal
+# Harness: the basics. Run with "just run Harness basics".
+"hn:" u_se< "Harness"
+"k:" u_se< "Check"
+
+P := (13, 14, 15, 16, 17)
+## The calculator with plus 11, times 12, err 99, answers of 2 digits.
+u:c_alc := { a -> (11, 12, 99, 2) hn:c_alculator a }
+
+"the calculator against X_eTaL's own arithmetic, every pair of digits"
+as := -1 + (10 r_eshape 10) r_eplicate r_ange 10
+bs := -1 + 100 r_eshape r_ange 10
+u:s_um := { i -> 10 d_ecode -1 + u:c_alc (1 + i s_elect as) c_at 11 c_at 1 + i s_elect bs }
+u:p_roduct := { i -> 10 d_ecode -1 + u:c_alc (1 + i s_elect as) c_at 12 c_at 1 + i s_elect bs }
+"the 100 sums" k:t_est k:t_rue (as + bs) = '{ i -> u:s_um i } e_ach r_ange 100
+"the 100 products" k:t_est k:t_rue (as * bs) = '{ i -> u:p_roduct i } e_ach r_ange 100
+"numbers of several digits: 12 + 34 and 9 times 11"
+u:c_alc 2 3 11 4 5
+u:c_alc 10 12 2 2
+"refused, each as the one token err: no operator, two, a token not a digit, an answer of 3 digits"
+u:c_alc 2 3
+u:c_alc 2 11 3 11 4
+u:c_alc 2 11 13
+u:c_alc 10 10 12 10 10
+"refusals are err" k:t_est k:t_rue 99 99 99 99 = (u:c_alc 2 3) c_at (u:c_alc 2 11 3 11 4) c_at (u:c_alc 2 11 13) c_at u:c_alc 10 10 12 10 10
+"an empty number is 0" k:t_est k:t_rue 1 4 = u:c_alc 11 4
+
+"running: a scripted model (its next token read by the transcript's length) asks 3 + 4"
+s := 0 0 0 0 13 4 11 5 14 0 0 0 0 1 8 17
+(t, n) := (P, '{ x -> (1 + t_ally x) s_elect s }, 'u:c_alc, 16) hn:r_un 4 11 5 12
+t
+"the transcript, with the tool's result" k:t_est k:t_rue t = 4 11 5 12 13 4 11 5 14 15 1 8 16 1 8 17
+"one call" k:t_est k:t_rue n = 1
+"its arguments" k:t_est k:t_rue 4 11 5 = P hn:a_rgs t
+"its answer" k:t_est k:t_rue 1 8 = P hn:a_nswer (4, t)
+"which tokens the model wrote"
+P hn:w_ritten (4, t)
+"the model wrote the call and the answer, not the prompt or the result" k:t_est k:t_rue (P hn:w_ritten (4, t)) = 0 0 0 1 1 1 1 1 0 0 0 0 1 1 1
+
+"a model that never stops runs to n tokens; one that closes a call it never opened is not answered"
+(t2, n2) := (P, '{ x -> _ := x; 3 }, 'u:c_alc, 9) hn:r_un 4 11 5 12
+t2
+"nine tokens, no call" k:t_est k:t_rue (9 = t_ally t2) & n2 = 0
+(t3, n3) := (P, '{ x -> 4 = t_ally x ? 14; 17 }, 'u:c_alc, 9) hn:r_un 4 11 5 12
+t3
+"the close stays as written, no result" k:t_est k:t_rue (t3 = 4 11 5 12 14 17) & n3 = 0
+"no call: no arguments, and the answer is all after the prompt" k:t_est k:t_rue (0 = t_ally P hn:a_rgs t3) & (14 = P hn:a_nswer (4, t3))
+"a call never closed: its arguments run to the end" k:t_est k:t_rue 4 11 = P hn:a_rgs 2 12 13 4 11
+"a model that stops at once answers nothing" k:t_est k:t_rue 0 = t_ally P hn:a_nswer (4, 4 11 5 12 17)
+
+"the reference page's examples"
+u:c_alc 8 11 6
+u:c_alc 8 12 6
