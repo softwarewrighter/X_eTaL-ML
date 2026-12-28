@@ -1,0 +1,21 @@
+the two models, 800 steps at 0.01 each from seed 1: the mean loss of the last 20 steps (on what each model writes), the tool model then the direct
+┌→───────┐
+│ ┌→───┐ │
+│ │0.00│ │
+│ └────┘ │
+└∊───────┘
+┌→───────┐
+│ ┌→───┐ │
+│ │0.34│ │
+│ └────┘ │
+└∊───────┘
+through the harness, the calculator as the tool: the calls right (the pair itself as the arguments) and the answers right
+model                 calls right, of 80  answers right, of 80  calls right, of 20 held out  answers right, of 20 held out
+--------------------  ------------------  --------------------  ---------------------------  -----------------------------
+direct                                 0                    13                            0                              1
+calls the calculator                  80                    80                           20                             20
+calls it, unplugged                   80                     0                           20                              0
+the transcripts of a held-out pair, 9 + 4 (the tokens 10 11 5 12): the direct model, the tool model with the calculator, unplugged
+10 11 5 12 2 2 17
+10 11 5 12 13 10 11 5 14 15 2 4 16 2 4 17
+10 11 5 12 13 10 11 5 14 15 16 1 9 10 1 17

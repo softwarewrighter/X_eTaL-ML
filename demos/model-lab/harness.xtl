@@ -162,14 +162,16 @@ u:u_nplugged := { a -> _ := a; 0 r_eshape 0 }
 u:t_ranscript := { (p, t_ool, n, D) i -> (t, _) := (P, '{ x -> p u:g_reedy x }, t_ool, n) hn:r_un 4 t_ake i s_elect D
   t }
 
-## Whether pair i's transcript answered its sum.
+## Whether pair i's transcript answered its sum (an empty answer padded
+## with zeros, which no digit token is).
 u:a_nswered := { (p, t_ool, n, D) i -> a := P hn:a_nswer (4, (p, t_ool, n, D) u:t_ranscript i)
-  (2 = t_ally a) & 2 = '+ r_/ (2 t_ake a) = u:s_um i s_elect pairs }
+  (2 = t_ally a) & 2 = '+ r_/ (2 t_ake a c_at 0 0) = u:s_um i s_elect pairs }
 
-## Whether pair i's transcript called the tool with the pair itself.
+## Whether pair i's transcript called the tool with the pair itself (a
+## model that makes no call has none right).
 u:c_alled := { (p, t_ool, n, D) i -> q := 3 t_ake i s_elect D
   g := P hn:a_rgs (p, t_ool, n, D) u:t_ranscript i
-  (3 = t_ally g) & 3 = '+ r_/ (3 t_ake g) = q }
+  (3 = t_ally g) & 3 = '+ r_/ (3 t_ake g c_at 0 0 0) = q }
 # -- end of the harness
 
 # -- comparing
@@ -185,8 +187,9 @@ u:t_able := { rows -> ft:t_able ((1 5 r_eshape "model" "calls right, of 80" "ans
 (pT, lT) := u:f_it ('u:m_asked, train s_elect TT, 0.01, 1 bk:i_nit rh, 800)
 (pD, lD) := u:f_it ('u:m_asked, train s_elect TD, 0.01, 1 bk:i_nit rh, 800)
 
-"the two models, 800 steps at 0.01 each from seed 1: the mean loss of the last 20 steps (on what each model writes)"
-2 ft:f_ixed lT c_at lD
+"the two models, 800 steps at 0.01 each from seed 1: the mean loss of the last 20 steps (on what each model writes), the tool model then the direct"
+2 ft:f_ixed lT
+2 ft:f_ixed lD
 
 "through the harness, the calculator as the tool: the calls right (the pair itself as the arguments) and the answers right"
 u:t_able (u:r_ow ("direct", pD, 'u:c_alc, 7, TD)) c_at (u:r_ow ("calls the calculator", pT, 'u:c_alc, 16, TT)) c_at u:r_ow ("calls it, unplugged", pT, 'u:u_nplugged, 16, TT)

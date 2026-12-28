@@ -14,6 +14,8 @@ pub mod app;
 pub mod diagram;
 pub mod fits;
 pub mod fits_view;
+pub mod harness;
+pub mod harness_view;
 pub mod memory;
 pub mod memory_view;
 pub mod micro;
