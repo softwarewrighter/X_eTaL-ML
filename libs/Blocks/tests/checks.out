@@ -14,7 +14,7 @@ its shapes
 64 16 1
 16 27 1
 an unknown kind, heads that do not split the width, a bad activation, a bad residual
-block 1: kind 10 is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams, 6 grouped attention, 7 state space, 8 Engram, 9 memory); block 2: the width 16 does not split into 3 heads; block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0, 1, 2 (HC) or 3 (mHC); 
+block 1: kind 12 is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams, 6 grouped attention, 7 state space, 8 Engram, 9 memory, 10 loop, 11 passes); block 2: the width 16 does not split into 3 heads; block 3: activation 5 is not one of 1 relu, 2 gelu, 3 silu, 4 tanh; block 4: the residual is 0, 1, 2 (HC) or 3 (mHC); 
 experts: none, and more chosen than there are
 block 1: a mixture needs 1 or more experts; block 2: each token takes 1 to 2 of its experts, not 3; 
 HC without streams; streams with a plain residual; a second streams row
@@ -63,3 +63,17 @@ ok: the parameters exactly
 ok: the same logits
 the hidden states of 3 tokens, a row of 8 each
 3 8
+loops: a loop row (10, core blocks, budget, update) and the passes row (11, L, 0, 0)
+a run of 3 passes has the same parameters as one, and more multiply-adds
+216 216 228 644
+setting the passes again replaces the passes row
+10 2 4 3
+ 2 1 0 1
+ 3 8 2 1
+11 2 0 0
+the faults: a core past the end, a loop in a core, a bad update, passes with no loop, two streams
+block 2: the loop's core runs past the last block; 
+block 2: a loop's core holds ordinary blocks only; 
+block 1: a loop's update is 1 replace, 2 residual or 3 adaptive delta, 10 more with conditioning; 
+block 2: passes are set for a loop, and the recipe has none; 
+block 2: a loop needs one stream; 

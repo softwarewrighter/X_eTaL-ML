@@ -34,3 +34,14 @@ u:s_ame (5, 8, 8, 3 4 r_eshape 6 4 2 1 7 6 0 1 9 5 0 1)
 u:s_ame (5, 8, 10, 3 4 r_eshape 8 7 3 1 2 2 0 1 7 4 0 0)
 "2 mHC streams: multi-query attention (2 heads, 1 group), Engram of order 2"
 u:s_ame (5, 4, 8, 3 4 r_eshape 5 2 0 0 6 2 1 3 8 5 2 3)
+
+## Loops: each pass's sequence mixers keep slots of their own, so the
+## cache's tokens and logits equal recomputing's at every number of
+## passes, beyond the budget K too.
+"a conditioned adaptive-delta loop of attention and an MLP: 1, 2, 4 and 5 passes (K is 4)"
+u:s_ame 1 bk:p_asses (5, 8, 8, 4 4 r_eshape 1 0 0 0 10 2 4 13 2 1 0 1 3 16 2 1)
+u:s_ame 2 bk:p_asses (5, 8, 8, 4 4 r_eshape 1 0 0 0 10 2 4 13 2 1 0 1 3 16 2 1)
+u:s_ame 4 bk:p_asses (5, 8, 8, 4 4 r_eshape 1 0 0 0 10 2 4 13 2 1 0 1 3 16 2 1)
+u:s_ame 5 bk:p_asses (5, 8, 8, 4 4 r_eshape 1 0 0 0 10 2 4 13 2 1 0 1 3 16 2 1)
+"a state space and grouped attention in a replacing loop, 3 passes"
+u:s_ame 3 bk:p_asses (5, 8, 8, 3 4 r_eshape 10 2 4 1 7 6 0 1 6 4 2 1)

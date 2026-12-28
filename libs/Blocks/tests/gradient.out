@@ -34,3 +34,11 @@ soft targets: 2 mHC streams, attention, MoE
 1 176
 soft targets with a masked row and a row summing to 2: within 1e-6 (1)
 1
+a loop of attention and an MLP, replace, 3 passes, after a norm
+1 172
+residual update, 3 passes, a core without residuals
+1 168
+the adaptive delta with the input re-injected, 3 passes
+1 192
+the adaptive delta conditioned on the pass and the budget, 2 passes, then a norm
+1 228

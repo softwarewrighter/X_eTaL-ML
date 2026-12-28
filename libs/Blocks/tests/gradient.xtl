@@ -100,3 +100,15 @@ u:s_oftGap := { r ->
   1e-6 > ('m_ax r_/ a_bs g - num) / 'm_ax r_/ a_bs g }
 "soft targets with a masked row and a row summing to 2: within 1e-6 (1)"
 u:s_oftGap (5, 4, 4, 3 4 r_eshape 1 0 0 1 2 1 0 1 3 6 1 1)
+
+## Loops (a loop row 10, its core run L times, the passes set by
+## `p_asses`): each update at more than one pass, conditioning, and a
+## loop between other blocks; the gradients sum over the passes.
+"a loop of attention and an MLP, replace, 3 passes, after a norm"
+u:g_apMoved 3 bk:p_asses (5, 4, 4, 4 4 r_eshape 1 0 0 1 10 2 4 1 2 1 0 1 3 6 2 1)
+"residual update, 3 passes, a core without residuals"
+u:g_apMoved 3 bk:p_asses (5, 4, 4, 3 4 r_eshape 10 2 4 2 2 1 0 0 3 6 2 0)
+"the adaptive delta with the input re-injected, 3 passes"
+u:g_apMoved 3 bk:p_asses (5, 4, 4, 3 4 r_eshape 10 2 4 3 2 1 0 1 3 6 2 1)
+"the adaptive delta conditioned on the pass and the budget, 2 passes, then a norm"
+u:g_apMoved 2 bk:p_asses (5, 4, 4, 4 4 r_eshape 10 2 4 13 2 1 0 1 3 6 2 1 1 0 0 0)

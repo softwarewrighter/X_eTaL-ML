@@ -54,10 +54,10 @@ h:a_cross := { r m -> o_\ ((2 s_elect s_hape m) c_at t_ally r) r_eshape r }
 h:m_m := { a b -> a '+ '* i_nner b }
 
 ## How many tensors a block row has of its own (a streams row none).
-h:o_wnCount := { row -> k := 1 s_elect row; k = 1 ? 1; k = 2 ? 4; k = 3 ? 2; k = 4 ? 1 + 2 s_elect row; k = 6 ? 4; k = 7 ? 3; k = 8 ? 6 + 2 * (3 s_elect row) - 1; k = 9 ? 2; 0 }
+h:o_wnCount := { row -> k := 1 s_elect row; k = 1 ? 1; k = 2 ? 4; k = 3 ? 2; k = 4 ? 1 + 2 s_elect row; k = 6 ? 4; k = 7 ? 3; k = 8 ? 6 + 2 * (3 s_elect row) - 1; k = 9 ? 2; k = 10 ? t_ally h:l_oopShapes (1, 4 s_elect row); 0 }
 
 ## How many it has with its stream tables (3 more for residual 2 or 3).
-h:c_ountOf := { row -> (4 s_elect row) >= 2 ? 3 + h:o_wnCount row; h:o_wnCount row }
+h:c_ountOf := { row -> (1 s_elect row) m_ember? 10 11 ? h:o_wnCount row; (4 s_elect row) >= 2 ? 3 + h:o_wnCount row; h:o_wnCount row }
 
 ## How many streams the blocks B make: a of a first row (5, a, 0, 0), or 1.
 h:s_treams := { B -> 0 = t_ally B ? 1; (5 = 1 s_elect 1 s_elect B) ? 2 s_elect 1 s_elect B; 1 }
@@ -77,6 +77,7 @@ h:o_wnShapes := { d row ->
   k = 7 ? 3 3 r_eshape d c_at a c_at 1 c_at d c_at a c_at 1 c_at a c_at d c_at 1
   k = 8 ? (((2 * b - 1) c_at 3) r_eshape a c_at d c_at 1) c_at 6 3 r_eshape (2 * d * b - 1) c_at d c_at 1 c_at (2 * d * b - 1) c_at d c_at 1 c_at 1 c_at d c_at 2 c_at 1 c_at d c_at 2 c_at 1 c_at d c_at 2 c_at 4 c_at d c_at 3
   k = 9 ? 2 3 r_eshape a c_at d c_at 1 c_at a c_at d c_at 1
+  k = 10 ? h:l_oopShapes (d, 4 s_elect row)
   0 3 r_eshape 0 }
 
 ## Its stream tables for n streams: H_pre and H_post 1 x n, H_res n x n.
@@ -85,7 +86,7 @@ h:t_ableShapes := { (n, res) ->
   3 3 r_eshape 1 c_at n c_at 3 c_at 1 c_at n c_at 3 c_at n c_at n c_at 6 }
 
 ## All of a block row's tensors.
-h:b_lockShapes := { (d, n) row -> (4 s_elect row) >= 2 ? (d h:o_wnShapes row) c_at h:t_ableShapes (n, 4 s_elect row); d h:o_wnShapes row }
+h:b_lockShapes := { (d, n) row -> (1 s_elect row) m_ember? 10 11 ? d h:o_wnShapes row; (4 s_elect row) >= 2 ? (d h:o_wnShapes row) c_at h:t_ableShapes (n, 4 s_elect row); d h:o_wnShapes row }
 
 ## Where each tensor starts in the flat vector (0 for the first).
 h:o_ffsets := { S -> n := '* r_/_2 o_\ 2 t_ake o_\ S; ('+ s_\ n) - n }
@@ -473,8 +474,260 @@ h:r_un := { (V, d, T, B) (ids, p) ->
   (t, n) := (t_ally ids, h:s_treams B)
   x0 := (V nn:o_neHot ids) h:m_m L h:s_lice (1, p)
   X1 := (n c_at t * d) r_eshape r_avel x0 + t t_ake L h:s_lice (2, p)
-  (_, Xs, X) := (t_ally B) '{ (i, Xs, X) -> (i + 1, Xs c_at (1 c_at s_hape X) r_eshape X, (L, i s_elect J, i s_elect B, ids) h:b_lock (X, p)) } p_ower (1, (0 c_at s_hape X1) r_eshape 0.0, X1)
+  (_, Xs, X) := (t_ally B) '{ (i, Xs, X) -> (i + 1, Xs c_at (1 c_at s_hape X) r_eshape X, (L, J, B, ids) h:r_ow (i, X, p)) } p_ower (1, (0 c_at s_hape X1) r_eshape 0.0, X1)
   (Xs, (t c_at d) r_eshape ('+ r_/_1 X) / f_loat n) }
+
+### Loops: a core of blocks run L times
+
+## Whether each block row of B is in a loop's core (1) or not (0): the
+## k rows after a loop row (10, k, K, update).
+h:i_nside := { B ->
+  (_, _, m) := (t_ally B) '{ (i, c, m) -> br := i s_elect B; c > 0 ? (i + 1, c - 1, m c_at 1); (1 s_elect br) = 10 ? (i + 1, 2 s_elect br, m c_at 0); (i + 1, 0, m c_at 0) } p_ower (1, 0, 0 r_eshape 0)
+  m }
+
+## The passes a run of blocks B makes of its loops: its passes row's
+## (11, L, 0, 0) L, or 1.
+h:p_asses := { B -> (_, P) := (t_ally B) '{ (i, P) -> br := i s_elect B; (1 s_elect br) = 11 ? (i + 1, 2 s_elect br); (i + 1, P) } p_ower (1, 1); P }
+
+## Recipe r set to run its loops L times (1 or more): its passes row
+## (11, L, 0, 0) replaced, or added after the blocks. The passes are a
+## setting of a run, not of the model: the parameters and their layout
+## are the same at every L, the multiply-adds are not.
+## >> "bk:" u_se< "Blocks"
+## >> r := (5, 4, 6, 3 4 r_eshape 10 2 4 3 2 1 0 1 3 8 2 1)
+## >> (bk:c_ount r) c_at (bk:c_ount 3 bk:p_asses r) c_at (bk:m_acs r) c_at bk:m_acs 3 bk:p_asses r
+## 216 216 228 644
+l:p_asses := { L (V, d, T, B) ->
+  (_, R) := (t_ally B) '{ (i, R) -> br := i s_elect B; (1 s_elect br) = 11 ? (i + 1, R); (i + 1, R c_at 1 4 r_eshape br) } p_ower (1, 0 4 r_eshape 0)
+  (V, d, T, R c_at 1 4 r_eshape 11 c_at L c_at 0 0) }
+
+## A loop row's own tensors for its update u: the adaptive delta's (3)
+## gate W (d x d), b and g (1 x d), then with conditioning (u above 10)
+## Wl and Wm (4 x d); all zeros, so the gate starts at sigmoid 0 times
+## softplus 0 (0.35) and the conditioning changes nothing.
+h:l_oopShapes := { (d, u) ->
+  a := 3 3 r_eshape d c_at d c_at 3 c_at 1 c_at d c_at 3 c_at 1 c_at d c_at 3
+  c := 2 3 r_eshape 4 c_at d c_at 3 c_at 4 c_at d c_at 3
+  (u > 10) & 3 = u m_od 10 ? a c_at c
+  3 = u m_od 10 ? a
+  u > 10 ? c
+  0 3 r_eshape 0 }
+
+## Where update u's conditioning tensors start among the loop row's.
+h:c_ondAt := { u -> 3 = u m_od 10 ? 3; 0 }
+
+## a when c, else b.
+h:e_ither := { (c, a, b) -> c ? a; b }
+
+## a + b, or a when b is empty (a running sum's start).
+h:s_um := { a b -> 0 = t_ally b ? a; a + b }
+
+## The conditioning of pass q of P with budget K (j the loop row's first
+## tensor): its features, tau = q / P and kappa = P / K as sines and
+## cosines (1 x 4), and the scale and shift they give, c Wl and c Wm (1
+## x d each). A reduced form of Dory 2.0's: the features straight into
+## the two maps, no MLP, one modulation at the core's entry.
+h:c_ond := { (L, j, u, q, P, K) p ->
+  o := j + h:c_ondAt u
+  (tau, kap) := ((f_loat q) / f_loat P, (f_loat P) / f_loat K)
+  (a, b) := ((p_i @) * tau, (p_i @) * kap)
+  c := 1 4 r_eshape (s_in a) c_at (c_os a) c_at (s_in b) c_at c_os b
+  (c, c h:m_m L h:s_lice (o, p), c h:m_m L h:s_lice (o + 1, p)) }
+
+## Pass q's input from the state s and the loop's input hin (t x d
+## each): (z0, zt). z0 is s, or s + hin for the adaptive delta (the
+## input re-injected); zt is z0, scaled and shifted when the update is
+## conditioned.
+h:e_nter := { (L, J, B, i, q) (s, hin, p) ->
+  br := i s_elect B
+  (u, j) := (4 s_elect br, i s_elect J)
+  z0 := h:e_ither (3 = u m_od 10, s + hin, s)
+  u < 10 ? (z0, z0)
+  (_, lam, mu) := (L, j, u, q, h:p_asses B, 3 s_elect br) h:c_ond p
+  (z0, (z0 * (s_hape z0) r_eshape 1.0 + r_avel lam) + (s_hape z0) r_eshape r_avel mu) }
+
+## Loop row i's core on zt (t x d): (each core block's input, stacked k
+## x 1 x t d, and the core's output, t x d).
+h:c_ore := { (L, J, B, ids, i) (zt, p) ->
+  k := 2 s_elect i s_elect B
+  X1 := (1 c_at t_ally r_avel zt) r_eshape r_avel zt
+  (_, Zs, X) := k '{ (m, Zs, X) -> (m + 1, Zs c_at (1 c_at s_hape X) r_eshape X, (L, (i + m) s_elect J, (i + m) s_elect B, ids) h:b_lock (X, p)) } p_ower (1, (0 c_at s_hape X1) r_eshape 0.0, X1)
+  (Zs, (s_hape zt) r_eshape X) }
+
+## The state after a pass from s, z0 and the core's output rr (t x d
+## each), with the gate's sigmoid: 1 replace, rr; 2 residual, s + rr; 3
+## the adaptive delta, s + beta (rr - s), beta = sigmoid(z0 W + b)
+## softplus(g), a step per position and channel.
+h:u_pdate := { (L, J, B, i) (s, z0, rr, p) ->
+  br := i s_elect B
+  (u, j) := (4 s_elect br, i s_elect J)
+  sh := s_hape s
+  1 = u m_od 10 ? (rr, sh r_eshape 0.0)
+  2 = u m_od 10 ? (s + rr, sh r_eshape 0.0)
+  sg := act:s_igmoid (z0 h:m_m L h:s_lice (j, p)) + sh r_eshape r_avel L h:s_lice (j + 1, p)
+  (s + sg * (sh r_eshape r_avel act:s_oftplus L h:s_lice (j + 2, p)) * rr - s, sg) }
+
+## Pass q of loop row i on the state s, hin the loop's input: (the new
+## state, z0, zt, the core blocks' inputs, the core's output, the gate's
+## sigmoid).
+h:p_ass := { (L, J, B, ids, i, q) (s, hin, p) ->
+  (z0, zt) := (L, J, B, i, q) h:e_nter (s, hin, p)
+  (Zs, rr) := (L, J, B, ids, i) h:c_ore (zt, p)
+  (s1, sg) := (L, J, B, i) h:u_pdate (s, z0, rr, p)
+  (s1, z0, zt, Zs, rr, sg) }
+
+## Loop row i on the state X (1 x t d): its passes, the first on the
+## loop's input; the state after the last.
+h:l_oop := { (L, J, B, ids, i) (X, p) ->
+  sh := (t_ally ids) c_at (2 s_elect s_hape X) d_iv t_ally ids
+  hin := sh r_eshape r_avel X
+  (_, s) := (h:p_asses B) '{ (q, s) -> (s1, _, _, _, _, _) := (L, J, B, ids, i, q) h:p_ass (s, hin, p); (q + 1, s1) } p_ower (1, hin)
+  (s_hape X) r_eshape s }
+
+## Block row i of B on the state X: a loop row runs its core its passes;
+## a row of a core, and the passes row, pass X on (the loop ran them);
+## any other row is its block.
+h:r_ow := { (L, J, B, ids) (i, X, p) ->
+  br := i s_elect B
+  (1 s_elect br) = 11 ? X
+  1 = i s_elect h:i_nside B ? X
+  (1 s_elect br) = 10 ? (L, J, B, ids, i) h:l_oop (X, p)
+  (L, i s_elect J, br, ids) h:b_lock (X, p) }
+
+## The adaptive delta's gradients from ds, the next state's: (dr, ds
+## through the update, dz0 through the gate, the gate's W, b and g
+## gradient).
+h:d_eltaBack := { (W, g) (s, z0, rr, sg, ds) ->
+  sp := (s_hape s) r_eshape r_avel act:s_oftplus g
+  be := sg * sp
+  dbe := (rr - s) * ds
+  da := dbe * sp * sg * 1.0 - sg
+  dg := (r_avel '+ r_/_1 dbe * sg) * r_avel act:s_igmoid g
+  (be * ds, (1.0 - be) * ds, da h:m_m o_\ W, (r_avel (o_\ z0) h:m_m da) c_at (r_avel '+ r_/_1 da) c_at dg) }
+
+## The update's gradients from ds: (dr, ds through the update, dz0
+## through the gate, the gate's tensors' gradient).
+h:u_pdateBack := { (L, J, B, i) (s, z0, rr, sg, ds, p) ->
+  br := i s_elect B
+  (u, j) := (4 s_elect br, i s_elect J)
+  e := 0 r_eshape 0.0
+  1 = u m_od 10 ? (ds, ds * 0.0, ds * 0.0, e)
+  2 = u m_od 10 ? (ds, ds, ds * 0.0, e)
+  (L h:s_lice (j, p), L h:s_lice (j + 2, p)) h:d_eltaBack (s, z0, rr, sg, ds) }
+
+## The conditioning's gradients from dzt: (dz0, Wl's then Wm's gradient).
+h:c_ondBack := { (L, J, B, i, q) (z0, dzt, p) ->
+  br := i s_elect B
+  (u, j) := (4 s_elect br, i s_elect J)
+  u < 10 ? (dzt, 0 r_eshape 0.0)
+  (c, lam, _) := (L, j, u, q, h:p_asses B, 3 s_elect br) h:c_ond p
+  w := 1 c_at 2 s_elect s_hape z0
+  dl := w r_eshape '+ r_/_1 z0 * dzt
+  dm := w r_eshape '+ r_/_1 dzt
+  (dzt * (s_hape z0) r_eshape 1.0 + r_avel lam, (r_avel (o_\ c) h:m_m dl) c_at r_avel (o_\ c) h:m_m dm) }
+
+## The core's gradients from dr, Zs its blocks' inputs: (dzt, its
+## blocks' tensors' gradient, in their order).
+h:c_oreBack := { (L, J, B, ids, i) (Zs, dr, p) ->
+  k := 2 s_elect i s_elect B
+  (_, dX, g) := k '{ (m, dX, g) -> (dXm, gm) := (L, (i + m) s_elect J, (i + m) s_elect B, ids) h:b_lockBack (m s_elect Zs, dX, p); (m - 1, dXm, gm c_at g) } p_ower (k, (1 c_at t_ally r_avel dr) r_eshape r_avel dr, 0 r_eshape 0.0)
+  ((s_hape dr) r_eshape dX, g) }
+
+## Pass q's gradients from ds, the next state's: (ds at the pass's
+## input, at the loop's input, the loop row's tensors' gradient then its
+## core's).
+h:p_assBack := { (L, J, B, ids, i, q) (s, hin, ds, p) ->
+  (_, z0, _, Zs, rr, sg) := (L, J, B, ids, i, q) h:p_ass (s, hin, p)
+  (dr, du, dzg, gg) := (L, J, B, i) h:u_pdateBack (s, z0, rr, sg, ds, p)
+  (dzt, gc) := (L, J, B, ids, i) h:c_oreBack (Zs, dr, p)
+  (dzc, gm) := (L, J, B, i, q) h:c_ondBack (z0, dzt, p)
+  dz := dzg + dzc
+  (du + dz, h:e_ither (3 = (4 s_elect i s_elect B) m_od 10, dz, dz * 0.0), gg c_at gm c_at gc) }
+
+## Loop row i's gradients from dY: (dX at the loop's input, the loop
+## row's tensors' gradient then its core's, each summed over the
+## passes).
+h:l_oopBack := { (L, J, B, ids, i) (X, dY, p) ->
+  P := h:p_asses B
+  sh := (t_ally ids) c_at (2 s_elect s_hape X) d_iv t_ally ids
+  hin := sh r_eshape r_avel X
+  (_, Ss, _) := P '{ (q, Ss, s) -> (s1, _, _, _, _, _) := (L, J, B, ids, i, q) h:p_ass (s, hin, p); (q + 1, Ss c_at (1 c_at sh) r_eshape s, s1) } p_ower (1, (0 c_at sh) r_eshape 0.0, hin)
+  (_, ds, dh, g) := P '{ (q, ds, dh, g) -> (dsq, dhq, gq) := (L, J, B, ids, i, q) h:p_assBack (q s_elect Ss, hin, ds, p); (q - 1, dsq, dh + dhq, gq h:s_um g) } p_ower (P, sh r_eshape r_avel dY, sh r_eshape 0.0, 0 r_eshape 0.0)
+  ((s_hape X) r_eshape ds + dh, g) }
+
+## Block row i's gradients from dY: (dX, its tensors' gradient). A loop
+## row's holds its core's; a core's rows, and the passes row, none.
+h:b_ackRow := { (L, J, B, ids) (i, X, dY, p) ->
+  br := i s_elect B
+  (1 s_elect br) = 11 ? (dY, 0 r_eshape 0.0)
+  1 = i s_elect h:i_nside B ? (dY, 0 r_eshape 0.0)
+  (1 s_elect br) = 10 ? (L, J, B, ids, i) h:l_oopBack (X, dY, p)
+  (L, i s_elect J, br, ids) h:b_lockBack (X, dY, p) }
+
+## Each core block's slot width in a cache row, loop row i's.
+h:c_oreSlots := { (d, B, i) -> (_, w) := (2 s_elect i s_elect B) '{ (m, w) -> (m + 1, w c_at d h:s_lot (i + m) s_elect B) } p_ower (1, 0 r_eshape 0); w }
+
+## Core block i (the m-th of its loop's core) at one position of
+## generation, its slot sh + the m-th of o0: as `h:o_neRow` runs a block.
+h:c_oreOne := { (L, J, B, C, sh, o0, pos, seq) (i, m, X, row, p) ->
+  br := i s_elect B
+  j := i s_elect J
+  (1 s_elect br) m_ember? 2 6 7 8 ? (L, j, br, C, i, sh + m s_elect o0, pos t_ake seq) h:c_achedStep (X, row, p)
+  (i + 1, (L, j, br, 1 r_eshape pos s_elect seq) h:b_lock (X, p), row) }
+
+## Loop row i at one position of generation (X its state, 1 x d): each
+## pass's core block by block, a sequence mixer with a slot of its own
+## for every pass (pass q's after the earlier passes'); (the next row,
+## the state, the cache row with the passes' slots).
+h:l_oopOne := { (L, J, B, C, O, pos, seq) (i, X, row, p) ->
+  w := h:c_oreSlots (2 s_elect s_hape X, B, i)
+  o0 := (i s_elect O) + ('+ s_\ w) - w
+  k := 2 s_elect i s_elect B
+  (_, s, rw) := (h:p_asses B) '{ (q, s, rw) ->
+    (z0, zt) := (L, J, B, i, q) h:e_nter (s, X, p)
+    (_, Z, cr) := k '{ (m, Z, cr) -> (_, Z2, cr2) := (L, J, B, C, (q - 1) * '+ r_/ w, o0, pos, seq) h:c_oreOne (i + m, m, Z, cr, p); (m + 1, Z2, cr2) } p_ower (1, zt, rw)
+    (s1, _) := (L, J, B, i) h:u_pdate (s, z0, Z, p)
+    (q + 1, s1, cr) } p_ower (1, X, row)
+  (i + 1, s, rw) }
+
+## Block row i at one position of generation: a loop row its passes, a
+## sequence mixer from its slot of the cache C, a core's row and the
+## passes row nothing (the loop ran them), any other its block; (the
+## next row, the state, the cache row so far).
+h:o_neRow := { (L, J, B, C, O, pos, seq) (i, X, row, p) ->
+  br := i s_elect B
+  (1 s_elect br) = 11 ? (i + 1, X, row)
+  1 = i s_elect h:i_nside B ? (i + 1, X, row)
+  (1 s_elect br) = 10 ? (L, J, B, C, O, pos, seq) h:l_oopOne (i, X, row, p)
+  (1 s_elect br) m_ember? 2 6 7 8 ? (L, i s_elect J, br, C, i, i s_elect O, pos t_ake seq) h:c_achedStep (X, row, p)
+  (i + 1, (L, i s_elect J, br, 1 r_eshape pos s_elect seq) h:b_lock (X, p), row) }
+
+## A loop row's own multiply-adds for a token, a pass: the adaptive
+## delta's gate d d and 4 d (re-injection, gate, step), the
+## conditioning's 2 d.
+h:l_oopMacs := { d row ->
+  (k, u) := (1 s_elect row, 4 s_elect row)
+  n_ot k = 10 ? 0
+  (u > 10) & 3 = u m_od 10 ? (d * d) + 6 * d
+  3 = u m_od 10 ? (d * d) + 4 * d
+  u > 10 ? 2 * d
+  0 }
+
+## The faults of B's loops: a core past the last block, a loop, a
+## passes or a streams row in a core, a passes row with no loop.
+h:l_oopReasons := { B ->
+  n := t_ally B
+  inn := h:i_nside B
+  ks := 1 s_elect o_\ B
+  (_, why) := n '{ (i, why) ->
+    br := i s_elect B
+    k := 1 s_elect br
+    w := "block " c_at (f_ormat i) c_at ": "
+    (k = 10) & n < i + 2 s_elect br ? (i + 1, why c_at w c_at "the loop's core runs past the last block; ")
+    ((i s_elect inn) = 1) & k m_ember? 5 10 11 ? (i + 1, why c_at w c_at "a loop's core holds ordinary blocks only; ")
+    (k = 11) & n_ot 10 m_ember? ks ? (i + 1, why c_at w c_at "passes are set for a loop, and the recipe has none; ")
+    (i + 1, why) } p_ower (1, "")
+  why }
 
 ### Generating with a key and value cache
 
@@ -505,7 +758,10 @@ h:s_lot := { d row ->
   0 }
 
 ## Each block's slot width in a cache row.
-h:s_lots := { (d, B) -> (_, w) := (t_ally B) '{ (i, w) -> (i + 1, w c_at d h:s_lot i s_elect B) } p_ower (1, 0 r_eshape 0); w }
+h:s_lots := { (d, B) ->
+  (inn, P) := (h:i_nside B, h:p_asses B)
+  (_, w) := (t_ally B) '{ (i, w) -> br := i s_elect B; 1 = i s_elect inn ? (i + 1, w c_at 0); (1 s_elect br) = 10 ? (i + 1, w c_at P * '+ r_/ h:c_oreSlots (d, B, i)); (i + 1, w c_at d h:s_lot br) } p_ower (1, 0 r_eshape 0)
+  w }
 
 ## Where each block's slot starts in a cache row (0 for the first).
 h:s_lotStarts := { (d, B) -> w := h:s_lots (d, B); ('+ s_\ w) - w }
@@ -518,10 +774,7 @@ h:o_ne := { (r, L, J, O) (C, pos, seq, p) ->
   n := h:s_treams B
   x0 := (L h:s_lice (1, p)) h:r_owOf pos s_elect seq
   X0 := (n c_at d) r_eshape r_avel x0 + (L h:s_lice (2, p)) h:r_owOf pos
-  (_, X, row) := (t_ally B) '{ (i, X, row) ->
-    br := i s_elect B
-    j := i s_elect J
-    (1 s_elect br) m_ember? 2 6 7 8 ? (L, j, br, C, i, i s_elect O, pos t_ake seq) h:c_achedStep (X, row, p); (i + 1, (L, j, br, 1 r_eshape pos s_elect seq) h:b_lock (X, p), row) } p_ower (1, X0, 0 r_eshape 0.0)
+  (_, X, row) := (t_ally B) '{ (i, X, row) -> (L, J, B, C, O, pos, seq) h:o_neRow (i, X, row, p) } p_ower (1, X0, 0 r_eshape 0.0)
   x := (1 c_at d) r_eshape ('+ r_/_1 X) / f_loat n
   (row, x h:m_m L h:s_lice (t_ally l:s_hapes r, p)) }
 
@@ -676,7 +929,7 @@ h:o_wnMacs := { (d, T) row ->
 
 ## Its multiply-adds with the stream tables of n streams: n n d to mix
 ## the streams, 2 n d to read and write them.
-h:r_owMacs := { (d, n, T) row -> m := (d, T) h:o_wnMacs row; (4 s_elect row) >= 2 ? m + (n * n * d) + 2 * n * d; m }
+h:r_owMacs := { (d, n, T) row -> m := (d, T) h:o_wnMacs row; (1 s_elect row) m_ember? 10 11 ? 0; (4 s_elect row) >= 2 ? m + (n * n * d) + 2 * n * d; m }
 
 ## The multiply-adds of recipe r for one token at the last of T positions:
 ## each block's, then the head's d V (the embedding is a look-up). An
@@ -686,7 +939,8 @@ h:r_owMacs := { (d, n, T) row -> m := (d, T) h:o_wnMacs row; (4 s_elect row) >= 
 ## 72
 l:m_acs := { (V, d, T, B) ->
   n := h:s_treams B
-  (_, m) := (t_ally B) '{ (i, m) -> (i + 1, m + (d, n, T) h:r_owMacs i s_elect B) } p_ower (1, 0)
+  (inn, P) := (h:i_nside B, h:p_asses B)
+  (_, m) := (t_ally B) '{ (i, m) -> br := i s_elect B; (i + 1, m + ((1 + (P - 1) * i s_elect inn) * (d, n, T) h:r_owMacs br) + P * d h:l_oopMacs br) } p_ower (1, 0)
   m + d * V }
 
 ## The first reason block row i cannot run, or "" (d the width, n the
@@ -694,7 +948,14 @@ l:m_acs := { (V, d, T, B) ->
 h:r_owReason := { (i, row, d, n) ->
   (k, a, b, res) := (1 s_elect row, 2 s_elect row, 3 s_elect row, 4 s_elect row)
   w := "block " c_at (f_ormat i) c_at ": "
-  n_ot k m_ember? 1 2 3 4 5 6 7 8 9 ? w c_at "kind " c_at (f_ormat k) c_at " is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams, 6 grouped attention, 7 state space, 8 Engram, 9 memory); "
+  n_ot k m_ember? 1 2 3 4 5 6 7 8 9 10 11 ? w c_at "kind " c_at (f_ormat k) c_at " is not a block (1 norm, 2 attention, 3 MLP, 4 experts, 5 streams, 6 grouped attention, 7 state space, 8 Engram, 9 memory, 10 loop, 11 passes); "
+  (k = 10) & a < 1 ? w c_at "a loop needs 1 or more blocks in its core; "
+  (k = 10) & b < 1 ? w c_at "a loop's budget is 1 or more passes; "
+  (k = 10) & n_ot res m_ember? 1 2 3 11 12 13 ? w c_at "a loop's update is 1 replace, 2 residual or 3 adaptive delta, 10 more with conditioning; "
+  (k = 10) & n > 1 ? w c_at "a loop needs one stream; "
+  k = 10 ? ""
+  (k = 11) & a < 1 ? w c_at "a run takes 1 or more passes; "
+  k = 11 ? ""
   (k = 5) & i > 1 ? w c_at "streams are set by the first row only; "
   (k = 5) & a < 2 ? w c_at "streams need 2 or more; "
   k = 5 ? ""
@@ -729,7 +990,7 @@ l:c_heck := { (V, d, T, B) ->
   T < 1 ? "the positions need to be 1 or more; "
   n := h:s_treams B
   (_, why) := (t_ally B) '{ (i, why) -> (i + 1, why c_at h:r_owReason (i, i s_elect B, d, n)) } p_ower (1, "")
-  why }
+  why c_at h:l_oopReasons B }
 
 ## Whether recipe r can run.
 l:r_unnable? := { r -> 0 = t_ally l:c_heck r }
@@ -797,7 +1058,7 @@ h:g_radY := { r (ids, Y, p) ->
   dz := ((Pr * (s_hape Y) r_eshape ((t_ally Y) r_eshape V) r_eplicate '+ r_/_2 Y) - Y) / f_loat t
   dXn := (n c_at t * d) r_eshape (r_avel dz h:m_m o_\ W) / f_loat n
   (_, dX0, g) := (t_ally B) '{ (i, dX, g) ->
-    (dXi, gi) := (L, i s_elect J, i s_elect B, ids) h:b_lockBack (i s_elect Xs, dX, p)
+    (dXi, gi) := (L, J, B, ids) h:b_ackRow (i, i s_elect Xs, dX, p)
     (i - 1, dXi, gi c_at g) } p_ower (t_ally B, dXn, r_avel (o_\ x) h:m_m dz)
   dx0 := (t c_at d) r_eshape '+ r_/_1 dX0
   dE := r_avel (o_\ V nn:o_neHot ids) h:m_m dx0
