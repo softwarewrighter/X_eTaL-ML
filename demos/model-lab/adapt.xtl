@@ -165,32 +165,35 @@ u:a_gree := { q p -> (_, s) := 8 '{ (j, s) -> i := 32 + j
 # -- end of comparing
 
 # -- the run
-## The base: task A, 600 steps at 0.03 from seed 1 (model-lab.xtl's run).
-(pA, lA) := u:f_it ('u:a_ll, seqs, 0.03, 1 bk:i_nit r, 600)
+## The base: task A, 600 steps at 0.01 from seed 1. Every fit here is at
+## 0.01, not model-lab.xtl's 0.03: at 0.03 these fits' results turn on
+## the last bits of exp and ln, which differ from machine to machine (ask
+## M23); at 0.01 a start moved by one part in 10^9 gives the same tables.
+(pA, lA) := u:f_it ('u:a_ll, seqs, 0.01, 1 bk:i_nit r, 600)
 N := t_ally pA
 
-"adapted to task B, 300 steps at 0.03 each: all the parameters, the MLP and head alone, a LoRA of rank 2 on them, and a model trained on B from scratch"
-(pB, lB) := u:f_it ('u:a_ll, seqsB, 0.03, pA, 300)
-(pO, lO) := u:f_it ('{ x -> out u:o_nly x }, seqsB, 0.03, pA, 300)
+"adapted to task B, 300 steps at 0.01 each: all the parameters, the MLP and head alone, a LoRA of rank 2 on them, and a model trained on B from scratch"
+(pB, lB) := u:f_it ('u:a_ll, seqsB, 0.01, pA, 300)
+(pO, lO) := u:f_it ('{ x -> out u:o_nly x }, seqsB, 0.01, pA, 300)
 a0 := 5 ad:l_oraInit (S, out, 2)
-(aB, lL) := u:f_it ('{ x -> (out, pA) u:l_ora x }, seqsB, 0.03, a0, 300)
+(aB, lL) := u:f_it ('{ x -> (out, pA) u:l_ora x }, seqsB, 0.01, a0, 300)
 pL := (S, out, 2, 1.0) ad:l_oraApply (pA, aB)
-(p0, l0) := u:f_it ('u:a_ll, seqsB, 0.03, 1 bk:i_nit r, 300)
+(p0, l0) := u:f_it ('u:a_ll, seqsB, 0.01, 1 bk:i_nit r, 300)
 adapted := (u:r_ow ("the base, on A", N, lA, pA)) c_at (u:r_ow ("all, on B", N, lB, pB)) c_at (u:r_ow ("MLP and head, on B", u:s_ize out, lO, pO)) c_at (u:r_ow ("LoRA rank 2, on B", t_ally a0, lL, pL)) c_at u:r_ow ("from scratch, on B", N, l0, p0)
 u:t_able adapted
 
-"damaged (the attention block reset to seed 3's starting values), then repaired: copied back from the base, or 300 steps at 0.03 of training on A or of distilling from the base"
+"damaged (the attention block reset to seed 3's starting values), then repaired: copied back from the base, or 300 steps at 0.01 of training on A or of distilling from the base"
 pD := S ad:c_opy (att, pA, 3 bk:i_nit r)
 pR := S ad:c_opy (att, pD, pA)
-(pF, lF) := u:f_it ('u:a_ll, seqs, 0.03, pD, 300)
-(pK, lK) := u:f_it ('{ x -> pA u:d_istill x }, seqs, 0.03, pD, 300)
+(pF, lF) := u:f_it ('u:a_ll, seqs, 0.01, pD, 300)
+(pK, lK) := u:f_it ('{ x -> pA u:d_istill x }, seqs, 0.01, pD, 300)
 repaired := (u:r_ow ("damaged", 0, -1.0, pD)) c_at (u:r_ow ("copied back", u:s_ize att, -1.0, pR)) c_at (u:r_ow ("trained on A", N, lF, pF)) c_at u:r_ow ("distilled from the base", N, lK, pK)
 u:t_able repaired
 "how often the repaired models predict what the base predicts, of the 56 next tokens of A's held-out sequences"
 (pA u:a_gree pF) c_at pA u:a_gree pK
 
 "task vectors (what 300 steps on B, and on C, added to the base), added, subtracted, merged"
-(pC, lC) := u:f_it ('u:a_ll, seqsC, 0.03, pA, 300)
+(pC, lC) := u:f_it ('u:a_ll, seqsC, 0.01, pA, 300)
 tB := pB - pA
 tC := pC - pA
 T := (2 c_at N) r_eshape tB c_at tC

@@ -65,11 +65,8 @@ fn a_run_in_chunks_gives_the_clis_numbers_exactly() {
     let golden: Vec<&str> = after("run 1 from seed 1").split_whitespace().collect();
     assert_eq!(text.len(), golden.len());
     for (a, b) in text.iter().zip(&golden) {
-        assert_eq!(
-            a.parse::<f64>().unwrap(),
-            b.parse::<f64>().unwrap(),
-            "{a} vs {b}"
-        );
+        let (x, y) = (a.parse::<f64>().unwrap(), b.parse::<f64>().unwrap());
+        assert!((x - y).abs() < 1e-10, "{a} vs {b} (the command line prints 10 places)");
     }
 }
 

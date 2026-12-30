@@ -199,8 +199,8 @@ queue
 costs
 N := t_ally queue
 
-"run 1 from seed 1: its last chunk's loss, its shares right held out and in training, its curve"
-u:r_un (1 s_elect queue, 1, 120)
+"run 1 from seed 1: its last chunk's loss, its shares right held out and in training, its curve (to 10 places: the last digits of a float differ from machine to machine, ask M23)"
+(f_loat r_ound 1e10 * u:r_un (1 s_elect queue, 1, 120)) / 1e10
 ## Every run of the queue from seeds 1, 2 and 3, 120 steps each: a row
 ## per (run, seed), run by run.
 (_, results) := (3 * N) '{ (k, R) -> (k + 1, R c_at (1 9 r_eshape u:r_un ((1 + k d_iv 3) s_elect queue, 1 + k m_od 3, 120))) } p_ower (0, 0 9 r_eshape 0.0)

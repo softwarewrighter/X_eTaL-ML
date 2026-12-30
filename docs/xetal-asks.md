@@ -45,7 +45,7 @@ list stands on its own.
 | M20 | landed | feature | N-wise reduction, APL2's `N f/ V`: landed as `n 'f n_wise v` (X_eTaL's B21, step 172, pinned here at 49c00785): `2 '- n_wise 1 3 6` gives `2 3`, `-2 '- n_wise` the differences in reading order, `3 '+ n_wise` moving sums | the user's question (2026-10-27); pipelines and the diffusion sampler (the steps' differences), Conv's windows along one axis, the training curves' moving averages | none here: no demo or library used Lists' `li:d_eltas` or `li:w_indows` |
 | M21 | landed | bug | The expansion's reflow (D159) broke a long line inside a lambda's parameter tuple, where the parser took no line break, so a valid one-line expansion was refused (Net's `t_rain<` for four layers, or a gated two-layer one once its fresh names passed `g9`). Landed in X_eTaL's step 272 (reflow-params, pinned here at d1ba8a22): the parser takes a line break inside a lambda's parameter `( )`, as S2 says of any `( )`, and an expansion's layout is kept only when it parses where the macro's text did (D243) | Net (`t_rain<`, `g_radient<`) | none now: Net's step took its state as one parameter and took it apart on its first line until step m21-unwind (2026-12-08) dropped it |
 | M22 | not yet taken | bug | A relative `.xtln` path given to `[]X_GET` inside a library function is found beside the library's file, not beside the program that runs (the reference: "a relative file is found beside the program"); and inside a function a bare `0` in the example stays any number, so the read is refused (`xtln-type`) | Blocks (`bk:s_chema`, `bk:f_rom`), the Model Lab's recipes | the program reads the recipe at its top level, `bk:f_rom (file, entry) []X_GET bk:s_chema 0`; the library does no I/O |
-| M23 | not yet taken | bug | The float built-ins `e_xp`, `l_og` and `t_anh` give other last bits in the browser (WebAssembly, Rust's libm port) than natively (the platform's libm), so a page and `xetal run` of the same program part ways wherever training amplifies a last bit; `s_qrt` agrees. Asked: one implementation on every target (the `libm` crate, which M19 already uses for `e_rf`), so a program gives the same bits everywhere | the Model Lab's adapt.xtl and its page (`all, on B`: 0.38 of task B on the command line, 0.84 in Chromium), every page that claims the command line's numbers | the pages' parity tests run natively; the pages say that the browser's numbers can differ |
+| M23 | not yet taken | bug | The float built-ins `e_xp`, `l_og` and `t_anh` give other last bits in the browser (WebAssembly, Rust's libm port) than natively (the platform's libm), so a page and `xetal run` of the same program part ways wherever training amplifies a last bit; `s_qrt` agrees. Asked: one implementation on every target (the `libm` crate, which M19 already uses for `e_rf`), so a program gives the same bits everywhere | the Model Lab's adapt.xtl and its page (`all, on B`: 0.38 of task B on the command line, 0.84 in Chromium), every page that claims the command line's numbers | the pages' parity tests run natively; a measurement must not turn on a last bit: the Model Lab's adapt.xtl fits at 0.01, where a start moved by 1e-9 gives the same tables (a page test), and sweep.xtl prints its run to 10 places (the nightly of 2026-12-29 failed on both, their baselines recorded on Linux and run on macOS) |
 ## Details
 
 ### M1, M2: macro libraries and seeing an expansion (landed)
@@ -394,9 +394,15 @@ machine, differ from the command line's output in their last digits. Asked: the 
 built-ins from one implementation on every target (the `libm` crate,
 pure Rust, which X_eTaL already uses for `e_rf` in WebAssembly), so a
 seeded program gives the same bits in a page as on the command line.
-Workaround: none in X_eTaL; the pages' tests check parity natively, and
-the Model Lab's page says that its numbers can differ from the command
-line's.
+Workaround: none in X_eTaL; the pages' tests check parity natively.
+Results are kept from turning on a last bit: on 2026-12-29 the nightly
+on macOS failed on the Model Lab's adapt.xtl (its baseline recorded on
+Linux), whose fits at a rate of 0.03 were chaotic (a start moved by one
+part in 10^13 moved task B's share from 0.47 to 0.72); they now run at
+0.01, where a start moved by one part in 10^9 either way gives the same
+tables, and a page test checks that. sweep.xtl printed a run's floats
+to the last digit, which differed in the 16th; it prints them to 10
+places now.
 
 ### To take to X_eTaL
 

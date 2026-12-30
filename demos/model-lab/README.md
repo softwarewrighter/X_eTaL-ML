@@ -128,7 +128,13 @@ results from the browser (the command line writes them).
 `adapt.xtl` runs the same task, recipe and training (model-lab.xtl's
 core, the same text; a test checks it) and then works on the trained
 model's numbers with the [Adapt](../../libs/Adapt/docs/README.md)
-library, every fit 300 steps of Adam at 0.03 (the base 600):
+library, every fit 300 steps of Adam at 0.01 (the base 600). The rate
+is lower than model-lab.xtl's 0.03 on purpose: at 0.03 these fits are
+chaotic, so a start moved by one part in 10^13 moved the full
+fine-tune's share of B from 0.47 to 0.72, and the tables turned on the
+last bits of exp and ln, which differ between machines and in the
+browser (ask M23). At 0.01 a start moved by one part in 10^9, either
+way, gives the same tables (a page test checks it):
 
 - **The tasks.** Task A is the program's (each token the one two places
   back). Task B gives the same inputs other answers (the token two
@@ -155,31 +161,27 @@ tokens right:
 
 | model | numbers trained | task A | task B | task C |
 | ----- | --------------- | ------ | ------ | ------ |
-| the base, on A | 672 | 0.88 | 0.13 | 0.06 |
-| all, on B | 672 | 0.03 | 0.38 | 0.22 |
-| MLP and head, on B | 296 | 0.03 | 0.44 | 0.28 |
-| LoRA rank 2, on B | 122 | 0.03 | 0.44 | 0.19 |
-| from scratch, on B | 672 | 0.00 | 0.88 | 0.06 |
-| damaged | 0 | 0.03 | 0.25 | 0.19 |
-| copied back | 256 | 0.88 | 0.13 | 0.06 |
-| trained on A | 672 | 0.88 | 0.06 | 0.03 |
-| distilled from the base | 672 | 0.94 | 0.13 | 0.03 |
+| the base, on A | 672 | 0.81 | 0.00 | 0.06 |
+| all, on B | 672 | 0.09 | 0.63 | 0.19 |
+| MLP and head, on B | 296 | 0.00 | 0.41 | 0.31 |
+| LoRA rank 2, on B | 122 | 0.00 | 0.72 | 0.28 |
+| from scratch, on B | 672 | 0.00 | 1.00 | 0.00 |
+| damaged | 0 | 0.28 | 0.09 | 0.19 |
+| copied back | 256 | 0.81 | 0.00 | 0.06 |
+| trained on A | 672 | 0.91 | 0.00 | 0.13 |
+| distilled from the base | 672 | 0.91 | 0.00 | 0.13 |
 
 What it shows, and what it does not:
 
 - B contradicts A on every input, so every adaptation forgets A; in 300
-  steps none reaches what training from scratch reaches (0.88). LoRA
-  with 122 numbers does as well as the full fine-tune here. A null
-  result for adaptation at this size, recorded as one.
-- How far the full fine-tune gets is fragile: in Chromium the same fit
-  reached 0.84 of B (and its task vector's rows moved with it), from
-  last-bit differences in the browser's exp and ln alone (ask M23).
-  The MLP-and-head and LoRA rows, and the repairs, come out the same in
-  both.
+  steps none reaches what training from scratch reaches (1.00). The
+  LoRA, with 122 numbers, gets further (0.72) than training all 672
+  (0.63) or the MLP and head (0.41). A null result for adaptation at
+  this size, recorded as one.
 - Copying the block back restores the base exactly. Training on A and
-  distilling both repair it (0.88 and 0.94 of A); the distilled model
-  predicts what the base predicts on 46 of A's 56 held-out next tokens,
-  against 43 for training on the data.
+  distilling both repair it, past the base (0.91 of A against 0.81);
+  the distilled model predicts what the base predicts on 49 of A's 56
+  held-out next tokens, against 47 for training on the data.
 - B's and C's task vectors interfere: added alone, each gives back its
   own fine-tuned model; half of B's vector gives neither task; both
   merges score lower than either vector does on its own task.
@@ -187,8 +189,7 @@ What it shows, and what it does not:
 On the page an adaptation panel runs the same fits, a chunk of 20 steps
 a frame (about 40 s in all), then the program's own last lines print
 the tables. A native test runs the same chunks and gets every line of
-`reg/cli-adapt.out` exactly; the browser's numbers can differ in the
-rows named above (M23).
+`reg/cli-adapt.out` exactly.
 
 ## The new blocks
 

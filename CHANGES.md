@@ -15,6 +15,7 @@ refresh of the vendored X_eTaL.
 
 ## 2026-12-29
 
+- 21:47 `fix` The nightly failure of 2026-12-29 (model-lab/cli-adapt, and cli-sweep behind it), its cause found: both baselines were recorded on Linux and the nightly runs on macOS, whose exp, ln and tanh round some last bits otherwise (ask M23). adapt.xtl's fits at a rate of 0.03 were chaotic (a start moved by one part in 10^13 moved task B's share from 0.47 to 0.72), so its tables told the machine, not the method; they run at 0.01 now, where a start moved by one part in 10^9 either way gives the same tables, and a page test (the_tables_hold_when_every_start_moves_by_a_billionth) checks it. sweep.xtl printed a run's floats to the 17th digit; it prints them to 10 places, its page test to 1e-10. The adaptation's new results in the README and on the page; M23 names the workaround; docs/nightly.md's row filled in. cli-adapt and cli-sweep reblessed after review.
 - 20:12 `plan` The nightly full gate on 003f653 is red: model-lab/cli-adapt (six numbers of the adaptation table differ from the baseline). Filed by `just nightly-file` as step fix-nightly-c94422d, ahead of lab-small, and in docs/nightly.md.
 
 ## 2026-12-28

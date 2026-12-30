@@ -56,3 +56,29 @@ fn the_pages_jobs_and_report_give_the_clis_tables_exactly() {
         assert_eq!(a.trim_end(), b.trim_end());
     }
 }
+
+/// adapt.xtl with every fit's starting numbers scaled by 1 + eps.
+fn moved(eps: &str) -> String {
+    let fit = "  z := (t_ally w0) r_eshape 0.0\n";
+    let start = "p_ower (1, w0, z, z, 0 r_eshape 0.0)";
+    assert!(adapt::SOURCE.contains(fit) && adapt::SOURCE.contains(start) && adapt::SOURCE.contains("\nV := 5\n"));
+    adapt::SOURCE
+        .replace(fit, &format!("{fit}  w0e := w0 * 1.0 + epsilon\n"))
+        .replace(start, "p_ower (1, w0e, z, z, 0 r_eshape 0.0)")
+        .replace("\nV := 5\n", &format!("\nV := 5\nepsilon := {eps}\n"))
+}
+
+/// The tables do not turn on the last bits of exp and ln (ask M23),
+/// which differ between machines and in the browser: with every fit's
+/// start moved by one part in 10^9, either way, the program prints the
+/// baseline's lines. At a rate of 0.03 one part in 10^13 moved task
+/// B's share from 0.47 to 0.72.
+#[test]
+fn the_tables_hold_when_every_start_moves_by_a_billionth() {
+    let golden: Vec<&str> = GOLDEN.lines().map(str::trim_end).collect();
+    for eps in ["1e-9", "-1e-9"] {
+        let out = microscope::run::printed(&moved(eps)).unwrap();
+        let out: Vec<&str> = out.iter().map(|l| l.trim_end()).collect();
+        assert_eq!(out, golden, "every start moved by {eps}");
+    }
+}
