@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>libs/Adapt/src/Adapt.xtl - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+if (typeof katex === 'undefined') return;
+document.querySelectorAll('.c-notation').forEach(function (el) {
+var tex = el.textContent; if (!tex) return;
+try { katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+});
+});</script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>demos/activations/</h3>
+<ul>
+<li><a href="demos-activations-activations.xtl.html">activations.xtl</a></li>
+</ul>
+<h3>demos/arena/</h3>
+<ul>
+<li><a href="demos-arena-arena.xtl.html">arena.xtl</a></li>
+</ul>
+<h3>demos/attention/</h3>
+<ul>
+<li><a href="demos-attention-attention.xtl.html">attention.xtl</a></li>
+</ul>
+<h3>demos/backprop/</h3>
+<ul>
+<li><a href="demos-backprop-backprop.xtl.html">backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-backprop/</h3>
+<ul>
+<li><a href="demos-cnn-backprop-cnn-backprop.xtl.html">cnn-backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-digits/</h3>
+<ul>
+<li><a href="demos-cnn-digits-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-cnn-digits-cnn-digits.xtl.html">cnn-digits.xtl</a></li>
+</ul>
+<h3>demos/diffusion/</h3>
+<ul>
+<li><a href="demos-diffusion-diffusion.xtl.html">diffusion.xtl</a></li>
+</ul>
+<h3>demos/embedding-explorer/</h3>
+<ul>
+<li><a href="demos-embedding-explorer-embedding-explorer.xtl.html">embedding-explorer.xtl</a></li>
+</ul>
+<h3>demos/icl-circuit/</h3>
+<ul>
+<li><a href="demos-icl-circuit-icl-circuit.xtl.html">icl-circuit.xtl</a></li>
+</ul>
+<h3>demos/icl-trained/</h3>
+<ul>
+<li><a href="demos-icl-trained-icl-trained.xtl.html">icl-trained.xtl</a></li>
+</ul>
+<h3>demos/icl-vs-finetune/</h3>
+<ul>
+<li><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html">icl-vs-finetune.xtl</a></li>
+</ul>
+<h3>demos/k-means/</h3>
+<ul>
+<li><a href="demos-k-means-k-means.xtl.html">k-means.xtl</a></li>
+</ul>
+<h3>demos/lora-explorer/</h3>
+<ul>
+<li><a href="demos-lora-explorer-lora-explorer.xtl.html">lora-explorer.xtl</a></li>
+</ul>
+<h3>demos/micro-bert/</h3>
+<ul>
+<li><a href="demos-micro-bert-micro-bert.xtl.html">micro-bert.xtl</a></li>
+</ul>
+<h3>demos/micro-gpt/</h3>
+<ul>
+<li><a href="demos-micro-gpt-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-micro-gpt-micro-gpt.xtl.html">micro-gpt.xtl</a></li>
+</ul>
+<h3>demos/model-lab/</h3>
+<ul>
+<li><a href="demos-model-lab-adapt.xtl.html">adapt.xtl</a></li>
+<li><a href="demos-model-lab-blocks.xtl.html">blocks.xtl</a></li>
+<li><a href="demos-model-lab-harness.xtl.html">harness.xtl</a></li>
+<li><a href="demos-model-lab-looping.xtl.html">looping.xtl</a></li>
+<li><a href="demos-model-lab-memory.xtl.html">memory.xtl</a></li>
+<li><a href="demos-model-lab-mini.xtl.html">mini.xtl</a></li>
+<li><a href="demos-model-lab-model-lab.xtl.html">model-lab.xtl</a></li>
+<li><a href="demos-model-lab-sweep.xtl.html">sweep.xtl</a></li>
+</ul>
+<h3>demos/moe-finetune/</h3>
+<ul>
+<li><a href="demos-moe-finetune-base.xtl.html">base.xtl</a></li>
+<li><a href="demos-moe-finetune-moe-finetune.xtl.html">moe-finetune.xtl</a></li>
+</ul>
+<h3>demos/moe-router/</h3>
+<ul>
+<li><a href="demos-moe-router-moe-router.xtl.html">moe-router.xtl</a></li>
+</ul>
+<h3>demos/muon-vs-adamw/</h3>
+<ul>
+<li><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html">muon-vs-adamw.xtl</a></li>
+</ul>
+<h3>demos/net-macro/</h3>
+<ul>
+<li><a href="demos-net-macro-net-macro.xtl.html">net-macro.xtl</a></li>
+<li><a href="demos-net-macro-train-it.xtl.html">train-it.xtl</a></li>
+</ul>
+<h3>demos/pipelines/</h3>
+<ul>
+<li><a href="demos-pipelines-diffusion.xtl.html">diffusion.xtl</a></li>
+<li><a href="demos-pipelines-equations.xtl.html">equations.xtl</a></li>
+<li><a href="demos-pipelines-pipelines.xtl.html">pipelines.xtl</a></li>
+<li><a href="demos-pipelines-rosetta.xtl.html">rosetta.xtl</a></li>
+</ul>
+<h3>demos/ternary-net/</h3>
+<ul>
+<li><a href="demos-ternary-net-ternary-net.xtl.html">ternary-net.xtl</a></li>
+</ul>
+<h3>demos/train-live/</h3>
+<ul>
+<li><a href="demos-train-live-train-live.xtl.html">train-live.xtl</a></li>
+</ul>
+<h3>demos/world-model/</h3>
+<ul>
+<li><a href="demos-world-model-world-model.xtl.html">world-model.xtl</a></li>
+</ul>
+<h3>libs/Activations/demos/</h3>
+<ul>
+<li><a href="libs-Activations-demos-curves.xtl.html">curves.xtl</a></li>
+</ul>
+<h3>libs/Activations/src/</h3>
+<ul>
+<li><a href="libs-Activations-src-Activations.xtl.html">Activations.xtl</a></li>
+</ul>
+<h3>libs/Adapt/demos/</h3>
+<ul>
+<li><a href="libs-Adapt-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Adapt/src/</h3>
+<ul>
+<li><a href="libs-Adapt-src-Adapt.xtl.html">Adapt.xtl</a></li>
+</ul>
+<h3>libs/Attention/demos/</h3>
+<ul>
+<li><a href="libs-Attention-demos-previous.xtl.html">previous.xtl</a></li>
+</ul>
+<h3>libs/Attention/src/</h3>
+<ul>
+<li><a href="libs-Attention-src-Attention.xtl.html">Attention.xtl</a></li>
+</ul>
+<h3>libs/Blocks/demos/</h3>
+<ul>
+<li><a href="libs-Blocks-demos-assemble.xtl.html">assemble.xtl</a></li>
+<li><a href="libs-Blocks-demos-compare.xtl.html">compare.xtl</a></li>
+</ul>
+<h3>libs/Blocks/src/</h3>
+<ul>
+<li><a href="libs-Blocks-src-Blocks.xtl.html">Blocks.xtl</a></li>
+</ul>
+<h3>libs/Conv/demos/</h3>
+<ul>
+<li><a href="libs-Conv-demos-edges.xtl.html">edges.xtl</a></li>
+</ul>
+<h3>libs/Conv/src/</h3>
+<ul>
+<li><a href="libs-Conv-src-Conv.xtl.html">Conv.xtl</a></li>
+</ul>
+<h3>libs/Embed/demos/</h3>
+<ul>
+<li><a href="libs-Embed-demos-pets.xtl.html">pets.xtl</a></li>
+</ul>
+<h3>libs/Embed/src/</h3>
+<ul>
+<li><a href="libs-Embed-src-Embed.xtl.html">Embed.xtl</a></li>
+</ul>
+<h3>libs/Flow/demos/</h3>
+<ul>
+<li><a href="libs-Flow-demos-mlp.xtl.html">mlp.xtl</a></li>
+</ul>
+<h3>libs/Flow/src/</h3>
+<ul>
+<li><a href="libs-Flow-src-Flow.xtlm.html">Flow.xtlm</a></li>
+</ul>
+<h3>libs/Harness/demos/</h3>
+<ul>
+<li><a href="libs-Harness-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Harness/src/</h3>
+<ul>
+<li><a href="libs-Harness-src-Harness.xtl.html">Harness.xtl</a></li>
+</ul>
+<h3>libs/HC/demos/</h3>
+<ul>
+<li><a href="libs-HC-demos-depth.xtl.html">depth.xtl</a></li>
+</ul>
+<h3>libs/HC/src/</h3>
+<ul>
+<li><a href="libs-HC-src-HC.xtl.html">HC.xtl</a></li>
+</ul>
+<h3>libs/Init/demos/</h3>
+<ul>
+<li><a href="libs-Init-demos-start.xtl.html">start.xtl</a></li>
+</ul>
+<h3>libs/Init/src/</h3>
+<ul>
+<li><a href="libs-Init-src-Init.xtl.html">Init.xtl</a></li>
+</ul>
+<h3>libs/Integrals/demos/</h3>
+<ul>
+<li><a href="libs-Integrals-demos-convolution.xtl.html">convolution.xtl</a></li>
+<li><a href="libs-Integrals-demos-gelu.xtl.html">gelu.xtl</a></li>
+</ul>
+<h3>libs/Integrals/src/</h3>
+<ul>
+<li><a href="libs-Integrals-src-Integrals.xtlm.html">Integrals.xtlm</a></li>
+</ul>
+<h3>libs/Learn/demos/</h3>
+<ul>
+<li><a href="libs-Learn-demos-blobs.xtl.html">blobs.xtl</a></li>
+</ul>
+<h3>libs/Learn/src/</h3>
+<ul>
+<li><a href="libs-Learn-src-Learn.xtl.html">Learn.xtl</a></li>
+</ul>
+<h3>libs/LoRA/demos/</h3>
+<ul>
+<li><a href="libs-LoRA-demos-sizes.xtl.html">sizes.xtl</a></li>
+</ul>
+<h3>libs/LoRA/src/</h3>
+<ul>
+<li><a href="libs-LoRA-src-LoRA.xtl.html">LoRA.xtl</a></li>
+<li><a href="libs-LoRA-src-LoRA.xtlm.html">LoRA.xtlm</a></li>
+</ul>
+<h3>libs/MoE/demos/</h3>
+<ul>
+<li><a href="libs-MoE-demos-routing.xtl.html">routing.xtl</a></li>
+</ul>
+<h3>libs/MoE/src/</h3>
+<ul>
+<li><a href="libs-MoE-src-MoE.xtl.html">MoE.xtl</a></li>
+</ul>
+<h3>libs/Net/demos/</h3>
+<ul>
+<li><a href="libs-Net-demos-train-xor.xtl.html">train-xor.xtl</a></li>
+<li><a href="libs-Net-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/Net/src/</h3>
+<ul>
+<li><a href="libs-Net-src-Net.xtlm.html">Net.xtlm</a></li>
+</ul>
+<h3>libs/NN/demos/</h3>
+<ul>
+<li><a href="libs-NN-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/NN/src/</h3>
+<ul>
+<li><a href="libs-NN-src-NN.xtl.html">NN.xtl</a></li>
+</ul>
+<h3>libs/Norm/demos/</h3>
+<ul>
+<li><a href="libs-Norm-demos-rows.xtl.html">rows.xtl</a></li>
+</ul>
+<h3>libs/Norm/src/</h3>
+<ul>
+<li><a href="libs-Norm-src-Norm.xtl.html">Norm.xtl</a></li>
+</ul>
+<h3>libs/Optim/demos/</h3>
+<ul>
+<li><a href="libs-Optim-demos-bowl.xtl.html">bowl.xtl</a></li>
+<li><a href="libs-Optim-demos-decay.xtl.html">decay.xtl</a></li>
+<li><a href="libs-Optim-demos-muon.xtl.html">muon.xtl</a></li>
+<li><a href="libs-Optim-demos-newton-schulz.xtl.html">newton-schulz.xtl</a></li>
+</ul>
+<h3>libs/Optim/src/</h3>
+<ul>
+<li><a href="libs-Optim-src-Optim.xtl.html">Optim.xtl</a></li>
+</ul>
+<h3>libs/Quant/demos/</h3>
+<ul>
+<li><a href="libs-Quant-demos-formats.xtl.html">formats.xtl</a></li>
+</ul>
+<h3>libs/Quant/src/</h3>
+<ul>
+<li><a href="libs-Quant-src-Quant.xtl.html">Quant.xtl</a></li>
+</ul>
+<h3>libs/Recall/demos/</h3>
+<ul>
+<li><a href="libs-Recall-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Recall/src/</h3>
+<ul>
+<li><a href="libs-Recall-src-Recall.xtl.html">Recall.xtl</a></li>
+</ul>
+<h3>libs/Sample/demos/</h3>
+<ul>
+<li><a href="libs-Sample-demos-next.xtl.html">next.xtl</a></li>
+</ul>
+<h3>libs/Sample/src/</h3>
+<ul>
+<li><a href="libs-Sample-src-Sample.xtl.html">Sample.xtl</a></li>
+</ul>
+<h3>libs/Sweep/demos/</h3>
+<ul>
+<li><a href="libs-Sweep-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Sweep/src/</h3>
+<ul>
+<li><a href="libs-Sweep-src-Sweep.xtl.html">Sweep.xtl</a></li>
+</ul>
+<h3>std/</h3>
+<ul>
+<li><a href="std-Svg.xtl.html">Svg.xtl</a></li>
+<li><a href="std-System.xtlm.html">System.xtlm</a></li>
+</ul>
+<h3>work/libs/Check/src/</h3>
+<ul>
+<li><a href="work-libs-Check-src-Check.xtl.html">Check.xtl</a></li>
+<li><a href="work-libs-Check-src-Check.xtlm.html">Check.xtlm</a></li>
+</ul>
+<h3>work/libs/Equations/src/</h3>
+<ul>
+<li><a href="work-libs-Equations-src-Equations.xtl.html">Equations.xtl</a></li>
+<li><a href="work-libs-Equations-src-Equations.xtlm.html">Equations.xtlm</a></li>
+</ul>
+<h3>work/libs/Format/src/</h3>
+<ul>
+<li><a href="work-libs-Format-src-Format.xtl.html">Format.xtl</a></li>
+</ul>
+<h3>work/libs/Lists/src/</h3>
+<ul>
+<li><a href="work-libs-Lists-src-Lists.xtl.html">Lists.xtl</a></li>
+</ul>
+<h3>work/libs/Matrix/src/</h3>
+<ul>
+<li><a href="work-libs-Matrix-src-Matrix.xtl.html">Matrix.xtl</a></li>
+</ul>
+<h3>work/libs/Plot/src/</h3>
+<ul>
+<li><a href="work-libs-Plot-src-Plot.xtl.html">Plot.xtl</a></li>
+</ul>
+<h3>work/libs/Random/src/</h3>
+<ul>
+<li><a href="work-libs-Random-src-Random.xtl.html">Random.xtl</a></li>
+</ul>
+<h3>work/libs/Strings/src/</h3>
+<ul>
+<li><a href="work-libs-Strings-src-Strings.xtl.html">Strings.xtl</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+<h2>On this page</h2>
+<ul>
+<li class="item"><a href="#L36"><span class="c-libfunc">ʰs̲izes</span></a></li>
+<li class="item"><a href="#L39"><span class="c-libfunc">ʰs̲tarts</span></a></li>
+<li class="item"><a href="#L42"><span class="c-libfunc">ʰt̲ensor</span></a></li>
+<li class="item"><a href="#L47"><span class="c-libfunc">ʰm̲m</span></a></li>
+<li class="item"><a href="#L50"><span class="c-libfunc">ʰt̲r</span></a></li>
+<li class="item"><a href="#L54"><span class="c-libfunc">ʰp̲lace</span></a></li>
+<li class="item"><a href="#L60"><span class="c-libfunc">ʰa̲b</span></a></li>
+<li class="item"><a href="#L75"><span class="c-libfunc">ˡm̲ask</span></a></li>
+<li class="item"><a href="#L81"><span class="c-libfunc">ˡd̲amage</span></a></li>
+<li class="item"><a href="#L88"><span class="c-libfunc">ˡc̲opy</span></a></li>
+<li class="item"><a href="#L97"><span class="c-libfunc">ˡl̲oraSize</span></a></li>
+<li class="item"><a href="#L107"><span class="c-libfunc">ˡl̲oraInit</span></a></li>
+<li class="item"><a href="#L122"><span class="c-libfunc">ˡl̲oraApply</span></a></li>
+<li class="item"><a href="#L134"><span class="c-libfunc">ˡl̲oraGrad</span></a></li>
+<li class="item"><a href="#L149"><span class="c-libfunc">ˡa̲dapter</span></a></li>
+<li class="item"><a href="#L157"><span class="c-libfunc">ˡa̲dapterSchema</span></a></li>
+<li class="item"><a href="#L164"><span class="c-libfunc">ˡf̲romAdapter</span></a></li>
+<li class="item"><a href="#L173"><span class="c-libfunc">ˡa̲dd</span></a></li>
+<li class="item"><a href="#L179"><span class="c-libfunc">ˡm̲ean</span></a></li>
+<li class="item"><a href="#L188"><span class="c-libfunc">ˡs̲ignMerge</span></a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1><span class="kind">source</span><a href="libs-Adapt-src-Adapt.xtl.html">libs/Adapt/src/Adapt.xtl</a></h1>
+<div class="source"><span class="line" id="L1"><a class="ln" href="#L1">1</a><span class="c-doc">⍝│</span><span class="c-doc"> Adapt: weight-space programs on a flat parameter vector: masks of chosen tensors, damage and copy, LoRA on any of its matrices, task vectors, merges by the mean and by sign election</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span class="c-doc">⍝│</span><span class="c-doc"> Import it with an alias of your choice: &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;.</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span class="c-doc">⍝│</span><span class="c-doc"> Put libs/Adapt/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Adapt/docs.</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span class="c-doc">⍝│</span><span class="c-doc"> Names with l: are exported; h: names are private to this file.</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span class="c-doc">⍝│</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span class="c-doc">⍝│</span><span class="c-doc"> A model's parameters are one Float vector, its tensors one after</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span class="c-doc">⍝│</span><span class="c-doc"> another, each described by a row of a shape table S (rows, columns,</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span class="c-doc">⍝│</span><span class="c-doc"> and a third column the table's owner may use): the Blocks library's</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span class="c-doc">⍝│</span><span class="c-doc"> </span><span class="c-doc"></span><span class="c-libfunc">ᵇᵏs̲hapes</span><span class="c-doc"></span><span class="c-doc"> is one, and </span><span class="c-doc"></span><span class="c-libfunc">ᵇᵏb̲lockTensors</span><span class="c-doc"></span><span class="c-doc"> says which tensors make a</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span class="c-doc">⍝│</span><span class="c-doc"> block. Tensors are named by their index in S, from 1. What this</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span class="c-doc">⍝│</span><span class="c-doc"> library computes is the same for any model so laid out:</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span class="c-doc">⍝│</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span class="c-doc">⍝│</span><span class="c-doc"> - a mask of chosen tensors, to train only those (multiply the</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span class="c-doc">⍝│</span><span class="c-doc">   gradient by it), to damage them (zero them) or to copy them back</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span class="c-doc">⍝│</span><span class="c-doc">   from a reference (repair by copying);</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span class="c-doc">⍝│</span><span class="c-doc"> - LoRA on any of the matrices (Hu et al. 2021): each chosen tensor W</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span class="c-doc">⍝│</span><span class="c-doc">   (m by n) gains a product A B (m by k, k by n) times a scale, A</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span class="c-doc">⍝│</span><span class="c-doc">   drawn from a seed and B zero, so the adapted model starts as the</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span class="c-doc">⍝│</span><span class="c-doc">   base; only the adapter's numbers train, their gradient made from</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span class="c-doc">⍝│</span><span class="c-doc">   the full gradient of the model at W (dA = s G B', dB = s A' G);</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span class="c-doc">⍝│</span><span class="c-doc"> - task vectors (Ilharco et al. 2023): what fine-tuning added to the</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a><span class="c-doc">⍝│</span><span class="c-doc">   base, added back at any scale, or subtracted;</span></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span class="c-doc">⍝│</span><span class="c-doc"> - merges of several task vectors: their mean, and sign election</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a><span class="c-doc">⍝│</span><span class="c-doc">   (TIES-merging, Yadav et al. 2023, without its trimming): at each</span></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span class="c-doc">⍝│</span><span class="c-doc">   parameter the sign of the sum is elected, and the vectors that</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span class="c-doc">⍝│</span><span class="c-doc">   agree with it are averaged.</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span class="c-doc">⍝│</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span class="c-doc">⍝│</span><span class="c-doc"> Written for X_eTaL-ML's Model Lab (docs/model-lab-plan.md, 3.4);</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span class="c-doc">⍝│</span><span class="c-doc"> each method reimplemented from its paper's definition.</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a></span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a><span class="c-string">&quot;r:&quot;</span> <a href="std-System.xtlm.html#s.u_se-3c" class="c-macro">u̲se&lt;</a> <a href="work-libs-Random-src-Random.xtl.html" class="c-string">&quot;Random&quot;</a></span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a><span class="c-heading">⍝━━</span><span class="c-heading"> Helpers (private)</span></span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a></span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a><span class="c-doc">⍝│</span><span class="c-doc"> Each tensor's number of parameters.</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a><span class="c-libfunc">ʰs̲izes</span> ← <span class="c-depth0">{</span> S → <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/₂</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> S <span class="c-depth0">}</span></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span class="c-doc">⍝│</span><span class="c-doc"> Where each tensor starts in the flat vector (from 0).</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span class="c-libfunc">ʰs̲tarts</span> ← <span class="c-depth0">{</span> S → n ← <a href="libs-Adapt-src-Adapt.xtl.html#h.s_izes" class="c-libfunc">ʰs̲izes</a> S◆ <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#s_-5c" class="c-builtin">s̲\</a> n<span class="c-depth1">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> n <span class="c-depth0">}</span></span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a></span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a><span class="c-doc">⍝│</span><span class="c-doc"> Tensor j of p as a matrix.</span></span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a><span class="c-libfunc">ʰt̲ensor</span> ← <span class="c-depth0">{</span> S <span class="c-depth1">(</span>j, p<span class="c-depth1">)</span> →</span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a>  s ← <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> j <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> S</span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a>  s <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> s<span class="c-depth1">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-depth1">(</span>j <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="libs-Adapt-src-Adapt.xtl.html#h.s_tarts" class="c-libfunc">ʰs̲tarts</a> S<span class="c-depth1">)</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> p <span class="c-depth0">}</span></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span class="c-doc">⍝│</span><span class="c-doc"> A matrix product.</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span class="c-libfunc">ʰm̲m</span> ← <span class="c-depth0">{</span> a b → a <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#i_nner" class="c-builtin">i̲nner</a> b <span class="c-depth0">}</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span class="c-doc">⍝│</span><span class="c-doc"> A matrix's transpose.</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span class="c-libfunc">ʰt̲r</span> ← <span class="c-depth0">{</span> M → <span class="c-number">2</span> <span class="c-number">1</span> <a href="builtins.html#t_ranspose" class="c-builtin">t̲ranspose</a> M <span class="c-depth0">}</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span class="c-doc">⍝│</span><span class="c-doc"> The flat vector of S's layout that is matrix M at tensor j and 0</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span class="c-doc">⍝│</span><span class="c-doc"> elsewhere.</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span class="c-libfunc">ʰp̲lace</span> ← <span class="c-depth0">{</span> S <span class="c-depth1">(</span>j, M<span class="c-depth1">)</span> →</span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a>  o ← j <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="libs-Adapt-src-Adapt.xtl.html#h.s_tarts" class="c-libfunc">ʰs̲tarts</a> S</span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a>  <span class="c-depth1">(</span><span class="c-depth2">(</span>o <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth2">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> M<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-depth3">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="libs-Adapt-src-Adapt.xtl.html#h.s_izes" class="c-libfunc">ʰs̲izes</a> S<span class="c-depth3">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> o<span class="c-depth2">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-symbol">'</span><a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> M<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span> <span class="c-depth0">}</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span class="c-doc">⍝│</span><span class="c-doc"> The adapter's matrices for its i-th target (tensor i s_elect js),</span></span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a><span class="c-doc">⍝│</span><span class="c-doc"> A then B, cut from adapter a; k the rank.</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a><span class="c-libfunc">ʰa̲b</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>S, js, k<span class="c-depth1">)</span> <span class="c-depth1">(</span>i, a<span class="c-depth1">)</span> →</span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a>  m ← <span class="c-quote">'</span><span class="c-depth1">{</span> j → k <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> j <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> S <span class="c-depth1">}</span> <a href="builtins.html#e_ach" class="c-builtin">e̲ach</a> js</span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a>  o ← <span class="c-depth1">(</span>i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <span class="c-depth2">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#s_-5c" class="c-builtin">s̲\</a> m<span class="c-depth2">)</span> <a href="builtins.html#-2d" class="c-symbol">−</a> m<span class="c-depth1">)</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a>  sh ← <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-depth1">(</span>i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> js<span class="c-depth1">)</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> S</span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a>  h ← <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> sh</span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a>  A ← <span class="c-depth1">(</span>h <a href="builtins.html#c_at" class="c-builtin">c̲at</a> k<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span>h <a href="builtins.html#-2a" class="c-symbol">×</a> k<span class="c-depth1">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> o <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> a</span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a>  B ← <span class="c-depth1">(</span>k <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> sh<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span>k <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> sh<span class="c-depth1">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-depth1">(</span>o <a href="builtins.html#-2b" class="c-symbol">+</a> h <a href="builtins.html#-2a" class="c-symbol">×</a> k<span class="c-depth1">)</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> a</span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a>  <span class="c-depth1">(</span>A, B<span class="c-depth1">)</span> <span class="c-depth0">}</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span class="c-heading">⍝━━</span><span class="c-heading"> Masks, damage and copy</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span class="c-doc">⍝│</span><span class="c-doc"> 1.0 at the parameters of tensors js, 0.0 elsewhere.</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (3 3 r_eshape 1 2 1 2 2 1 1 1 2) ad:m_ask 2</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span class="c-doc">⍝│</span><span class="c-doc"> 0.0 0.0 1.0 1.0 1.0 1.0 0.0</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span class="c-libfunc">ˡm̲ask</span> ← <span class="c-depth0">{</span> S js → <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><a href="libs-Adapt-src-Adapt.xtl.html#h.s_izes" class="c-libfunc">ʰs̲izes</a> S<span class="c-depth2">)</span> <a href="builtins.html#r_eplicate" class="c-builtin">r̲eplicate</a> <a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> S<span class="c-depth1">)</span> <a href="builtins.html#m_ember-3f" class="c-builtin">m̲ember?</a> js <span class="c-depth0">}</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span class="c-doc">⍝│</span><span class="c-doc"> Parameters p with tensors js set to zero: a damaged model.</span></span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (3 3 r_eshape 1 2 1 2 2 1 1 1 2) ad:d_amage (2, 1.0 2.0 3.0 4.0 5.0 6.0 7.0)</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a><span class="c-doc">⍝│</span><span class="c-doc"> 1.0 2.0 0.0 0.0 0.0 0.0 7.0</span></span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a><span class="c-libfunc">ˡd̲amage</span> ← <span class="c-depth0">{</span> S <span class="c-depth1">(</span>js, p<span class="c-depth1">)</span> → p <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> S <a href="libs-Adapt-src-Adapt.xtl.html#l.m_ask" class="c-libfunc">ˡm̲ask</a> js <span class="c-depth0">}</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span class="c-doc">⍝│</span><span class="c-doc"> Parameters p with tensors js copied from reference q: a repair by</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span class="c-doc">⍝│</span><span class="c-doc"> copying.</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (3 3 r_eshape 1 2 1 2 2 1 1 1 2) ad:c_opy (2, 1.0 2.0 0.0 0.0 0.0 0.0 7.0, 7 r_eshape 9.0)</span></span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a><span class="c-doc">⍝│</span><span class="c-doc"> 1.0 2.0 9.0 9.0 9.0 9.0 7.0</span></span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a><span class="c-libfunc">ˡc̲opy</span> ← <span class="c-depth0">{</span> S <span class="c-depth1">(</span>js, p, q<span class="c-depth1">)</span> → m ← S <a href="libs-Adapt-src-Adapt.xtl.html#l.m_ask" class="c-libfunc">ˡm̲ask</a> js◆ <span class="c-depth1">(</span>p <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">1.0</span> <a href="builtins.html#-2d" class="c-symbol">−</a> m<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> q <a href="builtins.html#-2a" class="c-symbol">×</a> m <span class="c-depth0">}</span></span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a></span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a><span class="c-heading">⍝━━</span><span class="c-heading"> LoRA on any matrix of the vector</span></span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a></span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a><span class="c-doc">⍝│</span><span class="c-doc"> How many numbers an adapter of rank k on tensors js has: k (m + n)</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a><span class="c-doc">⍝│</span><span class="c-doc"> for each m by n tensor.</span></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (3 3 r_eshape 5 4 1 4 4 1 4 5 1) ad:l_oraSize (2 3, 2)</span></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span class="c-doc">⍝│</span><span class="c-doc"> 34</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span class="c-libfunc">ˡl̲oraSize</span> ← <span class="c-depth0">{</span> S <span class="c-depth1">(</span>js, k<span class="c-depth1">)</span> → <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <span class="c-quote">'</span><span class="c-depth1">{</span> j → k <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> j <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> S <span class="c-depth1">}</span> <a href="builtins.html#e_ach" class="c-builtin">e̲ach</a> js <span class="c-depth0">}</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span class="c-doc">⍝│</span><span class="c-doc"> A new adapter of rank k on tensors js from seed s: each A uniform in</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span class="c-doc">⍝│</span><span class="c-doc"> (-1, 1) over the square root of its rows (the Random library's</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span class="c-doc">⍝│</span><span class="c-doc"> Philox, stream 13), each B zero, so that it changes nothing yet.</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; S := 3 3 r_eshape 5 4 1 4 4 1 4 5 1</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; a := 7 ad:l_oraInit (S, 2 3, 2)</span></span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (t_ally a) c_at '+ r_/ 0.0 = a</span></span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a><span class="c-doc">⍝│</span><span class="c-doc"> 34 18</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a><span class="c-libfunc">ˡl̲oraInit</span> ← <span class="c-depth0">{</span> s <span class="c-depth1">(</span>S, js, k<span class="c-depth1">)</span> →</span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a>  n ← S <a href="libs-Adapt-src-Adapt.xtl.html#l.l_oraSize" class="c-libfunc">ˡl̲oraSize</a> <span class="c-depth1">(</span>js, k<span class="c-depth1">)</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a>  u ← <span class="c-number">-1.0</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">2.0</span> <a href="builtins.html#-2a" class="c-symbol">×</a> s <a href="work-libs-Random-src-Random.xtl.html#l.s_amples" class="c-libfunc">ʳs̲amples</a> <a href="builtins.html#o_-5c" class="c-builtin">o̲\</a> <span class="c-depth1">(</span><span class="c-number">4</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> n<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span><a href="builtins.html#o_ffsets" class="c-builtin">o̲ffsets</a> n<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span>n <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">13</span><span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><span class="c-number">2</span> <a href="builtins.html#-2a" class="c-symbol">×</a> n<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a>  <span class="c-depth1">(</span>_, a<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> js<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, a<span class="c-depth2">)</span> →</span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a>    sh ← <span class="c-number">2</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-depth2">(</span>i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> js<span class="c-depth2">)</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> S</span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a>    A ← <span class="c-depth2">(</span><span class="c-depth3">(</span><span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> sh<span class="c-depth3">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> k<span class="c-depth2">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> <span class="c-depth2">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> a<span class="c-depth2">)</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> u</span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a>    <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, <span class="c-depth3">(</span>a <a href="builtins.html#c_at" class="c-builtin">c̲at</a> A <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-depth0">(</span><a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> sh<span class="c-depth0">)</span> <a href="builtins.html#-5e" class="c-symbol">^</a> <span class="c-number">0.5</span><span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth3">(</span>k <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-number">2</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> sh<span class="c-depth3">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span></span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a>  a <span class="c-depth0">}</span></span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a></span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a><span class="c-doc">⍝│</span><span class="c-doc"> The base p with adapter a added: each target tensor W becomes</span></span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a><span class="c-doc">⍝│</span><span class="c-doc"> W + c A B (k the rank, c the scale, usually alpha over k).</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; S := 2 3 r_eshape 1 2 1 2 2 1</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (S, 2, 1, 1.0) ad:l_oraApply (6 r_eshape 0.0, 1.0 2.0 3.0 4.0)</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span class="c-doc">⍝│</span><span class="c-doc"> 0.0 0.0 3.0 4.0 6.0 8.0</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span class="c-libfunc">ˡl̲oraApply</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>S, js, k, c<span class="c-depth1">)</span> <span class="c-depth1">(</span>p, a<span class="c-depth1">)</span> →</span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a>  <span class="c-depth1">(</span>_, q<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> js<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, q<span class="c-depth2">)</span> → <span class="c-depth2">(</span>A, B<span class="c-depth2">)</span> ← <span class="c-depth2">(</span>S, js, k<span class="c-depth2">)</span> <a href="libs-Adapt-src-Adapt.xtl.html#h.a_b" class="c-libfunc">ʰa̲b</a> <span class="c-depth2">(</span>i, a<span class="c-depth2">)</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a>    <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, q <a href="builtins.html#-2b" class="c-symbol">+</a> S <a href="libs-Adapt-src-Adapt.xtl.html#h.p_lace" class="c-libfunc">ʰp̲lace</a> <span class="c-depth3">(</span>i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> js, c <a href="builtins.html#-2a" class="c-symbol">×</a> A <a href="libs-Adapt-src-Adapt.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> B<span class="c-depth3">)</span><span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, p<span class="c-depth1">)</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a>  q <span class="c-depth0">}</span></span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a><span class="c-doc">⍝│</span><span class="c-doc"> The adapter's gradient from the model's full gradient g at the</span></span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a><span class="c-doc">⍝│</span><span class="c-doc"> adapted parameters: for each target, dA = c G B' and dB = c A' G,</span></span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a><span class="c-doc">⍝│</span><span class="c-doc"> G the gradient at W.</span></span>
+<span class="line" id="L130"><a class="ln" href="#L130">130</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L131"><a class="ln" href="#L131">131</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; S := 2 3 r_eshape 1 2 1 2 2 1</span></span>
+<span class="line" id="L132"><a class="ln" href="#L132">132</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (S, 2, 1, 1.0) ad:l_oraGrad (1.0 2.0 3.0 4.0, 0.0 0.0 1.0 0.0 0.0 1.0)</span></span>
+<span class="line" id="L133"><a class="ln" href="#L133">133</a><span class="c-doc">⍝│</span><span class="c-doc"> 3.0 4.0 1.0 2.0</span></span>
+<span class="line" id="L134"><a class="ln" href="#L134">134</a><span class="c-libfunc">ˡl̲oraGrad</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>S, js, k, c<span class="c-depth1">)</span> <span class="c-depth1">(</span>a, g<span class="c-depth1">)</span> →</span>
+<span class="line" id="L135"><a class="ln" href="#L135">135</a>  <span class="c-depth1">(</span>_, d<span class="c-depth1">)</span> ← <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> js<span class="c-depth1">)</span> <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>i, d<span class="c-depth2">)</span> → <span class="c-depth2">(</span>A, B<span class="c-depth2">)</span> ← <span class="c-depth2">(</span>S, js, k<span class="c-depth2">)</span> <a href="libs-Adapt-src-Adapt.xtl.html#h.a_b" class="c-libfunc">ʰa̲b</a> <span class="c-depth2">(</span>i, a<span class="c-depth2">)</span></span>
+<span class="line" id="L136"><a class="ln" href="#L136">136</a>    G ← S <a href="libs-Adapt-src-Adapt.xtl.html#h.t_ensor" class="c-libfunc">ʰt̲ensor</a> <span class="c-depth2">(</span>i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> js, g<span class="c-depth2">)</span></span>
+<span class="line" id="L137"><a class="ln" href="#L137">137</a>    <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span>, <span class="c-depth3">(</span>d <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> c <a href="builtins.html#-2a" class="c-symbol">×</a> G <a href="libs-Adapt-src-Adapt.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> <a href="libs-Adapt-src-Adapt.xtl.html#h.t_r" class="c-libfunc">ʰt̲r</a> B<span class="c-depth3">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#r_avel" class="c-builtin">r̲avel</a> c <a href="builtins.html#-2a" class="c-symbol">×</a> <span class="c-depth3">(</span><a href="libs-Adapt-src-Adapt.xtl.html#h.t_r" class="c-libfunc">ʰt̲r</a> A<span class="c-depth3">)</span> <a href="libs-Adapt-src-Adapt.xtl.html#h.m_m" class="c-libfunc">ʰm̲m</a> G<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span><span class="c-number">1</span>, <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth1">)</span></span>
+<span class="line" id="L138"><a class="ln" href="#L138">138</a>  d <span class="c-depth0">}</span></span>
+<span class="line" id="L139"><a class="ln" href="#L139">139</a></span>
+<span class="line" id="L140"><a class="ln" href="#L140">140</a><span class="c-heading">⍝━━</span><span class="c-heading"> Saving an adapter</span></span>
+<span class="line" id="L141"><a class="ln" href="#L141">141</a></span>
+<span class="line" id="L142"><a class="ln" href="#L142">142</a><span class="c-doc">⍝│</span><span class="c-doc"> A LoRA adapter on tensors js, of rank k and scale c, with its numbers</span></span>
+<span class="line" id="L143"><a class="ln" href="#L143">143</a><span class="c-doc">⍝│</span><span class="c-doc"> a, as the (name, value) pairs a .xtln file holds:</span></span>
+<span class="line" id="L144"><a class="ln" href="#L144">144</a><span class="c-doc">⍝│</span><span class="c-doc"> </span><span class="c-doc"></span><span class="c-string">&quot;a.xtln&quot;</span> <span class="c-builtin">⎕X̲PUT</span> <span class="c-depth0">(</span><span class="c-string">&quot;adapter&quot;</span>, <span class="c-libfunc">ᵃᵈa̲dapter</span> <span class="c-depth1">(</span>js, k, c, a<span class="c-depth1">)</span><span class="c-depth0">)</span><span class="c-doc"></span><span class="c-doc">.</span></span>
+<span class="line" id="L145"><a class="ln" href="#L145">145</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L146"><a class="ln" href="#L146">146</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (_, (n, k), _, _) := ad:a_dapter (2 3, 2, 1.0, 0.5 0.25)</span></span>
+<span class="line" id="L147"><a class="ln" href="#L147">147</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; n c_at &quot; &quot; c_at f_ormat k</span></span>
+<span class="line" id="L148"><a class="ln" href="#L148">148</a><span class="c-doc">⍝│</span><span class="c-doc"> rank 2</span></span>
+<span class="line" id="L149"><a class="ln" href="#L149">149</a><span class="c-libfunc">ˡa̲dapter</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>js, k, c, a<span class="c-depth1">)</span> → <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-string">&quot;tensors&quot;</span>, js<span class="c-depth2">)</span>, <span class="c-depth2">(</span><span class="c-string">&quot;rank&quot;</span>, k<span class="c-depth2">)</span>, <span class="c-depth2">(</span><span class="c-string">&quot;scale&quot;</span>, c<span class="c-depth2">)</span>, <span class="c-depth2">(</span><span class="c-string">&quot;numbers&quot;</span>, a<span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-depth0">}</span></span>
+<span class="line" id="L150"><a class="ln" href="#L150">150</a></span>
+<span class="line" id="L151"><a class="ln" href="#L151">151</a><span class="c-doc">⍝│</span><span class="c-doc"> The template []X_GET reads a saved adapter by:</span></span>
+<span class="line" id="L152"><a class="ln" href="#L152">152</a><span class="c-doc">⍝│</span><span class="c-doc"> </span><span class="c-doc"></span><span class="c-libfunc">ᵃᵈf̲romAdapter</span> <span class="c-depth0">(</span><span class="c-string">&quot;a.xtln&quot;</span>, <span class="c-string">&quot;adapter&quot;</span><span class="c-depth0">)</span> <span class="c-builtin">⎕X̲GET</span> <span class="c-libfunc">ᵃᵈa̲dapterSchema</span> <span class="c-number">0</span><span class="c-doc"></span><span class="c-doc">.</span></span>
+<span class="line" id="L153"><a class="ln" href="#L153">153</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L154"><a class="ln" href="#L154">154</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (js, k, c, a) := ad:f_romAdapter ad:a_dapterSchema 0</span></span>
+<span class="line" id="L155"><a class="ln" href="#L155">155</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; k</span></span>
+<span class="line" id="L156"><a class="ln" href="#L156">156</a><span class="c-doc">⍝│</span><span class="c-doc"> 0</span></span>
+<span class="line" id="L157"><a class="ln" href="#L157">157</a><span class="c-libfunc">ˡa̲dapterSchema</span> ← <span class="c-depth0">{</span> <span class="c-lambdaarg">▁</span> → <span class="c-depth1">(</span><span class="c-depth2">(</span><span class="c-string">&quot;tensors&quot;</span>, <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0</span><span class="c-depth2">)</span>, <span class="c-depth2">(</span><span class="c-string">&quot;rank&quot;</span>, <span class="c-number">0</span><span class="c-depth2">)</span>, <span class="c-depth2">(</span><span class="c-string">&quot;scale&quot;</span>, <span class="c-number">0.0</span><span class="c-depth2">)</span>, <span class="c-depth2">(</span><span class="c-string">&quot;numbers&quot;</span>, <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0.0</span><span class="c-depth2">)</span><span class="c-depth1">)</span> <span class="c-depth0">}</span></span>
+<span class="line" id="L158"><a class="ln" href="#L158">158</a></span>
+<span class="line" id="L159"><a class="ln" href="#L159">159</a><span class="c-doc">⍝│</span><span class="c-doc"> The adapter (js, k, c, a) from the pairs []X_GET read.</span></span>
+<span class="line" id="L160"><a class="ln" href="#L160">160</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L161"><a class="ln" href="#L161">161</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (js, k, c, a) := ad:f_romAdapter ((&quot;tensors&quot;, 2 3), (&quot;rank&quot;, 2), (&quot;scale&quot;, 1.0), (&quot;numbers&quot;, 0.5 0.25))</span></span>
+<span class="line" id="L162"><a class="ln" href="#L162">162</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; js</span></span>
+<span class="line" id="L163"><a class="ln" href="#L163">163</a><span class="c-doc">⍝│</span><span class="c-doc"> 2 3</span></span>
+<span class="line" id="L164"><a class="ln" href="#L164">164</a><span class="c-libfunc">ˡf̲romAdapter</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span><span class="c-depth2">(</span>_, js<span class="c-depth2">)</span>, <span class="c-depth2">(</span>_, k<span class="c-depth2">)</span>, <span class="c-depth2">(</span>_, c<span class="c-depth2">)</span>, <span class="c-depth2">(</span>_, a<span class="c-depth2">)</span><span class="c-depth1">)</span> → <span class="c-depth1">(</span>js, k, c, a<span class="c-depth1">)</span> <span class="c-depth0">}</span></span>
+<span class="line" id="L165"><a class="ln" href="#L165">165</a></span>
+<span class="line" id="L166"><a class="ln" href="#L166">166</a><span class="c-heading">⍝━━</span><span class="c-heading"> Task vectors and merges</span></span>
+<span class="line" id="L167"><a class="ln" href="#L167">167</a></span>
+<span class="line" id="L168"><a class="ln" href="#L168">168</a><span class="c-doc">⍝│</span><span class="c-doc"> The base plus task vector t at scale c: c 1 adds the task, -1</span></span>
+<span class="line" id="L169"><a class="ln" href="#L169">169</a><span class="c-doc">⍝│</span><span class="c-doc"> subtracts it (Ilharco et al.'s task arithmetic).</span></span>
+<span class="line" id="L170"><a class="ln" href="#L170">170</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L171"><a class="ln" href="#L171">171</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; ad:a_dd (1.0 1.0, 2.0 -2.0, 0.5)</span></span>
+<span class="line" id="L172"><a class="ln" href="#L172">172</a><span class="c-doc">⍝│</span><span class="c-doc"> 2.0 0.0</span></span>
+<span class="line" id="L173"><a class="ln" href="#L173">173</a><span class="c-libfunc">ˡa̲dd</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>p, t, c<span class="c-depth1">)</span> → p <a href="builtins.html#-2b" class="c-symbol">+</a> c <a href="builtins.html#-2a" class="c-symbol">×</a> t <span class="c-depth0">}</span></span>
+<span class="line" id="L174"><a class="ln" href="#L174">174</a></span>
+<span class="line" id="L175"><a class="ln" href="#L175">175</a><span class="c-doc">⍝│</span><span class="c-doc"> The base plus the mean of task vectors T (a row each).</span></span>
+<span class="line" id="L176"><a class="ln" href="#L176">176</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L177"><a class="ln" href="#L177">177</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; ad:m_ean (0.0 0.0 0.0, 2 3 r_eshape 1.0 2.0 -4.0 3.0 -2.0 2.0)</span></span>
+<span class="line" id="L178"><a class="ln" href="#L178">178</a><span class="c-doc">⍝│</span><span class="c-doc"> 2.0 0.0 -1.0</span></span>
+<span class="line" id="L179"><a class="ln" href="#L179">179</a><span class="c-libfunc">ˡm̲ean</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>p, T<span class="c-depth1">)</span> → p <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> T<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> T <span class="c-depth0">}</span></span>
+<span class="line" id="L180"><a class="ln" href="#L180">180</a></span>
+<span class="line" id="L181"><a class="ln" href="#L181">181</a><span class="c-doc">⍝│</span><span class="c-doc"> The base plus task vectors T (a row each) merged by sign election:</span></span>
+<span class="line" id="L182"><a class="ln" href="#L182">182</a><span class="c-doc">⍝│</span><span class="c-doc"> at each parameter the sign of their sum is elected and the vectors</span></span>
+<span class="line" id="L183"><a class="ln" href="#L183">183</a><span class="c-doc">⍝│</span><span class="c-doc"> that agree with it are averaged (0 where none does); TIES-merging</span></span>
+<span class="line" id="L184"><a class="ln" href="#L184">184</a><span class="c-doc">⍝│</span><span class="c-doc"> without its trimming.</span></span>
+<span class="line" id="L185"><a class="ln" href="#L185">185</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;ad:&quot; u_se&lt; &quot;Adapt&quot;</span></span>
+<span class="line" id="L186"><a class="ln" href="#L186">186</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; ad:s_ignMerge (0.0 0.0 0.0, 3 3 r_eshape 1.0 2.0 -4.0 3.0 -2.0 2.0 2.0 1.0 0.0)</span></span>
+<span class="line" id="L187"><a class="ln" href="#L187">187</a><span class="c-doc">⍝│</span><span class="c-doc"> 2.0 1.5 -4.0</span></span>
+<span class="line" id="L188"><a class="ln" href="#L188">188</a><span class="c-libfunc">ˡs̲ignMerge</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>p, T<span class="c-depth1">)</span> →</span>
+<span class="line" id="L189"><a class="ln" href="#L189">189</a>  e ← <span class="c-depth1">(</span><a href="builtins.html#s_hape" class="c-builtin">s̲hape</a> T<span class="c-depth1">)</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> T<span class="c-depth1">)</span> <a href="builtins.html#-3e-3d" class="c-symbol">≥</a> <span class="c-number">0.0</span></span>
+<span class="line" id="L190"><a class="ln" href="#L190">190</a>  agree ← <span class="c-depth1">(</span><span class="c-depth2">(</span>T <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">0.0</span><span class="c-depth2">)</span> <a href="builtins.html#-3d" class="c-symbol">=</a> e<span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> T <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-number">0.0</span></span>
+<span class="line" id="L191"><a class="ln" href="#L191">191</a>  k ← <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> agree</span>
+<span class="line" id="L192"><a class="ln" href="#L192">192</a>  p <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> T <a href="builtins.html#-2a" class="c-symbol">×</a> <a href="builtins.html#f_loat" class="c-builtin">f̲loat</a> agree<span class="c-depth1">)</span> <a href="builtins.html#-2f" class="c-symbol">÷</a> <span class="c-number">1.0</span> <a href="builtins.html#m_ax" class="c-builtin">m̲ax</a> k <span class="c-depth0">}</span></span>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>libs/Harness/src/Harness.xtl - X_eTaL doc</title>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script defer src="search-index.js"></script>
+<script defer src="search.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.10/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>document.addEventListener('DOMContentLoaded', function () {
+if (typeof katex === 'undefined') return;
+document.querySelectorAll('.c-notation').forEach(function (el) {
+var tex = el.textContent; if (!tex) return;
+try { katex.render(tex, el, { throwOnError: false }); } catch (e) { el.textContent = tex; }
+});
+});</script>
+</head>
+<body>
+<nav class="side">
+<a class="home" href="index.html">X_eTaL doc</a>
+<input id="search" type="search" autocomplete="off" placeholder="Search: a name, or a type" title="A name (mean finds m_ean), or a type: Num a =&gt; a -&gt; a -&gt; a finds +, m_ax ...">
+<h2>Files</h2>
+<h3>demos/activations/</h3>
+<ul>
+<li><a href="demos-activations-activations.xtl.html">activations.xtl</a></li>
+</ul>
+<h3>demos/arena/</h3>
+<ul>
+<li><a href="demos-arena-arena.xtl.html">arena.xtl</a></li>
+</ul>
+<h3>demos/attention/</h3>
+<ul>
+<li><a href="demos-attention-attention.xtl.html">attention.xtl</a></li>
+</ul>
+<h3>demos/backprop/</h3>
+<ul>
+<li><a href="demos-backprop-backprop.xtl.html">backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-backprop/</h3>
+<ul>
+<li><a href="demos-cnn-backprop-cnn-backprop.xtl.html">cnn-backprop.xtl</a></li>
+</ul>
+<h3>demos/cnn-digits/</h3>
+<ul>
+<li><a href="demos-cnn-digits-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-cnn-digits-cnn-digits.xtl.html">cnn-digits.xtl</a></li>
+</ul>
+<h3>demos/diffusion/</h3>
+<ul>
+<li><a href="demos-diffusion-diffusion.xtl.html">diffusion.xtl</a></li>
+</ul>
+<h3>demos/embedding-explorer/</h3>
+<ul>
+<li><a href="demos-embedding-explorer-embedding-explorer.xtl.html">embedding-explorer.xtl</a></li>
+</ul>
+<h3>demos/icl-circuit/</h3>
+<ul>
+<li><a href="demos-icl-circuit-icl-circuit.xtl.html">icl-circuit.xtl</a></li>
+</ul>
+<h3>demos/icl-trained/</h3>
+<ul>
+<li><a href="demos-icl-trained-icl-trained.xtl.html">icl-trained.xtl</a></li>
+</ul>
+<h3>demos/icl-vs-finetune/</h3>
+<ul>
+<li><a href="demos-icl-vs-finetune-icl-vs-finetune.xtl.html">icl-vs-finetune.xtl</a></li>
+</ul>
+<h3>demos/k-means/</h3>
+<ul>
+<li><a href="demos-k-means-k-means.xtl.html">k-means.xtl</a></li>
+</ul>
+<h3>demos/lora-explorer/</h3>
+<ul>
+<li><a href="demos-lora-explorer-lora-explorer.xtl.html">lora-explorer.xtl</a></li>
+</ul>
+<h3>demos/micro-bert/</h3>
+<ul>
+<li><a href="demos-micro-bert-micro-bert.xtl.html">micro-bert.xtl</a></li>
+</ul>
+<h3>demos/micro-gpt/</h3>
+<ul>
+<li><a href="demos-micro-gpt-batch.xtl.html">batch.xtl</a></li>
+<li><a href="demos-micro-gpt-micro-gpt.xtl.html">micro-gpt.xtl</a></li>
+</ul>
+<h3>demos/model-lab/</h3>
+<ul>
+<li><a href="demos-model-lab-adapt.xtl.html">adapt.xtl</a></li>
+<li><a href="demos-model-lab-blocks.xtl.html">blocks.xtl</a></li>
+<li><a href="demos-model-lab-harness.xtl.html">harness.xtl</a></li>
+<li><a href="demos-model-lab-looping.xtl.html">looping.xtl</a></li>
+<li><a href="demos-model-lab-memory.xtl.html">memory.xtl</a></li>
+<li><a href="demos-model-lab-mini.xtl.html">mini.xtl</a></li>
+<li><a href="demos-model-lab-model-lab.xtl.html">model-lab.xtl</a></li>
+<li><a href="demos-model-lab-sweep.xtl.html">sweep.xtl</a></li>
+</ul>
+<h3>demos/moe-finetune/</h3>
+<ul>
+<li><a href="demos-moe-finetune-base.xtl.html">base.xtl</a></li>
+<li><a href="demos-moe-finetune-moe-finetune.xtl.html">moe-finetune.xtl</a></li>
+</ul>
+<h3>demos/moe-router/</h3>
+<ul>
+<li><a href="demos-moe-router-moe-router.xtl.html">moe-router.xtl</a></li>
+</ul>
+<h3>demos/muon-vs-adamw/</h3>
+<ul>
+<li><a href="demos-muon-vs-adamw-muon-vs-adamw.xtl.html">muon-vs-adamw.xtl</a></li>
+</ul>
+<h3>demos/net-macro/</h3>
+<ul>
+<li><a href="demos-net-macro-net-macro.xtl.html">net-macro.xtl</a></li>
+<li><a href="demos-net-macro-train-it.xtl.html">train-it.xtl</a></li>
+</ul>
+<h3>demos/pipelines/</h3>
+<ul>
+<li><a href="demos-pipelines-diffusion.xtl.html">diffusion.xtl</a></li>
+<li><a href="demos-pipelines-equations.xtl.html">equations.xtl</a></li>
+<li><a href="demos-pipelines-pipelines.xtl.html">pipelines.xtl</a></li>
+<li><a href="demos-pipelines-rosetta.xtl.html">rosetta.xtl</a></li>
+</ul>
+<h3>demos/ternary-net/</h3>
+<ul>
+<li><a href="demos-ternary-net-ternary-net.xtl.html">ternary-net.xtl</a></li>
+</ul>
+<h3>demos/train-live/</h3>
+<ul>
+<li><a href="demos-train-live-train-live.xtl.html">train-live.xtl</a></li>
+</ul>
+<h3>demos/world-model/</h3>
+<ul>
+<li><a href="demos-world-model-world-model.xtl.html">world-model.xtl</a></li>
+</ul>
+<h3>libs/Activations/demos/</h3>
+<ul>
+<li><a href="libs-Activations-demos-curves.xtl.html">curves.xtl</a></li>
+</ul>
+<h3>libs/Activations/src/</h3>
+<ul>
+<li><a href="libs-Activations-src-Activations.xtl.html">Activations.xtl</a></li>
+</ul>
+<h3>libs/Adapt/demos/</h3>
+<ul>
+<li><a href="libs-Adapt-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Adapt/src/</h3>
+<ul>
+<li><a href="libs-Adapt-src-Adapt.xtl.html">Adapt.xtl</a></li>
+</ul>
+<h3>libs/Attention/demos/</h3>
+<ul>
+<li><a href="libs-Attention-demos-previous.xtl.html">previous.xtl</a></li>
+</ul>
+<h3>libs/Attention/src/</h3>
+<ul>
+<li><a href="libs-Attention-src-Attention.xtl.html">Attention.xtl</a></li>
+</ul>
+<h3>libs/Blocks/demos/</h3>
+<ul>
+<li><a href="libs-Blocks-demos-assemble.xtl.html">assemble.xtl</a></li>
+<li><a href="libs-Blocks-demos-compare.xtl.html">compare.xtl</a></li>
+</ul>
+<h3>libs/Blocks/src/</h3>
+<ul>
+<li><a href="libs-Blocks-src-Blocks.xtl.html">Blocks.xtl</a></li>
+</ul>
+<h3>libs/Conv/demos/</h3>
+<ul>
+<li><a href="libs-Conv-demos-edges.xtl.html">edges.xtl</a></li>
+</ul>
+<h3>libs/Conv/src/</h3>
+<ul>
+<li><a href="libs-Conv-src-Conv.xtl.html">Conv.xtl</a></li>
+</ul>
+<h3>libs/Embed/demos/</h3>
+<ul>
+<li><a href="libs-Embed-demos-pets.xtl.html">pets.xtl</a></li>
+</ul>
+<h3>libs/Embed/src/</h3>
+<ul>
+<li><a href="libs-Embed-src-Embed.xtl.html">Embed.xtl</a></li>
+</ul>
+<h3>libs/Flow/demos/</h3>
+<ul>
+<li><a href="libs-Flow-demos-mlp.xtl.html">mlp.xtl</a></li>
+</ul>
+<h3>libs/Flow/src/</h3>
+<ul>
+<li><a href="libs-Flow-src-Flow.xtlm.html">Flow.xtlm</a></li>
+</ul>
+<h3>libs/Harness/demos/</h3>
+<ul>
+<li><a href="libs-Harness-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Harness/src/</h3>
+<ul>
+<li><a href="libs-Harness-src-Harness.xtl.html">Harness.xtl</a></li>
+</ul>
+<h3>libs/HC/demos/</h3>
+<ul>
+<li><a href="libs-HC-demos-depth.xtl.html">depth.xtl</a></li>
+</ul>
+<h3>libs/HC/src/</h3>
+<ul>
+<li><a href="libs-HC-src-HC.xtl.html">HC.xtl</a></li>
+</ul>
+<h3>libs/Init/demos/</h3>
+<ul>
+<li><a href="libs-Init-demos-start.xtl.html">start.xtl</a></li>
+</ul>
+<h3>libs/Init/src/</h3>
+<ul>
+<li><a href="libs-Init-src-Init.xtl.html">Init.xtl</a></li>
+</ul>
+<h3>libs/Integrals/demos/</h3>
+<ul>
+<li><a href="libs-Integrals-demos-convolution.xtl.html">convolution.xtl</a></li>
+<li><a href="libs-Integrals-demos-gelu.xtl.html">gelu.xtl</a></li>
+</ul>
+<h3>libs/Integrals/src/</h3>
+<ul>
+<li><a href="libs-Integrals-src-Integrals.xtlm.html">Integrals.xtlm</a></li>
+</ul>
+<h3>libs/Learn/demos/</h3>
+<ul>
+<li><a href="libs-Learn-demos-blobs.xtl.html">blobs.xtl</a></li>
+</ul>
+<h3>libs/Learn/src/</h3>
+<ul>
+<li><a href="libs-Learn-src-Learn.xtl.html">Learn.xtl</a></li>
+</ul>
+<h3>libs/LoRA/demos/</h3>
+<ul>
+<li><a href="libs-LoRA-demos-sizes.xtl.html">sizes.xtl</a></li>
+</ul>
+<h3>libs/LoRA/src/</h3>
+<ul>
+<li><a href="libs-LoRA-src-LoRA.xtl.html">LoRA.xtl</a></li>
+<li><a href="libs-LoRA-src-LoRA.xtlm.html">LoRA.xtlm</a></li>
+</ul>
+<h3>libs/MoE/demos/</h3>
+<ul>
+<li><a href="libs-MoE-demos-routing.xtl.html">routing.xtl</a></li>
+</ul>
+<h3>libs/MoE/src/</h3>
+<ul>
+<li><a href="libs-MoE-src-MoE.xtl.html">MoE.xtl</a></li>
+</ul>
+<h3>libs/Net/demos/</h3>
+<ul>
+<li><a href="libs-Net-demos-train-xor.xtl.html">train-xor.xtl</a></li>
+<li><a href="libs-Net-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/Net/src/</h3>
+<ul>
+<li><a href="libs-Net-src-Net.xtlm.html">Net.xtlm</a></li>
+</ul>
+<h3>libs/NN/demos/</h3>
+<ul>
+<li><a href="libs-NN-demos-xor.xtl.html">xor.xtl</a></li>
+</ul>
+<h3>libs/NN/src/</h3>
+<ul>
+<li><a href="libs-NN-src-NN.xtl.html">NN.xtl</a></li>
+</ul>
+<h3>libs/Norm/demos/</h3>
+<ul>
+<li><a href="libs-Norm-demos-rows.xtl.html">rows.xtl</a></li>
+</ul>
+<h3>libs/Norm/src/</h3>
+<ul>
+<li><a href="libs-Norm-src-Norm.xtl.html">Norm.xtl</a></li>
+</ul>
+<h3>libs/Optim/demos/</h3>
+<ul>
+<li><a href="libs-Optim-demos-bowl.xtl.html">bowl.xtl</a></li>
+<li><a href="libs-Optim-demos-decay.xtl.html">decay.xtl</a></li>
+<li><a href="libs-Optim-demos-muon.xtl.html">muon.xtl</a></li>
+<li><a href="libs-Optim-demos-newton-schulz.xtl.html">newton-schulz.xtl</a></li>
+</ul>
+<h3>libs/Optim/src/</h3>
+<ul>
+<li><a href="libs-Optim-src-Optim.xtl.html">Optim.xtl</a></li>
+</ul>
+<h3>libs/Quant/demos/</h3>
+<ul>
+<li><a href="libs-Quant-demos-formats.xtl.html">formats.xtl</a></li>
+</ul>
+<h3>libs/Quant/src/</h3>
+<ul>
+<li><a href="libs-Quant-src-Quant.xtl.html">Quant.xtl</a></li>
+</ul>
+<h3>libs/Recall/demos/</h3>
+<ul>
+<li><a href="libs-Recall-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Recall/src/</h3>
+<ul>
+<li><a href="libs-Recall-src-Recall.xtl.html">Recall.xtl</a></li>
+</ul>
+<h3>libs/Sample/demos/</h3>
+<ul>
+<li><a href="libs-Sample-demos-next.xtl.html">next.xtl</a></li>
+</ul>
+<h3>libs/Sample/src/</h3>
+<ul>
+<li><a href="libs-Sample-src-Sample.xtl.html">Sample.xtl</a></li>
+</ul>
+<h3>libs/Sweep/demos/</h3>
+<ul>
+<li><a href="libs-Sweep-demos-example.xtl.html">example.xtl</a></li>
+</ul>
+<h3>libs/Sweep/src/</h3>
+<ul>
+<li><a href="libs-Sweep-src-Sweep.xtl.html">Sweep.xtl</a></li>
+</ul>
+<h3>std/</h3>
+<ul>
+<li><a href="std-Svg.xtl.html">Svg.xtl</a></li>
+<li><a href="std-System.xtlm.html">System.xtlm</a></li>
+</ul>
+<h3>work/libs/Check/src/</h3>
+<ul>
+<li><a href="work-libs-Check-src-Check.xtl.html">Check.xtl</a></li>
+<li><a href="work-libs-Check-src-Check.xtlm.html">Check.xtlm</a></li>
+</ul>
+<h3>work/libs/Equations/src/</h3>
+<ul>
+<li><a href="work-libs-Equations-src-Equations.xtl.html">Equations.xtl</a></li>
+<li><a href="work-libs-Equations-src-Equations.xtlm.html">Equations.xtlm</a></li>
+</ul>
+<h3>work/libs/Format/src/</h3>
+<ul>
+<li><a href="work-libs-Format-src-Format.xtl.html">Format.xtl</a></li>
+</ul>
+<h3>work/libs/Lists/src/</h3>
+<ul>
+<li><a href="work-libs-Lists-src-Lists.xtl.html">Lists.xtl</a></li>
+</ul>
+<h3>work/libs/Matrix/src/</h3>
+<ul>
+<li><a href="work-libs-Matrix-src-Matrix.xtl.html">Matrix.xtl</a></li>
+</ul>
+<h3>work/libs/Plot/src/</h3>
+<ul>
+<li><a href="work-libs-Plot-src-Plot.xtl.html">Plot.xtl</a></li>
+</ul>
+<h3>work/libs/Random/src/</h3>
+<ul>
+<li><a href="work-libs-Random-src-Random.xtl.html">Random.xtl</a></li>
+</ul>
+<h3>work/libs/Strings/src/</h3>
+<ul>
+<li><a href="work-libs-Strings-src-Strings.xtl.html">Strings.xtl</a></li>
+</ul>
+<ul>
+<li><a href="builtins.html">built-ins</a></li>
+</ul>
+<h2>On this page</h2>
+<ul>
+<li class="item"><a href="#L30"><span class="c-libfunc">ʰt̲ool</span></a></li>
+<li class="item"><a href="#L39"><span class="c-libfunc">ʰt̲urn</span></a></li>
+<li class="item"><a href="#L58"><span class="c-libfunc">ˡr̲un</span></a></li>
+<li class="item"><a href="#L77"><span class="c-libfunc">ˡc̲alculator</span></a></li>
+<li class="item"><a href="#L85"><span class="c-libfunc">ʰc̲ompute</span></a></li>
+<li class="item"><a href="#L104"><span class="c-libfunc">ˡw̲ritten</span></a></li>
+<li class="item"><a href="#L113"><span class="c-libfunc">ˡa̲nswer</span></a></li>
+<li class="item"><a href="#L125"><span class="c-libfunc">ˡa̲rgs</span></a></li>
+</ul>
+</nav>
+<main>
+<button class="theme" title="Light or dark">theme</button>
+<section id="results"></section>
+<h1><span class="kind">source</span><a href="libs-Harness-src-Harness.xtl.html">libs/Harness/src/Harness.xtl</a></h1>
+<div class="source"><span class="line" id="L1"><a class="ln" href="#L1">1</a><span class="c-doc">⍝│</span><span class="c-doc"> Harness: a model driven through a conversation with tools: the model writes tokens until it closes a tool call, the harness runs the tool and writes its result, and the model goes on until it stops; the protocol is data (its marker tokens), and a trace is scored call by call</span></span>
+<span class="line" id="L2"><a class="ln" href="#L2">2</a><span class="c-doc">⍝│</span><span class="c-doc"> Import it with an alias of your choice: &quot;hn:&quot; u_se&lt; &quot;Harness&quot;.</span></span>
+<span class="line" id="L3"><a class="ln" href="#L3">3</a><span class="c-doc">⍝│</span><span class="c-doc"> Put libs/Harness/src on XETAL_PATH (&quot;just path&quot;); the reference is libs/Harness/docs.</span></span>
+<span class="line" id="L4"><a class="ln" href="#L4">4</a><span class="c-doc">⍝│</span><span class="c-doc"> Names with l: are exported; h: names are private to this file.</span></span>
+<span class="line" id="L5"><a class="ln" href="#L5">5</a><span class="c-doc">⍝│</span></span>
+<span class="line" id="L6"><a class="ln" href="#L6">6</a><span class="c-doc">⍝│</span><span class="c-doc"> A protocol P is the tuple of its marker tokens (call, endCall,</span></span>
+<span class="line" id="L7"><a class="ln" href="#L7">7</a><span class="c-doc">⍝│</span><span class="c-doc"> result, endResult, stop), Ints of the model's vocabulary; the rest</span></span>
+<span class="line" id="L8"><a class="ln" href="#L8">8</a><span class="c-doc">⍝│</span><span class="c-doc"> of the vocabulary is the model's own. A transcript is a vector of</span></span>
+<span class="line" id="L9"><a class="ln" href="#L9">9</a><span class="c-doc">⍝│</span><span class="c-doc"> tokens: the prompt, then what the model wrote, with each tool's</span></span>
+<span class="line" id="L10"><a class="ln" href="#L10">10</a><span class="c-doc">⍝│</span><span class="c-doc"> result written in by the harness between result and endResult:</span></span>
+<span class="line" id="L11"><a class="ln" href="#L11">11</a><span class="c-doc">⍝│</span></span>
+<span class="line" id="L12"><a class="ln" href="#L12">12</a><span class="c-doc">⍝│</span><span class="c-doc">   prompt ... call ARGUMENTS endCall result RESULT endResult ... stop</span></span>
+<span class="line" id="L13"><a class="ln" href="#L13">13</a><span class="c-doc">⍝│</span></span>
+<span class="line" id="L14"><a class="ln" href="#L14">14</a><span class="c-doc">⍝│</span><span class="c-doc"> The model is a function from a transcript to its next token (a</span></span>
+<span class="line" id="L15"><a class="ln" href="#L15">15</a><span class="c-doc">⍝│</span><span class="c-doc"> model's greedy choice, say); a tool is a function from a call's</span></span>
+<span class="line" id="L16"><a class="ln" href="#L16">16</a><span class="c-doc">⍝│</span><span class="c-doc"> argument tokens to its result tokens. The protocol, as the page,</span></span>
+<span class="line" id="L17"><a class="ln" href="#L17">17</a><span class="c-doc">⍝│</span><span class="c-doc"> a Rust agent, an Emacs package and opencode share it, is written</span></span>
+<span class="line" id="L18"><a class="ln" href="#L18">18</a><span class="c-doc">⍝│</span><span class="c-doc"> down in X_eTaL-ML's docs/harness-protocol.md.</span></span>
+<span class="line" id="L19"><a class="ln" href="#L19">19</a><span class="c-doc">⍝│</span></span>
+<span class="line" id="L20"><a class="ln" href="#L20">20</a><span class="c-doc">⍝│</span><span class="c-doc"> Written for X_eTaL-ML's Model Lab (docs/model-lab-plan.md,</span></span>
+<span class="line" id="L21"><a class="ln" href="#L21">21</a><span class="c-doc">⍝│</span><span class="c-doc"> section 6). The calculator is the first tool trained.</span></span>
+<span class="line" id="L22"><a class="ln" href="#L22">22</a></span>
+<span class="line" id="L23"><a class="ln" href="#L23">23</a><span class="c-heading">⍝━━</span><span class="c-heading"> Running</span></span>
+<span class="line" id="L24"><a class="ln" href="#L24">24</a></span>
+<span class="line" id="L25"><a class="ln" href="#L25">25</a><span class="c-doc">⍝│</span><span class="c-doc"> After the model closed a call (y ends with endCall): the call's</span></span>
+<span class="line" id="L26"><a class="ln" href="#L26">26</a><span class="c-doc">⍝│</span><span class="c-doc"> arguments run through tool g and its result written in, between</span></span>
+<span class="line" id="L27"><a class="ln" href="#L27">27</a><span class="c-doc">⍝│</span><span class="c-doc"> result and endResult; a close with no call before it stays as</span></span>
+<span class="line" id="L28"><a class="ln" href="#L28">28</a><span class="c-doc">⍝│</span><span class="c-doc"> written. The transcript, whether it reached n tokens, and the calls</span></span>
+<span class="line" id="L29"><a class="ln" href="#L29">29</a><span class="c-doc">⍝│</span><span class="c-doc"> counted.</span></span>
+<span class="line" id="L30"><a class="ln" href="#L30">30</a><span class="c-libfunc">ʰt̲ool</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>P, <span class="c-builtin">t̲ool</span>, n<span class="c-depth1">)</span> <span class="c-depth1">(</span>y, c<span class="c-depth1">)</span> →</span>
+<span class="line" id="L31"><a class="ln" href="#L31">31</a>  <span class="c-depth1">(</span>call, _, result, endResult, _<span class="c-depth1">)</span> ← P</span>
+<span class="line" id="L32"><a class="ln" href="#L32">32</a>  <span class="c-number">0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> call <a href="builtins.html#-3d" class="c-symbol">=</a> y ? <span class="c-depth1">(</span>y, n <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> y, c<span class="c-depth1">)</span></span>
+<span class="line" id="L33"><a class="ln" href="#L33">33</a>  j ← <span class="c-builtin">'</span><a href="builtins.html#m_ax" class="c-builtin">m̲ax</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <a href="builtins.html#w_here" class="c-builtin">w̲here</a> call <a href="builtins.html#-3d" class="c-symbol">=</a> y</span>
+<span class="line" id="L34"><a class="ln" href="#L34">34</a>  z ← y <a href="builtins.html#c_at" class="c-builtin">c̲at</a> result <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-depth1">(</span><span class="c-builtin">t̲ool</span> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> j <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> y<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> endResult</span>
+<span class="line" id="L35"><a class="ln" href="#L35">35</a>  <span class="c-depth1">(</span>z, n <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> z, c <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span><span class="c-depth1">)</span> <span class="c-depth0">}</span></span>
+<span class="line" id="L36"><a class="ln" href="#L36">36</a></span>
+<span class="line" id="L37"><a class="ln" href="#L37">37</a><span class="c-doc">⍝│</span><span class="c-doc"> One turn: the model's next token added; at a close of a call the</span></span>
+<span class="line" id="L38"><a class="ln" href="#L38">38</a><span class="c-doc">⍝│</span><span class="c-doc"> tool runs; at stop, or at n tokens, the run is done.</span></span>
+<span class="line" id="L39"><a class="ln" href="#L39">39</a><span class="c-libfunc">ʰt̲urn</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>P, <span class="c-builtin">m̲odel</span>, <span class="c-builtin">t̲ool</span>, n<span class="c-depth1">)</span> <span class="c-depth1">(</span>x, c<span class="c-depth1">)</span> →</span>
+<span class="line" id="L40"><a class="ln" href="#L40">40</a>  <span class="c-depth1">(</span>_, endCall, _, _, stop<span class="c-depth1">)</span> ← P</span>
+<span class="line" id="L41"><a class="ln" href="#L41">41</a>  t ← <span class="c-builtin">m̲odel</span> x</span>
+<span class="line" id="L42"><a class="ln" href="#L42">42</a>  y ← x <a href="builtins.html#c_at" class="c-builtin">c̲at</a> t</span>
+<span class="line" id="L43"><a class="ln" href="#L43">43</a>  t <a href="builtins.html#-3d" class="c-symbol">=</a> endCall ? <span class="c-depth1">(</span>P, <span class="c-builtin">t̲ool</span>, n<span class="c-depth1">)</span> <a href="libs-Harness-src-Harness.xtl.html#h.t_ool" class="c-libfunc">ʰt̲ool</a> <span class="c-depth1">(</span>y, c<span class="c-depth1">)</span>◆ <span class="c-depth1">(</span>y, <span class="c-depth2">(</span>t <a href="builtins.html#-3d" class="c-symbol">=</a> stop<span class="c-depth2">)</span> <a href="builtins.html#-7c" class="c-symbol">∨</a> n <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> y, c<span class="c-depth1">)</span> <span class="c-depth0">}</span></span>
+<span class="line" id="L44"><a class="ln" href="#L44">44</a></span>
+<span class="line" id="L45"><a class="ln" href="#L45">45</a><span class="c-doc">⍝│</span><span class="c-doc"> Prompt ids run under protocol P with a model (a function from a</span></span>
+<span class="line" id="L46"><a class="ln" href="#L46">46</a><span class="c-doc">⍝│</span><span class="c-doc"> transcript to its next token) and a tool (from a call's arguments to</span></span>
+<span class="line" id="L47"><a class="ln" href="#L47">47</a><span class="c-doc">⍝│</span><span class="c-doc"> its result) to a transcript of at most n tokens (a tool's result</span></span>
+<span class="line" id="L48"><a class="ln" href="#L48">48</a><span class="c-doc">⍝│</span><span class="c-doc"> may pass n; the model is not run again then): the transcript and how</span></span>
+<span class="line" id="L49"><a class="ln" href="#L49">49</a><span class="c-doc">⍝│</span><span class="c-doc"> many calls the tool answered. Here a scripted model, its next token</span></span>
+<span class="line" id="L50"><a class="ln" href="#L50">50</a><span class="c-doc">⍝│</span><span class="c-doc"> read from s by the transcript's length, asks the calculator 3 + 4.</span></span>
+<span class="line" id="L51"><a class="ln" href="#L51">51</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;hn:&quot; u_se&lt; &quot;Harness&quot;</span></span>
+<span class="line" id="L52"><a class="ln" href="#L52">52</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; s := 0 0 0 0 13 4 11 5 14 0 0 0 0 1 8 17</span></span>
+<span class="line" id="L53"><a class="ln" href="#L53">53</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (t, n) := ((13, 14, 15, 16, 17), '{ x -&gt; (1 + t_ally x) s_elect s }, '{ a -&gt; (11, 12, 99, 2) hn:c_alculator a }, 16) hn:r_un 4 11 5 12</span></span>
+<span class="line" id="L54"><a class="ln" href="#L54">54</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; t</span></span>
+<span class="line" id="L55"><a class="ln" href="#L55">55</a><span class="c-doc">⍝│</span><span class="c-doc"> 4 11 5 12 13 4 11 5 14 15 1 8 16 1 8 17</span></span>
+<span class="line" id="L56"><a class="ln" href="#L56">56</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; n</span></span>
+<span class="line" id="L57"><a class="ln" href="#L57">57</a><span class="c-doc">⍝│</span><span class="c-doc"> 1</span></span>
+<span class="line" id="L58"><a class="ln" href="#L58">58</a><span class="c-libfunc">ˡr̲un</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>P, <span class="c-builtin">m̲odel</span>, <span class="c-builtin">t̲ool</span>, n<span class="c-depth1">)</span> ids →</span>
+<span class="line" id="L59"><a class="ln" href="#L59">59</a>  <span class="c-depth1">(</span>out, _, calls<span class="c-depth1">)</span> ← n <span class="c-quote">'</span><span class="c-depth1">{</span> <span class="c-depth2">(</span>x, d, c<span class="c-depth2">)</span> → d ? <span class="c-depth2">(</span>x, d, c<span class="c-depth2">)</span>◆ <span class="c-depth2">(</span>P, <span class="c-builtin">m̲odel</span>, <span class="c-builtin">t̲ool</span>, n<span class="c-depth2">)</span> <a href="libs-Harness-src-Harness.xtl.html#h.t_urn" class="c-libfunc">ʰt̲urn</a> <span class="c-depth2">(</span>x, c<span class="c-depth2">)</span> <span class="c-depth1">}</span> <a href="builtins.html#p_ower" class="c-builtin">p̲ower</a> <span class="c-depth1">(</span>ids, n <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids, <span class="c-number">0</span><span class="c-depth1">)</span></span>
+<span class="line" id="L60"><a class="ln" href="#L60">60</a>  <span class="c-depth1">(</span>out, calls<span class="c-depth1">)</span> <span class="c-depth0">}</span></span>
+<span class="line" id="L61"><a class="ln" href="#L61">61</a></span>
+<span class="line" id="L62"><a class="ln" href="#L62">62</a><span class="c-heading">⍝━━</span><span class="c-heading"> The calculator</span></span>
+<span class="line" id="L63"><a class="ln" href="#L63">63</a></span>
+<span class="line" id="L64"><a class="ln" href="#L64">64</a><span class="c-doc">⍝│</span><span class="c-doc"> The calculator as a tool: its arguments are two numbers in digit</span></span>
+<span class="line" id="L65"><a class="ln" href="#L65">65</a><span class="c-doc">⍝│</span><span class="c-doc"> tokens (a digit d is the token d + 1) around one operator token,</span></span>
+<span class="line" id="L66"><a class="ln" href="#L66">66</a><span class="c-doc">⍝│</span><span class="c-doc"> plus or times; its result the answer in w digit tokens, leading</span></span>
+<span class="line" id="L67"><a class="ln" href="#L67">67</a><span class="c-doc">⍝│</span><span class="c-doc"> zeros kept. Anything else, or an answer of more than w digits, is</span></span>
+<span class="line" id="L68"><a class="ln" href="#L68">68</a><span class="c-doc">⍝│</span><span class="c-doc"> the one token err. Here 7 + 5 (the tokens 8 11 6) is 12 (2 3), and</span></span>
+<span class="line" id="L69"><a class="ln" href="#L69">69</a><span class="c-doc">⍝│</span><span class="c-doc"> 7 times 5 is 35 (4 6).</span></span>
+<span class="line" id="L70"><a class="ln" href="#L70">70</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;hn:&quot; u_se&lt; &quot;Harness&quot;</span></span>
+<span class="line" id="L71"><a class="ln" href="#L71">71</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (11, 12, 99, 2) hn:c_alculator 8 11 6</span></span>
+<span class="line" id="L72"><a class="ln" href="#L72">72</a><span class="c-doc">⍝│</span><span class="c-doc"> 2 3</span></span>
+<span class="line" id="L73"><a class="ln" href="#L73">73</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (11, 12, 99, 2) hn:c_alculator 8 12 6</span></span>
+<span class="line" id="L74"><a class="ln" href="#L74">74</a><span class="c-doc">⍝│</span><span class="c-doc"> 4 6</span></span>
+<span class="line" id="L75"><a class="ln" href="#L75">75</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (11, 12, 99, 2) hn:c_alculator 8 6</span></span>
+<span class="line" id="L76"><a class="ln" href="#L76">76</a><span class="c-doc">⍝│</span><span class="c-doc"> 99</span></span>
+<span class="line" id="L77"><a class="ln" href="#L77">77</a><span class="c-libfunc">ˡc̲alculator</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>plus, times, err, w<span class="c-depth1">)</span> a →</span>
+<span class="line" id="L78"><a class="ln" href="#L78">78</a>  op ← <span class="c-depth1">(</span>a <a href="builtins.html#-3d" class="c-symbol">=</a> plus<span class="c-depth1">)</span> <a href="builtins.html#-7c" class="c-symbol">∨</a> a <a href="builtins.html#-3d" class="c-symbol">=</a> times</span>
+<span class="line" id="L79"><a class="ln" href="#L79">79</a>  digit ← <span class="c-depth1">(</span>a <a href="builtins.html#-3e-3d" class="c-symbol">≥</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> a <a href="builtins.html#-3c-3d" class="c-symbol">≤</a> <span class="c-number">10</span></span>
+<span class="line" id="L80"><a class="ln" href="#L80">80</a>  ok ← <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> op<span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> <span class="c-depth1">(</span><a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> a<span class="c-depth1">)</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> op <a href="builtins.html#-7c" class="c-symbol">∨</a> digit</span>
+<span class="line" id="L81"><a class="ln" href="#L81">81</a>  ok ? <span class="c-depth1">(</span>plus, times, err, w<span class="c-depth1">)</span> <a href="libs-Harness-src-Harness.xtl.html#h.c_ompute" class="c-libfunc">ʰc̲ompute</a> a◆ <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> err <span class="c-depth0">}</span></span>
+<span class="line" id="L82"><a class="ln" href="#L82">82</a></span>
+<span class="line" id="L83"><a class="ln" href="#L83">83</a><span class="c-doc">⍝│</span><span class="c-doc"> The calculator's sum or product, once its arguments are known to be</span></span>
+<span class="line" id="L84"><a class="ln" href="#L84">84</a><span class="c-doc">⍝│</span><span class="c-doc"> a number, an operator and a number (either number may be empty: 0).</span></span>
+<span class="line" id="L85"><a class="ln" href="#L85">85</a><span class="c-libfunc">ʰc̲ompute</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>plus, times, err, w<span class="c-depth1">)</span> a →</span>
+<span class="line" id="L86"><a class="ln" href="#L86">86</a>  i ← <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#w_here" class="c-builtin">w̲here</a> <span class="c-depth1">(</span>a <a href="builtins.html#-3d" class="c-symbol">=</a> plus<span class="c-depth1">)</span> <a href="builtins.html#-7c" class="c-symbol">∨</a> a <a href="builtins.html#-3d" class="c-symbol">=</a> times</span>
+<span class="line" id="L87"><a class="ln" href="#L87">87</a>  x ← <span class="c-number">10</span> <a href="builtins.html#d_ecode" class="c-builtin">d̲ecode</a> <span class="c-number">-1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>i <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-number">1</span><span class="c-depth1">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> a</span>
+<span class="line" id="L88"><a class="ln" href="#L88">88</a>  y ← <span class="c-number">10</span> <a href="builtins.html#d_ecode" class="c-builtin">d̲ecode</a> <span class="c-number">-1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> i <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> a</span>
+<span class="line" id="L89"><a class="ln" href="#L89">89</a>  add ← <span class="c-depth1">(</span>i <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> a<span class="c-depth1">)</span> <a href="builtins.html#-3d" class="c-symbol">=</a> plus</span>
+<span class="line" id="L90"><a class="ln" href="#L90">90</a>  r ← <span class="c-depth1">(</span>add <a href="builtins.html#-2a" class="c-symbol">×</a> x <a href="builtins.html#-2b" class="c-symbol">+</a> y<span class="c-depth1">)</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span><span class="c-number">1</span> <a href="builtins.html#-2d" class="c-symbol">−</a> add<span class="c-depth1">)</span> <a href="builtins.html#-2a" class="c-symbol">×</a> x <a href="builtins.html#-2a" class="c-symbol">×</a> y</span>
+<span class="line" id="L91"><a class="ln" href="#L91">91</a>  r <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">10</span> <a href="builtins.html#d_ecode" class="c-builtin">d̲ecode</a> w <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">9</span> ? <span class="c-number">1</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> err</span>
+<span class="line" id="L92"><a class="ln" href="#L92">92</a>  <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-depth1">(</span>w <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">10</span><span class="c-depth1">)</span> <a href="builtins.html#e_ncode" class="c-builtin">e̲ncode</a> r <span class="c-depth0">}</span></span>
+<span class="line" id="L93"><a class="ln" href="#L93">93</a></span>
+<span class="line" id="L94"><a class="ln" href="#L94">94</a><span class="c-heading">⍝━━</span><span class="c-heading"> Traces</span></span>
+<span class="line" id="L95"><a class="ln" href="#L95">95</a></span>
+<span class="line" id="L96"><a class="ln" href="#L96">96</a><span class="c-doc">⍝│</span><span class="c-doc"> Which of a transcript's next tokens the model wrote, a 1 for each of</span></span>
+<span class="line" id="L97"><a class="ln" href="#L97">97</a><span class="c-doc">⍝│</span><span class="c-doc"> tokens 2 to the last: not the prompt's first k tokens, and not what</span></span>
+<span class="line" id="L98"><a class="ln" href="#L98">98</a><span class="c-doc">⍝│</span><span class="c-doc"> a tool wrote (result, its tokens and endResult). Training multiplies</span></span>
+<span class="line" id="L99"><a class="ln" href="#L99">99</a><span class="c-doc">⍝│</span><span class="c-doc"> the loss by it, so a model learns to call the tool and use its</span></span>
+<span class="line" id="L100"><a class="ln" href="#L100">100</a><span class="c-doc">⍝│</span><span class="c-doc"> answer, not to compute the answer itself.</span></span>
+<span class="line" id="L101"><a class="ln" href="#L101">101</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;hn:&quot; u_se&lt; &quot;Harness&quot;</span></span>
+<span class="line" id="L102"><a class="ln" href="#L102">102</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (13, 14, 15, 16, 17) hn:w_ritten (2, 4 11 13 5 14 15 3 16 3 17)</span></span>
+<span class="line" id="L103"><a class="ln" href="#L103">103</a><span class="c-doc">⍝│</span><span class="c-doc"> 0 1 1 1 0 0 0 1 1</span></span>
+<span class="line" id="L104"><a class="ln" href="#L104">104</a><span class="c-libfunc">ˡw̲ritten</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>_, _, result, endResult, _<span class="c-depth1">)</span> <span class="c-depth1">(</span>k, ids<span class="c-depth1">)</span> →</span>
+<span class="line" id="L105"><a class="ln" href="#L105">105</a>  inside ← <span class="c-depth1">(</span><span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#s_-5c" class="c-builtin">s̲\</a> ids <a href="builtins.html#-3d" class="c-symbol">=</a> result<span class="c-depth1">)</span> <a href="builtins.html#-3e" class="c-symbol">&gt;</a> <span class="c-number">0</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">-1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#s_-5c" class="c-builtin">s̲\</a> ids <a href="builtins.html#-3d" class="c-symbol">=</a> endResult</span>
+<span class="line" id="L106"><a class="ln" href="#L106">106</a>  <span class="c-number">1</span> <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> <span class="c-depth1">(</span><span class="c-depth2">(</span><a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids<span class="c-depth2">)</span> <a href="builtins.html#-3e" class="c-symbol">&gt;</a> k<span class="c-depth1">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> <a href="builtins.html#n_ot" class="c-builtin">n̲ot</a> inside <span class="c-depth0">}</span></span>
+<span class="line" id="L107"><a class="ln" href="#L107">107</a></span>
+<span class="line" id="L108"><a class="ln" href="#L108">108</a><span class="c-doc">⍝│</span><span class="c-doc"> The tokens of a transcript's answer: after the prompt's k tokens and</span></span>
+<span class="line" id="L109"><a class="ln" href="#L109">109</a><span class="c-doc">⍝│</span><span class="c-doc"> after the last tool result, up to stop (not included).</span></span>
+<span class="line" id="L110"><a class="ln" href="#L110">110</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;hn:&quot; u_se&lt; &quot;Harness&quot;</span></span>
+<span class="line" id="L111"><a class="ln" href="#L111">111</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (13, 14, 15, 16, 17) hn:a_nswer (2, 4 11 13 5 14 15 3 16 3 17)</span></span>
+<span class="line" id="L112"><a class="ln" href="#L112">112</a><span class="c-doc">⍝│</span><span class="c-doc"> 3</span></span>
+<span class="line" id="L113"><a class="ln" href="#L113">113</a><span class="c-libfunc">ˡa̲nswer</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>_, _, _, endResult, stop<span class="c-depth1">)</span> <span class="c-depth1">(</span>k, ids<span class="c-depth1">)</span> →</span>
+<span class="line" id="L114"><a class="ln" href="#L114">114</a>  e ← k <a href="builtins.html#m_ax" class="c-builtin">m̲ax</a> <span class="c-builtin">'</span><a href="builtins.html#m_ax" class="c-builtin">m̲ax</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> <span class="c-number">0</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <a href="builtins.html#w_here" class="c-builtin">w̲here</a> endResult <a href="builtins.html#-3d" class="c-symbol">=</a> ids</span>
+<span class="line" id="L115"><a class="ln" href="#L115">115</a>  b ← e <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> ids</span>
+<span class="line" id="L116"><a class="ln" href="#L116">116</a>  s ← <a href="builtins.html#w_here" class="c-builtin">w̲here</a> stop <a href="builtins.html#-3d" class="c-symbol">=</a> b</span>
+<span class="line" id="L117"><a class="ln" href="#L117">117</a>  <span class="c-number">0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> s ? b◆ <span class="c-depth1">(</span><span class="c-number">-1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> s<span class="c-depth1">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> b <span class="c-depth0">}</span></span>
+<span class="line" id="L118"><a class="ln" href="#L118">118</a></span>
+<span class="line" id="L119"><a class="ln" href="#L119">119</a><span class="c-doc">⍝│</span><span class="c-doc"> The argument tokens of a transcript's first tool call (to its first</span></span>
+<span class="line" id="L120"><a class="ln" href="#L120">120</a><span class="c-doc">⍝│</span><span class="c-doc"> close after it, or to the end when it was not closed), empty when it</span></span>
+<span class="line" id="L121"><a class="ln" href="#L121">121</a><span class="c-doc">⍝│</span><span class="c-doc"> made none.</span></span>
+<span class="line" id="L122"><a class="ln" href="#L122">122</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; &quot;hn:&quot; u_se&lt; &quot;Harness&quot;</span></span>
+<span class="line" id="L123"><a class="ln" href="#L123">123</a><span class="c-doc">⍝│</span><span class="c-doc"> &gt;&gt; (13, 14, 15, 16, 17) hn:a_rgs 4 11 13 5 11 6 14 15 3 16 3 17</span></span>
+<span class="line" id="L124"><a class="ln" href="#L124">124</a><span class="c-doc">⍝│</span><span class="c-doc"> 5 11 6</span></span>
+<span class="line" id="L125"><a class="ln" href="#L125">125</a><span class="c-libfunc">ˡa̲rgs</span> ← <span class="c-depth0">{</span> <span class="c-depth1">(</span>call, endCall, _, _, _<span class="c-depth1">)</span> ids →</span>
+<span class="line" id="L126"><a class="ln" href="#L126">126</a>  <span class="c-number">0</span> <a href="builtins.html#-3d" class="c-symbol">=</a> <span class="c-symbol">'</span><a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#r_-2f" class="c-builtin">r̲/</a> call <a href="builtins.html#-3d" class="c-symbol">=</a> ids ? <span class="c-number">0</span> <a href="builtins.html#r_eshape" class="c-builtin">r̲eshape</a> <span class="c-number">0</span></span>
+<span class="line" id="L127"><a class="ln" href="#L127">127</a>  i ← <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <a href="builtins.html#w_here" class="c-builtin">w̲here</a> call <a href="builtins.html#-3d" class="c-symbol">=</a> ids</span>
+<span class="line" id="L128"><a class="ln" href="#L128">128</a>  e ← <span class="c-number">1</span> <a href="builtins.html#s_elect" class="c-builtin">s̲elect</a> <span class="c-depth1">(</span><a href="builtins.html#w_here" class="c-builtin">w̲here</a> <span class="c-depth2">(</span>endCall <a href="builtins.html#-3d" class="c-symbol">=</a> ids<span class="c-depth2">)</span> <a href="builtins.html#-26" class="c-symbol">∧</a> i <a href="builtins.html#-3c" class="c-symbol">&lt;</a> <a href="builtins.html#r_ange" class="c-builtin">r̲ange</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids<span class="c-depth1">)</span> <a href="builtins.html#c_at" class="c-builtin">c̲at</a> <span class="c-number">1</span> <a href="builtins.html#-2b" class="c-symbol">+</a> <a href="builtins.html#t_ally" class="c-builtin">t̲ally</a> ids</span>
+<span class="line" id="L129"><a class="ln" href="#L129">129</a>  <span class="c-depth1">(</span>e <a href="builtins.html#-2d" class="c-symbol">−</a> <span class="c-depth2">(</span>i <a href="builtins.html#-2b" class="c-symbol">+</a> <span class="c-number">1</span><span class="c-depth2">)</span><span class="c-depth1">)</span> <a href="builtins.html#t_ake" class="c-builtin">t̲ake</a> i <a href="builtins.html#d_rop" class="c-builtin">d̲rop</a> ids <span class="c-depth0">}</span></span>
+</div>
+</main>
+</body>
+</html>
