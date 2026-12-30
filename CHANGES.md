@@ -13,6 +13,10 @@ planning and reordering, `release` milestone release, `chore`
 agentrail bookkeeping (step complete, saga archive), `vendor` a
 refresh of the vendored X_eTaL.
 
+## 2026-12-29
+
+- 20:12 `plan` The nightly full gate on 003f653 is red: model-lab/cli-adapt (six numbers of the adaptation table differ from the baseline). Filed by `just nightly-file` as step fix-nightly-c94422d, ahead of lab-small, and in docs/nightly.md.
+
 ## 2026-12-28
 
 - 15:58 `feat` The Model Lab's loops: looping.xtl measures a looped core on pointer chasing against equal-weights and equal-work unshared stacks (five models trained by X_eTaL, `just loop-data`, saved in data/loop-*.xtln with the held-out rows); its cli-looping baseline; the page's loop panel (a model, an L slider from 1 to 6, measuring in the browser, a chart of accuracy against L drawn by Plot) and a loop card in the palette; native tests against the command line; the README's Loops section, the plan's row 9b done, what was taken from the loop papers. Blocks' page: its example of an unknown kind uses 12, now that 10 is the loop.
